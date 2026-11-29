@@ -13,6 +13,12 @@ function bounds(left, top, width, height) {
   return { left, top, width, height, right: left + width, bottom: top + height };
 }
 
+function point(layer, type, clientX, clientY, props = {}) {
+  const event = Object.assign(new Event(type, { cancelable: true }), { clientX, clientY, button: 0, pointerId: 1 }, props);
+  layer.dispatchEvent(event);
+  return event.defaultPrevented;
+}
+
 function presentation(source = deckSource, hash = '', shortcuts, { reading, modules = [], site, globals } = {}) {
   const document = parseHTML(source);
   document.compatMode = 'CSS1Compat';
@@ -56,6 +62,7 @@ function presentation(source = deckSource, hash = '', shortcuts, { reading, modu
       el.parentNode.childNodes.splice(el.parentNode.childNodes.indexOf(el), 1);
       el.parentNode = null;
     };
+    el.removeChild = child => { child.remove(); return child; };
     el.before = node => el.parentNode.insertBefore(node, el);
     el.append = (...nodes) => nodes.forEach(node => el.appendChild(node));
     el.replaceChildren = (...nodes) => { el.textContent = ''; el.append(...nodes); };
@@ -146,6 +153,7 @@ function presentation(source = deckSource, hash = '', shortcuts, { reading, modu
   OP._site = { ...site, options: { shortcuts } };
   OP.sequence.get = host => playback.get(host);
   OP._search = { open: el => { el.searchOpened = true; } };
+  if (!reading || modules.includes('zoomtools')) load('laser');
   if (!reading) load('presentation');
   const deck = OP._presentation;
   if (modules.includes('math')) {
@@ -157,7 +165,7 @@ function presentation(source = deckSource, hash = '', shortcuts, { reading, modu
   deck?.prepare();
   boot.initialize();
   after.forEach(callback => callback());
-  deck?.mount();
+  deck?.mount(OP._laser);
   return { deck, document, html, stage, style, diagnostics, history, observed, fullscreen, animations, playback, location, OP,
     changeHash(hash, event = 'hashchange', state = null) {
       location.hash = hash;
@@ -354,6 +362,123 @@ test('slide shortcuts are remappable and leave focused widgets and open overlays
   assert.equal(p.key('ArrowLeft'), false);
 });
 
+test('deck Laser follows the scaled stage and releases capture and traces across navigation and fullscreen', () => {
+  let time = 1000;
+  const p = presentation(deckSource, '', { 'presentation.laser': 'L' }, {
+    modules: ['tooltip'], globals: { performance: { now: () => time } }
+  });
+  const cursor = p.button('Cursor');
+  const laser = p.button('Laser');
+  const surface = p.document.querySelector('.op-presentation-laser');
+  const layer = surface.querySelector('.op-zoomtools-layer');
+  const ring = surface.querySelector('.op-zoomtools-ring');
+  const dot = surface.querySelector('.op-zoomtools-laser');
+  const trail = surface.querySelector('.op-zoomtools-trail');
+  layer.getBoundingClientRect = () => bounds(...['left', 'top', 'width', 'height'].map(name => parseFloat(surface.style[name])));
+  let captured = null;
+  layer.setPointerCapture = id => { captured = id; };
+  layer.hasPointerCapture = id => captured === id;
+  layer.releasePointerCapture = () => { captured = null; };
+
+  assert.equal(cursor.getAttribute('aria-pressed'), 'true');
+  assert.equal(laser.getAttribute('aria-keyshortcuts'), 'L');
+  assert.equal(laser.hasAttribute('title'), false);
+  laser.dispatchEvent(new Event('focus'));
+  const hint = p.document.querySelector('.op-tooltip-hint');
+  assert.equal(hint.hidden, false);
+  assert.equal(hint.textContent, 'Laser (L)');
+  assert.equal(point(layer, 'pointerdown', 20, 140), false);
+  assert.equal(p.key('3'), false);
+  assert.equal(p.key('L', p.button('Next'), { shiftKey: true }), false);
+  assert.equal(p.key('l', p.button('Next')), true);
+  assert.equal(cursor.getAttribute('aria-pressed'), 'false');
+  assert.equal(laser.getAttribute('aria-pressed'), 'true');
+  assert.deepEqual(layer.getBoundingClientRect(), bounds(0, 112.5, 1200, 675));
+  point(layer, 'pointermove', 20, 142.5);
+  assert.equal(ring.style.transform, 'translate(20px, 30px)');
+  assert.equal(ring.hidden, false);
+
+  assert.equal(point(layer, 'pointerdown', 20, 142.5), true);
+  assert.equal(captured, 1);
+  point(layer, 'pointermove', 900, 700, { pointerId: 2 });
+  point(layer, 'pointermove', 60, 162.5, { getCoalescedEvents: () => [
+    { clientX: 40, clientY: 142.5 }, { clientX: 60, clientY: 162.5 }
+  ] });
+  assert.equal(dot.style.transform, 'translate(60px, 50px)');
+  assert.equal(trail.querySelector('.is-core').getAttribute('d'), 'M20,30Q40,30 50,40L60,50');
+  point(layer, 'pointerup', -15, 102.5);
+  assert.equal(captured, null);
+  assert.equal(ring.hidden, true);
+  time += 1000;
+  p.flush();
+  assert.equal(trail.children[0].getAttribute('opacity'), '0.840');
+
+  const clean = () => {
+    assert.equal(captured, null);
+    assert.equal(trail.children.length, 0);
+    assert.equal(dot.hidden, true);
+    assert.equal(ring.hidden, true);
+  };
+  for (const type of ['pointercancel', 'lostpointercapture']) {
+    point(layer, 'pointerdown', 20, 142.5);
+    point(layer, type, 20, 142.5);
+    clean();
+  }
+  for (const label of ['Next', 'Next', 'Fullscreen', 'Exit fullscreen', 'Cursor']) {
+    point(layer, 'pointerdown', 20, 142.5);
+    assert.equal(captured, 1);
+    p.button(label).dispatchEvent(new Event('click'));
+    clean();
+  }
+  assert.equal(layer.classList.contains('is-laser-active'), false);
+  assert.equal(p.key('l'), true);
+  point(layer, 'pointerdown', 20, 142.5);
+  p.resize(1600, 600);
+  clean();
+  assert.ok(Math.abs(layer.getBoundingClientRect().left - 266.667) < 0.001);
+  assert.equal(p.key('1'), true);
+  assert.equal(point(layer, 'pointerdown', 800, 300), false);
+});
+
+test('nested figure zoom owns the laser until close and the deck resumes without a trace', () => {
+  const p = presentation(widgetSource, '#trial', undefined, { modules: ['zoom', 'zoomtools'] });
+  p.button('Next').dispatchEvent(new Event('click'));
+  const figure = p.stage.querySelector('figure');
+  const deckLaser = p.button('Laser');
+  const layer = p.document.querySelector('.op-presentation-laser .op-zoomtools-layer');
+  assert.equal(p.key('3'), true);
+  assert.equal(point(layer, 'pointerdown', 20, 20), true);
+  assert.equal(layer.querySelectorAll('.is-core').length, 1);
+
+  const zoom = p.OP._zoom;
+  assert.equal(zoom.open(figure), true);
+  const { overlay } = zoom.snapshot();
+  const zoomLayer = overlay.querySelector('.op-zoomtools-layer');
+  assert.equal(layer.classList.contains('is-laser-active'), false);
+  assert.equal(layer.querySelectorAll('.is-core').length, 0);
+  assert.equal(deckLaser.getAttribute('aria-pressed'), 'true');
+  assert.equal(p.OP._zoomTools.active(), 'cursor');
+  assert.equal(p.key('3'), true);
+  assert.equal(p.OP._zoomTools.active(), 'laser');
+  assert.equal(point(zoomLayer, 'pointerdown', 20, 20), true);
+  assert.equal(zoomLayer.querySelectorAll('.is-core').length, 1);
+  assert.equal(p.key('1'), true);
+  assert.equal(p.OP._zoomTools.active(), 'cursor');
+  assert.equal(deckLaser.getAttribute('aria-pressed'), 'true');
+  assert.equal(p.key('3'), true);
+  assert.equal(point(zoomLayer, 'pointerdown', 100, 100), true);
+  assert.equal(p.key('Escape'), true);
+  assert.equal(layer.classList.contains('is-laser-active'), false);
+  const transition = new Event('transitionend');
+  Object.defineProperty(transition, 'target', { value: overlay });
+  overlay.dispatchEvent(transition);
+  assert.equal(zoom.isOpen(), false);
+  assert.equal(layer.classList.contains('is-laser-active'), true);
+  assert.equal(layer.querySelectorAll('.is-core').length, 0);
+  assert.equal(!!zoomLayer.parentNode, false);
+  assert.equal(zoomLayer.querySelectorAll('.is-core').length, 0);
+});
+
 test('the stage centers with a 1× cap, refits on fullscreen changes, and diagnoses oversized slides', () => {
   const p = presentation();
   const [summary, measurements] = p.deck.slides;
@@ -410,7 +535,10 @@ test('the entry selects presentation independently of the site, profile, and fea
   const unknown = page({ config: { profile: 'none', mode: 'slides' } });
   await Promise.all([reading.start(), deck.start(), missing.start(), unknown.start()]);
   assert.equal(reading.loads.includes('offprint/js/presentation.js'), false);
+  assert.equal(reading.loads.includes('offprint/js/laser.js'), false);
   assert.equal(deck.loads.includes('offprint/js/presentation.js'), true);
+  assert.ok(deck.loads.includes('offprint/js/laser.js') && deck.loads.includes('offprint/css/laser.css'));
+  assert.equal(deck.loads.includes('offprint/js/zoom.js'), false);
   assert.equal(deck.loads.includes('offprint/js/theme.js'), true);
   assert.equal(deck.loads.includes('offprint/js/nav.js'), false);
   assert.deepEqual(deck.events.map(event => event.detail.code), ['slide-markup']);

@@ -68,6 +68,13 @@
     overscroll-behavior: contain;
   }
 
+  .op-presentation-laser {
+    position: fixed;
+    z-index: 20;
+    overflow: clip;
+    pointer-events: none;
+  }
+
   .op-presentation-chrome {
     position: fixed;
     top: 12px;
@@ -109,6 +116,10 @@
   }
 
   .op-presentation .op-presentation-chrome > button:hover { background: var(--op-bg-hover, #e9eaed); }
+  .op-presentation .op-presentation-chrome > button[aria-pressed="true"] {
+    background: var(--op-blue-bg, #e7f3f8);
+    color: var(--op-blue, #337ea9);
+  }
   .op-presentation .op-presentation-chrome > button[aria-disabled="true"] { opacity: 0.5; cursor: default; }
   .op-presentation-progress { padding-inline: 4px; font-variant-numeric: tabular-nums; }
   .op-presentation-chrome > select {
@@ -124,5 +135,5 @@
 }
 
 @media print {
-  .op-presentation-chrome { display: none; }
+  :is(.op-presentation-chrome, .op-presentation-laser) { display: none; }
 }

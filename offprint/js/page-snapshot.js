@@ -4,7 +4,7 @@
 
   var OP = root.OffPrint;
   var document = root.document;
-  var chrome = '.op-sidebar,.op-nav-toggle,.op-controls,.op-controls-bar,.op-presentation-chrome,.op-heading-link,' +
+  var chrome = '.op-sidebar,.op-nav-toggle,.op-controls,.op-controls-bar,.op-presentation-chrome,.op-presentation-laser,.op-heading-link,' +
     '.op-pager,.op-section-lines,.op-section-rail,.op-search,.op-zoom,[data-op-reader-state-control],[data-op-export-control]';
   var transient = '.op-tooltip,.op-chart-tip,.op-chart-hover,.op-chart-x-cursor,.op-chart-brush,.op-step-indicator,' +
     '.op-step-label-bold,.op-code-copy,.op-step-search,.op-tree-bar,.op-tree-twisty,.op-choices-glider,' +

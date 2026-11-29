@@ -81,7 +81,7 @@
     sections: { needs: ['base'], script: 'sections', api: '_sections' },
     controls: { needs: ['base'], css: ['controls'], script: 'controls', api: '_controls' },
     zoom: { needs: ['base'], css: ['zoom'], script: 'zoom', api: '_zoom' },
-    'zoom-tools': { needs: ['zoom'], css: ['zoomtools'], script: 'zoomtools', api: '_zoomTools' }
+    'zoom-tools': { needs: ['zoom'], css: ['laser', 'zoomtools'], scripts: ['laser', 'zoomtools'], api: '_zoomTools' }
   };
   var reading = ['base', 'blocks', 'theme', 'roles', 'navigation', 'controls', 'tooltips',
     'references', 'citations', 'sidenotes', 'search', 'sections'];
@@ -409,6 +409,18 @@
     else return OP._presentation;
   }
 
+  async function presentationLaserAssets() {
+    var style = new URL('css/laser.css', library).href;
+    var script = new URL('js/laser.js', library).href;
+    if (!await load(style, true)) assetFailure('presentation', style);
+    else if (!await load(script, false) || !OP._laser) assetFailure('presentation', script);
+    else return OP._laser;
+  }
+
+  function featureScripts(item) {
+    return item.scripts || (item.script ? [item.script] : []);
+  }
+
   async function featureAssets(id) {
     var item = catalog[id];
     for (var style of item.css || []) {
@@ -426,11 +438,12 @@
         return false;
       }
     }
-    if (item.script) {
-      var script = new URL('js/' + item.script + '.js', library).href;
+    var scripts = featureScripts(item);
+    for (var name of scripts) {
+      var script = new URL('js/' + name + '.js', library).href;
       var loaded = await load(script, false);
-      var present = item.chartTypes || item.chartLayers ? !!OP.chart && OP.chart.addons().indexOf(id) >= 0 :
-        item.api ? !!OP[item.api] : boot.registered(item.module || item.script);
+      var present = name !== scripts.at(-1) || (item.chartTypes || item.chartLayers ?
+        !!OP.chart && OP.chart.addons().indexOf(id) >= 0 : item.api ? !!OP[item.api] : boot.registered(item.module || name));
       if (!loaded || !present) {
         assetFailure(id, script);
         return false;
@@ -455,7 +468,7 @@
         if (!combined || !readingStyles.has(style)) styles.add(stylePath(style));
       });
       if (item.vendor) scripts.add(item.vendor[0]);
-      if (item.script) scripts.add('js/' + item.script + '.js');
+      featureScripts(item).forEach(function (script) { scripts.add('js/' + script + '.js'); });
     });
     return { features: features, scripts: Array.from(scripts), styles: Array.from(styles) };
   }
@@ -624,6 +637,7 @@
       else if (await featureAssets(id)) active.add(id);
     }
     var presentation = config.mode === 'presentation' && !replaying ? await presentationAssets() : null;
+    var laser = presentation ? await presentationLaserAssets() : null;
     if (!active.has('theme') && appliedTheme) earlyTheme({ enabled: active });
     if (active.has('data')) {
       for (var name of Object.keys(OP._site.assets.data)) {
@@ -645,7 +659,7 @@
     after.forEach(function (item) {
       try { item.fn(); } catch (error) { boot.moduleFailed(item.name, error); }
     });
-    presentation?.mount();
+    presentation?.mount(laser);
     OP._readerState?.start();
     finish();
   }

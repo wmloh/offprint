@@ -244,7 +244,8 @@ test('Interactive cards restore nested tabs, filters, and a paused SVG position 
 test('Interactive zoom uses the live figure and tears down before the reader replaces its frame', async () => {
   const config = { profile: 'none', features: { 'zoom-tools': true } };
   const plan = page({ config }).OP._boot.exportPlan({}, config, null, false);
-  assert.ok(plan.styles.includes('css/zoom.css') && plan.styles.includes('css/zoomtools.css'));
+  assert.ok(['css/zoom.css', 'css/zoomtools.css', 'css/laser.css'].every(style => plan.styles.includes(style)));
+  assert.ok(plan.scripts.indexOf('js/laser.js') < plan.scripts.indexOf('js/zoomtools.js'));
   const shared = trustedScripts(plan);
   const url = 'file:///original/figures.html';
   const payload = { url, siteURL: url, entryURL: entryURL.href, site: null, profile: null, data: [],

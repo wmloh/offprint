@@ -7,6 +7,7 @@ const vm = require('node:vm');
 const read = (file) => fs.readFileSync(path.join(__dirname, '../../offprint/js', file), 'utf8');
 const source = read('zoomtools.js');
 const core = read('core.js');
+const laser = read('laser.js');
 
 // Just enough DOM for zoomtools.js: elements, simple selectors, cloning, and events.
 class El extends EventTarget {
@@ -95,6 +96,7 @@ function setup(chartHit, timelineHit) {
   context.window = context;
   vm.runInContext(core, context);
   Object.assign(context.OffPrint, api);
+  vm.runInContext(laser, context);
   vm.runInContext(source, context);
   const tools = context.OffPrint._zoomTools;
 
@@ -320,15 +322,16 @@ test('the laser shows a ring while hovering and draws a trace while held that fa
   const ring = z.find('op-zoomtools-ring');
   const dot = z.find('op-zoomtools-laser');
   const traces = () => z.find('op-zoomtools-trail').children;
-  z.pointer(z.overlay, 'pointermove', 120, 120);
+  layer.rect = { left: 0, top: 0, width: 1920, height: 1080 };
+  z.pointer(layer, 'pointermove', 120, 120);
   assert.equal(ring.hidden, false);
   assert.equal(dot.hidden, true);
   assert.equal(traces().length, 0, 'hovering leaves no trail');
 
   const down = z.pointer(layer, 'pointerdown', 120, 120);
   assert.equal(down.defaultPrevented, true, 'the press does not reach the figure');
-  z.pointer(z.overlay, 'pointermove', 140, 120);
-  z.pointer(z.overlay, 'pointermove', 140, 140);
+  z.pointer(layer, 'pointermove', 140, 120);
+  z.pointer(layer, 'pointermove', 140, 140);
   assert.equal(ring.hidden, true);
   assert.equal(dot.hidden, false);
   assert.equal(traces().length, 1);

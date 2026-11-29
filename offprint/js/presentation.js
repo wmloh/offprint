@@ -24,6 +24,7 @@
   var animations = new Map();
   var stage;
   var chrome;
+  var laserSurface;
   var slides = [];
   var records = new Map();
   var current;
@@ -35,9 +36,13 @@
     var width = html.clientWidth || root.innerWidth;
     var height = html.clientHeight || root.innerHeight;
     scale = Math.min(width / WIDTH, height / HEIGHT, 1);
+    var left = (width - WIDTH * scale) / 2 + 'px';
+    var top = (height - HEIGHT * scale) / 2 + 'px';
     stage.style.setProperty('--op-slide-scale', scale);
-    stage.style.setProperty('--op-slide-left', (width - WIDTH * scale) / 2 + 'px');
-    stage.style.setProperty('--op-slide-top', (height - HEIGHT * scale) / 2 + 'px');
+    stage.style.setProperty('--op-slide-left', left);
+    stage.style.setProperty('--op-slide-top', top);
+    if (laserSurface) Object.assign(laserSurface.style, { left: left, top: top,
+      width: WIDTH * scale + 'px', height: HEIGHT * scale + 'px' });
   }
 
   function scaleFor(el) {
@@ -387,6 +392,40 @@
     updateControls();
   }
 
+  function pointing(laserAPI) {
+    laserSurface = doc.createElement('div');
+    laserSurface.className = 'op-presentation-laser';
+    laserSurface.setAttribute('aria-hidden', 'true');
+    doc.body.insertBefore(laserSurface, chrome);
+    fit();
+    var laser = laserAPI.create(laserSurface);
+    var selected = 'cursor';
+    var zoomed = false;
+    var buttons = {};
+    function choose(tool) {
+      selected = tool;
+      buttons.cursor.setAttribute('aria-pressed', String(tool === 'cursor'));
+      buttons.laser.setAttribute('aria-pressed', String(tool === 'laser'));
+      laser.setEnabled(tool === 'laser' && !zoomed);
+    }
+    [['cursor', 'Cursor', '1'], ['laser', 'Laser', '3']].forEach(function ([tool, label, key]) {
+      var action = function () { choose(tool); };
+      var control = buttons[tool] = button(label, action);
+      var id = 'presentation.' + tool;
+      OP.shortcuts.register({ id: id, key: key, scope: shortcutScope, label: label, exactShift: true, run: action });
+      OP._shortcutHint(control, id, label, !!OP._tooltips);
+    });
+    choose('cursor');
+    subscribe(laser.clear, true);
+    OP._zoom?.subscribe(function (current) {
+      zoomed = !!current;
+      laser.setEnabled(selected === 'laser' && !zoomed);
+    }, { immediate: true });
+    doc.addEventListener('fullscreenchange', laser.clear);
+    root.addEventListener('resize', laser.clear);
+    root.addEventListener('blur', laser.clear);
+  }
+
   function fullscreen() {
     if (!doc.fullscreenEnabled || !html.requestFullscreen) return;
     var status = doc.createElement('span');
@@ -445,7 +484,7 @@
     if (!current) setPosition(records.get(slides[0]), 0, slides[0], 0, false);
   }
 
-  function mount() {
+  function mount(laser) {
     if (!stage) return;
     sync();
     if (boot.enabled('search')) button('Search', function (el) { OP._search.open(el); });
@@ -460,6 +499,7 @@
     fullscreen();
     boot.mountExport(chrome);
     transport();
+    if (laser) pointing(laser);
     doc.addEventListener('click', followLink);
     root.addEventListener('hashchange', sync);
     root.addEventListener('popstate', sync);

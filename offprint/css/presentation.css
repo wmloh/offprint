@@ -521,4 +521,31 @@
 
 @media print {
   :is(.op-presentation-chrome, .op-presentation-laser, .op-rehearsal-panel, .op-rehearsal-overlay) { display: none; }
+
+  /* Source decks and Reader handouts print every slide and build in order. Headings stay with their lead and figures
+     with their captions where the page has room; visible tables, details, and long text break between rows and lines. */
+  .op-presentation-stage > [data-op-slide] + [data-op-slide] {
+    margin-block-start: var(--op-space-6, 2rem);
+    padding-block-start: var(--op-space-4, 1rem);
+    border-block-start: 1px solid var(--op-border, GrayText);
+  }
+
+  :is(.op-presentation-stage, [data-op-snapshot-deck]) > [data-op-slide] {
+    orphans: 3;
+    widows: 3;
+  }
+
+  :is(.op-presentation-stage, [data-op-snapshot-deck]) > [data-op-slide] :is(h1, h2, h3, h4, .op-eyebrow) {
+    break-after: avoid;
+  }
+
+  :is(.op-presentation-stage, [data-op-snapshot-deck]) > [data-op-slide] :is(h1, h2, h3, h4) + :is(p, blockquote),
+  :is(.op-presentation-stage, [data-op-snapshot-deck]) > [data-op-slide] :is(h1, h2, h3, h4) + :is(ul, ol) > li:first-child,
+  :is(.op-presentation-stage, [data-op-snapshot-deck]) > [data-op-slide] figure:not(:has(table:not([hidden], [hidden] *))),
+  :is(.op-presentation-stage, [data-op-snapshot-deck]) > [data-op-slide] :is(tr, figcaption, img, svg, video, canvas) {
+    break-inside: avoid;
+  }
+
+  :is(.op-presentation-stage, [data-op-snapshot-deck]) > [data-op-slide] figure > figcaption:first-child { break-after: avoid; }
+  :is(.op-presentation-stage, [data-op-snapshot-deck]) > [data-op-slide] figure > figcaption:last-child { break-before: avoid; }
 }

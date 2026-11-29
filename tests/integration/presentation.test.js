@@ -1095,3 +1095,14 @@ test('the starter deck mounts its opt-in layouts, builds, and live chart, and th
     assert.ok(at > 0 && at < print);
   }
 });
+
+test('deck print pagination applies to source decks and Reader handouts without hiding builds', () => {
+  const css = fs.readFileSync(new URL('css/presentation.css', library), 'utf8');
+  const print = css.slice(css.indexOf('@media print'));
+  const scope = ':is(.op-presentation-stage, [data-op-snapshot-deck]) > [data-op-slide]';
+  assert.ok(print.includes(`${scope} :is(h1, h2, h3, h4, .op-eyebrow) {\n    break-after: avoid;`));
+  assert.ok(print.includes(`${scope} figure:not(:has(table:not([hidden], [hidden] *))),`));
+  assert.ok(print.includes(`${scope} figure > figcaption:last-child { break-before: avoid; }`));
+  assert.doesNotMatch(print, /table\s*(,[^{]*)?\{[^}]*break-inside: avoid|data-op-slide-(build|detail|unrevealed)|visibility|opacity/);
+  assert.equal(print.match(/display: none/g).length, 1);
+});

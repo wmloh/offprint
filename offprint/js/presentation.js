@@ -25,6 +25,8 @@
   var stage;
   var chrome;
   var bar;
+  var dock;
+  var counter;
   var tools;
   var laserSurface;
   var slides = [];
@@ -111,7 +113,7 @@
       groups.get(key).items.push(item);
     });
     return { slide: slide, index: index, groups: Array.from(groups.values()),
-      title: OP._slideHeading(slide)?.textContent.trim() || slide.id,
+      title: OP._slideHeading(slide)?.textContent.trim().replace(/\s+/g, ' ') || slide.id,
       motion: variant(slide, 'data-op-slide-transition', ['fade', 'slide', 'none']) };
   }
 
@@ -600,17 +602,13 @@
   }
 
   function toolbarVisibility() {
-    var edge = doc.createElement('div');
-    edge.className = 'op-presentation-edge';
-    edge.setAttribute('aria-hidden', 'true');
-    chrome.insertBefore(edge, bar);
-    chrome.addEventListener('pointerenter', function (event) {
-      if (event.pointerType !== 'touch' && !event.buttons) chrome.setAttribute('data-op-toolbar-hover', '');
+    dock.addEventListener('pointerenter', function (event) {
+      if (event.pointerType !== 'touch' && !event.buttons) dock.setAttribute('data-op-toolbar-hover', '');
     });
-    chrome.addEventListener('pointerleave', function (event) {
-      if (event.pointerType !== 'touch') chrome.removeAttribute('data-op-toolbar-hover');
+    dock.addEventListener('pointerleave', function (event) {
+      if (event.pointerType !== 'touch') dock.removeAttribute('data-op-toolbar-hover');
     });
-    root.addEventListener('blur', function () { chrome.removeAttribute('data-op-toolbar-hover'); });
+    root.addEventListener('blur', function () { dock.removeAttribute('data-op-toolbar-hover'); });
 
     function expand(open) {
       var label = open ? 'Hide presentation toolbar' : 'Show presentation toolbar';
@@ -619,14 +617,17 @@
       if (OP._tooltips) OP.util.hint(toggle, label);
     }
 
-    var toggle = button(chrome, 'Show presentation toolbar', function () {
+    var toggle = button(dock, 'Show presentation toolbar', function () {
       var open = toggle.getAttribute('aria-expanded') === 'true';
       if (open && bar.contains(doc.activeElement)) toggle.focus({ preventScroll: true });
       expand(!open);
     }, OP._icons.toolbar);
     toggle.className = 'op-presentation-toggle';
     toggle.setAttribute('aria-controls', bar.id);
-    chrome.insertBefore(toggle, bar);
+    var count = toggle.appendChild(doc.createElement('span'));
+    count.className = 'op-presentation-count';
+    count.setAttribute('aria-hidden', 'true');
+    counter = count.appendChild(doc.createElement('span'));
     expand(false);
   }
 
@@ -638,7 +639,7 @@
   function shortcutScope(event, target) {
     if (event.key === 'Tab' || shortcutOverlayOpen()) return null;
     if (chrome.contains(target)) {
-      if (target.closest?.('select') || event.key === 'Enter' || event.key === ' ') return null;
+      if (event.key === 'Enter' || event.key === ' ') return null;
     } else if (target?.closest?.(WIDGET) || (stage !== target && !stage.contains(target) && target !== doc.body && target !== html)) {
       return null;
     }
@@ -657,6 +658,112 @@
     return true;
   }
 
+  function mountOverview(group) {
+    var dialog = doc.createElement('dialog');
+    dialog.id = 'op-presentation-overview';
+    dialog.className = 'op-presentation-overview';
+    var heading = doc.createElement('h2');
+    heading.id = dialog.id + '-heading';
+    heading.textContent = 'Slide overview';
+    dialog.setAttribute('aria-labelledby', heading.id);
+    var header = doc.createElement('div');
+    header.className = 'op-presentation-overview-header';
+    header.appendChild(heading);
+    button(header, 'Close', dismiss).setAttribute('aria-label', 'Close slide overview');
+    var input = doc.createElement('input');
+    input.type = 'search';
+    input.setAttribute('autocomplete', 'off');
+    input.placeholder = 'Filter by title or slide number';
+    input.setAttribute('aria-label', input.placeholder);
+    input.setAttribute('autofocus', '');
+    var empty = doc.createElement('p');
+    empty.setAttribute('role', 'status');
+    var list = doc.createElement('ul');
+    var rows = slides.map(function (slide, index) {
+      var record = records.get(slide);
+      var packaged = boot.presentationSlides?.[index];
+      var title = packaged?.[0] === slide.id ? packaged[1] : record.title;
+      var number = String(index + 1);
+      var row = list.appendChild(doc.createElement('li'));
+      var choice = button(row, number + '. ' + title, function () {
+        dismiss();
+        jumpToSlide(record);
+      });
+      var status = choice.appendChild(doc.createElement('span'));
+      return { row: row, choice: choice, status: status, number: number, title: title.toLowerCase() };
+    });
+    dialog.append(header, input, empty, list);
+    chrome.appendChild(dialog);
+    var control = button(group, 'Overview', function () {
+      input.value = '';
+      filter();
+      dialog.showModal();
+      list.scrollTop = 0;
+      input.focus();
+    });
+    control.className = 'op-presentation-overview-toggle';
+    control.setAttribute('aria-haspopup', 'dialog');
+    control.setAttribute('aria-controls', dialog.id);
+
+    function dismiss() {
+      dialog.close();
+      control.focus({ preventScroll: true });
+    }
+
+    function filter() {
+      var query = input.value.trim().toLowerCase();
+      var found = false;
+      rows.forEach(function (entry) {
+        entry.row.hidden = query !== entry.number && !entry.title.includes(query);
+        if (!entry.row.hidden) found = true;
+      });
+      empty.textContent = found ? '' : 'No matching slides.';
+    }
+
+    input.addEventListener('input', function () {
+      filter();
+      list.scrollTop = 0;
+    });
+    dialog.addEventListener('cancel', function (event) {
+      event.preventDefault();
+      dismiss();
+    });
+    dialog.addEventListener('keydown', function (event) {
+      if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      var key = event.key;
+      if (key === 'Escape') {
+        event.preventDefault();
+        dismiss();
+        return;
+      }
+      var fromInput = event.target === input;
+      if (key !== 'ArrowDown' && key !== 'ArrowUp' && !(fromInput && key === 'Enter')) return;
+      var matches = rows.filter(function (entry) { return !entry.row.hidden; })
+        .map(function (entry) { return entry.choice; });
+      var index = matches.indexOf(event.target);
+      if (!matches.length || (!fromInput && index < 0)) return;
+      event.preventDefault();
+      if (key === 'Enter') matches[0].click();
+      else if (key === 'ArrowDown') matches[index + 1]?.focus();
+      else (fromInput ? matches.at(-1) : matches[index - 1] || input).focus();
+    });
+
+    return function () {
+      rows.forEach(function (entry, index) {
+        var active = index === current.index;
+        if (active) entry.choice.setAttribute('aria-current', 'true');
+        else entry.choice.removeAttribute('aria-current');
+        entry.status.textContent = active ? 'Current slide' +
+          (current.groups.length ? ' · Build ' + build + ' of ' + current.groups.length : '') : '';
+      });
+    };
+  }
+
+  function jumpToSlide(next) {
+    if (next && next !== current) visit(next, 0, next.slide, Math.sign(next.index - current.index), false,
+      '#' + encodeURIComponent(next.slide.id));
+  }
+
   function transport() {
     var group = doc.createElement('div');
     group.className = 'op-presentation-transport';
@@ -666,22 +773,10 @@
     var progress = doc.createElement('span');
     progress.className = 'op-presentation-progress';
     progress.setAttribute('role', 'status');
-    var picker = doc.createElement('select');
-    picker.setAttribute('aria-label', 'Go to slide');
-    slides.forEach(function (slide, index) {
-      var option = doc.createElement('option');
-      option.value = slide.id;
-      option.textContent = (index + 1) + '. ' + records.get(slide).title;
-      picker.appendChild(option);
-    });
-    picker.addEventListener('change', function () {
-      var next = records.get(doc.getElementById(picker.value));
-      if (next && next !== current) visit(next, 0, next.slide, Math.sign(next.index - current.index), false,
-        '#' + encodeURIComponent(next.slide.id));
-    });
     var stepping = doc.createElement('div');
     stepping.className = 'op-presentation-stepping';
-    group.append(picker, stepping);
+    var updateOverview = mountOverview(group);
+    group.appendChild(stepping);
     function stepControl(icon, label, keys, direction) {
       var action = function () { step(direction); };
       var el = button(stepping, label, action, OP._icons[icon]);
@@ -701,7 +796,8 @@
       next.setAttribute('aria-disabled', String(current.index === slides.length - 1 && build === count));
       progress.textContent = 'Slide ' + (current.index + 1) + ' of ' + slides.length +
         (count ? ' · Build ' + build + ' of ' + count : '');
-      picker.value = current.slide.id;
+      if (counter) counter.textContent = (current.index + 1) + ' / ' + slides.length;
+      updateOverview();
     };
     updateControls();
   }
@@ -795,6 +891,12 @@
     });
     chrome = doc.createElement('div');
     chrome.className = 'op-presentation-chrome';
+    var rail = chrome.appendChild(doc.createElement('div'));
+    rail.className = 'op-presentation-rail';
+    dock = rail.appendChild(doc.createElement('div'));
+    dock.className = 'op-presentation-dock';
+    var reveal = dock.appendChild(doc.createElement('div'));
+    reveal.className = 'op-presentation-reveal';
     bar = doc.createElement('div');
     bar.id = 'op-presentation-toolbar';
     bar.className = 'op-presentation-bar';
@@ -803,7 +905,7 @@
     tools = doc.createElement('div');
     tools.className = 'op-presentation-actions';
     bar.appendChild(tools);
-    chrome.appendChild(bar);
+    reveal.appendChild(bar);
     doc.body.insertBefore(chrome, stage);
     html.classList.add('op-presentation');
     fit();

@@ -592,7 +592,7 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
   const mixedReportHTML = await mixedReport.blob.text();
   const mixedBundle = readBundle(mixedReportHTML);
   const liveDeck = mixedBundle.pages[1].interactive;
-  assert.deepEqual(liveDeck.slides.map(([id]) => id), ['intro', 'evidence']);
+  assert.deepEqual(liveDeck.slides, [['intro', 'Opening', 1], ['evidence', 'Café', 1]]);
   assert.equal(mixedBundle.pages[0].interactive.slides, undefined);
   assert.ok(liveDeck.author.after.length);
   for (const script of ['js/presentation.js', 'js/laser.js']) assert.ok(liveDeck.modules.some(([path]) => path === script));

@@ -1020,6 +1020,7 @@
       interactive: true, entryURL: payload.entryURL, pageURL: payload.url, siteURL: payload.siteURL,
       freshView: !saved,
       presentationRoute: presentationRoute,
+      presentationSlides: payload.slides,
       combinedStyles: payload.combined, features: payload.features, identities: payload.identities,
       hasData: function (name) { return data.has(name); },
       loadModule: function (url, css) {

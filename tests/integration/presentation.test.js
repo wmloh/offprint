@@ -21,7 +21,7 @@ function point(layer, type, clientX, clientY, props = {}) {
 }
 
 function presentation(source = deckSource, hash = '', shortcuts,
-  { reading, modules = [], site, globals, presentationRoute, readerState = !!presentationRoute } = {}) {
+  { reading, modules = [], site, globals, presentationRoute, presentationSlides, readerState = !!presentationRoute } = {}) {
   const document = parseHTML(source);
   document.compatMode = 'CSS1Compat';
   const location = new URL('deck.html' + hash, fixture);
@@ -85,6 +85,11 @@ function presentation(source = deckSource, hash = '', shortcuts,
       document.activeElement?.dispatchEvent(new Event('blur'));
       document.activeElement = el;
     };
+    el.click = () => el.dispatchEvent(new Event('click'));
+    if (el.matches('dialog')) {
+      el.showModal = () => el.setAttribute('open', '');
+      el.close = () => el.removeAttribute('open');
+    }
     el.scrollIntoView = () => { el.scrolled = true; };
     el.getBoundingClientRect = () => bounds(0, 0, 400, 100);
     el.getClientRects = () => [el.getBoundingClientRect()];
@@ -118,6 +123,7 @@ function presentation(source = deckSource, hash = '', shortcuts,
   };
   const boot = {
     presentationRoute,
+    presentationSlides,
     pageMode: 'presentation',
     entryURL: new URL('offprint.js', library).href,
     enabled: id => id === 'search' || modules.includes(id) || (id === 'callouts' && modules.includes('reveal')),
@@ -212,6 +218,7 @@ function presentation(source = deckSource, hash = '', shortcuts,
       Object.defineProperty(event, 'target', { value: target });
       event.composedPath = () => [target, document];
       document.dispatchEvent(event);
+      if (!event.defaultPrevented) target.closest('dialog[open]')?.dispatchEvent(event);
       return event.defaultPrevented;
     },
     button(label) {
@@ -226,6 +233,83 @@ function presentation(source = deckSource, hash = '', shortcuts,
     }
   };
 }
+
+test('slide overview filters by title or number, supports keyboard navigation, and preserves the current build', () => {
+  const p = presentation();
+  const control = p.button('Overview');
+  const dialog = p.document.getElementById(control.getAttribute('aria-controls'));
+  const input = dialog.querySelector('input');
+  const rows = dialog.querySelectorAll('li');
+  const [first, second] = rows.map(row => row.querySelector('button'));
+  const filter = value => {
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+    return rows.filter(row => !row.hidden);
+  };
+
+  p.button('Next').click();
+  control.click();
+  assert.equal(p.document.activeElement, input);
+  assert.match(first.textContent, /^1\. Response peaks after four minutes/);
+  assert.equal(first.getAttribute('aria-current'), 'true');
+  assert.equal(first.querySelector('span').textContent, 'Current slide · Build 1 of 1');
+  assert.deepEqual(filter('missing'), []);
+  assert.equal(dialog.querySelector('[role="status"]').textContent, 'No matching slides.');
+  assert.deepEqual(filter(' ReSPoNse '), [rows[0]]);
+  assert.equal(p.key('ArrowRight'), false);
+  assert.equal(p.key('Enter'), true);
+  assert.equal(dialog.hasAttribute('open'), false);
+  assert.equal(p.document.activeElement, control);
+  assert.equal(p.stage.querySelector('[data-op-slide-build="peak"]').inert, false);
+  assert.equal(p.history.length, 0);
+
+  control.click();
+  assert.deepEqual(filter('2'), [rows[1]]);
+  assert.equal(p.key('ArrowDown'), true);
+  assert.equal(p.document.activeElement, second);
+  assert.equal(p.key('ArrowUp'), true);
+  assert.equal(p.document.activeElement, input);
+  assert.equal(p.key('Escape'), true);
+  assert.equal(p.document.activeElement, control);
+  assert.equal(p.history.length, 0);
+
+  control.click();
+  assert.equal(input.value, '');
+  filter('2');
+  p.key('ArrowDown');
+  second.click();
+  assert.equal(p.document.activeElement, control);
+  assert.equal(second.getAttribute('aria-current'), 'true');
+  assert.equal(first.hasAttribute('aria-current'), false);
+  assert.equal(p.location.hash, '#measurements');
+  assert.deepEqual({ ...p.history[0].state.offprintPresentation }, { slide: 'measurements', build: null });
+  p.changeHash('', 'popstate', { offprintPresentation: { slide: 'summary', build: 'peak' } });
+  assert.equal(first.getAttribute('aria-current'), 'true');
+  assert.equal(p.stage.querySelector('[data-op-slide-build="peak"]').inert, false);
+  control.click();
+  assert.equal(dialog.dispatchEvent(new Event('cancel', { cancelable: true })), false);
+  assert.equal(p.document.activeElement, control);
+  assert.equal(dialog.hasAttribute('open'), false);
+});
+
+test('Interactive slide overview uses packaged titles and sends selection through the deck route', () => {
+  const routes = [];
+  const p = presentation(deckSource, '', undefined, {
+    presentationSlides: [['summary', 'Packaged summary', 1], ['measurements', 'Packaged results', 1]],
+    presentationRoute: (position, ...route) => routes.push([{ ...position }, ...route])
+  });
+  const control = p.button('Overview');
+  const dialog = p.document.getElementById(control.getAttribute('aria-controls'));
+  const input = dialog.querySelector('input');
+  control.click();
+  assert.equal(p.deck.stepFromShell(1), false);
+  input.value = 'packaged results';
+  input.dispatchEvent(new Event('input'));
+  assert.equal(p.key('Enter'), true);
+  assert.deepEqual(routes, [[{ slide: 'measurements', build: null }, 'measurements', '', false]]);
+  assert.equal(p.history.length, 0);
+  assert.equal(p.document.activeElement, control);
+});
 
 test('an exported deck replays keyed builds and hands fragment history to the export shell', () => {
   const routes = [];
@@ -317,6 +401,7 @@ test('Reader capture linearizes a mounted deck while keeping authored widget vis
     'Every run used the same starting conditions.<span id="authored-hidden" hidden>Hidden</span></p>');
   const p = presentation(source, '', undefined, { readerState: true });
   p.button('Rehearsal').dispatchEvent(new Event('click'));
+  p.button('Overview').click();
   assert.equal(p.deck.chrome.querySelector('.op-rehearsal-panel').hidden, false);
   assert.ok(p.stage.querySelector('[data-op-slide-inactive] [data-op-slide-unrevealed]'));
   const queryAll = p.document.querySelectorAll.bind(p.document);
@@ -352,6 +437,7 @@ test('Reader capture linearizes a mounted deck while keeping authored widget vis
   assert.ok(stage.querySelector('[id="sample%notes"]'));
   assert.equal(stage.querySelector('[data-op-slide-inactive],[data-op-slide-unrevealed],[inert],[hidden]'), null);
   assert.equal(snapshot.body.querySelector('.op-presentation-chrome, .op-presentation-laser, .op-rehearsal-panel, .op-rehearsal-overlay'), null);
+  assert.equal(snapshot.body.querySelector('.op-presentation-overview'), null);
   assert.ok(geometry.every(name => !stage.style.getPropertyValue(name)));
   assert.equal(p.stage.querySelector('#authored-hidden').hasAttribute('hidden'), true);
   assert.ok(snapshot.committed.views.some(([key]) => key.includes('"presentation"')));
@@ -396,7 +482,6 @@ test('next and previous follow cumulative build groups with stable focus, animat
   const conditions = measurements.querySelectorAll('[data-op-slide-build="conditions"]');
   const detail = measurements.querySelector('[data-op-slide-build="details"]');
   const progress = p.deck.chrome.querySelector('.op-presentation-progress');
-  const picker = p.deck.chrome.querySelector('select');
   const previous = p.button('Previous');
   const next = p.button('Next');
   let pauses = 0;
@@ -426,7 +511,7 @@ test('next and previous follow cumulative build groups with stable focus, animat
   assert.equal(pauses, 2);
   assert.equal(summary.inert, true);
   assert.equal(peak.parentElement, summary);
-  assert.equal(picker.value, 'measurements');
+  assert.equal(p.deck.chrome.querySelector('.op-presentation-count').textContent, '2 / 2');
   assert.equal(p.location.hash, '#measurements');
   assert.equal(p.history.length, 1);
   assert.ok(conditions.every(item => item.inert));
@@ -452,25 +537,23 @@ test('next and previous follow cumulative build groups with stable focus, animat
   assert.equal(detail.inert, false);
   assert.equal(progress.textContent, 'Slide 2 of 2 · Build 2 of 2');
 
-  picker.focus();
-  picker.value = 'summary';
-  picker.dispatchEvent(new Event('change'));
-  assert.equal(p.document.activeElement, picker);
-  assert.equal(peak.inert, true);
-  assert.equal(summary.inert, false);
+  assert.equal(p.deck.chrome.querySelector('select'), null);
 });
 
-test('the toolbar uses hover without capturing input and the touch toggle returns focus when closing', () => {
+test('the toolbar dock opens on hover or its toggle, shows a slide counter, and returns focus when closing', () => {
   const p = presentation(deckSource, '', { 'presentation.next': 'N' }, { modules: ['tooltip', 'theme'] });
   const { chrome, tools } = p.deck;
   const toggle = p.button('Show presentation toolbar');
   const bar = p.document.getElementById(toggle.getAttribute('aria-controls'));
   const next = p.button('Next');
   const theme = tools.querySelector('.op-theme-toggle');
-  const hover = () => chrome.hasAttribute('data-op-toolbar-hover');
+  const dock = chrome.querySelector('.op-presentation-dock');
+  const hover = () => dock.hasAttribute('data-op-toolbar-hover');
 
   assert.equal(bar.contains(next), true);
   assert.equal(bar.contains(toggle), false);
+  assert.equal(toggle.parentElement, dock);
+  assert.equal(toggle.querySelector('.op-presentation-count').textContent, '1 / 2');
   assert.equal(bar.querySelector('[role="status"]').textContent, 'Slide 1 of 2 · Build 0 of 1');
   assert.equal(next.innerHTML, p.OP._icons.next);
   assert.equal(next.getAttribute('aria-keyshortcuts'), 'N');
@@ -482,12 +565,12 @@ test('the toolbar uses hover without capturing input and the touch toggle return
   assert.equal(theme.hasAttribute('title'), false);
 
   assert.equal(hover(), false);
-  point(chrome, 'pointerenter', 1190, 5, { pointerType: 'touch' });
-  point(chrome, 'pointerenter', 1190, 5, { pointerType: 'mouse', buttons: 1 });
+  point(dock, 'pointerenter', 1190, 5, { pointerType: 'touch' });
+  point(dock, 'pointerenter', 1190, 5, { pointerType: 'mouse', buttons: 1 });
   assert.equal(hover(), false);
-  assert.equal(point(chrome, 'pointerenter', 1190, 5, { pointerType: 'mouse', buttons: 0 }), false);
+  assert.equal(point(dock, 'pointerenter', 1190, 5, { pointerType: 'mouse', buttons: 0 }), false);
   assert.equal(hover(), true);
-  point(chrome, 'pointerleave', 900, 300, { pointerType: 'mouse' });
+  point(dock, 'pointerleave', 900, 300, { pointerType: 'mouse' });
   assert.equal(hover(), false);
 
   assert.equal(toggle.getAttribute('aria-expanded'), 'false');
@@ -549,7 +632,6 @@ test('slide shortcuts are remappable and leave focused widgets and open overlays
   assert.equal(p.key('Enter', summary.querySelector('button')), false);
   assert.equal(p.key('Enter', summary.querySelector('input')), false);
   assert.equal(p.key('Enter', next), false);
-  assert.equal(p.key('Enter', p.deck.chrome.querySelector('select')), false);
   p.OP._zoom = { isOpen: () => true };
   assert.equal(p.key('Enter'), false);
   p.OP._zoom = null;

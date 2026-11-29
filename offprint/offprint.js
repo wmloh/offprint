@@ -575,6 +575,7 @@
     // Only the Reader capture freezes the page; Interactive export frames keep the live page's motion.
     capturing: replaying && !exportContext.interactive,
     presentationRoute: exportContext?.presentationRoute,
+    presentationSlides: exportContext?.presentationSlides,
     enabled: function (id) { return active.has(id) && !failed.has(id); },
     canInitialize: function (name) {
       var id = own(moduleFeatures, name) ? moduleFeatures[name] : name;

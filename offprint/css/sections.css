@@ -3,7 +3,7 @@
    at heading height. sections.js instead draws it in a separate .op-section-lines layer that runs at the same width
    and colour to the end of the section, so blurring a heading or block (focus mode) never blurs the line.
    Heading text keeps its usual colour. */
-.op-page:not(.op-bubble-body) > h2 {
+:is(.op-page:not(.op-bubble-body), .op-page > [data-op-slide]) > h2 {
   --op-section-color: var(--op-blue);
   --op-section-line: color-mix(in srgb, var(--op-section-color) var(--op-section-line-strength), transparent);
   position: relative;
@@ -36,7 +36,7 @@
 }
 
 /* Lines drawn by sections.js, positioned against the page so they follow it as the sidebar slides. */
-.op-page.op-sections-drawn {
+.op-sections-drawn {
   position: relative;
 
   & > h2::before {
@@ -69,8 +69,7 @@
     display: none;
   }
 
-  .op-page:not(.op-bubble-body) > h2::before,
-  .op-page.op-sections-drawn > h2::before {
+  :is(.op-page:not(.op-bubble-body), .op-page > [data-op-slide], .op-sections-drawn) > h2::before {
     display: block;
     height: calc(100% - 0.3em);
   }

@@ -9,11 +9,12 @@ Add the deck to the site manifest like any other page. Set its mode in `script[t
 <main class="op-page">
   <section data-op-slide id="summary">
     <h1>Response peaks after four minutes</h1>
-    <p><a href="#measurement-notes">Read the measurement notes</a></p>
+    <p data-op-slide-build="result"><a href="#measurement-notes">Read the measurement notes</a></p>
   </section>
-  <section data-op-slide id="measurements">
+  <section data-op-slide id="measurements" data-op-slide-transition="slide">
     <h2>Measurements</h2>
-    <div data-op-slide-detail aria-label="Measurement notes" role="region"
+    <div data-op-slide-build="notes" data-op-slide-reveal="fade"
+         data-op-slide-detail aria-label="Measurement notes" role="region"
          style="--op-slide-detail-max: 320px">
       <h3 id="measurement-notes">Measurement notes</h3>
       <p>Measured from the start of each run.</p>
@@ -26,4 +27,10 @@ Add the deck to the site manifest like any other page. Set its mode in `script[t
 - Use `#slide-id` or `#descendant-id` in local links and `deck.html#descendant-id` from other pages. Use explicit IDs for durable links. An empty fragment opens the first slide. Generate the search index after editing slides. Add authored slide links when navigation is disabled.
 - Compose in 1920×1080 layout units. The runtime centers the canvas, scales it uniformly up to 1×, and clips primary content at the canvas edge. Set `--op-slide-padding` to change the default `84px 112px` inset. Overflow reports the slide ID through `OffPrint.diagnostics.list()`.
 - Place dense material inside a labeled `data-op-slide-detail` region with `--op-slide-detail-max` to set its maximum block size (default `420px`). The region scrolls independently and receives keyboard focus.
-- Use the deck toolbar for fullscreen, export, and enabled navigation, search, and theme controls. Without JavaScript and in print, the slide sections read in source order.
+- Scroll reveals and animated callouts use the active slide or their nearest slide detail region. Peek bubbles grow on scroll inside a slide detail region. Other slide disclosures, including details that carry build or reveal attributes, use native disclosure controls. Sidenotes open from their markers on the slide.
+- Add `data-op-slide-build="key"` to elements a presenter reveals. A key has no whitespace and is local to one slide. The first occurrence orders the group. Reuse its key to reveal multiple elements together. Keep build elements unnested. Wrap interactive widgets and their authored controls together when revealing them as a unit. Hidden builds reserve space and stay outside the focus order.
+- Set `data-op-slide-transition` on the destination slide to `fade` (default), `slide`, or `none`. Set `data-op-slide-reveal` on the first element of a build to `rise` (default), `fade`, `stagger`, or `none`. Stagger enters items in source order on one Next action.
+- Previous and Next step through builds before crossing slides. Next starts the following slide at its first state. Previous returns to the preceding slide with all its builds visible. The slide picker opens a selected slide at its first state. Descendant links reveal the builds needed to show the target. Browser history restores the build reached on each visit.
+- Use Left/Right or Page Up/Page Down on the deck. Focused widgets, detail regions, and open overlays retain their own keys. [Shortcut remapping](../interact/shortcuts.md)
+- Widgets and detail scroll positions persist across slide and build changes. Hiding a slide or build closes its viewport overlays and pauses playback and the quiz stopwatch. The stopwatch resumes when an open, unanswered question is visible again.
+- Use the deck toolbar for fullscreen, export, and enabled navigation, search, and theme controls. Without JavaScript and in print, all builds and slides read in source order.

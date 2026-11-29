@@ -1710,12 +1710,11 @@
     if (!entrances) {
       entrances = new root.IntersectionObserver(function (list) {
         list.forEach(function (item) {
-          if (!item.isIntersecting && !(item.boundingClientRect && item.boundingClientRect.bottom <= 0)) return;
-          entrances.unobserve(item.target);
           var seen = charts.get(item.target);
           if (!seen) return;
-          seen.seen = true;
-          playEntrance(seen);
+          var deck = OffPrint._presentation?.stage?.contains(seen.box);
+          seen.seen = item.isIntersecting || (!deck && item.boundingClientRect?.bottom <= 0);
+          if (seen.seen) playEntrance(seen);
         });
       }, { rootMargin: '0px 0px -10% 0px', threshold: 0 });
     }
@@ -1734,7 +1733,7 @@
   }
 
   function playEntrance(chart) {
-    if (!chart.entrance || !chart.svg) return;
+    if (!chart.entrance || !chart.svg || OffPrint._presentation?.isHidden(chart.box)) return;
     var go = motionAllowed(chart.model, motionEnv(chart)) && chart.playhead === null && chart.motion === undefined;
     cancelEntrance(chart);
     if (go) {
@@ -4289,6 +4288,9 @@
   });
 
   OffPrint.register('chart', function () {
+    OffPrint._presentation?.subscribe(function () {
+      awaiting.forEach(function (chart) { if (chart.seen) playEntrance(chart); });
+    }, true);
     OffPrint._all('[data-op-chart]').forEach(function (host) {
       if (!chart.get(host)) fromMarkup(host);
     });

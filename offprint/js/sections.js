@@ -40,7 +40,7 @@
     return rect.width > 0 || rect.height > 0;
   }
 
-  function setup(page) {
+  function setup(page, deck) {
     var html = document.documentElement;
     var pending = false;
     var layer = document.createElement('div');
@@ -62,6 +62,8 @@
 
     function layout() {
       pending = false;
+      if (deck?.isHidden(page)) return;
+      var scale = deck?.scaleFor(page) || 1;
       var children = Array.prototype.slice.call(page.children);
       var headings = children.filter(function (el) { return el.tagName === 'H2'; });
       var names = cycle(root.getComputedStyle(html).getPropertyValue('--op-section-cycle'));
@@ -77,7 +79,7 @@
       var column = first.getBoundingClientRect().left;
       var offset = px(first, '--op-section-offset', 14);
       var width = px(first, '--op-section-line-width', 2);
-      var lineLeft = column - offset - width / 2;
+      var lineLeft = column - (offset + width / 2) * scale;
       var rail = document.querySelector('.op-section-rail');
       var covered = !!rail && root.getComputedStyle(rail).display !== 'none' &&
         rail.getBoundingClientRect().right > lineLeft - RAIL_PAD;
@@ -88,13 +90,16 @@
         var top = h.getBoundingClientRect().top;
         var end = h.getBoundingClientRect().bottom;
         for (var index = children.indexOf(h) + 1; index < children.length && children[index].tagName !== 'H2'; index++) {
-          if (visible(children[index])) end = Math.max(end, children[index].getBoundingClientRect().bottom);
+          if (!deck?.isHidden(children[index]) && visible(children[index])) {
+            end = Math.max(end, children[index].getBoundingClientRect().bottom);
+          }
         }
-        var length = Math.max(0, Math.round(end - top));
+        var length = Math.max(0, Math.round((end - top) / scale));
         h.style.setProperty('--op-section-length', length + 'px');
         var el = line(h, i, override(h) ? null : names[i % names.length]);
-        el.style.top = Math.round(top - origin.top + 0.15 * px(h, 'font-size', 24)) + 'px';
-        el.style.left = (lineLeft - origin.left) + 'px';
+        el.hidden = !!deck?.isHidden(h);
+        el.style.top = Math.round((top - origin.top) / scale + 0.15 * px(h, 'font-size', 24)) + 'px';
+        el.style.left = (lineLeft - origin.left) / scale + 'px';
         el.style.height = length + 'px';
       });
     }
@@ -108,7 +113,14 @@
     page.classList.add('op-sections-drawn');
     layout();
     root.addEventListener('resize', schedule);
-    if (root.ResizeObserver) new root.ResizeObserver(schedule).observe(page);
+    if (root.ResizeObserver) {
+      var observer = new root.ResizeObserver(schedule);
+      observer.observe(page);
+      if (deck) Array.from(page.children).forEach(function (child) {
+        if (child !== layer) observer.observe(child);
+      });
+    }
+    if (deck) deck.subscribe(function (slide) { if (slide === page) schedule(); }, true);
     // Added or removed top-level blocks and heading colour changes; deeper changes that move content resize the page.
     if (root.MutationObserver) {
       new root.MutationObserver(function (records) {
@@ -139,6 +151,10 @@
 
   OffPrint.register('sections', function () {
     var page = document.querySelector('.op-page:not(.op-bubble-body)');
-    if (page) layoutPage = setup(page);
+    var deck = OffPrint._presentation;
+    if (deck?.stage) {
+      var layouts = deck.slides.map(function (slide) { return setup(slide, deck); });
+      layoutPage = function () { layouts.forEach(function (layout) { layout(); }); };
+    } else if (page) layoutPage = setup(page);
   });
 })(typeof window !== 'undefined' ? window : globalThis);

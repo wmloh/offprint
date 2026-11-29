@@ -27,12 +27,14 @@
         return;
       }
       var rect = panel.getBoundingClientRect();
+      var scale = OffPrint._presentation?.scaleFor(panel) || 1;
       var style = root.getComputedStyle(panel);
       var leftBorder = parseFloat(style.borderLeftWidth) || 0;
       var rightBorder = parseFloat(style.borderRightWidth) || 0;
       var gutter = panel.offsetWidth - panel.clientWidth - leftBorder - rightBorder;
       var left = gutter > 1 ? panel.clientLeft > Math.round(leftBorder) : style.direction === 'rtl';
-      var distance = left ? event.clientX - rect.left - leftBorder : rect.right - rightBorder - event.clientX;
+      var distance = left ? (event.clientX - rect.left) / scale - leftBorder :
+        (rect.right - event.clientX) / scale - rightBorder;
       show(distance >= 0 && distance <= Math.max(8, gutter));
     }, { passive: true });
     panel.addEventListener('pointerleave', function () { show(false); });

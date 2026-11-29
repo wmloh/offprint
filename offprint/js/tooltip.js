@@ -404,7 +404,8 @@
   function show(item) {
     clearTimeout(hideTimer);
     if (active === item) return;
-    if (item.disposed || (item.enabled && !item.enabled())) return;
+    if (item.disposed || (item.enabled && !item.enabled()) ||
+        OffPrint._presentation?.anchorVisible(item.el) === false) return;
     if (active) hide(true);
     active = item;
     if (item.card.content) fill(item.card);
@@ -689,8 +690,13 @@
       if (!active || !active.card.box.classList.contains('is-expanded')) return;
       if (!active.card.box.contains(event.target) && !active.el.contains(event.target)) hide(true);
     });
-    var follow = function () { if (active) position(active); };
+    var follow = function () {
+      if (!active) return;
+      if (OffPrint._presentation?.anchorVisible(active.el) === false) hide(true);
+      else position(active);
+    };
     root.addEventListener('scroll', follow, { passive: true, capture: true });
     root.addEventListener('resize', follow);
+    OffPrint._presentation?.subscribe(follow, true);
   });
 })(typeof window !== 'undefined' ? window : globalThis);

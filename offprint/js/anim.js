@@ -319,6 +319,10 @@
 
     // Moves time forwards or backwards to `goal` at normal speed, then calls done.
     function run(goal, done) {
+      if (OffPrint._presentation?.isHidden(figure)) {
+        seek(goal);
+        return;
+      }
       target = goal;
       var from = origin;
       var last = null;
@@ -369,6 +373,7 @@
 
     ctl.play = function () {
       if (playing) return;
+      if (OffPrint._presentation?.isHidden(figure)) return false;
       stop();
       if (t >= tl.total - EPS) seek(0, 0);
       playing = true;
@@ -509,10 +514,17 @@
     var auto = component.flag(figure, 'animation-autoplay', 'animation', options.autoplay);
     var fresh = !OffPrint._boot?.replaying || root.OffPrintExportContext?.freshView;
     if (auto && !stepDriven && fresh && typeof root.IntersectionObserver === 'function') {
-      var seen = new IntersectionObserver(function (entries) {
-        if (!entries.some(function (e) { return e.isIntersecting; })) return;
+      var intersecting = false;
+      function autoplay() {
+        if (!intersecting || OffPrint._presentation?.isHidden(figure)) return;
         seen.disconnect();
+        unsubscribe?.();
         if (t <= EPS && !playing) invoke('play', 'user');
+      }
+      var unsubscribe = OffPrint._presentation?.subscribe(autoplay, true);
+      var seen = new IntersectionObserver(function (entries) {
+        intersecting = entries[entries.length - 1].isIntersecting;
+        autoplay();
       }, { threshold: 0.5 });
       seen.observe(figure);
     }

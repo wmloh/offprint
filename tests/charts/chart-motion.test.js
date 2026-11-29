@@ -113,6 +113,32 @@ test('the entrance waits until the chart scrolls into view, grows bars and draws
   assert.equal(dotsOf(line)[0].getAttribute('r'), '4');
 });
 
+test('a chart intersecting the viewport behind a slide build waits until the build is visible', () => {
+  const clock = entranceClock();
+  let hidden = true;
+  let positionChanged;
+  const c = draw(barSpec, {
+    ...clock,
+    enhance(op, document) {
+      op._presentation = {
+        stage: document.body,
+        isHidden: () => hidden,
+        subscribe(callback) { positionChanged = callback; }
+      };
+    }
+  });
+  clock.scrollTo(c.host);
+  assert.ok(awaiting(c));
+  assert.equal(clock.frames.size, 0);
+  hidden = false;
+  positionChanged();
+  assert.ok(!awaiting(c));
+  assert.equal(clock.watched.length, 0);
+  const keyframe = barD(c, 'b');
+  positionChanged();
+  assert.equal(barD(c, 'b'), keyframe);
+});
+
 test('data-op-animate="false", motion: false, and reduced motion draw in place without waiting or tweening', () => {
   const clock = entranceClock();
   const env = setup(clock);

@@ -100,11 +100,12 @@
 
   function show(target, opener, origin) {
     var rect = target.getBoundingClientRect();
+    var scale = OffPrint._presentation?.scaleFor(target) || 1;
     var styles = root.getComputedStyle(target);
     var placeholder = document.createElement('div');
     placeholder.className = 'op-zoom-placeholder';
-    placeholder.style.height = rect.height + 'px';
-    placeholder.style.width = target.tagName === 'IMG' ? rect.width + 'px' : '';
+    placeholder.style.height = rect.height / scale + 'px';
+    placeholder.style.width = target.tagName === 'IMG' ? rect.width / scale + 'px' : '';
     placeholder.style.margin = styles.margin;
     placeholder.style.display = styles.display === 'inline' ? 'inline-block' : styles.display;
 
@@ -166,7 +167,7 @@
   function requestOpen(el, opener, origin) {
     return component.transaction(function () {
       var target = zoomTarget(el);
-      if (!target || !target.parentNode) return false;
+      if (!target || !target.parentNode || OffPrint._presentation?.isHidden(target)) return false;
       if (open && open.target.contains(target)) {
         if (!open.finish) return true;
         target = open.target;
@@ -237,6 +238,11 @@
       return !!el && requestOpen(el, document.activeElement, 'api');
     },
     close: function () { return close('api'); },
+    closeWithin: function (container) {
+      if (open && container.contains(open.placeholder)) {
+        component.transaction(function () { beginClose('presentation', true); });
+      }
+    },
     dispose: function () {
       deactivate?.();
       deactivate = null;

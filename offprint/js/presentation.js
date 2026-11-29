@@ -8,30 +8,252 @@
   var WIDTH = 1920;
   var HEIGHT = 1080;
   var DETAIL = '[data-op-slide-detail]';
-  var listeners = new Set();
+  var TOP_LAYER = ':popover-open, dialog:modal';
+  var BUILD = '[data-op-slide-build]';
+  var INACTIVE = 'data-op-slide-inactive';
+  var UNREVEALED = 'data-op-slide-unrevealed';
+  var LEAVING = 'data-op-slide-leaving';
+  var INERT = 'data-op-slide-inert';
+  var MOTION = { slide: 220, enter: 190, exit: 130, stagger: 45, maxDelay: 180, easing: 'ease-out' };
+  var PLAYBACK = '.op-anim, [data-op-chart-playback]';
+  var WIDGET = 'a[href], button, summary, input, textarea, select, audio[controls], video[controls], ' +
+    '[role="button"], [role="slider"], [role="tab"], [role="option"], [role="menuitem"], ' +
+    '[role="checkbox"], [role="radio"], [role="switch"], [role="treeitem"], [role="gridcell"], ' +
+    '[tabindex]:not([tabindex="-1"]), ' + DETAIL;
+  var listeners = new Map();
+  var animations = new Map();
   var stage;
   var chrome;
   var slides = [];
+  var records = new Map();
   var current;
+  var build = 0;
+  var updateControls;
+  var scale = 1;
 
   function fit() {
     var width = html.clientWidth || root.innerWidth;
     var height = html.clientHeight || root.innerHeight;
-    var scale = Math.min(width / WIDTH, height / HEIGHT, 1);
+    scale = Math.min(width / WIDTH, height / HEIGHT, 1);
     stage.style.setProperty('--op-slide-scale', scale);
     stage.style.setProperty('--op-slide-left', (width - WIDTH * scale) / 2 + 'px');
     stage.style.setProperty('--op-slide-top', (height - HEIGHT * scale) / 2 + 'px');
   }
 
-  function select(slide) {
-    if (slide === current) return;
-    slides.forEach(function (item) {
-      var inactive = item !== slide;
-      item.toggleAttribute('data-op-slide-inactive', inactive);
-      item.inert = inactive;
+  function scaleFor(el) {
+    return stage?.contains(el) && !el.closest(TOP_LAYER) ? scale : 1;
+  }
+
+  function scrollRegion(el) {
+    var region = el.parentElement?.closest(DETAIL);
+    return region && stage?.contains(region) && !el.closest(TOP_LAYER) ? region : null;
+  }
+
+  function viewport(el) {
+    var slide = el.closest('[data-op-slide]');
+    if (!records.has(slide)) return null;
+    var region = scrollRegion(el);
+    var bounds = (region || slide).getBoundingClientRect();
+    if (!region) return { top: bounds.top, height: bounds.height, scrolled: 0, remaining: 0 };
+    var factor = scaleFor(region);
+    return { top: bounds.top + region.clientTop * factor, height: region.clientHeight * factor,
+      scrolled: region.scrollTop * factor, remaining: (region.scrollHeight - region.clientHeight - region.scrollTop) * factor };
+  }
+
+  function isHidden(el) {
+    return !!el.closest('[' + INACTIVE + '], [' + UNREVEALED + ']');
+  }
+
+  function anchorVisible(el) {
+    if (isHidden(el)) return false;
+    var region = scrollRegion(el);
+    if (!region) return true;
+    var anchor = el.getBoundingClientRect();
+    do {
+      var bounds = region.getBoundingClientRect();
+      if (anchor.bottom <= bounds.top || anchor.top >= bounds.bottom ||
+          anchor.right <= bounds.left || anchor.left >= bounds.right) return false;
+      region = scrollRegion(region);
+    } while (region);
+    return true;
+  }
+
+  function variant(el, attribute, choices) {
+    var value = el.getAttribute(attribute);
+    if (!value || choices.includes(value)) return value || choices[0];
+    boot.report('slide-motion', 'presentation', el, 'Unknown ' + attribute + ' value "' + value + '".',
+      'Choose ' + choices.join(', ') + '.', [attribute, value]);
+    return choices[0];
+  }
+
+  function readSlide(slide, index) {
+    var groups = new Map();
+    slide.querySelectorAll(BUILD).forEach(function (item) {
+      var key = item.getAttribute('data-op-slide-build');
+      if (!key || /\s/.test(key) || item.parentElement.closest(BUILD)) {
+        boot.report('slide-build', 'presentation', item, 'Invalid presentation build group.',
+          'Give each build item a key without whitespace and place build items outside one another.', key);
+        return;
+      }
+      if (!groups.has(key)) groups.set(key, { key: key, items: [],
+        motion: variant(item, 'data-op-slide-reveal', ['rise', 'fade', 'stagger', 'none']) });
+      groups.get(key).items.push(item);
     });
-    current = slide;
-    listeners.forEach(function (fn) { fn(current); });
+    return { slide: slide, index: index, groups: Array.from(groups.values()),
+      title: OP._slideHeading(slide)?.textContent.trim() || slide.id,
+      motion: variant(slide, 'data-op-slide-transition', ['fade', 'slide', 'none']) };
+  }
+
+  function conceal(el, attribute, hidden) {
+    el.toggleAttribute(attribute, hidden);
+    if (hidden && !el.inert) {
+      el.setAttribute(INERT, '');
+      el.inert = true;
+    } else if (!hidden && el.hasAttribute(INERT)) {
+      el.removeAttribute(INERT);
+      el.inert = false;
+    }
+  }
+
+  function animate(el, frames, duration, delay, leaving) {
+    if (!el.animate) return;
+    if (leaving) el.setAttribute(LEAVING, '');
+    var animation = el.animate(frames, { duration: duration, delay: delay, fill: 'backwards', easing: MOTION.easing });
+    function clear() {
+      animation.onfinish = null;
+      animation.cancel();
+      if (leaving) el.removeAttribute(LEAVING);
+      animations.delete(el);
+    }
+    animation.onfinish = clear;
+    animations.set(el, clear);
+  }
+
+  function reveal(item, motion, order, hidden) {
+    if (motion === 'none') return;
+    var away = { opacity: 0 };
+    var shown = { opacity: 1 };
+    if (motion !== 'fade') {
+      away.translate = '0 8px';
+      shown.translate = 'none';
+    }
+    animate(item, hidden ? [shown, away] : [away, shown], hidden ? MOTION.exit : MOTION.enter,
+      motion === 'stagger' && !hidden ? Math.min(order * MOTION.stagger, MOTION.maxDelay) : 0, hidden);
+  }
+
+  function pauseWithin(container) {
+    OP._zoom?.closeWithin?.(container);
+    var hosts = Array.from(container.querySelectorAll(PLAYBACK));
+    if (container.matches(PLAYBACK)) hosts.unshift(container);
+    hosts.forEach(function (host) { OP.sequence.get(host)?.pause?.(); });
+    container.querySelectorAll('audio, video').forEach(function (media) { media.pause(); });
+    if (container.matches('audio, video')) container.pause();
+  }
+
+  function focusTarget(target) {
+    if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) {
+      target.tabIndex = -1;
+      target.addEventListener('blur', function () { target.removeAttribute('tabindex'); }, { once: true });
+    }
+    target.focus({ preventScroll: true });
+  }
+
+  function setPosition(next, count, target, direction, focus) {
+    var previous = current;
+    var changedSlide = next !== previous;
+    var changed = changedSlide || count !== build;
+    var active = doc.activeElement;
+    var hiding = [];
+    if (changed) {
+      animations.forEach(function (clear) { clear(); });
+      conceal(next.slide, INACTIVE, false);
+      next.groups.forEach(function (group, index) {
+        group.items.forEach(function (item, order) {
+          var hidden = index >= count;
+          if (hidden === item.hasAttribute(UNREVEALED)) return;
+          if (hidden) hiding.push({ item: item, motion: group.motion });
+          else {
+            conceal(item, UNREVEALED, false);
+            if (direction && !changedSlide) reveal(item, group.motion, order, false);
+          }
+        });
+      });
+    }
+    for (var parent = target.parentElement; parent && parent !== next.slide; parent = parent.parentElement) {
+      if (parent.tagName === 'DETAILS' && !parent.querySelector('summary')?.contains(target)) parent.open = true;
+    }
+    OP._peekBubbles?.expose?.(target);
+    if (focus || (changedSlide && previous?.slide.contains(active))) focusTarget(target);
+    else if (hiding.some(function (entry) { return entry.item.contains(active); })) focusTarget(next.slide);
+    if (scrollRegion(target)) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (!changed) return;
+    current = next;
+    build = count;
+    hiding.forEach(function (entry) {
+      conceal(entry.item, UNREVEALED, true);
+      pauseWithin(entry.item);
+      if (direction && !changedSlide) reveal(entry.item, entry.motion, 0, true);
+    });
+    if (changedSlide && previous) {
+      conceal(previous.slide, INACTIVE, true);
+      pauseWithin(previous.slide);
+      if (direction && next.motion !== 'none') {
+        var from = { opacity: 1 };
+        var away = { opacity: 0 };
+        if (next.motion === 'slide') {
+          from.translate = 'none';
+          away.translate = -direction * 22 + 'px 0';
+          animate(next.slide, [{ translate: direction * 22 + 'px 0' }, { translate: 'none' }], MOTION.slide, 0, false);
+        }
+        animate(previous.slide, [from, away], MOTION.slide, 0, true);
+      }
+    }
+    updateControls?.();
+    listeners.forEach(function (withBuilds, fn) {
+      if (changedSlide || withBuilds) fn(next.slide);
+    });
+  }
+
+  function recordFor(target) {
+    return records.get(target.closest('[data-op-slide]'));
+  }
+
+  function minimumBuild(record, target) {
+    return record.groups.findIndex(function (group) {
+      return group.items.some(function (item) { return item.contains(target); });
+    }) + 1;
+  }
+
+  function savePosition(href, next, count) {
+    var state = { offprintPresentation: { slide: next.slide.id, build: next.groups[count - 1]?.key ?? null } };
+    if (href && new URL(href, root.location.href).href !== root.location.href) {
+      root.history.pushState(state, '', href);
+      return;
+    }
+    var target = destination(root.location.hash);
+    if (target && recordFor(target) === next && minimumBuild(next, target) > count) {
+      href = '#' + encodeURIComponent(next.slide.id);
+    }
+    var saved = root.history.state?.offprintPresentation;
+    if (!href && saved?.slide === state.offprintPresentation.slide && saved.build === state.offprintPresentation.build) return;
+    root.history.replaceState(Object.assign({}, root.history.state, state), '', href);
+  }
+
+  function visit(next, count, target, direction, focus, href) {
+    count = Math.max(count, minimumBuild(next, target));
+    savePosition(href, next, count);
+    setPosition(next, count, target, direction, focus);
+  }
+
+  function step(direction) {
+    var count = build + direction;
+    if (count >= 0 && count <= current.groups.length) {
+      visit(current, count, current.slide, direction, false);
+      return;
+    }
+    var next = records.get(slides[current.index + direction]);
+    if (next) visit(next, direction > 0 ? 0 : next.groups.length, next.slide, direction,
+      doc.activeElement === doc.body, '#' + encodeURIComponent(next.slide.id));
   }
 
   function destination(hash) {
@@ -42,26 +264,15 @@
     return target && slides.includes(target.closest('[data-op-slide]')) ? target : null;
   }
 
-  function show(target, focus) {
-    var slide = target.closest('[data-op-slide]');
-    var moveFocus = focus || (current !== slide && current?.contains(doc.activeElement));
-    select(slide);
-    for (var parent = target.parentElement; parent && parent !== slide; parent = parent.parentElement) {
-      if (parent.tagName === 'DETAILS' && !parent.querySelector('summary')?.contains(target)) parent.open = true;
-    }
-    if (moveFocus && target.focus) {
-      if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) {
-        target.tabIndex = -1;
-        target.addEventListener('blur', function () { target.removeAttribute('tabindex'); }, { once: true });
-      }
-      target.focus({ preventScroll: true });
-    }
-    if (target.closest(DETAIL)) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }
-
   function sync() {
     var target = destination(root.location.hash);
-    if (target) show(target, false);
+    if (!target) return;
+    var next = recordFor(target);
+    var saved = root.history.state?.offprintPresentation;
+    var count = saved?.slide === next.slide.id ? next.groups.findIndex(function (group) {
+      return group.key === saved.build;
+    }) + 1 : 0;
+    visit(next, count, target, 0, false);
   }
 
   function go(href) {
@@ -71,8 +282,8 @@
     if (!url.href.includes('#') || url.href.split('#')[0] !== root.location.href.split('#')[0]) return false;
     var target = destination(url.hash);
     if (!target) return false;
-    if (url.href !== root.location.href) root.history.pushState(null, '', url.href);
-    show(target, true);
+    var next = recordFor(target);
+    visit(next, next === current ? build : 0, target, Math.sign(next.index - current.index), true, url.href);
     return true;
   }
 
@@ -100,7 +311,7 @@
       pending = true;
       root.requestAnimationFrame(check);
     }
-    schedule();
+    subscribe(schedule, true);
     stage.addEventListener('load', schedule, true);
     stage.addEventListener('transitionend', schedule);
     doc.fonts?.ready.then(schedule);
@@ -124,6 +335,56 @@
     el.textContent = label;
     el.addEventListener('click', function () { action(el); });
     return chrome.appendChild(el);
+  }
+
+  function shortcutScope(event, target) {
+    if (event.key === 'Tab' || OP._zoom?.isOpen() || OP._navigation?.drawer?.isOpen() ||
+        doc.querySelector('dialog[open], [popover]:popover-open, .op-filter-menu, .op-tooltip.is-expanded')) return null;
+    if (chrome.contains(target)) {
+      if (target.closest?.('select') || event.key === 'Enter' || event.key === ' ') return null;
+    } else if (target?.closest?.(WIDGET) || (stage !== target && !stage.contains(target) && target !== doc.body && target !== html)) {
+      return null;
+    }
+    return stage;
+  }
+
+  function transport() {
+    var progress = doc.createElement('span');
+    progress.className = 'op-presentation-progress';
+    progress.setAttribute('role', 'status');
+    chrome.appendChild(progress);
+    var picker = doc.createElement('select');
+    picker.setAttribute('aria-label', 'Go to slide');
+    slides.forEach(function (slide, index) {
+      var option = doc.createElement('option');
+      option.value = slide.id;
+      option.textContent = (index + 1) + '. ' + records.get(slide).title;
+      picker.appendChild(option);
+    });
+    picker.addEventListener('change', function () {
+      var next = records.get(doc.getElementById(picker.value));
+      if (next && next !== current) visit(next, 0, next.slide, Math.sign(next.index - current.index), false,
+        '#' + encodeURIComponent(next.slide.id));
+    });
+    chrome.appendChild(picker);
+    var previous = button('Previous', function () { step(-1); });
+    var next = button('Next', function () { step(1); });
+    [[previous, 'prev', ['ArrowLeft', 'PageUp'], -1], [next, 'next', ['ArrowRight', 'PageDown'], 1]]
+      .forEach(function ([el, id, keys, direction]) {
+        id = 'presentation.' + id;
+        OP.shortcuts.register({ id: id, key: keys, scope: shortcutScope, label: el.textContent,
+          run: function () { step(direction); } });
+        OP._shortcutHint(el, id, el.textContent, !!OP._tooltips);
+      });
+    updateControls = function () {
+      var count = current.groups.length;
+      previous.setAttribute('aria-disabled', String(!current.index && !build));
+      next.setAttribute('aria-disabled', String(current.index === slides.length - 1 && build === count));
+      progress.textContent = 'Slide ' + (current.index + 1) + ' of ' + slides.length +
+        (count ? ' · Build ' + build + ' of ' + count : '');
+      picker.value = current.slide.id;
+    };
+    updateControls();
   }
 
   function fullscreen() {
@@ -158,10 +419,15 @@
     stage = page;
     OP._searchHeadingIds(doc, stage);
     stage.classList.add('op-presentation-stage');
-    slides.forEach(function (slide) {
-      var heading = OP._slideHeading(slide);
-      if (heading && !slide.hasAttribute('aria-label') && !slide.hasAttribute('aria-labelledby')) {
-        slide.setAttribute('aria-label', heading.textContent.trim());
+    slides.forEach(function (slide, index) {
+      var record = readSlide(slide, index);
+      records.set(slide, record);
+      conceal(slide, INACTIVE, true);
+      record.groups.forEach(function (group) {
+        group.items.forEach(function (item) { conceal(item, UNREVEALED, true); });
+      });
+      if (!slide.hasAttribute('aria-label') && !slide.hasAttribute('aria-labelledby')) {
+        slide.setAttribute('aria-label', record.title);
       }
       slide.querySelectorAll(DETAIL).forEach(function (detail) {
         if (!detail.hasAttribute('tabindex')) detail.tabIndex = 0;
@@ -174,7 +440,9 @@
     doc.body.insertBefore(chrome, stage);
     html.classList.add('op-presentation');
     fit();
-    select(destination(root.location.hash)?.closest('[data-op-slide]') || slides[0]);
+    root.addEventListener('resize', fit);
+    sync();
+    if (!current) setPosition(records.get(slides[0]), 0, slides[0], 0, false);
   }
 
   function mount() {
@@ -191,11 +459,17 @@
     }
     fullscreen();
     boot.mountExport(chrome);
+    transport();
     doc.addEventListener('click', followLink);
     root.addEventListener('hashchange', sync);
     root.addEventListener('popstate', sync);
-    root.addEventListener('resize', fit);
     watchOverflow();
+  }
+
+  function subscribe(fn, withBuilds) {
+    listeners.set(fn, withBuilds);
+    fn(current?.slide);
+    return function () { listeners.delete(fn); };
   }
 
   OP._presentation = {
@@ -203,6 +477,7 @@
     get stage() { return stage; },
     get chrome() { return chrome; },
     get slides() { return slides.slice(); },
-    subscribe: function (fn) { listeners.add(fn); fn(current); }
+    isHidden: isHidden,
+    scaleFor: scaleFor, scrollRegion: scrollRegion, viewport: viewport, anchorVisible: anchorVisible, subscribe: subscribe
   };
 })(window);

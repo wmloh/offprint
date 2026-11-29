@@ -14,6 +14,8 @@ Bindings use `KeyboardEvent.key`, such as `K`, `Escape`, `ArrowRight`, or `Space
 | `controls.focus` | F | Page, toggle focus mode |
 | `controls.nav` | N | Page, change sidebar mode or toggle drawer |
 | `controls.next`, `controls.prev` | J, K | Page, next or previous heading |
+| `presentation.next` | Right or Page Down | Presentation, reveal the next build or advance a slide |
+| `presentation.prev` | Left or Page Up | Presentation, hide the last build or return to the previous slide |
 | `search.open` | S | Page, open search |
 | `search.close` | Escape | Open search palette, close |
 | `navigation.close-drawer` | Escape | Open navigation drawer, close |

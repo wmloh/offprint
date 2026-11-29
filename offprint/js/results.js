@@ -256,8 +256,12 @@
     ghost.className = table.className;
     ghost.setAttribute('inert', '');
     ghost.setAttribute('aria-hidden', 'true');
+    var deck = OffPrint._presentation;
+    var scaled = deck?.stage?.contains(table);
+    var scale = deck?.scaleFor(table) || 1;
     Object.assign(ghost.style, {
-      position: 'fixed', top: box.top + 'px', left: box.left + 'px', width: box.width + 'px',
+      position: scaled ? 'absolute' : 'fixed', top: (scaled ? 0 : box.top) + 'px',
+      left: (scaled ? 0 : box.left) + 'px', width: box.width / scale + 'px',
       maxWidth: 'none', margin: '0', tableLayout: 'fixed', pointerEvents: 'none'
     });
     var copy = row.cloneNode(true);
@@ -270,6 +274,11 @@
     });
     ghost.createTBody().appendChild(copy);
     table.before(ghost);
+    if (scaled) {
+      var origin = ghost.getBoundingClientRect();
+      ghost.style.top = (box.top - origin.top) / scale + 'px';
+      ghost.style.left = (box.left - origin.left) / scale + 'px';
+    }
     var animation = ghost.animate([{ opacity: opacity }, { opacity: 0 }], rowTiming);
     function remove() {
       ghost.remove();
@@ -281,11 +290,13 @@
 
   function captureRowMotion(table) {
     if (!table.hasAttribute('data-op-row-key') || !table.isConnected || !table.animate ||
-        OffPrint._boot?.capturing || OffPrint._readerState?.applying?.() || root.matchMedia?.('print').matches) return;
+        OffPrint._boot?.capturing || OffPrint._readerState?.applying?.() || root.matchMedia?.('print').matches ||
+        OffPrint._presentation?.isHidden(table)) return;
+    var scale = OffPrint._presentation?.scaleFor(table) || 1;
     var before = rowPositions(table);
     before.forEach(function (item) {
       if (!item?.box) return;
-      item.widths = Array.from(item.row.cells, function (cell) { return cell.getBoundingClientRect().width; });
+      item.widths = Array.from(item.row.cells, function (cell) { return cell.getBoundingClientRect().width / scale; });
       item.opacity = rowAnimations.has(item.row) ? Number(root.getComputedStyle(item.row).opacity) : 1;
     });
     return function () {
@@ -306,7 +317,7 @@
         var old = before.get(key);
         if (!item?.box || old === null) return;
         leaving.get(key)?.cancel();
-        var distance = old?.box ? old.box.top - item.box.top : 0;
+        var distance = old?.box ? (old.box.top - item.box.top) / scale : 0;
         var opacity = old?.box ? old.opacity : 0;
         if (Math.abs(distance) < 0.5 && opacity === 1) return;
         var animation = item.row.animate([
@@ -668,6 +679,7 @@
       document.removeEventListener('keydown', menu.key, true);
       window.removeEventListener('scroll', menu.place, true);
       window.removeEventListener('resize', menu.place);
+      menu.unsubscribe?.();
       col.toggle.setAttribute('aria-expanded', 'false');
       col.toggle.removeAttribute('aria-controls');
       menu = null;
@@ -700,7 +712,8 @@
           var at = col.toggle.getBoundingClientRect();
           var vw = document.documentElement.clientWidth;
           var vh = document.documentElement.clientHeight;
-          if (at.bottom <= 0 || at.top >= vh || at.right <= 0 || at.left >= vw) {
+          if (at.bottom <= 0 || at.top >= vh || at.right <= 0 || at.left >= vw ||
+              OffPrint._presentation?.anchorVisible(col.toggle) === false) {
             closeMenu(false);
             return false;
           }
@@ -733,6 +746,7 @@
       window.addEventListener('scroll', menu.place, true);
       window.addEventListener('resize', menu.place);
       if (!menu.place()) return;
+      menu.unsubscribe = OffPrint._presentation?.subscribe(menu.place, true);
       var first = el.querySelector('input, button');
       if (first) first.focus({ preventScroll: true });
     }

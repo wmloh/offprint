@@ -7,36 +7,88 @@ const { library, page } = require('../support/offline-page');
 
 const fixture = new URL('../fixtures/presentation-pages/', 'file://' + __filename);
 const deckSource = fs.readFileSync(new URL('deck.html', fixture), 'utf8');
+const widgetSource = fs.readFileSync(new URL('widgets.html', fixture), 'utf8');
 
-function presentation(source = deckSource, hash = '') {
+function bounds(left, top, width, height) {
+  return { left, top, width, height, right: left + width, bottom: top + height };
+}
+
+function presentation(source = deckSource, hash = '', shortcuts, { reading, modules = [], site, globals } = {}) {
   const document = parseHTML(source);
+  document.compatMode = 'CSS1Compat';
   const location = new URL('deck.html' + hash, fixture);
   const windowEvents = new EventTarget();
   const diagnostics = [];
   const frames = [];
   const history = [];
+  const animations = [];
+  const playback = new Map();
   const stage = document.querySelector('main');
   const observed = [];
+  const after = [];
   const html = document.documentElement;
   function events(element) {
     const target = new EventTarget();
     element.addEventListener = target.addEventListener.bind(target);
+    element.removeEventListener = target.removeEventListener.bind(target);
     element.dispatchEvent = target.dispatchEvent.bind(target);
     return element;
   }
   events(document);
+  const query = document.querySelector.bind(document);
+  document.querySelector = selector => query(selector.replace(':popover-open', '[data-test-popover-open]'));
   const create = document.createElement.bind(document);
-  document.createElement = tag => events(create(tag));
-  for (const el of document.querySelectorAll('main, main *')) {
+  document.createElement = tag => element(create(tag));
+  document.createElementNS = (_, tag) => document.createElement(tag);
+  function element(el) {
     events(el);
+    const closest = el.closest.bind(el);
+    el.closest = selector => closest(selector.replace('dialog:modal', 'dialog[open]').replace(':popover-open', '[data-test-popover-open]'));
+    const queryAll = el.querySelectorAll.bind(el);
+    el.querySelectorAll = selector => selector.startsWith(':scope > ') ?
+      el.children.filter(child => child.matches(selector.slice(9))) : queryAll(selector);
+    const matches = el.matches.bind(el);
+    el.matches = selector => selector === ':focus-within' ? el.contains(document.activeElement) :
+      matches(selector.replace(':popover-open', '[data-test-popover-open]'));
+    el.replaceWith = node => el.parentNode.replaceChild(node, el);
+    el.remove = () => {
+      if (!el.parentNode) return;
+      el.parentNode.childNodes.splice(el.parentNode.childNodes.indexOf(el), 1);
+      el.parentNode = null;
+    };
+    el.before = node => el.parentNode.insertBefore(node, el);
+    el.append = (...nodes) => nodes.forEach(node => el.appendChild(node));
+    el.replaceChildren = (...nodes) => { el.textContent = ''; el.append(...nodes); };
+    if (el.matches('table')) el.createTHead = () => el.appendChild(document.createElement('thead'));
+    if (el.matches('thead, tbody')) el.insertRow = () => el.appendChild(document.createElement('tr'));
+    if (el.matches('tr')) el.insertCell = () => el.appendChild(document.createElement('td'));
     Object.defineProperties(el, {
       tabIndex: { get: () => Number(el.getAttribute('tabindex') ?? -1), set: value => el.setAttribute('tabindex', value) },
-      inert: { get: () => el.hasAttribute('inert'), set: on => on ? el.setAttribute('inert', '') : el.removeAttribute('inert') }
+      inert: { get: () => el.hasAttribute('inert'), set: on => el.toggleAttribute('inert', on) },
+      type: { get: () => el.getAttribute('type'), set: value => el.setAttribute('type', value) },
+      valueAsNumber: { get: () => Number(el.value) }
     });
     el.toggleAttribute = (name, on) => on ? el.setAttribute(name, '') : el.removeAttribute(name);
-    el.focus = () => { document.activeElement = el; };
+    el.focus = () => {
+      if (el.closest('[inert]') || document.activeElement === el) return;
+      document.activeElement?.dispatchEvent(new Event('blur'));
+      document.activeElement = el;
+    };
     el.scrollIntoView = () => { el.scrolled = true; };
+    el.getBoundingClientRect = () => bounds(0, 0, 400, 100);
+    el.getClientRects = () => [el.getBoundingClientRect()];
+    const properties = new Map();
+    el.style = { setProperty: (key, value) => properties.set(key, value), getPropertyValue: key => properties.get(key) || '',
+      removeProperty: key => properties.delete(key) };
+    el.animate = (frames, options) => {
+      const animation = { el, frames, options, cancel() { animation.cancelled = true; } };
+      animations.push(animation);
+      return animation;
+    };
+    return el;
   }
+  for (const el of document.querySelectorAll('html, body, main, main *')) element(el);
+  document.activeElement = document.body;
   const style = new Map();
   stage.style = { setProperty: (key, value) => style.set(key, value) };
   html.clientWidth = 1200;
@@ -53,29 +105,63 @@ function presentation(source = deckSource, hash = '') {
     document.fullscreenElement = null;
     document.dispatchEvent(new Event('fullscreenchange'));
   };
-  const context = vm.createContext({ document, location, URL, console,
+  const boot = {
+    enabled: id => id === 'search' || modules.includes(id) || (id === 'callouts' && modules.includes('reveal')),
+    report: (code, feature, target, message) => diagnostics.push({ code, target, message }),
+    mountExport: chrome => { chrome.setAttribute('data-export-mounted', ''); },
+    after: (_, fn) => after.push(fn), canInitialize: () => true, optionLayers: () => [], merge: Object.assign,
+    moduleFailed: (_, error) => { throw error; }
+  };
+  const context = vm.createContext({ document, location, URL, console, CustomEvent, TextEncoder, AbortController,
+    OffPrint: { _boot: boot }, innerHeight: 900, scrollY: 0,
+    setInterval: () => 1, clearInterval() {}, setTimeout, clearTimeout,
+    getComputedStyle: () => ({ borderLeftWidth: '1px', borderRightWidth: '1px', direction: 'ltr',
+      getPropertyValue: () => '' }),
     addEventListener: windowEvents.addEventListener.bind(windowEvents),
+    removeEventListener: windowEvents.removeEventListener.bind(windowEvents),
     requestAnimationFrame: callback => frames.push(callback),
-    ResizeObserver: class { observe(el) { observed.push(el); } },
-    history: { pushState(_, __, href) { history.push(href); location.href = href; } }
+    cancelAnimationFrame() {},
+    ResizeObserver: class {
+      observe(el) { observed.push(el); }
+      disconnect() {}
+    },
+    MutationObserver: class { observe() {} },
+    history: {
+      state: null,
+      pushState(state, _, href) {
+        this.replaceState(state, _, href);
+        history.push({ href: location.href, state });
+      },
+      replaceState(state, _, href) {
+        this.state = state;
+        if (href) location.href = new URL(href, location).href;
+        if (history.at(-1)?.href === location.href) history.at(-1).state = state;
+      }
+    }, ...globals
   });
   context.window = context;
   const load = file => vm.runInContext(fs.readFileSync(new URL('js/' + file + '.js', library), 'utf8'), context);
   load('core');
   const OP = context.OffPrint;
-  OP._boot = {
-    enabled: id => id === 'search',
-    report: (code, feature, target, message) => diagnostics.push({ code, target, message }),
-    mountExport: chrome => { chrome.setAttribute('data-export-mounted', ''); }
-  };
+  OP._site = { ...site, options: { shortcuts } };
+  OP.sequence.get = host => playback.get(host);
   OP._search = { open: el => { el.searchOpened = true; } };
-  load('presentation');
+  if (!reading) load('presentation');
   const deck = OP._presentation;
-  deck.prepare();
-  deck.mount();
-  return { deck, document, html, stage, style, diagnostics, history, observed, fullscreen,
-    changeHash(hash, event = 'hashchange') {
+  if (modules.includes('math')) {
+    const katex = new URL('vendor/katex/katex.min.js', library);
+    vm.runInContext(fs.readFileSync(katex, 'utf8'), context);
+  }
+  modules.forEach(load);
+  boot.readData?.();
+  deck?.prepare();
+  boot.initialize();
+  after.forEach(callback => callback());
+  deck?.mount();
+  return { deck, document, html, stage, style, diagnostics, history, observed, fullscreen, animations, playback, location, OP,
+    changeHash(hash, event = 'hashchange', state = null) {
       location.hash = hash;
+      context.history.state = state;
       windowEvents.dispatchEvent(new Event(event));
     },
     resize(width, height) {
@@ -83,7 +169,18 @@ function presentation(source = deckSource, hash = '') {
       html.clientHeight = height;
       windowEvents.dispatchEvent(new Event('resize'));
     },
+    scroll() { windowEvents.dispatchEvent(new Event('scroll')); },
     flush() { frames.splice(0).forEach(callback => callback()); },
+    key(key, target = document.activeElement, props = {}) {
+      const event = Object.assign(new Event('keydown', { cancelable: true }), { key }, props);
+      Object.defineProperty(event, 'target', { value: target });
+      event.composedPath = () => [target, document];
+      document.dispatchEvent(event);
+      return event.defaultPrevented;
+    },
+    button(label) {
+      return [...deck.chrome.querySelectorAll('button')].find(el => el.textContent === label);
+    },
     click(link, props = {}) {
       const event = Object.assign(new Event('click', { cancelable: true }), { button: 0 }, props);
       Object.defineProperty(event, 'target', { value: link });
@@ -104,7 +201,7 @@ test('deck startup and same-page links route stable slide and descendant fragmen
   assert.equal(notes.scrolled, true);
   assert.equal(notes.closest('[data-op-slide-detail]').tabIndex, 0);
   assert.equal(p.deck.chrome.hasAttribute('data-export-mounted'), true);
-  const search = p.deck.chrome.querySelector('button');
+  const search = p.button('Search');
   assert.equal(search.textContent, 'Search');
   search.dispatchEvent(new Event('click'));
   assert.equal(search.searchOpened, true);
@@ -113,7 +210,7 @@ test('deck startup and same-page links route stable slide and descendant fragmen
   assert.equal(p.document.activeElement, summary);
   assert.equal(measurements.inert, true);
   assert.equal(measurements.parentElement, p.stage);
-  assert.equal(new URL(p.history[0]).hash, '#summary');
+  assert.equal(new URL(p.history[0].href).hash, '#summary');
   assert.equal(p.click(summary.querySelector('a'), { ctrlKey: true }).defaultPrevented, false);
   assert.equal(p.history.length, 1);
   p.changeHash('#sample%25notes', 'popstate');
@@ -124,6 +221,137 @@ test('deck startup and same-page links route stable slide and descendant fragmen
   assert.equal(p.deck.go('#unknown'), false);
   p.changeHash('');
   assert.equal(summary.inert, false);
+});
+
+test('next and previous follow cumulative build groups with stable focus, animations, and history', () => {
+  const p = presentation(deckSource.replace('<p data-op-slide-build="peak">', '<p class="op-anim" data-op-slide-build="peak">'));
+  const [summary, measurements] = p.deck.slides;
+  const peak = summary.querySelector('[data-op-slide-build]');
+  const conditions = measurements.querySelectorAll('[data-op-slide-build="conditions"]');
+  const detail = measurements.querySelector('[data-op-slide-build="details"]');
+  const progress = p.deck.chrome.querySelector('.op-presentation-progress');
+  const picker = p.deck.chrome.querySelector('select');
+  const previous = p.button('Previous');
+  const next = p.button('Next');
+  let pauses = 0;
+  p.playback.set(peak, { pause: () => { pauses++; } });
+  assert.equal(previous.getAttribute('aria-disabled'), 'true');
+  assert.equal(peak.inert, true);
+  assert.equal(progress.textContent, 'Slide 1 of 2 · Build 0 of 1');
+  assert.equal(p.key('PageDown'), true);
+  assert.equal(peak.inert, false);
+  assert.equal(p.history.length, 0);
+  const opening = p.animations.at(-1);
+  const link = peak.querySelector('a');
+  link.focus();
+  previous.dispatchEvent(new Event('click'));
+  assert.equal(p.document.activeElement, summary);
+  assert.equal(peak.inert, true);
+  assert.equal(pauses, 1);
+  assert.equal(opening.cancelled, true);
+  assert.equal(peak.hasAttribute('data-op-slide-leaving'), true);
+  const reverse = p.animations.at(-1);
+  assert.equal(p.key('ArrowRight'), true);
+  assert.equal(reverse.cancelled, true);
+  assert.equal(peak.hasAttribute('data-op-slide-leaving'), false);
+
+  next.dispatchEvent(new Event('click'));
+  assert.equal(p.document.activeElement, measurements);
+  assert.equal(pauses, 2);
+  assert.equal(summary.inert, true);
+  assert.equal(peak.parentElement, summary);
+  assert.equal(picker.value, 'measurements');
+  assert.equal(p.location.hash, '#measurements');
+  assert.equal(p.history.length, 1);
+  assert.ok(conditions.every(item => item.inert));
+  assert.match(p.animations.findLast(item => item.el === measurements).frames[0].translate, /^22px/);
+
+  assert.equal(p.key('PageDown'), true);
+  assert.ok(conditions.every(item => !item.inert));
+  assert.equal(detail.inert, true);
+  assert.deepEqual(p.animations.slice(-2).map(item => item.options.delay), [0, 45]);
+  assert.equal(summary.hasAttribute('data-op-slide-leaving'), false);
+  p.key('ArrowRight');
+  assert.equal(detail.inert, false);
+  assert.equal(next.getAttribute('aria-disabled'), 'true');
+  assert.equal(p.history[0].state.offprintPresentation.build, 'details');
+  const fullVisit = p.history[0].state;
+  p.key('ArrowLeft');
+  p.key('ArrowLeft');
+  p.key('PageUp');
+  assert.equal(peak.inert, false);
+  assert.equal(p.location.hash, '#summary');
+  p.changeHash('#measurements', 'popstate', fullVisit);
+  p.changeHash('#measurements', 'hashchange', fullVisit);
+  assert.equal(detail.inert, false);
+  assert.equal(progress.textContent, 'Slide 2 of 2 · Build 2 of 2');
+
+  picker.value = 'summary';
+  picker.dispatchEvent(new Event('change'));
+  assert.equal(peak.inert, true);
+  assert.equal(summary.inert, false);
+});
+
+test('deep links expose their build and reverse navigation clears a hidden fragment', () => {
+  const p = presentation(deckSource, '#sample%25notes');
+  const notes = p.document.getElementById('sample%notes');
+  const region = notes.closest('[data-op-slide-build]');
+  assert.equal(region.inert, false);
+  assert.equal(p.deck.go('#sample%25notes'), true);
+  assert.equal(p.document.activeElement, notes);
+  assert.equal(p.key('PageUp'), false);
+  p.button('Previous').dispatchEvent(new Event('click'));
+  assert.equal(region.inert, true);
+  assert.equal(p.document.activeElement.id, 'measurements');
+  assert.equal(p.location.hash, '#measurements');
+  assert.equal(p.history.length, 0);
+});
+
+test('authored motion can be disabled and completed exit animations release their markers', () => {
+  const source = deckSource.replace('data-op-slide-transition="slide"', 'data-op-slide-transition="none"')
+    .replace('data-op-slide-build="peak"', 'data-op-slide-build="peak" data-op-slide-reveal="none"');
+  const p = presentation(source);
+  const [summary, measurements] = p.deck.slides;
+  const selected = [];
+  p.deck.subscribe(slide => selected.push(slide.id));
+  p.key('PageDown');
+  p.key('PageDown');
+  assert.deepEqual(selected, ['summary', 'measurements']);
+  assert.equal(p.animations.length, 0);
+  assert.equal(summary.inert, true);
+  p.key('PageUp');
+  assert.equal(measurements.hasAttribute('data-op-slide-leaving'), true);
+  p.animations.at(-1).onfinish();
+  assert.equal(measurements.hasAttribute('data-op-slide-leaving'), false);
+  assert.equal(measurements.inert, true);
+});
+
+test('slide shortcuts are remappable and leave focused widgets and open overlays in control', () => {
+  const source = deckSource.replace('<h1>Response', '<button>Widget</button><input><h1>Response');
+  const p = presentation(source, '', { 'presentation.next': 'Enter', 'presentation.prev': null });
+  const [summary] = p.deck.slides;
+  const next = p.button('Next');
+  const previous = p.button('Previous');
+  assert.equal(next.getAttribute('aria-keyshortcuts'), 'Enter');
+  assert.equal(previous.hasAttribute('aria-keyshortcuts'), false);
+  assert.equal(p.key('PageDown'), false);
+  assert.equal(p.key('Enter', summary.querySelector('button')), false);
+  assert.equal(p.key('Enter', summary.querySelector('input')), false);
+  assert.equal(p.key('Enter', next), false);
+  assert.equal(p.key('Enter', p.deck.chrome.querySelector('select')), false);
+  p.OP._zoom = { isOpen: () => true };
+  assert.equal(p.key('Enter'), false);
+  p.OP._zoom = null;
+  p.OP._navigation = { drawer: { isOpen: () => true } };
+  assert.equal(p.key('Enter'), false);
+  p.OP._navigation = null;
+  const panel = p.document.body.appendChild(p.document.createElement('div'));
+  panel.setAttribute('popover', '');
+  panel.setAttribute('data-test-popover-open', '');
+  assert.equal(p.key('Enter'), false);
+  panel.removeAttribute('data-test-popover-open');
+  assert.equal(p.key('Enter'), true);
+  assert.equal(p.key('ArrowLeft'), false);
 });
 
 test('the stage centers with a 1× cap, refits on fullscreen changes, and diagnoses oversized slides', () => {
@@ -203,4 +431,158 @@ test('the offline search builder indexes mixed pages by slide and descendant hea
   assert.deepEqual(Array.from(deck.sections, item => item.id), ['', 'summary', 'measurements', 'sample%notes']);
   assert.match(deck.sections[1].text, /three runs share the same peak/);
   assert.match(deck.sections[3].text, /Measurements started at minute zero/);
+});
+
+test('math, data, chart, timeline, parameters and quiz mount in both modes and survive deck revisits', () => {
+  const manifest = {};
+  vm.runInNewContext(fs.readFileSync(new URL('site.js', fixture), 'utf8'), { window: manifest });
+  const modules = ['highlight', 'math', 'data', 'choices', 'params', 'chart', 'detail', 'diagram', 'timeline', 'quiz'];
+  for (const file of ['index.html', 'widgets.html']) {
+    let time = 100;
+    const p = presentation(fs.readFileSync(new URL(file, fixture), 'utf8'), '', undefined, {
+      reading: file === 'index.html', site: manifest.OffPrintSite, modules, globals: { Date: class extends Date {
+        static now() { return time; }
+      } }
+    });
+    const doc = p.document;
+    const gain = doc.querySelector('input[data-op-parameter]');
+    const calc = doc.querySelector('[data-op-bind]');
+    const chartHost = doc.querySelector('[data-op-chart]');
+    const chart = p.OP._chart.get(chartHost);
+    const timeline = p.OP._timeline.get(doc.querySelector('.op-timeline'));
+    const quizHost = doc.querySelector('[data-op-quiz]');
+    const quiz = p.OP.quiz.get(quizHost);
+    assert.match(doc.querySelector('.op-math').innerHTML, /class="katex"/);
+    assert.equal(doc.querySelector('[data-op-data-view]').querySelectorAll('tbody tr').length, 3,
+      p.diagnostics.map(item => item.message).join('\n'));
+    assert.ok(chart && timeline && quiz, p.diagnostics.map(item => item.message).join('\n'));
+    if (p.deck) {
+      assert.ok(p.deck.isHidden(chartHost));
+      p.button('Next').dispatchEvent(new Event('click'));
+      p.button('Next').dispatchEvent(new Event('click'));
+      assert.equal(p.deck.isHidden(chartHost), false);
+    }
+    gain.value = '3';
+    gain.dispatchEvent(new Event('input'));
+    p.flush();
+    assert.equal(calc.textContent, '6');
+    chart.setRange([0, 2]);
+    timeline.select('peak');
+    assert.deepEqual(Array.from(chart.range()), [0, 2]);
+    assert.equal(p.OP.selection.group('trial-events').snapshot().key, 'peak');
+    quizHost.querySelector('.op-quiz-start').dispatchEvent(new Event('click'));
+    assert.equal(quiz.state().expanded, true);
+    const links = quizHost.querySelector('.op-quiz-match-links');
+    assert.ok(links);
+    const box = links.parentElement;
+    const left = box.querySelector('[data-op-side="left"][data-op-index="0"]');
+    const right = box.querySelector('[data-op-side="right"][data-op-index="0"]');
+    Object.assign(box, { clientWidth: 500, clientHeight: 200 });
+    const scale = p.deck?.scaleFor(box) ?? 1;
+    links.getBoundingClientRect = () => bounds(100, 120, 500 * scale, 200 * scale);
+    left.getBoundingClientRect = () => bounds(100, 120, 150 * scale, 40 * scale);
+    right.getBoundingClientRect = () => bounds(100 + 350 * scale, 120, 150 * scale, 40 * scale);
+    left.setPointerCapture = () => {};
+    left.hasPointerCapture = () => false;
+    doc.elementFromPoint = x => x > 100 + 300 * scale ? right : left;
+    const point = (type, x) => left.dispatchEvent(Object.assign(new Event(type, { cancelable: true }),
+      { button: 0, pointerId: 1, clientX: 100 + x * scale, clientY: 120 + 20 * scale }));
+    p.flush();
+    point('pointerdown', 150);
+    point('pointermove', 350);
+    point('pointerup', 350);
+    const path = links.querySelector('.op-quiz-match-link');
+    assert.equal(path.getAttribute('d'), 'M150 20C250 20 250 20 350 20');
+    if (p.deck) {
+      point('pointerdown', 150);
+      time += 500;
+      p.button('Previous').dispatchEvent(new Event('click'));
+      assert.ok(p.deck.isHidden(quizHost));
+      assert.equal(links.querySelector('.op-quiz-match-drag'), null);
+      assert.equal(quiz.state().time, 500);
+      time += 2000;
+      p.button('Previous').dispatchEvent(new Event('click'));
+      p.button('Next').dispatchEvent(new Event('click'));
+      p.button('Next').dispatchEvent(new Event('click'));
+      assert.strictEqual(p.OP._chart.get(chartHost), chart);
+      assert.strictEqual(p.OP.quiz.get(quizHost), quiz);
+      assert.strictEqual(quizHost.querySelector('.op-quiz-match-links'), links);
+      assert.strictEqual(links.querySelector('.op-quiz-match-link'), path);
+      assert.equal(quiz.state().time, 500);
+      assert.equal(quiz.state().expanded, true);
+      assert.deepEqual(Array.from(chart.range()), [0, 2]);
+      assert.equal(timeline.snapshot().key, 'peak');
+      assert.equal(calc.textContent, '6');
+    }
+    assert.deepEqual(p.diagnostics, []);
+  }
+});
+
+test('slide builds and explicit scroll regions govern reveals and viewport overlays', () => {
+  const p = presentation(widgetSource, '', undefined, { modules: ['reveal', 'dropdowns', 'detail', 'zoom'] });
+  const region = p.stage.querySelector('[data-op-slide-detail]');
+  const samples = p.document.getElementById('raw-samples');
+  const chart = region.querySelector('figure');
+  const trigger = region.querySelector('button[popovertarget]');
+  const panel = p.document.getElementById('trial-menu');
+  region.getBoundingClientRect = () => bounds(100, 120, 250, 175);
+  Object.assign(region, { clientTop: 0, clientHeight: 280, scrollHeight: 900, scrollTop: 0,
+    clientWidth: 380, offsetWidth: 400 });
+  chart.getBoundingClientRect = () => bounds(120, 130, 210, 80);
+  samples.getBoundingClientRect = () => bounds(120, 320, 120, 24);
+  trigger.getBoundingClientRect = () => bounds(120, 180, 100, 25);
+  panel.offsetWidth = 220;
+  panel.hidePopover = () => panel.removeAttribute('data-test-popover-open');
+  p.flush();
+  assert.equal(samples.classList.contains('op-revealed'), false);
+  p.button('Next').dispatchEvent(new Event('click'));
+  p.button('Next').dispatchEvent(new Event('click'));
+  p.flush();
+  assert.equal(samples.classList.contains('op-revealed'), false);
+
+  samples.getBoundingClientRect = () => bounds(120, 225, 120, 24);
+  region.scrollTop = 350;
+  p.scroll();
+  p.flush();
+  assert.equal(samples.classList.contains('op-revealed'), true);
+
+  p.OP._detail.scrollport(region);
+  const hover = x => region.dispatchEvent(Object.assign(new Event('pointermove'), { clientX: x, pointerType: 'mouse' }));
+  hover(336);
+  assert.equal(region.classList.contains('op-scrollbar-hover'), false);
+  hover(344);
+  assert.equal(region.classList.contains('op-scrollbar-hover'), true);
+
+  panel.setAttribute('data-test-popover-open', '');
+  const stop = p.OP._dropdowns.follow(trigger, panel);
+  assert.equal(panel.style.left, '120px');
+  assert.equal(panel.style.top, '211px');
+  assert.equal(p.deck.scaleFor(panel), 1);
+  trigger.getBoundingClientRect = () => bounds(120, 300, 100, 25);
+  p.scroll();
+  assert.equal(panel.matches(':popover-open'), false);
+  stop();
+
+  assert.equal(p.OP._zoom.open(chart), true);
+  const placeholder = p.OP._zoom.snapshotPlacement().placeholder;
+  assert.equal(placeholder.style.height, '128px');
+  assert.equal(p.deck.scaleFor(chart), 1);
+  p.button('Previous').dispatchEvent(new Event('click'));
+  assert.equal(p.OP._zoom.isOpen(), false);
+  assert.equal(chart.parentElement, region);
+  assert.equal(region.scrollTop, 350);
+});
+
+test('a slide bubble keeps its fragment target mounted and exposes it on a deep link', () => {
+  const p = presentation(deckSource, '', undefined, { modules: ['bubble'] });
+  const target = p.document.getElementById('sample%notes');
+  const sheet = target.closest('.op-bubble-sheet');
+  const bubble = sheet.parentElement;
+  assert.equal(p.deck.isHidden(target), true);
+  assert.equal(bubble.getAttribute('aria-expanded'), 'false');
+  assert.equal(p.deck.go('#sample%25notes'), true);
+  assert.equal(p.deck.isHidden(target), false);
+  assert.equal(bubble.getAttribute('aria-expanded'), 'true');
+  assert.strictEqual(p.document.activeElement, target);
+  assert.strictEqual(p.document.getElementById('sample%notes'), target);
 });

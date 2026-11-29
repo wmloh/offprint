@@ -1437,7 +1437,7 @@
       var from = 0;
       var fade = 0;
       if (animating && !how.collapsed) {
-        from = list.getBoundingClientRect().height;
+        from = list.offsetHeight;
         fade = Number(list.ownerDocument.defaultView.getComputedStyle(list).opacity);
       }
       if (running) {
@@ -1450,7 +1450,7 @@
         how.settle();
         return;
       }
-      var to = open ? list.getBoundingClientRect().height : 0;
+      var to = open ? list.offsetHeight : 0;
       list.style.overflow = 'hidden';
       var motion = list.animate([
         { height: from + 'px', opacity: fade },

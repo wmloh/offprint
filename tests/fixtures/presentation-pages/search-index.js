@@ -14,13 +14,19 @@ window.OffPrintSearch = {
         "file": "index.html",
         "path": "index.html",
         "title": "Field notes",
-        "sha256": "9f1325b091a48f68f15d2f38c389d09b60018f70f673048f0d19480d4d2d315e"
+        "sha256": "2830e507b3cbd1c862afede0be96240cc0d0967c0009848123d8a884b55121ba"
       },
       {
         "file": "deck.html",
         "path": "deck.html",
         "title": "Response deck",
-        "sha256": "cc43addd690f92eb95cc3d56918b6d0ef08327e322f5a9de18ca6b94648f89a5"
+        "sha256": "923b8400253da48d01ab8797bd6af4497144674747aa81fd4aa2d1a1e0619d4a"
+      },
+      {
+        "file": "widgets.html",
+        "path": "widgets.html",
+        "title": "Widget deck",
+        "sha256": "6cd538c9a4782680d28d38e4250946995de385fe1c35eca3dfc559ccf06200ba"
       }
     ]
   },
@@ -33,7 +39,13 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Field notes",
           "level": 1,
-          "text": "Open the response deck or jump to its sample notes."
+          "text": "Open the response deck or jump to its sample notes. Open the widget deck to compare the same trial in presentation mode."
+        },
+        {
+          "id": "trial-results",
+          "title": "Trial results",
+          "level": 2,
+          "text": "Apply gain to the signal Gain is dimensionless. Gain 4 Three samples from the trial Start Peak End Trial events in minutes Raw samples Read the calculation const gain = 2; Match the events to their times. Source records"
         }
       ],
       "terms": [],
@@ -42,6 +54,11 @@ window.OffPrintSearch = {
           "id": "field-notes",
           "title": "Field notes",
           "level": 1
+        },
+        {
+          "id": "trial-results",
+          "title": "Trial results",
+          "level": 2
         }
       ]
     },
@@ -84,6 +101,43 @@ window.OffPrintSearch = {
         {
           "id": "measurements",
           "title": "Measurements",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "path": "widgets.html",
+      "title": "Widget deck",
+      "sections": [
+        {
+          "id": "",
+          "title": "Widget deck",
+          "level": 1,
+          "text": ""
+        },
+        {
+          "id": "intro",
+          "title": "Widget deck",
+          "level": 1,
+          "text": "Use Next to reach the trial and reveal its widgets, or jump to the samples. Try the same widgets in reading mode."
+        },
+        {
+          "id": "trial",
+          "title": "Trial results",
+          "level": 1,
+          "text": "Apply gain to the signal Gain is dimensionless. Gain 4 Three samples from the trial Start Peak End Trial events in minutes Raw samples Read the calculation const gain = 2; Match the events to their times. Source records"
+        }
+      ],
+      "terms": [],
+      "outline": [
+        {
+          "id": "intro",
+          "title": "Widget deck",
+          "level": 1
+        },
+        {
+          "id": "trial",
+          "title": "Trial results",
           "level": 1
         }
       ]

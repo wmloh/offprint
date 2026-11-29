@@ -43,10 +43,11 @@
   function ripple(el, event) {
     if (!el || typeof el.getBoundingClientRect !== 'function') return;
     var box = el.getBoundingClientRect();
+    var scale = OffPrint._presentation?.scaleFor(el) || 1;
     var pointed = event && typeof event.clientX === 'number' && (event.clientX || event.clientY);
-    var x = pointed ? event.clientX - box.left : box.width / 2;
-    var y = pointed ? event.clientY - box.top : box.height / 2;
-    var size = 2 * Math.sqrt(Math.pow(Math.max(x, box.width - x), 2) + Math.pow(Math.max(y, box.height - y), 2));
+    var x = (pointed ? event.clientX - box.left : box.width / 2) / scale;
+    var y = (pointed ? event.clientY - box.top : box.height / 2) / scale;
+    var size = 2 * Math.hypot(Math.max(x, box.width / scale - x), Math.max(y, box.height / scale - y));
     var wave = make('span', 'op-ripple');
     wave.setAttribute('aria-hidden', 'true');
     wave.style.setProperty('--op-ripple-x', x + 'px');

@@ -352,9 +352,14 @@
     if (stage) {
       stage.classList.remove('op-presentation-stage');
       ['--op-slide-scale', '--op-slide-left', '--op-slide-top'].forEach(function (name) { stage.style.removeProperty(name); });
-      stage.querySelectorAll(':scope > [data-op-slide-inactive]').forEach(function (slide) {
-        slide.removeAttribute('data-op-slide-inactive');
-        slide.removeAttribute('inert');
+      stage.querySelectorAll('[data-op-slide-inactive], [data-op-slide-unrevealed], [data-op-slide-leaving]').forEach(function (item) {
+        item.removeAttribute('data-op-slide-inactive');
+        item.removeAttribute('data-op-slide-unrevealed');
+        item.removeAttribute('data-op-slide-leaving');
+        if (item.hasAttribute('data-op-slide-inert')) {
+          item.removeAttribute('data-op-slide-inert');
+          item.removeAttribute('inert');
+        }
       });
     }
 

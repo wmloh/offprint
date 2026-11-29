@@ -53,25 +53,39 @@
     list.push(record);
   }
 
+  function slideSections(doc, main) {
+    var presentation = doc === root.document && OffPrint._presentation;
+    if (presentation?.stage === main) return presentation.slides;
+    var config = doc.querySelector('script[data-op-page]');
+    if (!config || config.getAttribute('type') !== 'application/json') return [];
+    try {
+      if (JSON.parse(config.textContent)?.mode === 'presentation') return OffPrint._deckSlides(doc, main);
+    } catch (error) { /* Invalid configuration is diagnosed by the entry. */ }
+    return [];
+  }
+
   // Splits a page into its intro and h2/h3 sections of plain text, plus the inline tips and glossary terms used in
   // them. Headings without ids get the ids nav.js would give them, so index links match the live page.
   function extract(doc, title) {
     var main = pageRoot(doc);
-    var used = new Set(Array.prototype.map.call(doc.querySelectorAll('[id]'), function (el) { return el.id; }));
-    Array.prototype.forEach.call(main.querySelectorAll('h2, h3'), function (h) {
-      if (!h.id && !h.closest('.op-sidebar') && !component.closestFlag(h, 'no-outline', 'search')) {
-        h.id = OffPrint.util.uniqueSlug(OffPrint.util.slug(h.textContent), used);
-      }
-    });
+    var slides = new Map(slideSections(doc, main).map(function (slide) {
+      return [slide, OffPrint._slideHeading(slide)];
+    }));
+    var used = OffPrint._searchHeadingIds(doc, main);
     var h1 = main.querySelector('h1');
     var titleEl = doc.querySelector('title');
-    var pageTitle = clean(title || (h1 && h1.textContent) || (titleEl && titleEl.textContent) || '');
+    var pageTitle = clean(title || (slides.size && titleEl?.textContent) || (h1 && h1.textContent) || (titleEl && titleEl.textContent) || '');
     var sections = [{ id: '', title: pageTitle, level: 1, text: '' }];
     var outline = [];
     if (component.closestFlag(main, 'no-search', 'search')) {
       return { title: pageTitle, sections: sections, terms: [], outline: outline };
     }
-    Array.prototype.forEach.call(main.querySelectorAll('h1, h2'), function (h) {
+    slides.forEach(function (heading, slide) {
+      if (slide.closest(SKIP) || component.closestFlag(slide, 'no-outline', 'search') ||
+          component.closestFlag(slide, 'no-search', 'search')) return;
+      outline.push({ id: slide.id, title: clean(heading?.textContent || slide.id), level: 1 });
+    });
+    if (!slides.size) Array.prototype.forEach.call(main.querySelectorAll('h1, h2'), function (h) {
       if (h.closest(SKIP) || component.closestFlag(h, 'no-outline', 'search') ||
           component.closestFlag(h, 'no-search', 'search')) return;
       var text = clean(h.textContent);
@@ -82,11 +96,17 @@
     var parts = [[]];
     var terms = [];
     var seen = {};
+    var slideHeading;
     var walker = doc.createTreeWalker(main, 5, {
       acceptNode: function (node) {
         if (node.nodeType === 1) {
           if (node.matches(SKIP) || component.closestFlag(node, 'no-search', 'search') ||
-            node.tagName === 'H1' && node === h1) return 2;
+            node === slideHeading || !slides.size && node === h1) return 2;
+          if (slides.has(node)) {
+            slideHeading = slides.get(node);
+            sections.push({ id: node.id, title: clean(slideHeading?.textContent || node.id), level: 1, text: '' });
+            parts.push([]);
+          }
           if (/^H[23]$/.test(node.tagName) && node.id && !component.closestFlag(node, 'no-outline', 'search')) {
             sections.push({ id: node.id, title: clean(node.textContent), level: node.tagName === 'H2' ? 2 : 3, text: '' });
             parts.push([]);
@@ -275,7 +295,8 @@
     var out = [];
     var live = extract(document, current);
     live.sections.forEach(function (s) {
-      out.push({ page: live.title, title: s.title, level: s.level, text: s.text, href: s.id ? '#' + s.id : '#', current: true });
+      out.push({ page: live.title, title: s.title, level: s.level, text: s.text,
+        href: s.id ? '#' + encodeURIComponent(s.id) : '#', current: true });
     });
     if (!data) return out;
     data.pages.forEach(function (page) {
@@ -423,6 +444,10 @@
   function go(state, item) {
     close();
     if (item.current) {
+      if (OffPrint._presentation?.go(item.href)) {
+        state.opener = null;
+        return;
+      }
       var id = item.href.slice(1);
       var target = id ? document.getElementById(decodeURIComponent(id)) : null;
       if (target) {

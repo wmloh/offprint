@@ -40,6 +40,7 @@ Use one `window.OffPrintSite = <JSON object>;` assignment. The asset tool requir
 | `assets.data` | Map of source names to `{source, output, type?}` for generation. Paths are manifest-relative. `source` identifies the raw input for generation. The entry uses `output` to load wrapped scripts before setup if `data` is enabled. [Data wrappers](../tools/file-wrapper.md) |
 
 - `pages[].path`, `glossaryPage`, and `assets.search.output` resolve via `new URL(path, base)`. The base is the `src` URL of the first `script[data-op-site]`, or the page URL if that script or its `src` is missing. Index entries use the base of the configuration that supplies the index path. Ordinary HTML asset URLs still resolve from the page.
+- Set `mode: "presentation"` in a deck's page JSON. List decks and reading pages together in `pages`. Page mode defaults to `reading`; feature profiles and choices apply in both modes. [Presentation pages](../layout/presentation.md)
 - Assign explicit IDs to headings linked across pages if their text may change. Build the search index again after page or manifest changes that affect indexed content or paths.
 
 [Navigation](../layout/navigation.md) · [Core source](../../js/core.js)

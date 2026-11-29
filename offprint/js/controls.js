@@ -462,6 +462,10 @@
   applyClasses();
 
   OffPrint.register('controls', function () {
+    if (OffPrint._presentation?.stage) {
+      html.classList.remove('op-controls-init', 'op-scrollbar-auto', 'op-focus-mode', 'op-nav-hidden');
+      return;
+    }
     boot.after('controls', render);
   });
 })(typeof window !== 'undefined' ? window : globalThis);

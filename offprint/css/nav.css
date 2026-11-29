@@ -362,7 +362,7 @@ button.op-nav-label {
   white-space: nowrap;
 }
 
-/* Narrow screens and touch-only devices use a drawer. Without nav.js the sidebar stays above the page. */
+/* nav.js activates the drawer on presentation pages, narrow screens, and touch-only devices. */
 .op-nav-toggle,
 .op-nav-backdrop {
   display: none;
@@ -372,7 +372,7 @@ button.op-nav-label {
   outline: none;
 }
 
-@media (max-width: 860px), (any-hover: none) {
+@media screen {
   .op-has-drawer .op-nav-toggle {
     display: inline-grid;
     place-items: center;
@@ -426,7 +426,7 @@ button.op-nav-label {
     overflow: hidden;
   }
 
-  .op-has-drawer .op-page {
+  .op-has-drawer:not(.op-presentation) .op-page {
     padding-top: var(--op-space-8);
   }
 }

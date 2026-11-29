@@ -397,7 +397,7 @@
     schedule();
   }
 
-  function drawer(sidebar) {
+  function drawer(sidebar, chrome) {
     var html = document.documentElement;
     var button = make('button', 'op-nav-toggle');
     var backdrop = make('div', 'op-nav-backdrop');
@@ -406,12 +406,14 @@
     if (!sidebar.id) sidebar.id = 'op-sidebar';
     if (!sidebar.hasAttribute('tabindex')) sidebar.tabIndex = -1;
     button.type = 'button';
-    button.innerHTML = MENU;
+    if (chrome) button.textContent = 'Navigation';
+    else button.innerHTML = MENU;
     button.setAttribute('aria-controls', sidebar.id);
     backdrop.setAttribute('aria-hidden', 'true');
     sidebar.parentNode.insertBefore(backdrop, sidebar.nextSibling);
-    sidebar.parentNode.insertBefore(button, sidebar.nextSibling);
-    html.classList.add('op-has-drawer');
+    if (chrome) chrome.appendChild(button);
+    else sidebar.parentNode.insertBefore(button, sidebar.nextSibling);
+    html.classList.toggle('op-has-drawer', !!chrome || !!narrow?.matches);
     var opener = button;
     var component = OffPrint._boot && OffPrint._component;
     var changes = component && component.signal('navigation', null, snapshot, { action: 'drawer' });
@@ -426,6 +428,7 @@
       var previous = snapshot();
       var changed = open !== isOpen();
       html.classList.toggle('op-nav-open', open);
+      if (chrome) sidebar.inert = !open;
       button.setAttribute('aria-expanded', String(open));
       button.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
       if (moveFocus && changed) {
@@ -460,8 +463,9 @@
     sidebar.addEventListener('click', function (event) {
       if (isOpen() && event.target.closest('a[href]')) close(false, 'user');
     });
-    if (narrow) {
+    if (narrow && !chrome) {
       narrow.addEventListener('change', function () {
+        html.classList.toggle('op-has-drawer', narrow.matches);
         if (!narrow.matches && isOpen()) close(false, 'user');
       });
     }
@@ -610,16 +614,22 @@
 
   OffPrint.register('nav', function (site) {
     var main = document.querySelector('.op-page') || document.querySelector('main') || document.body;
+    var presentation = OffPrint._presentation;
+    var chrome = presentation?.chrome;
     var anchorHeadings = collectHeadings(main);
     anchorHeadings.forEach(function (h) { linkHeading(h.el); });
-    var sections = outlineSections(anchorHeadings);
+    var sections = chrome ? presentation.slides.filter(function (slide) {
+      return !OffPrint._component.closestFlag(slide, 'no-outline', 'navigation');
+    }).map(function (slide) {
+      return { id: slide.id, text: OffPrint._slideHeading(slide)?.textContent.trim() || slide.id };
+    }) : outlineSections(anchorHeadings);
     var hasTree = site.provided && site.pages.length > 0;
     var sidebar = document.querySelector('.op-sidebar');
     if (!hasTree && !sections.length && !sidebar) return;
 
     var index = findCurrent(site.order, OffPrint._page);
     var links = Object.create(null);
-    var outline = sections.length ? renderOutline(sections, '', links) : null;
+    var outline = sections.length ? renderOutline(sections, chrome ? root.location.href : '', links) : null;
 
     if (!sidebar) {
       sidebar = make('nav', 'op-sidebar');
@@ -646,13 +656,24 @@
       if (pages.found) outline = null;
     }
     if (outline) {
-      host.appendChild(make('div', 'op-nav-heading', 'On this page'));
+      host.appendChild(make('div', 'op-nav-heading', chrome ? 'Slides' : 'On this page'));
       host.appendChild(outline);
     }
 
-    spy(anchorHeadings.filter(function (h) { return h.level < 3; }), links, sidebar, main);
-    OffPrint._navigation.pageLinks = renderPager(main, site.order, index);
-    OffPrint._navigation.drawer = drawer(sidebar);
-    resizer(sidebar);
+    OffPrint._navigation.drawer = drawer(sidebar, chrome);
+    if (chrome) {
+      presentation.subscribe(function (slide) {
+        Object.keys(links).forEach(function (id) {
+          var active = id === slide.id;
+          links[id].classList.toggle('is-active', active);
+          if (active) links[id].setAttribute('aria-current', 'location');
+          else links[id].removeAttribute('aria-current');
+        });
+      });
+    } else {
+      spy(anchorHeadings.filter(function (h) { return h.level < 3; }), links, sidebar, main);
+      OffPrint._navigation.pageLinks = renderPager(main, site.order, index);
+      resizer(sidebar);
+    }
   });
 })(typeof window !== 'undefined' ? window : globalThis);

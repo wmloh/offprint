@@ -1136,6 +1136,52 @@
     return out;
   }
 
+  function deckSlides(doc, page, notify) {
+    var slides = Array.from(doc.querySelectorAll('[data-op-slide]'));
+    if (!page || page.tagName !== 'MAIN' || page.parentElement !== doc.body ||
+        doc.querySelectorAll('.op-page').length !== 1 || !slides.length) {
+      notify?.(page, 'A presentation needs one main.op-page containing at least one slide.');
+      return [];
+    }
+    var ids = new Map();
+    Array.from(doc.querySelectorAll('[id]')).forEach(function (el) { ids.set(el.id, (ids.get(el.id) || 0) + 1); });
+    var invalid = slides.filter(function (slide) {
+      var problem;
+      if (slide.parentElement !== page || slide.tagName !== 'SECTION') {
+        problem = 'Slides must be section elements directly inside main.op-page.';
+      } else if (!slide.id || /[\t\n\f\r ]/.test(slide.id) || ids.get(slide.id) !== 1) {
+        problem = 'Every slide needs a unique, nonempty ID without whitespace.';
+      } else if (slide.hasAttribute('hidden') || slide.hasAttribute('inert')) {
+        problem = 'Slides must be available in the authored page.';
+      }
+      if (problem) notify?.(slide, problem);
+      return !!problem;
+    });
+    Array.from(page.childNodes).forEach(function (child) {
+      if ((child.nodeType === 1 && !child.matches('[data-op-slide], script, style, template, noscript')) ||
+          (child.nodeType === 3 && child.textContent.trim())) {
+        invalid.push(child);
+        notify?.(child, 'Place presentation content inside a slide section.');
+      }
+    });
+    if (invalid.length) return [];
+    return slides;
+  }
+
+  function slideHeading(slide) {
+    return slide.querySelector('h1, h2, h3, h4, h5, h6');
+  }
+
+  function searchHeadingIds(doc, page) {
+    var used = new Set(Array.from(doc.querySelectorAll('[id]'), function (el) { return el.id; }));
+    Array.from(page.querySelectorAll('h2, h3')).forEach(function (heading) {
+      if (!heading.id && !heading.closest('.op-sidebar') && !closestFlag(heading, 'no-outline', 'search')) {
+        heading.id = uniqueSlug(slug(heading.textContent), used);
+      }
+    });
+    return used;
+  }
+
   function roleColor(name, site) {
     var roles = (site || OffPrint._site || {}).roles || {};
     var key = String(name).trim().toLowerCase();
@@ -1438,6 +1484,9 @@
     _normalizeTags: normalizeTags,
     _tagKeys: tagKeys,
     _glossaryTip: glossaryTip,
+    _deckSlides: deckSlides,
+    _slideHeading: slideHeading,
+    _searchHeadingIds: searchHeadingIds,
     _warnOnce: warnOnce,
     _component: {
       target: elementTarget, flag: attributeFlag, closestFlag: closestFlag, number: attributeNumber, option: option, issue: issue,

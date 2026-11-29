@@ -11,6 +11,7 @@ Colour roles	Assign semantic colours and display a role legend	layout/roles.md
 Theme	Switch and save light or dark mode	layout/theme.md
 Navigation	Navigate the page tree, heading outline, and adjacent pages	layout/navigation.md
 Reading controls	Track reading progress, toggle focus mode, and control the sidebar	layout/controls.md
+Presentation pages	Author a fixed-canvas deck with addressable slides and bounded details	layout/presentation.md
 Text roles	Introduce blocks with eyebrows and align labels with values	layout/text-roles.md
 Buttons	Style actions as tinted pills and step controls as a frosted pill	layout/buttons.md
 Tags	Mark phrases with class shapes and required tooltips	reading/tags.md

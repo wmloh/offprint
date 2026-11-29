@@ -12,6 +12,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     nav.css: Sidebar tree with group dividers and section links, numbered subsection rail, resize handle, heading links, prev/next links, and drawer
     theme.css: Theme toggle button styles
     controls.css: Top-left frosted reading and page navigation pills, hover-aware focus-mode blur, hideable sidebar, and near-edge page scrollbar
+    presentation.css: Fixed-aspect presentation canvas, viewport controls, and bounded slide details
     export-dialog.css: Responsive reader export dialog, folder pickers, page picker, preview, and saved-data section
     math.css: Display math layout and inline TeX error styles
     blocks.css: Inline tags with class-shape markers and unclassified outlines, callouts, and the no-script tinted card look of details
@@ -74,6 +75,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     nav.js: Sidebar tree and h1 outlines, subsection progress rail, resizing, heading and prev/next links, and a subscribable drawer
     theme.js: Light and dark theme state, saved preferences, and mountable toggles
     controls.js: Reading controls, floating previous and next page links, saved sidebar modes, and heading shortcuts
+    presentation.js: Page-local deck startup, slide and fragment routing, canvas fit, fullscreen, and overflow diagnostics
     math.js: KaTeX rendering of .op-math elements with manifest macros, inline errors, a re-render API, and $…$ text helpers
     tooltip.js: data-op-tip tooltips, glossary terms with hold-to-expand extended text and required glossary tags, glossary-labelled tags, required tag classes and tooltips with warned fallbacks, opt-in automatic term linking, and lazy HTML cards for other modules
     code.js: Code block copy buttons, a dependency-free JS, JSON, YAML, Python, HTML, CSS, shell, SQL, and C# highlighter, line highlights, annotation markers linked to list items, and diffs
@@ -146,6 +148,7 @@ docs/: Human-facing beginner OffPrint HTML site with a Start here orientation an
 scripts/: Node development tools for generating shipped assets
   build-export-library.js: Regenerates bundled export styles, fonts, and trusted scripts with Node, or verifies freshness with --check
 tests/: Dependency-free Node unit and integration suites
+  fixtures/: Offline presentation-stage comparison with live widgets and Interactive export, plus a mixed reading and presentation site
   core.test.js: Shared runtime helpers and controllers
   charts/: Chart normalization, rendering, interaction, and add-ons
   data/: Data parsing, views, uploads, and results

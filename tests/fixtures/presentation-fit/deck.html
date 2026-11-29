@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fixed stage · Presentation fit fixture</title>
+  <script src="site.js" data-op-site></script>
+  <script type="application/json" data-op-page>
+    {"features": {"chart": true, "selection": true, "detail-pane": true, "dropdowns": true, "tooltips": true, "zoom": true}}
+  </script>
+  <script src="../../../offprint/offprint.js"></script>
+  <link rel="stylesheet" href="stage.css">
+  <script src="stage.js"></script>
+</head>
+<body>
+  <main class="op-page" id="fit-deck">
+    <section id="response" aria-labelledby="response-title">
+      <h1 id="response-title">Reservoir response</h1>
+      <p>Drag across the chart to narrow the time range. Select minute 4 to change the detail.</p>
+      <div class="fit-columns">
+        <figure id="response-figure">
+          <div id="response-chart" data-op-chart="line" data-op-height="400" data-op-brush
+               data-op-animate="false" data-op-selection-group="response-samples"
+               data-op-x-label="Time (min)" data-op-y-label="Flow (L/min)">
+            <table>
+              <tr><th>Time (min)</th><th>Flow (L/min)</th></tr>
+              <tr><td>0</td><td data-op-key="start">2</td></tr>
+              <tr><td>2</td><td>4</td></tr>
+              <tr><td>4</td><td data-op-key="peak">8</td></tr>
+              <tr><td>6</td><td>6</td></tr>
+              <tr><td>8</td><td>5</td></tr>
+            </table>
+          </div>
+          <figcaption>Example flow readings. Select this caption to enlarge the live figure.</figcaption>
+        </figure>
+        <aside aria-label="Sample details">
+          <div class="op-dropdown">
+            <button class="op-button" type="button" popovertarget="sample-menu">Sample links</button>
+            <div class="op-dropdown-panel" id="sample-menu" popover="auto">
+              <ul><li><a href="index.html">Normal page</a></li></ul>
+            </div>
+          </div>
+          <div class="op-detail-pane" data-op-selection-group="response-samples">
+            <section data-op-key="start" data-op-initial>
+              <h2>Start of the trace</h2>
+              <p>The reservoir starts at 2 litres per minute before the inflow rises.</p>
+              <p>The example records one reading every two minutes.</p>
+              <p>All readings use the same flow units and sampling interval.</p>
+              <p>Final line for the scrolling check.</p>
+            </section>
+            <section data-op-key="peak">
+              <h2>Peak response</h2>
+              <p>At minute 4 the flow reaches 8 litres per minute.</p>
+            </section>
+          </div>
+        </aside>
+      </div>
+      <p><a href="index.html">Return to the normal page</a></p>
+    </section>
+  </main>
+  <div class="fit-controls" hidden>
+    <label>Scale with
+      <select id="fit-method">
+        <option value="transform">CSS transform</option>
+        <option value="zoom">CSS zoom</option>
+      </select>
+    </label>
+    <button type="button" id="fit-fullscreen">Fullscreen</button>
+    <output id="fit-size"></output>
+  </div>
+</body>
+</html>

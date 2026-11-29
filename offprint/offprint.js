@@ -224,6 +224,10 @@
   }
 
   function resolveConfiguration(site, page, requestedProfile, notify) {
+    var mode = page.mode;
+    if (mode !== undefined && mode !== 'reading' && mode !== 'presentation') {
+      notify('page-mode', null, 'page', 'Unknown OffPrint page mode.', 'Choose "reading" or "presentation".', mode);
+    }
     var siteProfile = profile(site.profile, siteScript, notify);
     var entryProfile = profile(requestedProfile, entry, notify);
     var pageProfile = profile(page.profile, 'page', notify);
@@ -267,7 +271,8 @@
       (catalog[id].needs || []).forEach(add);
     }
     wanted.forEach(function (on, id) { if (on && selected.get(id)) add(id); });
-    return { site: site, page: page, options: merge(site.options, page.options), enabled: enabled };
+    return { site: site, page: page, options: merge(site.options, page.options), enabled: enabled,
+      mode: mode === 'presentation' ? mode : 'reading' };
   }
 
   function dependency(id, missing) {
@@ -394,6 +399,14 @@
   function assetFailure(feature, url) {
     report('asset', feature, url, 'Could not load a required asset for "' + feature + '".',
       'Restore the local file or correct its path.');
+  }
+
+  async function presentationAssets() {
+    var style = new URL('css/presentation.css', library).href;
+    var script = new URL('js/presentation.js', library).href;
+    if (!await load(style, true)) assetFailure('presentation', style);
+    else if (!await load(script, false) || !OP._presentation) assetFailure('presentation', script);
+    else return OP._presentation;
   }
 
   async function featureAssets(id) {
@@ -610,6 +623,7 @@
       if (missing) dependency(id, missing);
       else if (await featureAssets(id)) active.add(id);
     }
+    var presentation = config.mode === 'presentation' && !replaying ? await presentationAssets() : null;
     if (!active.has('theme') && appliedTheme) earlyTheme({ enabled: active });
     if (active.has('data')) {
       for (var name of Object.keys(OP._site.assets.data)) {
@@ -625,11 +639,13 @@
     boot.prepareSelection();
     setupClosed = true;
     setup.splice(0).forEach(function (callback) { run('setup', callback); });
+    presentation?.prepare();
     boot.setupComplete = true;
     boot.initialize();
     after.forEach(function (item) {
       try { item.fn(); } catch (error) { boot.moduleFailed(item.name, error); }
     });
+    presentation?.mount();
     OP._readerState?.start();
     finish();
   }

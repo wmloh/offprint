@@ -4,7 +4,7 @@
 
   var OP = root.OffPrint;
   var document = root.document;
-  var chrome = '.op-sidebar,.op-nav-toggle,.op-controls,.op-controls-bar,.op-heading-link,' +
+  var chrome = '.op-sidebar,.op-nav-toggle,.op-controls,.op-controls-bar,.op-presentation-chrome,.op-heading-link,' +
     '.op-pager,.op-section-lines,.op-section-rail,.op-search,.op-zoom,[data-op-reader-state-control],[data-op-export-control]';
   var transient = '.op-tooltip,.op-chart-tip,.op-chart-hover,.op-chart-x-cursor,.op-chart-brush,.op-step-indicator,' +
     '.op-step-label-bold,.op-code-copy,.op-step-search,.op-tree-bar,.op-tree-twisty,.op-choices-glider,' +
@@ -348,6 +348,16 @@
     var tipIDs = new Set();
     body.setAttribute('data-op-snapshot', '');
 
+    var stage = mapped.get(runtime?._presentation?.stage);
+    if (stage) {
+      stage.classList.remove('op-presentation-stage');
+      ['--op-slide-scale', '--op-slide-left', '--op-slide-top'].forEach(function (name) { stage.style.removeProperty(name); });
+      stage.querySelectorAll(':scope > [data-op-slide-inactive]').forEach(function (slide) {
+        slide.removeAttribute('data-op-slide-inactive');
+        slide.removeAttribute('inert');
+      });
+    }
+
     var zoom = runtime?._zoom?.snapshotPlacement();
     if (zoom) {
       var figure = mapped.get(zoom.target);
@@ -470,7 +480,7 @@
         var value = attr.value;
         if (attr.name === 'class') {
           value = value.split(/\s+/).filter(function (name) {
-            return !/^op-(?:focus-mode|sidenotes|zoom-open|nav-|has-controls|controls-init|scrollbar-|reveal-on)/.test(name);
+            return !/^op-(?:focus-mode|sidenotes|zoom-open|nav-|has-controls|has-drawer|controls-init|scrollbar-|reveal-on|presentation$)/.test(name);
           }).join(' ');
         }
         return [attr.name, value];

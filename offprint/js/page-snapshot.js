@@ -139,7 +139,9 @@
     '[data-op-snapshot] .op-detail-pane>*,[data-op-snapshot] .op-step-details>*{' +
     'max-block-size:none!important;overflow:visible!important}' +
     '[data-op-snapshot] [data-op-snapshot-bubble]>.op-bubble-sheet{max-height:none!important}' +
-    '[data-op-snapshot] [data-op-snapshot-bubble] .op-bubble-body{filter:none!important;opacity:1!important}';
+    '[data-op-snapshot] [data-op-snapshot-bubble] .op-bubble-body{filter:none!important;opacity:1!important}' +
+    '[data-op-snapshot-deck]>[data-op-slide]+[data-op-slide]{margin-block-start:var(--op-space-6,2rem);' +
+    'padding-block-start:var(--op-space-4,1rem);border-block-start:1px solid var(--op-border,GrayText)}';
 
   function captureFigureSteps(source, runtime, mapped, issues) {
     var retained = new Map();
@@ -349,10 +351,11 @@
     body.setAttribute('data-op-snapshot', '');
 
     var stage = mapped.get(runtime?._presentation?.stage);
+    if (runtime?._boot?.pageMode === 'presentation') body.querySelector('.op-page')?.setAttribute('data-op-snapshot-deck', '');
     if (stage) {
       stage.classList.remove('op-presentation-stage');
       ['--op-slide-scale', '--op-slide-left', '--op-slide-top'].forEach(function (name) { stage.style.removeProperty(name); });
-      stage.querySelectorAll('[data-op-slide-inactive], [data-op-slide-unrevealed], [data-op-slide-leaving]').forEach(function (item) {
+      body.querySelectorAll('[data-op-slide-inactive], [data-op-slide-unrevealed], [data-op-slide-leaving], [data-op-slide-inert]').forEach(function (item) {
         item.removeAttribute('data-op-slide-inactive');
         item.removeAttribute('data-op-slide-unrevealed');
         item.removeAttribute('data-op-slide-leaving');

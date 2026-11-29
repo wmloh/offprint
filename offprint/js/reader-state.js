@@ -4,6 +4,7 @@
 
   var OP = root.OffPrint;
   var version = 1;
+  var presentationKey = JSON.stringify(['presentation', ['name', 'deck']]);
   var viewLimit = 64 * 1024;
   var fileLimit = 4 * 1024 * 1024;
   var pageLimit = 8 * 1024 * 1024;
@@ -486,6 +487,8 @@
       record.views.slice().sort(function ([a], [b]) {
         return (adapters.get(a)?.order || 0) - (adapters.get(b)?.order || 0);
       }).forEach(function ([key, item]) {
+        // The capture frame lays out all slides while replaying the widgets.
+        if (mode === 'replay' && key === presentationKey) return;
         attempt('view', key, function () {
           var entry = adapters.get(key);
           return !!entry && entry.id.stamp === item.stamp &&

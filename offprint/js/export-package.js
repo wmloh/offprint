@@ -34,6 +34,7 @@
     body{margin:0;font:1rem system-ui;background:Canvas;color:CanvasText}
     #export-page{box-sizing:border-box;margin-left:var(--nav-slot);height:100dvh;padding-top:var(--bar);
       transition:margin-left .25s ease}
+    @media (min-width:760px){:root:fullscreen[data-export-deck] #export-page{padding-top:0}}
     iframe{display:block;width:100%;height:100%;border:0}
     #export-page:has(#export-status:not([hidden])){display:grid;grid-template-rows:auto minmax(0,1fr)}
     #export-status{margin:0;padding:.45rem 1rem;background:var(--wash);font-size:.88rem}
@@ -65,6 +66,7 @@
     #export-edge{position:fixed;z-index:2;inset:var(--bar) auto 0 0;width:8px}
     #export-controls{z-index:5;left:calc(var(--nav-slot) + var(--op-space-3))}
     #export-controls :focus-visible{outline:2px solid var(--op-focus);outline-offset:2px}
+    #export-fullscreen{width:auto;padding-inline:.65rem;font:inherit}
     [data-zoom] :is(#export-controls,.op-section-rail){visibility:hidden}
     /* base.css is not loaded in the shell: give the rail its border-box sizing and page typography. */
     .op-section-rail,.op-section-rail *,.op-section-rail *::before,.op-section-rail *::after{box-sizing:border-box}
@@ -469,7 +471,7 @@
   }
 
   function appendPager(page, adjacent) {
-    if (page.noPager || adjacent.every(function (entry) { return !entry; })) return;
+    if (page.noPager || page.payload?.slides || adjacent.every(function (entry) { return !entry; })) return;
     var doc = page.document;
     var main = doc.querySelector('.op-page') || doc.querySelector('main') || doc.body;
     var pager = create(doc, 'nav');
@@ -712,6 +714,16 @@
       return record.href && fileKey(address(record.href, base)) === fileKey(address('offprint.css', entry));
     });
     var plan = OP._boot.exportPlan(input.site || {}, config, profile, combined);
+    var slides, deck;
+    if (plan.mode === 'presentation') {
+      var problem;
+      deck = source.querySelector('.op-page');
+      var authored = OP._deckSlides(source, deck, function (target, message) { problem ||= message; });
+      if (!authored.length) throw Error(problem);
+      slides = authored.map(function (slide) {
+        return [slide.id, OP._slideHeading(slide)?.textContent.trim().replace(/\s+/g, ' ') || slide.id, 1];
+      });
+    }
     var modulesByStyle = new Map(plan.styles.map(function (path) { return [fileKey(address(path, entry)), path]; }));
     var present = new Set();
     records.forEach(function (record) {
@@ -730,6 +742,7 @@
       host.setAttribute('data-op-export-identity', identities.length);
       identities.push(identity);
     }
+    if (deck) OP._searchHeadingIds(source, deck);
     var inlineData = [];
     source.querySelectorAll('[data-op-export-data]').forEach(function (node) { node.removeAttribute('data-op-export-data'); });
     if (plan.features.includes('data')) {
@@ -795,7 +808,7 @@
     live.payload = { url: page.url, base: base.href, siteURL: input.siteURL || page.url, entryURL: entry,
       profile: profile, site: input.site || null, combined: combined, features: plan.features,
       modules: modules, data: data, inlineData: inlineData, imports: imports,
-      identities: identities, state: page.snapshot.committed || null };
+      identities: identities, state: page.snapshot.committed || null, ...(slides ? { slides: slides } : {}) };
     return live;
   }
 
@@ -955,7 +968,7 @@
         if (interactive) {
           var payload = page.payload;
           record.url = page.url;
-          if (withAuthor) record.targets = page.targets;
+          if (withAuthor || payload?.slides) record.targets = page.targets;
           record.interactive = payload ? { ...payload,
             site: payload.site === null ? null : share(payload.site),
             modules: payload.modules.map(function ([path, code]) { return [path, share(code)]; }),

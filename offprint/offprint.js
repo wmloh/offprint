@@ -13,6 +13,8 @@
   var siteURL = exportContext && exportContext.siteURL || siteScript && siteScript.src || pageURL;
   var authoredTheme = doc.documentElement.getAttribute('data-op-theme');
   var appliedTheme;
+  var presentationScripts = ['js/presentation.js', 'js/laser.js'];
+  var presentationStyles = ['css/presentation.css', 'css/laser.css'];
 
   // Declaration order is startup order. Shared files still load just once.
   var catalog = {
@@ -402,16 +404,16 @@
   }
 
   async function presentationAssets() {
-    var style = new URL('css/presentation.css', library).href;
-    var script = new URL('js/presentation.js', library).href;
+    var style = new URL(presentationStyles[0], library).href;
+    var script = new URL(presentationScripts[0], library).href;
     if (!await load(style, true)) assetFailure('presentation', style);
     else if (!await load(script, false) || !OP._presentation) assetFailure('presentation', script);
     else return OP._presentation;
   }
 
   async function presentationLaserAssets() {
-    var style = new URL('css/laser.css', library).href;
-    var script = new URL('js/laser.js', library).href;
+    var style = new URL(presentationStyles[1], library).href;
+    var script = new URL(presentationScripts[1], library).href;
     if (!await load(style, true)) assetFailure('presentation', style);
     else if (!await load(script, false) || !OP._laser) assetFailure('presentation', script);
     else return OP._laser;
@@ -457,9 +459,9 @@
   }
 
   function exportPlan(site, page, requestedProfile, combined) {
-    var enabled = resolveConfiguration(site, page, requestedProfile ?? undefined, function () {}).enabled;
+    var config = resolveConfiguration(site, page, requestedProfile ?? undefined, function () {});
     var shell = new Set(['navigation', 'controls', 'theme', 'search']);
-    var features = Object.keys(catalog).filter(function (id) { return enabled.has(id) && !shell.has(id); });
+    var features = Object.keys(catalog).filter(function (id) { return config.enabled.has(id) && !shell.has(id); });
     var scripts = new Set(['offprint.js', 'js/core.js', 'js/reader-state.js']);
     var styles = new Set();
     features.forEach(function (id) {
@@ -470,7 +472,11 @@
       if (item.vendor) scripts.add(item.vendor[0]);
       featureScripts(item).forEach(function (script) { scripts.add('js/' + script + '.js'); });
     });
-    return { features: features, scripts: Array.from(scripts), styles: Array.from(styles) };
+    if (config.mode === 'presentation') {
+      presentationScripts.forEach(function (path) { scripts.add(path); });
+      presentationStyles.forEach(function (path) { styles.add(path); });
+    }
+    return { mode: config.mode, features: features, scripts: Array.from(scripts), styles: Array.from(styles) };
   }
 
   function localPath(path, base, feature, target) {
@@ -568,6 +574,7 @@
     replaying: replaying,
     // Only the Reader capture freezes the page; Interactive export frames keep the live page's motion.
     capturing: replaying && !exportContext.interactive,
+    presentationRoute: exportContext?.presentationRoute,
     enabled: function (id) { return active.has(id) && !failed.has(id); },
     canInitialize: function (name) {
       var id = own(moduleFeatures, name) ? moduleFeatures[name] : name;
@@ -612,6 +619,7 @@
 
   async function start() {
     var config = configuration();
+    boot.pageMode = config.mode;
     earlyTheme(config);
     seedAssets();
     var core = new URL('js/core.js', library).href;
@@ -636,7 +644,8 @@
       if (missing) dependency(id, missing);
       else if (await featureAssets(id)) active.add(id);
     }
-    var presentation = config.mode === 'presentation' && !replaying ? await presentationAssets() : null;
+    var deck = config.mode === 'presentation';
+    var presentation = deck && !boot.capturing ? await presentationAssets() : null;
     var laser = presentation ? await presentationLaserAssets() : null;
     if (!active.has('theme') && appliedTheme) earlyTheme({ enabled: active });
     if (active.has('data')) {
@@ -653,7 +662,11 @@
     boot.prepareSelection();
     setupClosed = true;
     setup.splice(0).forEach(function (callback) { run('setup', callback); });
-    presentation?.prepare();
+    if (presentation) presentation.prepare();
+    else if (deck && boot.capturing) {
+      var page = doc.querySelector('.op-page');
+      if (page) OP._searchHeadingIds(doc, page);
+    }
     boot.setupComplete = true;
     boot.initialize();
     after.forEach(function (item) {

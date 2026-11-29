@@ -2,13 +2,21 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const { load, file } = require('../support/export-runtime');
+const { page } = require('../support/offline-page');
 
 test('a cancelled two-page export rebuilds a shared bundle and reconstructs each page', async t => {
   function element(tag, text = '') {
     const attributes = new Map();
     return {
-      children: [], dataset: {}, localName: tag, textContent: text,
-      matches(selectors) { return selectors.split(',').includes(tag); },
+      children: [], dataset: {}, nodeType: 1, localName: tag, tagName: tag.toUpperCase(), textContent: text,
+      get childNodes() { return this.children; },
+      matches(selectors) {
+        return selectors.split(',').some(selector => {
+          const value = selector.trim();
+          return value === tag || (value.startsWith('[') && value.endsWith(']') && attributes.has(value.slice(1, -1)));
+        });
+      },
+      querySelector(selector) { return this.querySelectorAll(selector)[0] || null; },
       querySelectorAll(selector) {
         const descendants = this.children.flatMap(child => [child, ...child.querySelectorAll('*')]);
         if (selector === '*') return descendants;
@@ -22,7 +30,7 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
         if (selector === '[id],a[name]') return descendants.filter(child => child.id);
         if (selector === 'h1,h2,h3') return descendants.filter(child => /^h[123]$/.test(child.localName));
         if (selector.startsWith('a[href],area[href]')) return descendants.filter(child => child.localName === 'a' && child.href);
-        return [];
+        return descendants.filter(child => child.matches(selector));
       },
       closest(selector) {
         if (selector === '[data-op-no-pager]') return this.hasAttribute('data-op-no-pager') ? this : null;
@@ -46,7 +54,14 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
       set content(value) { this.setAttribute('content', value); },
       set rel(value) { this.setAttribute('rel', value); },
       set media(value) { this.setAttribute('media', value); },
-      append(...children) { this.children.push(...children); },
+      append(...children) {
+        this.children.push(...children);
+        children.forEach(child => { child.parentElement = this; });
+      },
+      remove() {
+        const siblings = this.parentElement?.children;
+        if (siblings?.includes(this)) siblings.splice(siblings.indexOf(this), 1);
+      },
       prepend(child) { this.children.unshift(child); },
       get outerHTML() {
         const attrs = Array.from(attributes.values(), attr =>
@@ -71,7 +86,8 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
       return node;
     }, getElementById: id => doc.body.querySelectorAll('[id],a[name]').find(node => node.id === id),
     querySelector: selector => selector === 'meta[http-equiv]' ?
-      head.children.find(node => node.getAttribute('http-equiv')) : null,
+      head.children.find(node => node.getAttribute('http-equiv')) :
+      selector === '.op-page' || selector === 'main' ? doc.body.children.find(node => node.localName === 'main') : null,
     querySelectorAll: selector => doc.body.querySelectorAll(selector) };
     return doc;
   }
@@ -82,6 +98,28 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
     return Buffer.from(url.split(',')[1], 'base64').toString();
   }
   let authorCode = 'doNotPackageThisAuthorScript()';
+  let nestedDeck = false;
+  let malformedDeck = false;
+  const deckConfig = { mode: 'presentation', profile: 'none', features: { data: true, chart: true } };
+  const exportPlan = page().OP._boot.exportPlan;
+  function wrapSlides(body, handout) {
+    const stage = element('main');
+    stage.className = 'op-page';
+    if (handout) stage.setAttribute('data-op-snapshot-deck', '');
+    const opening = element('section');
+    opening.id = 'intro';
+    opening.setAttribute('data-op-slide', '');
+    const title = element('h1', 'Opening');
+    const lead = element('p', 'Opening build');
+    lead.setAttribute('data-op-slide-build', 'opening');
+    opening.append(title, lead);
+    const second = element('section');
+    second.setAttribute('data-op-slide', '');
+    second.id = malformedDeck ? opening.id : 'evidence';
+    second.append(...body.children.splice(0));
+    stage.append(opening, second);
+    body.append(stage);
+  }
   const runtime = load(new Map([
     ['home', { title: 'An example', manifest: 'site.js' }],
     ['nested', { title: 'Nested', manifest: '../site.js' }]
@@ -99,7 +137,6 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
       custom.setAttribute('data-op-export-resources', JSON.stringify([html === 'home' ? 'author.txt' : '../author.txt']));
       const unavailable = element('script', 'unavailable()');
       unavailable.setAttribute('data-op-export-dependencies', '["missing.js"]');
-      custom.remove = () => doc.body.children.splice(doc.body.children.indexOf(custom), 1);
       doc.body.append(heading, link, custom);
       const consumer = element('figure');
       consumer.id = 'runs-figure';
@@ -176,11 +213,21 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
         doc.body.append(pipeline);
       }
       doc.querySelectorAll = selector => selector === 'script[src]' ? [entry] :
-        selector === 'script' ? [entry, custom, unavailable] : doc.body.querySelectorAll(selector);
+        selector === 'script' ? [entry, custom, unavailable] :
+        selector === '.op-page' && nestedDeck && html === 'nested' ? [doc.querySelector('.op-page')] :
+        doc.body.querySelectorAll(selector);
+      if (nestedDeck && html === 'nested') {
+        const query = doc.querySelector;
+        const settings = element('script', JSON.stringify(deckConfig));
+        Object.defineProperty(settings, 'type', { value: 'application/json' });
+        doc.querySelector = selector => selector === 'script[data-op-page]' ? settings : query(selector);
+        wrapSlides(doc.body, false);
+      }
       return doc;
     }
   });
-  runtime._boot.exportPlan = () => ({
+  runtime._boot.exportPlan = (site, config, profile, combined) => config.mode === 'presentation'
+    ? exportPlan(site, config, profile, combined) : ({
     features: ['base', 'tabs', 'data'], styles: ['css/tabs.css'],
     scripts: ['offprint.js', 'js/core.js', 'js/reader-state.js', 'js/tabs.js']
   });
@@ -227,7 +274,6 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
     svgImage.setAttribute('href', 'image.png#svg-view');
     svg.append(svgImage);
     const script = element('script', 'sourceScript()');
-    script.remove = () => body.children.splice(body.children.indexOf(script), 1);
     body.append(element('p', 'op-export-asset-0-ref &lt;/script&gt; café'), image, svg, script);
     if (committedImport && nested) body.append(element('p', 'Rendered chart data from import'));
     if (stepCount) {
@@ -246,6 +292,7 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
       alternate.append(detailImage);
       body.append(controls, alternate);
     }
+    if (nested && nestedDeck) wrapSlides(body, true);
     return {
       view: nested ? (savedSibling ? 'saved' : 'default') : 'live',
       title: 'An example', issues: staleImport && nested ? [{ code: 'saved-import', target: 'shared', message: 'stale' }] : [],
@@ -523,4 +570,36 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
   assert.equal(stale.importChoices[0].available, false);
   assert.doesNotMatch(await stale.blob.text(), /private full record/);
   t.diagnostic(`Consent preview: ${choice.bytes} import bytes, ${fallback.bytes} export bytes without inclusion, ${accepted.bytes} with inclusion.`);
+
+  staleImport = false;
+  nestedDeck = true;
+  runtime._page = 'file:///work/project/nested/index.html';
+  const mixed = await runtime._exportPackage.prepare(files);
+  assert.equal(mixed.active, selected[1]);
+  const mixedFallback = await mixed.build(selected, { mode: 'interactive' });
+  const readingDeck = readBundle(await mixedFallback.blob.text());
+  assert.equal(readingDeck.pages[1].interactive, null);
+  const handout = runtime._exportReader.assemble(readingDeck.pages[1].markup, readingDeck.assets);
+  assert.match(handout.split('</head>')[1], /data-op-snapshot-deck.*?id="intro".*?Opening build.*?id="evidence".*?Rendered chart data from import/s);
+  const includeImports = mixedFallback.importChoices.map(choice => choice.id);
+  const mixedPreview = await mixed.build(selected, { mode: 'interactive', includeImports });
+  assert.equal(readBundle(await mixedPreview.blob.text()).pages[1].interactive.author, undefined);
+  const mixedReport = await mixed.build(selected, { mode: 'interactive', includeImports,
+    includeScripts: mixedPreview.scriptChoices.filter(choice => choice.available).map(choice => choice.id) });
+  const mixedBundle = readBundle(await mixedReport.blob.text());
+  const liveDeck = mixedBundle.pages[1].interactive;
+  assert.deepEqual(liveDeck.slides.map(([id]) => id), ['intro', 'evidence']);
+  assert.equal(mixedBundle.pages[0].interactive.slides, undefined);
+  assert.ok(liveDeck.author.after.length);
+  for (const script of ['js/presentation.js', 'js/laser.js']) assert.ok(liveDeck.modules.some(([path]) => path === script));
+  for (const css of ['css/presentation.css', 'css/laser.css']) assert.ok(liveDeck.styles.includes(css));
+  const deckMarkup = runtime._exportReader.assemble(liveDeck.markup, mixedBundle.assets);
+  assert.match(deckMarkup, /data-op-slide-build="opening">Opening build/);
+  assert.doesNotMatch(deckMarkup, /op-pager-link/);
+  assert.match(runtime._exportReader.assemble(mixedBundle.pages[0].interactive.markup, mixedBundle.assets),
+    /href="#page-2\/caf%C3%A9%2Fmore"/);
+  malformedDeck = true;
+  const invalid = await mixed.build(selected, { mode: 'interactive', includeImports: mixedFallback.importChoices.map(choice => choice.id) });
+  assert.equal(readBundle(await invalid.blob.text()).pages[1].interactive, null);
+  assert.ok(invalid.issues.some(issue => issue.code === 'interactive-fallback' && /unique/.test(issue.message)));
 });

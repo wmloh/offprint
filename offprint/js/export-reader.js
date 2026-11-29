@@ -181,6 +181,57 @@
     var railSpace;
     var lastRemote;
     var content;
+    var deck = false;
+    var deckFullscreen = false;
+    var fullscreen;
+    var fullscreenStatus;
+
+    function setDeck(on) {
+      if (on && !fullscreen) {
+        fullscreen = make('button', 'Fullscreen');
+        fullscreen.id = 'export-fullscreen';
+        fullscreen.className = 'op-controls-btn';
+        fullscreen.type = 'button';
+        fullscreen.disabled = !document.fullscreenEnabled || !html.requestFullscreen;
+        if (fullscreen.disabled) fullscreen.title = 'Fullscreen is unavailable in this browser.';
+        fullscreenStatus = make('span');
+        fullscreenStatus.setAttribute('role', 'status');
+        fullscreenStatus.hidden = true;
+        pill.append(fullscreen, fullscreenStatus);
+        fullscreen.addEventListener('click', async function () {
+          fullscreenStatus.hidden = true;
+          var frame = host.querySelector('iframe');
+          try {
+            if (document.fullscreenElement) await document.exitFullscreen();
+            else {
+              deckFullscreen = true;
+              await html.requestFullscreen();
+            }
+            if (deck && frame === host.querySelector('iframe')) frame?.focus();
+          } catch (error) {
+            deckFullscreen = false;
+            fullscreenStatus.textContent = 'Fullscreen unavailable';
+            fullscreenStatus.hidden = false;
+          }
+        });
+        document.addEventListener('fullscreenchange', function () {
+          if (!document.fullscreenElement) deckFullscreen = false;
+          if (!deck && deckFullscreen) document.exitFullscreen().catch(function () {});
+          fullscreen.textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
+        });
+      }
+      if (fullscreen) {
+        fullscreen.hidden = !on;
+        fullscreenStatus.hidden = true;
+      }
+      if (deck === on) return;
+      deck = on;
+      drawer = false;
+      html.toggleAttribute('data-export-deck', on);
+      progress.hidden = on;
+      if (!on && deckFullscreen && document.fullscreenElement) document.exitFullscreen().catch(function () {});
+      layout();
+    }
 
     function make(tag, text) {
       var node = document.createElement(tag);
@@ -353,7 +404,7 @@
     var hideTip = tips(document);
 
     function layout() {
-      var mobile = compact.matches;
+      var mobile = deck || compact.matches;
       var shown = mobile ? drawer : mode === 'shown' || (mode === 'auto' && peek);
       var modal = mobile && drawer;
       navOpen = shown;
@@ -395,7 +446,7 @@
 
     function toggleNav() {
       hideTip?.();
-      if (compact.matches) {
+      if (deck || compact.matches) {
         drawer = true;
         layout();
         close.focus();
@@ -426,7 +477,7 @@
 
     edge.addEventListener('pointerenter', function () { peek = true; layout(); });
     navButton.addEventListener('keydown', function (event) {
-      if (event.key !== 'ArrowDown' || compact.matches || mode === 'hidden') return;
+      if (event.key !== 'ArrowDown' || deck || compact.matches || mode === 'hidden') return;
       event.preventDefault();
       if (mode === 'auto') { peek = true; layout(); }
       (toc.querySelector('[aria-current="page"]') || toc.querySelector('a'))?.focus();
@@ -454,6 +505,7 @@
       setWidth(values[event.key]);
     });
     compact.addEventListener('change', function () {
+      if (deck) return;
       var restore = sidebar.contains(document.activeElement) || document.activeElement === separator;
       var closeFocused = document.activeElement === close;
       drawer = peek = false;
@@ -578,7 +630,7 @@
     }
 
     function update() {
-      if (!view) return;
+      if (!view || deck) return;
       var scroller = view.document.scrollingElement;
       var height = scroller.clientHeight;
       var max = scroller.scrollHeight - height;
@@ -632,7 +684,7 @@
 
     function addSection(id, label, level, page) {
       var hash = '#' + page + '/' + encodeURIComponent(id);
-      var rail = level < 3 ? railItem(hash, label || id) : null;
+      var rail = !deck && level < 3 ? railItem(hash, label || id) : null;
       if (level !== 1) return { hash: hash, rail: rail };
       var item = make('li');
       item.className = 'op-outline-item';
@@ -686,6 +738,7 @@
         return;
       }
       if (event.target.closest?.('input,select,textarea,[contenteditable]')) return;
+      if (deck && !['n', 't'].includes(key)) return;
       var action = { n: toggleNav, f: toggleFocus, t: toggleTheme,
         j: function () { jump(1); }, k: function () { jump(-1); } }[key];
       if (typeof action !== 'function' || key.length !== 1) return;
@@ -740,6 +793,7 @@
         outline?.remove();
         outline = null;
         focusButton.hidden = true;
+        setDeck(false);
         updateProgress(0);
         toc.querySelectorAll('.op-nav-link').forEach(function (link) {
           if (link.hash === '#' + page) {
@@ -762,12 +816,22 @@
         });
         pager.hidden = adjacent.every(function (record) { return !record; });
       },
-      mount: function (doc, page) {
+      mount: function (doc, page, slides) {
         view = doc.defaultView;
-        doc.documentElement.classList.toggle('op-focus-mode', focused);
+        setDeck(!!slides);
+        doc.documentElement.classList.toggle('op-focus-mode', !deck && focused);
         theme ??= doc.documentElement.getAttribute('data-op-theme') === 'dark' ||
           (doc.documentElement.getAttribute('data-op-theme') !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
         applyTheme();
+        zoomWatch = new view.MutationObserver(function () {
+          setZoom(doc.documentElement.classList.contains('op-zoom-open'));
+        });
+        zoomWatch.observe(doc.documentElement, { attributes: true, attributeFilter: ['class'] });
+        doc.addEventListener('keydown', keys);
+        if (slides) {
+          sections = slides.map(function ([id, label, level]) { return addSection(id, label, level, page); });
+          return;
+        }
         sections = headings(doc).filter(function (node) { return node.id; }).map(function (node) {
           return { ...addSection(node.id, node.textContent.trim().replace(/\s+/g, ' '), Number(node.localName[1]), page), node: node };
         });
@@ -783,28 +847,24 @@
         railSpace.setAttribute('aria-hidden', 'true');
         doc.documentElement.append(railSpace);
         nearScrollbar(doc);
-        doc.addEventListener('keydown', keys);
         view.addEventListener('scroll', schedule, { passive: true });
         view.addEventListener('resize', refreshLayout);
         drawLines = view.OffPrint?._sections ? null : sectionLines(main);
-        zoomWatch = new view.MutationObserver(function () {
-          setZoom(doc.documentElement.classList.contains('op-zoom-open'));
-        });
-        zoomWatch.observe(doc.documentElement, { attributes: true, attributeFilter: ['class'] });
         observer.observe(main);
         doc.fonts?.ready.then(function () { if (view === doc.defaultView) refreshLayout(); });
         syncRail();
         refreshLayout();
       },
-      mountRemote: function (data, page, send) {
+      mountRemote: function (data, page, send, slides) {
         remote = { send: send };
+        setDeck(!!slides);
         theme ??= data.theme === 'dark' ||
           (data.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
         applyTheme();
-        send({ type: 'focus', value: focused });
-        sections = data.headings.map(function ([id, label, level]) { return addSection(id, label, level, page); });
+        if (!deck) send({ type: 'focus', value: focused });
+        sections = (slides || data.headings).map(function ([id, label, level]) { return addSection(id, label, level, page); });
         if (!outline?.children.length) outline?.remove();
-        focusButton.hidden = !sections.length;
+        focusButton.hidden = deck || !sections.length;
         rail.hidden = !railList.children.length;
         syncRail();
       },
@@ -814,10 +874,15 @@
           if (key === 'n') closeDrawer(true);
           return;
         }
+        if (deck && !['n', 't'].includes(key)) return;
         ({ n: toggleNav, f: toggleFocus, t: toggleTheme,
           j: function () { jump(1); }, k: function () { jump(-1); } })[key]();
       },
       remoteZoom: setZoom,
+      deckPosition: function (page, slide) {
+        var hash = '#' + page + '/' + encodeURIComponent(slide);
+        activateSection(sections.find(function (section) { return section.hash === hash; }));
+      },
       scrolled: function (hash) {
         if (remote) { remote.anchor = hash; return; }
         jumpOrigin = { hash: hash, top: view.scrollY };
@@ -827,7 +892,7 @@
     };
   }
 
-  async function startInteractive(doc, payload, shared, nonce, saved, signal) {
+  async function startInteractive(doc, payload, shared, nonce, saved, signal, presentationRoute) {
     var view = doc.defaultView;
     var paths = new Map(payload.modules);
     var author = payload.author;
@@ -916,6 +981,7 @@
     view.OffPrintExportContext = {
       interactive: true, entryURL: payload.entryURL, pageURL: payload.url, siteURL: payload.siteURL,
       freshView: !saved,
+      presentationRoute: presentationRoute,
       combinedStyles: payload.combined, features: payload.features, identities: payload.identities,
       hasData: function (name) { return data.has(name); },
       loadModule: function (url, css) {
@@ -976,6 +1042,15 @@
         })) {
       throw Error('A required OffPrint feature could not initialize.');
     }
+    if (payload.slides) {
+      var deck = runtime._presentation;
+      if (!deck?.stage) throw Error('The presentation stage could not initialize.');
+      var mountedSlides = deck.slides;
+      if (mountedSlides.length !== payload.slides.length ||
+          payload.slides.some(function ([id], index) { return mountedSlides[index].id !== id; })) {
+        throw Error('The mounted slides do not match the packaged presentation.');
+      }
+    }
     var chartDataIssue = runtime.diagnostics.list().find(function (issue) {
       return issue.code === 'data-input' && issue.feature === 'chart';
     });
@@ -1002,8 +1077,10 @@
     var sections;
     var focus = false;
     var mount;
+    var deck;
 
     function inspect() {
+      if (deck) return;
       var scroller = document.scrollingElement;
       var height = scroller.clientHeight;
       var max = scroller.scrollHeight - height;
@@ -1021,7 +1098,8 @@
         end: main.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(main).paddingBottom) || 0) });
     }
 
-    function scroll(fragment, takeFocus, smooth) {
+    function scroll(fragment, takeFocus, smooth, position) {
+      if (deck?.show(fragment, position, takeFocus)) return;
       var target = fragment && (document.getElementById(fragment) ||
         Array.from(document.getElementsByName(fragment)).find(function (node) { return node.localName === 'a'; }));
       if (target) target.scrollIntoView({ behavior: smooth ? 'smooth' : 'instant' });
@@ -1035,10 +1113,14 @@
     }
 
     async function init(data) {
-      state = await startInteractive(document, data.payload, data.shared, null, data.saved, controller.signal);
+      var route = data.payload.slides && function (position, fragment, previous, replace) {
+        send({ type: 'deck', position: position, fragment: fragment, previous: previous, replace: replace });
+      };
+      state = await startInteractive(document, data.payload, data.shared, null, data.saved, controller.signal, route);
+      deck = route && window.OffPrint._presentation;
       var main = document.querySelector('.op-page') || document.querySelector('main') || document.body;
-      sections = headings(document).filter(function (node) { return node.id; });
-      mount = reading.focusBlocks(main);
+      sections = deck ? [] : headings(document).filter(function (node) { return node.id; });
+      if (!deck) mount = reading.focusBlocks(main);
       send({ type: 'ready', headings: sections.map(function (node) {
         return [node.id, node.textContent.trim().replace(/\s+/g, ' '), Number(node.localName[1])];
       }), theme: document.documentElement.getAttribute('data-op-theme') });
@@ -1046,10 +1128,12 @@
       function schedule() {
         if (!raf) raf = requestAnimationFrame(function () { raf = 0; inspect(); });
       }
-      var observer = new ResizeObserver(schedule);
-      observer.observe(main);
-      addEventListener('scroll', schedule, { passive: true });
-      addEventListener('resize', schedule);
+      if (!deck) {
+        var observer = new ResizeObserver(schedule);
+        observer.observe(main);
+        addEventListener('scroll', schedule, { passive: true });
+        addEventListener('resize', schedule);
+      }
       document.addEventListener('click', function (event) {
         var link = event.target.closest?.('a[href],area[href]');
         if (!link || event.defaultPrevented) return;
@@ -1061,7 +1145,7 @@
         if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
             event.target.closest?.('input,select,textarea,[contenteditable]')) return;
         var key = event.key.toLowerCase();
-        if (!['n', 'f', 't', 'j', 'k'].includes(key)) return;
+        if (!(deck ? ['n', 't'] : ['n', 'f', 't', 'j', 'k']).includes(key)) return;
         event.preventDefault();
         if (!event.repeat) send({ type: 'key', key: key });
       });
@@ -1072,16 +1156,18 @@
         send({ type: 'failure', reason: 'A page script rejected a promise.' });
       });
       var root = document.documentElement;
-      root.classList.add('op-scrollbar-auto');
-      document.addEventListener('pointermove', function (event) {
-        root.classList.toggle('op-scrollbar-near', event.clientX >= (root.clientWidth || innerWidth) - 40);
-      }, { passive: true });
-      root.addEventListener('pointerleave', function () { root.classList.remove('op-scrollbar-near'); });
-      var space = document.createElement('div');
-      space.className = 'op-section-rail';
-      space.setAttribute('data-export-rail-space', '');
-      space.setAttribute('aria-hidden', 'true');
-      document.documentElement.append(space);
+      if (!deck) {
+        root.classList.add('op-scrollbar-auto');
+        document.addEventListener('pointermove', function (event) {
+          root.classList.toggle('op-scrollbar-near', event.clientX >= (root.clientWidth || innerWidth) - 40);
+        }, { passive: true });
+        root.addEventListener('pointerleave', function () { root.classList.remove('op-scrollbar-near'); });
+        var space = document.createElement('div');
+        space.className = 'op-section-rail';
+        space.setAttribute('data-export-rail-space', '');
+        space.setAttribute('aria-hidden', 'true');
+        document.documentElement.append(space);
+      }
       var zoomed = false;
       new MutationObserver(function () {
         var open = document.documentElement.classList.contains('op-zoom-open');
@@ -1101,7 +1187,7 @@
             document.documentElement.classList.toggle('op-focus-mode', focus);
             inspect();
             break;
-          case 'scroll': scroll(data.fragment, data.focus, data.smooth === true); break;
+          case 'scroll': scroll(data.fragment, data.focus, data.smooth === true, data.position); break;
           case 'rail':
             document.documentElement.toggleAttribute('data-export-rail', data.value !== null);
             if (data.value !== null) document.documentElement.style.setProperty('--export-rail-right', data.value + 'px');
@@ -1126,6 +1212,7 @@
     var frame;
     var active;
     var ready = false;
+    var deck;
     var focusHash;
     var smoothHash = null;
     var hideTip = null;
@@ -1147,22 +1234,48 @@
       return [page, fragment];
     }
 
-    function scroll(fragment) {
+    function deckRoute(record, position, fragment, previous, replace) {
+      var [page, selected] = destination();
+      if (!ready || page !== active || page !== record.id || previous !== selected ||
+          !position || Object.keys(position).length !== 2 ||
+          !record.interactive.slides.some(function ([id]) { return id === position.slide; }) ||
+          !(position.build === null || typeof position.build === 'string' && /^\S+$/.test(position.build)) ||
+          typeof fragment !== 'string' || typeof replace !== 'boolean' ||
+          (fragment !== selected && fragment !== position.slide)) return;
+      var state = { offprintPresentation: { page: page, slide: position.slide, build: position.build } };
+      var hash = fragment === selected ? location.href : '#' + page + '/' + encodeURIComponent(fragment);
+      if (replace) history.replaceState(state, '', hash);
+      else history.pushState(state, '', hash);
+      chrome.deckPosition(page, position.slide);
+    }
+
+    function scroll(fragment, entered) {
       if (!ready) return;
-      var focus = focusHash === location.hash;
+      var focus = focusHash === location.hash ||
+        (entered && !!deck && (document.activeElement === document.body || document.activeElement === frame));
       var behavior = smoothHash === location.hash ? 'smooth' : 'instant';
       smoothHash = null;
+      var position = deck && history.state?.offprintPresentation;
+      if (position?.page !== active) position = null;
       if (isolated) {
-        isolated.send({ type: 'scroll', fragment: fragment, focus: focus, smooth: behavior === 'smooth' });
+        isolated.send({ type: 'scroll', fragment: fragment, focus: focus, smooth: behavior === 'smooth',
+          ...(deck ? { position: position } : {}) });
         focusHash = null;
         chrome.scrolled(location.hash);
         return;
       }
       var doc = frame.contentDocument;
+      if (deck && doc.defaultView.OffPrint._presentation.show(fragment, position, focus)) {
+        focusHash = null;
+        return;
+      }
       var heading = fragment && (doc.getElementById(fragment) ||
         Array.from(doc.getElementsByName(fragment)).find(function (node) { return node.localName === 'a'; }));
       if (heading) {
         revealStep?.(heading);
+        for (var parent = heading.parentElement; parent; parent = parent.parentElement) {
+          if (parent.localName === 'details' && !parent.querySelector('summary')?.contains(heading)) parent.open = true;
+        }
         heading.scrollIntoView({ behavior: behavior });
         if (focus) {
           if (!heading.hasAttribute('tabindex') && heading.tabIndex < 0) heading.tabIndex = -1;
@@ -1396,11 +1509,14 @@
             .filter(function (index) { return index >= 0; });
           state.readings = retained;
           started = ready = true;
+          deck = payload.slides;
           clearTimeout(deadline);
           current.inert = false;
           chrome.mountRemote({ ...data, headings: retained.map(function (index) { return data.headings[index]; }) },
-            record.id, state.send);
-          scroll(destination()[1]);
+            record.id, state.send, deck);
+          scroll(destination()[1], true);
+        } else if (deck && data.type === 'deck' && size === 5) {
+          deckRoute(record, data.position, data.fragment, data.previous, data.replace);
         } else if (data.type === 'progress' && size === 7 && Array.isArray(data.readings) &&
             data.readings.length === headingCount && data.readings.every(function (value) { return value === null || Number.isFinite(value); }) &&
             Number.isFinite(data.height) && Number.isFinite(data.percent) && typeof data.bottom === 'boolean' &&
@@ -1423,7 +1539,9 @@
             }
             if (extra !== undefined || !pages.has(page)) return;
             var id = decodeURIComponent(fragment || '');
-            if (!id || pages.get(page).targets?.includes(id)) navigate('#' + page + (id ? '/' + encodeURIComponent(id) : ''));
+            if (!id || id.toLowerCase() === 'top' || pages.get(page).targets?.includes(id)) {
+              navigate('#' + page + (id ? '/' + encodeURIComponent(id) : ''));
+            }
           } catch (error) {}
         } else if (data.type === 'state' && size === 2 && captureTimer) {
           // Session replay uses the library's existing record and import validation.
@@ -1470,6 +1588,7 @@
       running = null;
       active = page;
       ready = false;
+      deck = null;
       hideTip?.();
       hideTip = revealStep = null;
       var record = pages.get(page);
@@ -1502,6 +1621,7 @@
           isolated?.close();
           isolated = null;
           ready = false;
+          deck = null;
           chrome.page(page, adjacent);
           running = null;
           mount(null, reason);
@@ -1517,9 +1637,12 @@
           if (payload) {
             try {
               var state = await startInteractive(doc, payload, bundle.shared, nonce,
-                committed.get(page) || payload.state, controller.signal);
+                committed.get(page) || payload.state, controller.signal, payload.slides && function (position, fragment, previous, replace) {
+                  if (current === frame) deckRoute(record, position, fragment, previous, replace);
+                });
               if (current !== frame || controller.signal.aborted) return;
               pageState = state;
+              deck = payload.slides;
             } catch (error) {
               if (current !== frame || controller.signal.aborted) return;
               fallback(error.message);
@@ -1532,9 +1655,9 @@
           }
           doc.addEventListener('click', follow);
           current.inert = false;
-          chrome.mount(doc, page);
+          chrome.mount(doc, page, deck);
           ready = true;
-          scroll(destination()[1]);
+          scroll(destination()[1], true);
         }, { once: true });
         try {
           var markup = assemble(payload?.markup || record.markup, bundle.assets);

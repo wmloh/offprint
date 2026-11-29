@@ -19,7 +19,7 @@ function point(layer, type, clientX, clientY, props = {}) {
   return event.defaultPrevented;
 }
 
-function presentation(source = deckSource, hash = '', shortcuts, { reading, modules = [], site, globals } = {}) {
+function presentation(source = deckSource, hash = '', shortcuts, { reading, modules = [], site, globals, presentationRoute } = {}) {
   const document = parseHTML(source);
   document.compatMode = 'CSS1Compat';
   const location = new URL('deck.html' + hash, fixture);
@@ -113,6 +113,9 @@ function presentation(source = deckSource, hash = '', shortcuts, { reading, modu
     document.dispatchEvent(new Event('fullscreenchange'));
   };
   const boot = {
+    presentationRoute,
+    pageMode: 'presentation',
+    entryURL: new URL('offprint.js', library).href,
     enabled: id => id === 'search' || modules.includes(id) || (id === 'callouts' && modules.includes('reveal')),
     report: (code, feature, target, message) => diagnostics.push({ code, target, message }),
     mountExport: chrome => { chrome.setAttribute('data-export-mounted', ''); },
@@ -156,6 +159,12 @@ function presentation(source = deckSource, hash = '', shortcuts, { reading, modu
   if (!reading || modules.includes('zoomtools')) load('laser');
   if (!reading) load('presentation');
   const deck = OP._presentation;
+  if (presentationRoute) {
+    context.OffPrintExportContext = { interactive: true, identities: [] };
+    load('reader-state');
+    OP._page = location.href;
+    OP._readerState.prepare(document, location.href, location.href, {});
+  }
   if (modules.includes('math')) {
     const katex = new URL('vendor/katex/katex.min.js', library);
     vm.runInContext(fs.readFileSync(katex, 'utf8'), context);
@@ -166,7 +175,9 @@ function presentation(source = deckSource, hash = '', shortcuts, { reading, modu
   boot.initialize();
   after.forEach(callback => callback());
   deck?.mount(OP._laser);
+  if (presentationRoute) OP._readerState.start();
   return { deck, document, html, stage, style, diagnostics, history, observed, fullscreen, animations, playback, location, OP,
+    load,
     changeHash(hash, event = 'hashchange', state = null) {
       location.hash = hash;
       context.history.state = state;
@@ -198,6 +209,77 @@ function presentation(source = deckSource, hash = '', shortcuts, { reading, modu
     }
   };
 }
+
+test('an exported deck replays keyed builds and hands fragment history to the export shell', () => {
+  const routes = [];
+  const opts = { presentationRoute: (position, ...route) => routes.push([{ ...position }, ...route]) };
+  const first = presentation(deckSource, '', undefined, opts);
+  assert.equal(first.button('Fullscreen'), undefined);
+  assert.ok(first.deck.show('sample%notes', null, true));
+  assert.equal(first.document.activeElement.id, 'sample%notes');
+  assert.equal(first.document.querySelector('details').open, true);
+  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: 'details' }, 'sample%notes', 'sample%notes', true]);
+
+  const saved = first.OP._readerState.capture();
+  assert.deepEqual(first.history, []);
+  assert.equal(first.key('ArrowLeft', first.button('Previous')), true);
+  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: 'conditions' }, 'measurements', 'sample%notes', true]);
+  assert.equal(first.click(first.document.querySelector('[href="#summary"]')).defaultPrevented, false);
+
+  const returned = presentation(deckSource, '', undefined, opts);
+  assert.equal(returned.OP._readerState.replay(saved).issues.length, 0);
+  assert.ok(returned.deck.show('', null, false));
+  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: 'details' }, '', '', true]);
+  assert.ok(returned.deck.show('summary', null, true));
+  assert.equal(returned.key('ArrowRight'), true);
+  assert.equal(returned.key('PageDown'), true);
+  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: null }, 'measurements', 'summary', false]);
+  assert.ok(returned.deck.show('summary', { slide: 'summary', build: 'peak' }, false));
+  assert.deepEqual(routes.at(-1), [{ slide: 'summary', build: 'peak' }, 'summary', 'summary', true]);
+});
+
+test('Reader capture linearizes a mounted deck while keeping authored widget visibility', async () => {
+  const source = deckSource.replace('Every run used the same starting conditions.</p>',
+    'Every run used the same starting conditions.<span id="authored-hidden" hidden>Hidden</span></p>');
+  const p = presentation(source, '', undefined, { presentationRoute() {} });
+  assert.ok(p.stage.querySelector('[data-op-slide-inactive] [data-op-slide-unrevealed]'));
+  const queryAll = p.document.querySelectorAll.bind(p.document);
+  p.document.querySelectorAll = selector => {
+    if (selector.includes('figure:has(')) return [];
+    if (selector.startsWith('style,link')) return queryAll('style,link[href]');
+    return queryAll(selector);
+  };
+  const geometry = ['--op-slide-scale', '--op-slide-left', '--op-slide-top'];
+  p.document.implementation.createHTMLDocument = () => {
+    const output = parseHTML('<!doctype html><title>Snapshot</title>');
+    function copy(node) {
+      if (node.nodeType !== 1) return output.createTextNode(node.textContent);
+      const el = output.createElement(node.localName);
+      for (const { name, value } of node.attributes) el.setAttribute(name, value);
+      const properties = new Map(node === p.stage ? p.style : []);
+      el.style = { removeProperty: name => properties.delete(name), getPropertyValue: name => properties.get(name) };
+      el.remove = () => el.parentNode.childNodes.splice(el.parentNode.childNodes.indexOf(el), 1);
+      el.append = (...nodes) => nodes.forEach(node => el.appendChild(node));
+      node.childNodes.forEach(child => el.appendChild(copy(child)));
+      return el;
+    }
+    output.importNode = copy;
+    output.body.replaceWith = body => output.documentElement.replaceChild(body, output.body);
+    return output;
+  };
+  p.load('page-snapshot');
+  const snapshot = await p.OP._pageSnapshot.capture(undefined, { interactive: true });
+  const stage = snapshot.body.querySelector('main');
+  assert.equal(stage.hasAttribute('data-op-snapshot-deck'), true);
+  assert.deepEqual(stage.children.map(node => node.id), ['summary', 'measurements']);
+  assert.equal(stage.querySelectorAll('[data-op-slide-build]').length, 4);
+  assert.ok(stage.querySelector('[id="sample%notes"]'));
+  assert.equal(stage.querySelector('[data-op-slide-inactive],[data-op-slide-unrevealed],[inert],[hidden]'), null);
+  assert.equal(snapshot.body.querySelector('.op-presentation-chrome, .op-presentation-laser'), null);
+  assert.ok(geometry.every(name => !stage.style.getPropertyValue(name)));
+  assert.equal(p.stage.querySelector('#authored-hidden').hasAttribute('hidden'), true);
+  assert.ok(snapshot.committed.views.some(([key]) => key.includes('"presentation"')));
+});
 
 test('deck startup and same-page links route stable slide and descendant fragments through history', () => {
   const p = presentation(deckSource, '#sample%25notes');

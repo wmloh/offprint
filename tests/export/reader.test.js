@@ -106,7 +106,7 @@ test('Reader step controls restore jumps, shared notes and page-local choice', (
   assert.equal(second.shared.hidden, true);
 });
 
-test('Reader controls draw full section lines, keep a first-level outline, and operate the compact drawer', () => {
+test('Reader controls draw section lines, switch to a slide outline, and own deck fullscreen', async () => {
   const p = page();
   const core = vm.createContext({ console });
   core.window = core;
@@ -325,6 +325,37 @@ test('Reader controls draw full section lines, keep a first-level outline, and o
   chrome.scrolled('#page-1/child');
   chrome.remoteKey('j');
   assert.deepEqual(route.at(-1), ['#page-1/leaf', true]);
+
+  compact.matches = false;
+  p.document.fullscreenEnabled = true;
+  const frame = element('iframe');
+  host.querySelector = () => frame;
+  p.html.requestFullscreen = async () => {
+    p.document.fullscreenElement = p.html;
+    p.document.dispatchEvent(new Event('fullscreenchange'));
+  };
+  p.document.exitFullscreen = async () => {
+    p.document.fullscreenElement = null;
+    p.document.dispatchEvent(new Event('fullscreenchange'));
+  };
+  chrome.page('page-2', [null, null]);
+  chrome.mountRemote({ theme: 'dark', headings: [] }, 'page-2', () => {}, [['opening', 'Opening', 1], ['results', 'Results', 1]]);
+  chrome.deckPosition('page-2', 'results');
+  assert.equal(toc.querySelectorAll().at(-1).getAttribute('aria-current'), 'location');
+  assert.equal(rail.hidden, true);
+  assert.equal(progress.hidden, true);
+  assert.equal(focus.hidden, true);
+  assert.equal(p.html.style.getPropertyValue('--nav-slot'), '0px');
+  const fullscreen = pill.children.find(node => node.id === 'export-fullscreen');
+  assert.equal(fullscreen.hidden, false);
+  fullscreen.click();
+  await new Promise(setImmediate);
+  assert.equal(fullscreen.textContent, 'Exit fullscreen');
+  assert.equal(frame.focused, true);
+  chrome.page('page-1', [null, null]);
+  assert.equal(fullscreen.hidden, true);
+  assert.equal(p.document.fullscreenElement, null);
+  assert.equal(progress.hidden, false);
 });
 
 test('Shared focus blocks blur each element inside plain wrappers, never the title, and run from source text', () => {

@@ -174,3 +174,94 @@ test('Interactive routing cancels stale startup, disposes frames, and restores s
   assert.deepEqual(mounts, ['page-2', 'page-1', 'page-2']);
   assert.equal(status.hidden, true);
 });
+
+test('an isolated deck routes slide history and captures its session before leaving for a reading page', () => {
+  const { run, authorFrame } = load()._exportReader;
+  const location = new URL('file:///moved/Interactive.html#page-2/caf%C3%A9%2Fmore');
+  const window = new EventTarget();
+  const document = Object.assign(new EventTarget(), { body: {} });
+  document.activeElement = document.body;
+  const status = {};
+  let frame;
+  const host = { dataset: { initial: 'page-1' }, replaceChildren: (_, current) => { frame = current; } };
+  const slides = [['intro', 'Introduction', 1], ['results', 'Results', 1]];
+  const payload = {
+    url: 'file:///source/deck.html', base: 'file:///source/', slides, markup: ['<body></body>'],
+    modules: [], data: [], imports: [], inlineData: [], site: null, author: { before: [], after: [], files: [] }
+  };
+  const bundle = {
+    textContent: JSON.stringify({ version: 1, mode: 'interactive', assets: [], shared: [], pages: [
+      { id: 'page-1', title: 'Reading', url: 'file:///source/index.html', markup: ['reading'] },
+      { id: 'page-2', title: 'Deck', url: payload.url, markup: ['<main>Linear handout</main>'],
+        targets: ['intro', 'results', 'café/more'], interactive: payload }
+    ] }),
+    remove() {}
+  };
+  document.querySelector = selector => ({ '#export-bundle': bundle, '#export-page': host, '#export-status': status })[selector];
+  document.createElement = () => Object.assign(new EventTarget(), {
+    contentWindow: {}, contentDocument: null, setAttribute(name, value) { this[name] = value; }
+  });
+  const history = {
+    writes: [],
+    pushState(state, title, url) { this.replaceState(state, title, url); this.writes.push(location.hash); },
+    replaceState(state, _, url) { this.state = state; location.href = new URL(url, location).href; }
+  };
+  const activeSlides = [];
+  const chrome = { page() {}, follow() {}, scrolled() {}, deckPosition: (_, slide) => activeSlides.push(slide),
+    mountRemote(data, _, send, deck) { assert.deepEqual(JSON.stringify(deck), JSON.stringify(slides)); } };
+  const readingSource = () => 'null';
+  vm.runInNewContext(`(${run})(assemble, null, null, controls, null, fileKey, authorFrame, null, readingSource)`, {
+    document, window, location, history, AbortController, URL, crypto: require('node:crypto').webcrypto,
+    setTimeout, clearTimeout, assemble: parts => parts[0], controls: () => chrome,
+    fileKey: url => url.pathname, authorFrame, readingSource
+  });
+  function connect() {
+    assert.equal(frame.sandbox, 'allow-scripts');
+    assert.equal(frame.referrerPolicy, 'no-referrer');
+    const session = /\)\("([\w-]+)"/.exec(frame.srcdoc)[1];
+    const sent = [];
+    const port = { postMessage: data => sent.push(data), close() { this.closed = true; } };
+    function handshake(origin) {
+      window.dispatchEvent(Object.assign(new Event('message'), {
+        data: { type: 'offprint-author-connect', session }, source: frame.contentWindow, origin, ports: [port]
+      }));
+    }
+    frame.dispatchEvent(new Event('load'));
+    handshake('file://');
+    assert.equal(sent.length, 0);
+    handshake('null');
+    assert.equal(sent[0].type, 'init');
+    const send = data => port.onmessage({ data });
+    send({ type: 'ready', headings: [], theme: null });
+    return { sent, send, port };
+  }
+  const first = connect();
+  assert.equal(first.sent.at(-1).fragment, 'café/more');
+  assert.equal(first.sent.at(-1).focus, true);
+  first.send({ type: 'deck', position: { slide: 'unknown', build: null }, fragment: 'unknown', previous: 'café/more', replace: false });
+  assert.deepEqual(history.writes, []);
+  first.send({ type: 'deck', position: { slide: 'intro', build: 'details' }, fragment: 'café/more', previous: 'café/more', replace: true });
+  first.send({ type: 'deck', position: { slide: 'intro', build: null }, fragment: 'intro', previous: 'café/more', replace: true });
+  first.send({ type: 'deck', position: { slide: 'results', build: null }, fragment: 'results', previous: 'intro', replace: false });
+  assert.deepEqual(activeSlides, ['intro', 'intro', 'results']);
+  assert.deepEqual(history.writes, ['#page-2/results']);
+  first.send({ type: 'link', href: '#page-1/omitted' });
+  assert.equal(location.hash, '#page-2/results');
+  first.send({ type: 'link', href: '../source/index.html' });
+  assert.equal(location.hash, '#page-1');
+  window.dispatchEvent(new Event('hashchange'));
+  assert.equal(first.sent.at(-1).type, 'capture');
+  const committed = { record: { slide: 'results' }, payloads: new Map() };
+  first.send({ type: 'state', value: committed });
+  assert.equal(first.port.closed, true);
+  assert.equal(frame.srcdoc, 'reading');
+  location.hash = '#page-2/intro';
+  window.dispatchEvent(new Event('hashchange'));
+  const second = connect();
+  assert.equal(second.sent[0].saved, committed);
+  assert.equal(second.sent.at(-1).fragment, 'intro');
+  second.send({ type: 'failure', reason: 'Stage initialization failed.' });
+  assert.equal(frame.srcdoc, '<main>Linear handout</main>');
+  assert.equal(frame.sandbox.includes('allow-scripts'), false);
+  assert.match(status.textContent, /Reader view.*Stage initialization failed/);
+});

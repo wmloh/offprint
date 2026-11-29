@@ -29,6 +29,9 @@
   var records = new Map();
   var current;
   var build = 0;
+  var exportFragment = '';
+  var exportRoute = boot.presentationRoute;
+  var trackPosition;
   var updateControls;
   var scale = 1;
 
@@ -244,10 +247,27 @@
     root.history.replaceState(Object.assign({}, root.history.state, state), '', href);
   }
 
+  function position() {
+    return { slide: current.slide.id, build: current.groups[build - 1]?.key ?? null };
+  }
+
+  function buildCount(next, key) {
+    return key === null ? 0 : next.groups.findIndex(function (group) { return group.key === key; }) + 1;
+  }
+
   function visit(next, count, target, direction, focus, href) {
     count = Math.max(count, minimumBuild(next, target));
-    savePosition(href, next, count);
+    if (!exportRoute) savePosition(href, next, count);
     setPosition(next, count, target, direction, focus);
+    trackPosition?.('user');
+    if (exportRoute) {
+      var previous = exportFragment;
+      var linked = destination(previous && '#' + encodeURIComponent(previous));
+      if (href || (linked && recordFor(linked) === next && minimumBuild(next, linked) > count)) {
+        exportFragment = next.slide.id;
+      }
+      exportRoute(position(), exportFragment, previous, !href);
+    }
   }
 
   function step(direction) {
@@ -274,14 +294,12 @@
     if (!target) return;
     var next = recordFor(target);
     var saved = root.history.state?.offprintPresentation;
-    var count = saved?.slide === next.slide.id ? next.groups.findIndex(function (group) {
-      return group.key === saved.build;
-    }) + 1 : 0;
+    var count = saved?.slide === next.slide.id ? buildCount(next, saved.build) : 0;
     visit(next, count, target, 0, false);
   }
 
   function go(href) {
-    if (!stage) return false;
+    if (!stage || exportRoute) return false;
     var url;
     try { url = new URL(href, root.location.href); } catch (error) { return false; }
     if (!url.href.includes('#') || url.href.split('#')[0] !== root.location.href.split('#')[0]) return false;
@@ -289,6 +307,24 @@
     if (!target) return false;
     var next = recordFor(target);
     visit(next, next === current ? build : 0, target, Math.sign(next.index - current.index), true, url.href);
+    return true;
+  }
+
+  function show(fragment, saved, focus) {
+    if (!exportRoute || !current) return false;
+    exportFragment = fragment;
+    var target = fragment ? destination('#' + encodeURIComponent(fragment)) : current.slide;
+    if (!target && fragment.toLowerCase() === 'top') target = slides[0];
+    if (!target) return false;
+    var next = recordFor(target);
+    if (!fragment && saved) {
+      target = destination('#' + encodeURIComponent(saved.slide)) || target;
+      next = recordFor(target);
+    }
+    var count = saved?.slide === next.slide.id ? buildCount(next, saved.build) : next === current ? build : 0;
+    setPosition(next, Math.max(count, minimumBuild(next, target)), target, 0, focus);
+    trackPosition?.('user');
+    exportRoute(position(), fragment, fragment, true);
     return true;
   }
 
@@ -480,13 +516,13 @@
     html.classList.add('op-presentation');
     fit();
     root.addEventListener('resize', fit);
-    sync();
+    if (!exportRoute) sync();
     if (!current) setPosition(records.get(slides[0]), 0, slides[0], 0, false);
   }
 
   function mount(laser) {
     if (!stage) return;
-    sync();
+    if (!exportRoute) sync();
     if (boot.enabled('search')) button('Search', function (el) { OP._search.open(el); });
     if (boot.enabled('theme')) {
       var theme = chrome.appendChild(doc.createElement('button'));
@@ -496,13 +532,24 @@
         if (OP._tooltips) OP.util.hint(theme, theme.getAttribute('aria-label'));
       }, { immediate: true });
     }
-    fullscreen();
+    if (!exportRoute) fullscreen();
     boot.mountExport(chrome);
     transport();
     if (laser) pointing(laser);
-    doc.addEventListener('click', followLink);
-    root.addEventListener('hashchange', sync);
-    root.addEventListener('popstate', sync);
+    if (!exportRoute) {
+      doc.addEventListener('click', followLink);
+      root.addEventListener('hashchange', sync);
+      root.addEventListener('popstate', sync);
+    }
+    trackPosition = OP._readerState?.watch('presentation', 'deck', position, function (saved) {
+      if (!saved || typeof saved.slide !== 'string') return false;
+      var next = records.get(doc.getElementById(saved.slide));
+      if (!next) return false;
+      var count = buildCount(next, saved.build);
+      if (!count && saved.build !== null) return false;
+      setPosition(next, count, next.slide, 0, false);
+      return true;
+    }, { order: 100 });
     watchOverflow();
   }
 
@@ -513,7 +560,7 @@
   }
 
   OP._presentation = {
-    prepare: prepare, mount: mount, go: go,
+    prepare: prepare, mount: mount, go: go, show: show,
     get stage() { return stage; },
     get chrome() { return chrome; },
     get slides() { return slides.slice(); },

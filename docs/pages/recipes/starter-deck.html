@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Starter deck · OffPrint</title>
+  <link rel="stylesheet" href="../../../offprint/offprint.css">
+  <script src="../../assets/site.js" data-op-site></script>
+  <script type="application/json" data-op-page>
+    {"mode": "presentation", "features": {"chart": true, "zoom-tools": true}}
+  </script>
+  <script src="../../../offprint/offprint.js"></script>
+</head>
+<body>
+  <!-- Copy this file beside your pages and fix the three paths in the head.
+       Layouts: data-op-slide-layout="title", "figure", or "columns". Builds: data-op-slide-build="key". -->
+  <main class="op-page">
+    <section id="opening" data-op-slide data-op-slide-layout="title">
+      <p class="op-eyebrow">Starter deck</p>
+      <h1>Put the main point in the headline</h1>
+      <p>Each slide in this deck uses one reusable layout. Copy the file, replace the words and data, and keep one idea per slide.</p>
+      <p data-op-slide-build="how-to">Use <kbd>→</kbd> or <strong>Next</strong> to advance. Hover over or tap the small pill at the top right to show the toolbar.</p>
+    </section>
+
+    <section id="wide-figure" data-op-slide data-op-slide-layout="figure">
+      <h2>Median page load fell by a third after the cache change</h2>
+      <p>The wide figure layout gives one chart the full width of the slide. Use the headline to say what the chart shows.</p>
+      <figure id="load-time">
+        <div id="load-time-chart" data-op-chart="line">
+          <script type="application/json">
+            {
+              "title": "Median page load by week",
+              "height": 380,
+              "x": "Week",
+              "y": {"label": "Median load time (ms)", "min": 0, "max": 500, "unit": " ms"},
+              "series": [{"name": "Median load", "color": "blue",
+                "data": [[1, 450], [2, 440], [3, 455], [4, 445], [5, 310], [6, 300], [7, 295], [8, 290]]}]
+            }
+          </script>
+          <table>
+            <thead><tr><th scope="col">Week</th><th scope="col">Median load time (ms)</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>450</td></tr><tr><td>2</td><td>440</td></tr><tr><td>3</td><td>455</td></tr><tr><td>4</td><td>445</td></tr>
+              <tr><td>5</td><td>310</td></tr><tr><td>6</td><td>300</td></tr><tr><td>7</td><td>295</td></tr><tr><td>8</td><td>290</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figcaption>Fictional weekly medians. The cache change shipped at the start of week 5.</figcaption>
+      </figure>
+      <p data-op-slide-build="takeaway"><strong>Takeaway:</strong> keep the cache and check the slowest pages next.</p>
+    </section>
+
+    <section id="comparison" data-op-slide data-op-slide-layout="columns">
+      <h2>Compare two options side by side</h2>
+      <p>Each <code>article</code> or <code>figure</code> placed directly in the slide takes one column. Other content spans both.</p>
+      <article>
+        <h3>Option A: keep the current cache</h3>
+        <ul>
+          <li>No extra work this month</li>
+          <li>Slow pages stay slow</li>
+        </ul>
+      </article>
+      <article data-op-slide-build="option-b">
+        <h3>Option B: cache the slowest pages too</h3>
+        <ul>
+          <li>About two days of work</li>
+          <li>Helps the pages readers complain about</li>
+        </ul>
+      </article>
+      <p data-op-slide-build="option-b">Reveal the second column when you are ready to compare.</p>
+    </section>
+
+    <section id="closing" data-op-slide data-op-slide-layout="title">
+      <p class="op-eyebrow">Next steps</p>
+      <h2>Make the deck your own</h2>
+      <p>Replace each headline with a claim, and check every build at full size and in a smaller window.</p>
+      <p><a href="present-and-publish.html#present-a-deck">Return to Present and publish a site</a></p>
+    </section>
+  </main>
+</body>
+</html>

@@ -40,7 +40,20 @@ Add the deck to the site manifest like any other page. Set its mode in `script[t
 
 ## Compose and check a deck
 
-- Give each slide a claim or question. Use a headline and short lead for the point, two equal-width columns for a comparison, or a wide figure with a caption for evidence. Keep controls and qualifiers inside the safe inset. Scope fixed layout styles to `.op-presentation-stage` inside `@media screen`. Use reading layout for no-script, print, and Reader.
+- Give each slide a claim or question. Keep controls and qualifiers inside the safe inset. Scope custom fixed layout styles to `.op-presentation-stage` inside `@media screen`. Use reading layout for no-script, print, and Reader.
+- Opt-in `data-op-slide-layout` on `section[data-op-slide]`; screen stage only, source order elsewhere. Builds, details, and widgets work unchanged inside. Direct `.op-eyebrow` children take a compact accent label; figure captions shrink; chart text scales to 18px.
+  - `title`: vertically centered opening or closing slide. Large `h1`/`h2` (16ch max), other direct children as a 48ch lead.
+  - `figure`: full-width direct `figure` fills the height left after the headline and lead; later children (takeaway, build) stay below. Set the chart `height` to fit.
+  - `columns`: direct `figure` and `article` children pair into two equal columns in source order; every other direct child spans both. Article first headings shrink to a column label.
+- Copyable example: [Starter deck](../../../docs/pages/recipes/starter-deck.html) (all three layouts, builds, live line chart, fallback table). Copy it and fix the head paths.
+
+```html
+<section id="options" data-op-slide data-op-slide-layout="columns">
+  <h2>Compare two options</h2>
+  <article><h3>Option A</h3><p>…</p></article>
+  <article data-op-slide-build="b"><h3>Option B</h3><p>…</p></article>
+</section>
+```
 - For chart comparisons, label units, match scales for the same measure, and keep the baseline visible. State what was measured and what the evidence supports. Provide an authored table for exact values without scripting. Check titles, chart controls, and each build at 1920×1080 and in a smaller window. [SVG charts](../data/charts.md)
 - Reader exports flatten every slide and build in source order, keeping captured widget views and supported Reader stepping. Interactive exports retain the stage, builds, and supported widgets and state. Fullscreen runs from the export shell. Interactive uses the Reader handout as its startup fallback. [Standalone export](../setup/export.md)
 - The viewport uses a theme-aware slate gradient. Slides use the theme surface with a soft lower-right tint. Set `--op-slide-background` to a CSS `background` value on `main.op-page` for the whole deck or on `section[data-op-slide]` to override an individual slide. Use `var(--op-bg)` for a plain theme surface or `light-dark()` for custom theme colours. Each slide carries its own background during transitions. The overrides apply in screen presentation mode.

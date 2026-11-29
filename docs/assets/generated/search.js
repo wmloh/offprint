@@ -1710,7 +1710,7 @@ window.OffPrintSearch = {
         "file": "pages/hierarchy/slideology.html",
         "path": "../pages/hierarchy/slideology.html",
         "title": "Slide:ology demo",
-        "sha256": "257d013065a661f0732454556c285ccadb038a2264c14083f6f71cc266cd0077"
+        "sha256": "d0d8da2778a4bb724c0a5395220b6a00c61ee0fd7c2ca17d73ac0c0c88b2658b"
       },
       {
         "file": "pages/write/text.html",
@@ -1974,7 +1974,13 @@ window.OffPrintSearch = {
         "file": "pages/recipes/present-and-publish.html",
         "path": "../pages/recipes/present-and-publish.html",
         "title": "Present and publish a site",
-        "sha256": "cc6e3a1262e0651f22f7f489c121472bb31952de82768d0be930672363ef2258"
+        "sha256": "bd9b4f616203fc65333ed8c082d7114beb5d54680776b143f08d80f74b100caa"
+      },
+      {
+        "file": "pages/recipes/starter-deck.html",
+        "path": "../pages/recipes/starter-deck.html",
+        "title": "Starter deck",
+        "sha256": "cba5dc38943b848894e4e23f3f3372986dc0bda64f7b83008fe0b0cb9144f34a"
       },
       {
         "file": "pages/reference/features.html",
@@ -3322,7 +3328,7 @@ window.OffPrintSearch = {
           "id": "start",
           "title": "Help the audience see what matters",
           "level": 1,
-          "text": "Slide:ology demo A library team is deciding whether to try a revised check-in again. Use their fictional trial to practise giving an audience a clear question, a fair comparison, and a reason to act. Use → or Next to advance through the slides and reveals."
+          "text": "Slide:ology demo A library team is deciding whether to try a revised check-in again. Use their fictional trial to practise giving an audience a clear question, a fair comparison, and a reason to act. Use → or Next to advance. To show the toolbar, hover over or tap the small pill at the top right, or press Tab until a toolbar control is focused."
         },
         {
           "id": "audience",
@@ -11894,7 +11900,7 @@ window.OffPrintSearch = {
           "id": "present-a-deck",
           "title": "Present a deck",
           "level": 2,
-          "text": "Open the Slide:ology demo. Choose Fullscreen for the whole screen and use → and ← or Next and Previous to move through the slides and reveals. Use Laser to point and Cursor to work with the chart controls. Export the deck as Interactive to keep the slides and reveals, or as Reader for a handout with all the reveals visible."
+          "text": "Open the Slide:ology demo. Choose Fullscreen for the whole screen and use → and ← or Next and Previous to move through the slides and reveals. Use Laser to point and Cursor to work with the chart controls. To start your own deck, copy the starter deck. It shows an opening slide, a wide chart, and a two-column comparison, each with a reveal. Fix the three file paths at the top of the copy, then replace the words and data. Export the deck as Interactive to keep the slides and reveals, or as Reader for a handout with all the reveals visible."
         },
         {
           "id": "prepare-the-offline-copy",
@@ -11999,6 +12005,11 @@ window.OffPrintSearch = {
         {
           "text": "chart",
           "term": "chart",
+          "section": "present-a-deck"
+        },
+        {
+          "text": "file",
+          "term": "file",
           "section": "present-a-deck"
         },
         {
@@ -12107,6 +12118,93 @@ window.OffPrintSearch = {
           "id": "hierarchy-walkthrough",
           "title": "Hierarchy walkthrough",
           "level": 2
+        }
+      ]
+    },
+    {
+      "path": "../pages/recipes/starter-deck.html",
+      "title": "Starter deck",
+      "sections": [
+        {
+          "id": "",
+          "title": "Starter deck",
+          "level": 1,
+          "text": ""
+        },
+        {
+          "id": "opening",
+          "title": "Put the main point in the headline",
+          "level": 1,
+          "text": "Starter deck Each slide in this deck uses one reusable layout. Copy the file, replace the words and data, and keep one idea per slide. Use → or Next to advance. Hover over or tap the small pill at the top right to show the toolbar."
+        },
+        {
+          "id": "wide-figure",
+          "title": "Median page load fell by a third after the cache change",
+          "level": 1,
+          "text": "The wide figure layout gives one chart the full width of the slide. Use the headline to say what the chart shows. Week Median load time (ms) 1 450 2 440 3 455 4 445 5 310 6 300 7 295 8 290 Fictional weekly medians. The cache change shipped at the start of week 5. Takeaway: keep the cache and check the slowest pages next."
+        },
+        {
+          "id": "comparison",
+          "title": "Compare two options side by side",
+          "level": 1,
+          "text": "Each article or figure placed directly in the slide takes one column. Other content spans both."
+        },
+        {
+          "id": "option-a-keep-the-current-cache",
+          "title": "Option A: keep the current cache",
+          "level": 3,
+          "text": "No extra work this month Slow pages stay slow"
+        },
+        {
+          "id": "option-b-cache-the-slowest-pages-too",
+          "title": "Option B: cache the slowest pages too",
+          "level": 3,
+          "text": "About two days of work Helps the pages readers complain about Reveal the second column when you are ready to compare."
+        },
+        {
+          "id": "closing",
+          "title": "Make the deck your own",
+          "level": 1,
+          "text": "Next steps Replace each headline with a claim, and check every build at full size and in a smaller window. Return to Present and publish a site"
+        }
+      ],
+      "terms": [
+        {
+          "text": "file",
+          "term": "file",
+          "section": "opening"
+        },
+        {
+          "text": "Hover",
+          "term": "hover",
+          "section": "opening"
+        },
+        {
+          "text": "chart",
+          "term": "chart",
+          "section": "wide-figure"
+        }
+      ],
+      "outline": [
+        {
+          "id": "opening",
+          "title": "Put the main point in the headline",
+          "level": 1
+        },
+        {
+          "id": "wide-figure",
+          "title": "Median page load fell by a third after the cache change",
+          "level": 1
+        },
+        {
+          "id": "comparison",
+          "title": "Compare two options side by side",
+          "level": 1
+        },
+        {
+          "id": "closing",
+          "title": "Make the deck your own",
+          "level": 1
         }
       ]
     },

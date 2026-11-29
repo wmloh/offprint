@@ -1078,3 +1078,20 @@ test('a slide bubble keeps its fragment target mounted and exposes it on a deep 
   assert.strictEqual(p.document.activeElement, target);
   assert.strictEqual(p.document.getElementById('sample%notes'), target);
 });
+
+test('the starter deck mounts its opt-in layouts, builds, and live chart, and the layouts stay screen-only', () => {
+  const source = fs.readFileSync(new URL('../../docs/pages/recipes/starter-deck.html', 'file://' + __filename), 'utf8');
+  const p = presentation(source, '', undefined, { modules: ['chart'] });
+  assert.deepEqual(p.diagnostics, []);
+  assert.deepEqual([...p.deck.slides].map(slide => slide.getAttribute('data-op-slide-layout')), ['title', 'figure', 'columns', 'title']);
+  assert.ok(p.OP._chart.get(p.document.querySelector('#load-time-chart')));
+  const columns = p.deck.slides[2];
+  assert.equal(columns.querySelectorAll(':scope > article').length, 2);
+  p.deck.slides.slice(0, 3).forEach(slide => assert.ok(slide.querySelector('[data-op-slide-build]')));
+  const css = fs.readFileSync(new URL('css/presentation.css', library), 'utf8');
+  const print = css.indexOf('@media print');
+  for (const layout of ['title', 'figure', 'columns']) {
+    const at = css.indexOf(`[data-op-slide-layout="${layout}"]`);
+    assert.ok(at > 0 && at < print);
+  }
+});

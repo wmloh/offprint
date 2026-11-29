@@ -245,6 +245,10 @@ window.OffPrintSite = {
         {
           "title": "Present and publish a site",
           "path": "../pages/recipes/present-and-publish.html"
+        },
+        {
+          "title": "Starter deck",
+          "path": "../pages/recipes/starter-deck.html"
         }
       ],
       "collapsed": true

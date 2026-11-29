@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slide:ology demo · OffPrint</title>
+  <link rel="stylesheet" href="../../../offprint/offprint.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" data-op-site></script>
+  <script type="application/json" data-op-page>
+    {"mode": "presentation", "features": {"chart": true, "zoom-tools": true}}
+  </script>
+  <script src="../../../offprint/offprint.js"></script>
+</head>
+<body>
+  <main class="op-page slideology" data-op-no-autolink>
+    <section id="start" data-op-slide class="slideology-intro">
+      <h1>Help the audience see what matters</h1>
+      <p class="op-eyebrow slideology-kicker">Slide:ology demo</p>
+      <p class="slideology-lead">A library team is deciding whether to try a revised check-in again. Use their fictional trial to practise giving an audience a clear question, a fair comparison, and a reason to act.</p>
+      <p class="slideology-start">Use <kbd>→</kbd> or <strong>Next</strong> to advance through the slides and reveals.</p>
+    </section>
+
+    <section id="audience" data-op-slide>
+      <h2>Start with the audience’s decision</h2>
+      <p class="slideology-lead">The front-desk team has time for one more practice run. What do they need to know before they choose a layout?</p>
+      <div class="slideology-callout" data-op-slide-build="decision">
+        <p class="op-eyebrow">Decision for this meeting</p>
+        <p class="slideology-question">Should we try the revised check-in again?</p>
+        <p>Show how long each layout took and what the practice runs can tell us.</p>
+      </div>
+    </section>
+
+    <section id="hierarchy" data-op-slide>
+      <h2>Give the recommendation first place</h2>
+      <p class="slideology-lead">Try finding the proposed action in the first version. Advance once to see the same words with size, weight, and space guiding your eye.</p>
+      <div class="slideology-pair">
+        <div class="slideology-example">
+          <h3>Equal emphasis</h3>
+          <p>Try the revised layout again. The median was 12 seconds shorter. These were practice runs.</p>
+        </div>
+        <div class="slideology-example" id="claim-first" data-op-slide-build="claim-first" data-op-slide-reveal="fade">
+          <h3>Recommendation first</h3>
+          <p class="slideology-claim"><strong>Try the revised layout again.</strong></p>
+          <p>The median was 12 seconds shorter. These were practice runs.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="honest-charts" data-op-slide>
+      <h2>The revised check-in was 12 seconds quicker</h2>
+      <p class="slideology-lead">Each bar shows the median of 12 fictional practice runs on the same check-in task. Both time axes span 0–60 seconds.</p>
+      <div class="slideology-pair slideology-charts">
+        <figure id="upright-bars">
+          <figcaption>Upright bars</figcaption>
+          <div id="check-in-upright" data-op-chart="bar">
+            <script type="application/json">
+              {
+                "title": "Median check-in time by layout, upright bars",
+                "height": 280,
+                "motion": false,
+                "x": "Layout",
+                "y": {"label": "Median time (seconds)", "min": 0, "max": 60, "unit": " s"},
+                "series": [{"name": "Practice check-in", "color": "blue", "data": [["Current", 48], ["Revised", 36]]}]
+              }
+            </script>
+            <table>
+              <thead><tr><th scope="col">Layout</th><th scope="col">Median time (seconds)</th></tr></thead>
+              <tbody><tr><th scope="row">Current</th><td>48</td></tr><tr><th scope="row">Revised</th><td>36</td></tr></tbody>
+            </table>
+          </div>
+        </figure>
+        <figure id="sideways-bars">
+          <figcaption>Sideways bars</figcaption>
+          <div id="check-in-sideways" data-op-chart="bar" data-op-orientation="horizontal">
+            <script type="application/json">
+              {
+                "title": "Median check-in time by layout, sideways bars",
+                "height": 280,
+                "motion": false,
+                "x": "Layout",
+                "y": {"label": "Median time (seconds)", "min": 0, "max": 60, "unit": " s"},
+                "series": [{"name": "Practice check-in", "color": "blue", "data": [["Current", 48], ["Revised", 36]]}]
+              }
+            </script>
+            <table>
+              <thead><tr><th scope="col">Layout</th><th scope="col">Median time (seconds)</th></tr></thead>
+              <tbody><tr><th scope="row">Current</th><td>48</td></tr><tr><th scope="row">Revised</th><td>36</td></tr></tbody>
+            </table>
+          </div>
+        </figure>
+      </div>
+      <p>Compare where the labels sit. Point at either chart or tab to <strong>Table</strong> for exact medians. The medians alone give no measure of spread.</p>
+    </section>
+
+    <section id="purposeful-movement" data-op-slide>
+      <h2>Reveal the evidence in the order you tell it</h2>
+      <p class="slideology-lead">Use one advance for each new idea. Give the audience a reference point, then make the comparison, then ask for a decision.</p>
+      <ol class="slideology-builds" data-op-no-list-style>
+        <li data-op-slide-build="baseline" data-op-slide-reveal="fade">
+          <strong>Baseline</strong>
+          <span>The current layout took a median of 48 seconds.</span>
+        </li>
+        <li data-op-slide-build="comparison" data-op-slide-reveal="fade">
+          <strong>Comparison</strong>
+          <span>The revised median was 36 seconds, 12 seconds less.</span>
+        </li>
+        <li id="next-trial" data-op-slide-build="action" data-op-slide-reveal="fade">
+          <strong>Next action</strong>
+          <span>Repeat the trial at a staffed desk before choosing a layout.</span>
+        </li>
+      </ol>
+      <p data-op-slide-build="action">The earlier lines stay in place so the audience can still compare them.</p>
+    </section>
+
+    <section id="glance-test" data-op-slide>
+      <h2>Try Duarte’s Glance Test</h2>
+      <p class="slideology-lead">Show a slide to someone for three seconds, then take it away. Ask what they noticed first and what they think the slide was saying.</p>
+      <ol class="slideology-checks">
+        <li>Put the decision into the headline if the point was hard to find.</li>
+        <li>Give the evidence space, with labels, units, and a fair scale.</li>
+        <li>Advance only when the audience needs the next piece of the argument.</li>
+      </ol>
+      <p class="slideology-credit">Inspired by Nancy Duarte’s <a href="https://www.duarte.com/resources/books/slideology/"><cite>Slide:ology</cite></a> and <a href="https://www.duarte.com/resources/guides-tools/the-glance-test/">The Glance Test</a>. The library trial and figures are fictional examples.</p>
+      <p class="slideology-return"><a href="../recipes/present-and-publish.html#present-a-deck">Return to Present and publish a site</a></p>
+    </section>
+  </main>
+</body>
+</html>

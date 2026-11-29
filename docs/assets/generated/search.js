@@ -1698,13 +1698,19 @@ window.OffPrintSearch = {
         "file": "pages/hierarchy/guiding-the-eye.html",
         "path": "../pages/hierarchy/guiding-the-eye.html",
         "title": "Visual hierarchy: guiding the eye",
-        "sha256": "1c6a9a334a43172048a459c5c3e8c3ad1ea324b91c01cdc50b5e6b77b467abac"
+        "sha256": "cb12f553098702a6c09243249e0708c5585bfa1a1e6d43a8db9e13e51bf971e1"
       },
       {
         "file": "pages/hierarchy/signal-ladder.html",
         "path": "../pages/hierarchy/signal-ladder.html",
         "title": "The signal ladder",
         "sha256": "1b932d428fb50749d76466d4b77e9b8f0a959ebbe048af0ac565d9c6c2bddb1f"
+      },
+      {
+        "file": "pages/hierarchy/slideology.html",
+        "path": "../pages/hierarchy/slideology.html",
+        "title": "Slide:ology demo",
+        "sha256": "257d013065a661f0732454556c285ccadb038a2264c14083f6f71cc266cd0077"
       },
       {
         "file": "pages/write/text.html",
@@ -1968,7 +1974,7 @@ window.OffPrintSearch = {
         "file": "pages/recipes/present-and-publish.html",
         "path": "../pages/recipes/present-and-publish.html",
         "title": "Present and publish a site",
-        "sha256": "d27d19dd5544ef027c07d70f05e089494e8ae6d44fadff2ce59845494828aef2"
+        "sha256": "cc6e3a1262e0651f22f7f489c121472bb31952de82768d0be930672363ef2258"
       },
       {
         "file": "pages/reference/features.html",
@@ -2910,7 +2916,7 @@ window.OffPrintSearch = {
           "id": "squint-pages",
           "title": "Two pages, out of focus",
           "level": 3,
-          "text": "Flat on the left, structured on the right. Blurred, the right side still shows a label, a title, and a red warning; the left side is one even grey block. Run the same test on any page you make. The parts that survive the blur should be the parts you most want read. If a decoration survives and the main point does not, make the decoration quieter before making the point louder."
+          "text": "Flat on the left, structured on the right. Blurred, the right side still shows a label, a title, and a red warning; the left side is one even grey block. Run the same test on any page you make. The parts that survive the blur should be the parts you most want read. If a decoration survives and the main point does not, make the decoration quieter before making the point louder. See how the same design choices work on a projected slide in the Slide:ology demo."
         }
       ],
       "terms": [
@@ -3299,6 +3305,99 @@ window.OffPrintSearch = {
           "id": "accent-budget",
           "title": "Spend loud signals sparingly",
           "level": 2
+        }
+      ]
+    },
+    {
+      "path": "../pages/hierarchy/slideology.html",
+      "title": "Slide:ology demo",
+      "sections": [
+        {
+          "id": "",
+          "title": "Slide:ology demo",
+          "level": 1,
+          "text": ""
+        },
+        {
+          "id": "start",
+          "title": "Help the audience see what matters",
+          "level": 1,
+          "text": "Slide:ology demo A library team is deciding whether to try a revised check-in again. Use their fictional trial to practise giving an audience a clear question, a fair comparison, and a reason to act. Use → or Next to advance through the slides and reveals."
+        },
+        {
+          "id": "audience",
+          "title": "Start with the audience’s decision",
+          "level": 1,
+          "text": "The front-desk team has time for one more practice run. What do they need to know before they choose a layout? Decision for this meeting Should we try the revised check-in again? Show how long each layout took and what the practice runs can tell us."
+        },
+        {
+          "id": "hierarchy",
+          "title": "Give the recommendation first place",
+          "level": 1,
+          "text": "Try finding the proposed action in the first version. Advance once to see the same words with size, weight, and space guiding your eye."
+        },
+        {
+          "id": "equal-emphasis",
+          "title": "Equal emphasis",
+          "level": 3,
+          "text": "Try the revised layout again. The median was 12 seconds shorter. These were practice runs."
+        },
+        {
+          "id": "recommendation-first",
+          "title": "Recommendation first",
+          "level": 3,
+          "text": "Try the revised layout again. The median was 12 seconds shorter. These were practice runs."
+        },
+        {
+          "id": "honest-charts",
+          "title": "The revised check-in was 12 seconds quicker",
+          "level": 1,
+          "text": "Each bar shows the median of 12 fictional practice runs on the same check-in task. Both time axes span 0–60 seconds. Upright bars Layout Median time (seconds) Current 48 Revised 36 Sideways bars Layout Median time (seconds) Current 48 Revised 36 Compare where the labels sit. Point at either chart or tab to Table for exact medians. The medians alone give no measure of spread."
+        },
+        {
+          "id": "purposeful-movement",
+          "title": "Reveal the evidence in the order you tell it",
+          "level": 1,
+          "text": "Use one advance for each new idea. Give the audience a reference point, then make the comparison, then ask for a decision. Baseline The current layout took a median of 48 seconds. Comparison The revised median was 36 seconds, 12 seconds less. Next action Repeat the trial at a staffed desk before choosing a layout. The earlier lines stay in place so the audience can still compare them."
+        },
+        {
+          "id": "glance-test",
+          "title": "Try Duarte’s Glance Test",
+          "level": 1,
+          "text": "Show a slide to someone for three seconds, then take it away. Ask what they noticed first and what they think the slide was saying. Put the decision into the headline if the point was hard to find. Give the evidence space, with labels, units, and a fair scale. Advance only when the audience needs the next piece of the argument. Inspired by Nancy Duarte’s Slide:ology and The Glance Test. The library trial and figures are fictional examples. Return to Present and publish a site"
+        }
+      ],
+      "terms": [],
+      "outline": [
+        {
+          "id": "start",
+          "title": "Help the audience see what matters",
+          "level": 1
+        },
+        {
+          "id": "audience",
+          "title": "Start with the audience’s decision",
+          "level": 1
+        },
+        {
+          "id": "hierarchy",
+          "title": "Give the recommendation first place",
+          "level": 1
+        },
+        {
+          "id": "honest-charts",
+          "title": "The revised check-in was 12 seconds quicker",
+          "level": 1
+        },
+        {
+          "id": "purposeful-movement",
+          "title": "Reveal the evidence in the order you tell it",
+          "level": 1
+        },
+        {
+          "id": "glance-test",
+          "title": "Try Duarte’s Glance Test",
+          "level": 1
         }
       ]
     },
@@ -11792,6 +11891,12 @@ window.OffPrintSearch = {
           "text": "Three stops in the docs’ reading order. Open the figure to point out where a new reader should begin. Try it Open the drawing with a click, or focus it and press Enter. In Figure zoom, try the laser pointer to indicate Start here, or use the magnifier to enlarge a label. Press Esc to return to this section. Zoom tools give the presenter a way to point, enlarge, mark, or measure a detail while the figure fills the screen. Keep the caption useful for someone reading on their own."
         },
         {
+          "id": "present-a-deck",
+          "title": "Present a deck",
+          "level": 2,
+          "text": "Open the Slide:ology demo. Choose Fullscreen for the whole screen and use → and ← or Next and Previous to move through the slides and reveals. Use Laser to point and Cursor to work with the chart controls. Export the deck as Interactive to keep the slides and reveals, or as Reader for a handout with all the reveals visible."
+        },
+        {
           "id": "prepare-the-offline-copy",
           "title": "Prepare the offline copy",
           "level": 2,
@@ -11892,6 +11997,11 @@ window.OffPrintSearch = {
           "section": "present-a-figure"
         },
         {
+          "text": "chart",
+          "term": "chart",
+          "section": "present-a-deck"
+        },
+        {
           "text": "search index",
           "term": "search index",
           "section": "prepare-the-offline-copy"
@@ -11976,6 +12086,11 @@ window.OffPrintSearch = {
         {
           "id": "present-a-figure",
           "title": "Show one figure on the big screen",
+          "level": 2
+        },
+        {
+          "id": "present-a-deck",
+          "title": "Present a deck",
           "level": 2
         },
         {

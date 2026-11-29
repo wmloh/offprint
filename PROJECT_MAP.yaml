@@ -138,14 +138,16 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
   docs/: Agent-facing setup and site structure, layout, reading, interaction, diagram, data, and offline tool references
     LIB_MAP.tsv: Index of agent references by component, description, and relative path
     AUTHORING.md: Agent author conventions, recommended project layout, custom-code ladder, export rules, and pre-ship checklist
+    layout/presentation.md: Slide markup, fixed-canvas composition, builds and controls, and standalone exports
     interact/step-contract.md: Shared step markup, selection binding, controller, and event
     interact/shortcuts.md: Shortcut scopes, defaults, conflict diagnostics, and manifest remapping
     setup/export.md: Standalone Reader and Interactive export dialog, modes, exported file, and local author scripts
     extend/: Public extension API, lifecycle hooks, shared controllers, events, and chart add-on registration
-docs/: Human-facing beginner OffPrint HTML site with a Start here orientation and live examples
+docs/: Human-facing beginner OffPrint HTML site with a Start here orientation, live examples, and a presentation demo
   refresh-assets.py: Launcher for checking (--check) or refreshing this site's data wrappers and search index
   index.html: Welcome page
   pages/: Start here guides for local sites and Reader and Interactive export, feature guides, recipes (including sharing experiment results), references, and glossary
+    hierarchy/slideology.html: Slide:ology presentation demo with live chart comparisons and presenter-led reveals
   assets/: Site manifest with page tree, docs colour roles, and glossary terms; repository-derived demo data and downloadable samples; offline data wrappers and search index
 scripts/: Node development tools for generating shipped assets
   build-export-library.js: Regenerates bundled export styles, fonts, and trusted scripts with Node, or verifies freshness with --check

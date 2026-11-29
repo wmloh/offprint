@@ -1,0 +1,152 @@
+@media screen {
+  .op-presentation .slideology.op-presentation-stage {
+    --op-slide-padding: calc(2 * var(--op-space-7) + var(--op-space-2)) calc(2 * var(--op-space-8));
+  }
+
+  .slideology.op-presentation-stage > [data-op-slide] > :is(h1, h2):first-child {
+    margin-block-end: var(--op-space-6);
+    font-size: calc(4.5 * var(--op-font-size));
+    font-weight: 720;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .slideology.op-presentation-stage > .slideology-intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .slideology.op-presentation-stage > .slideology-intro > h1:first-child {
+    max-inline-size: 15ch;
+    font-size: calc(6.75 * var(--op-font-size));
+    text-wrap: wrap;
+  }
+
+  .slideology.op-presentation-stage .slideology-kicker {
+    order: -1;
+    margin-block-end: var(--op-space-5);
+    color: var(--op-link);
+    --op-eyebrow-size: calc(1.625 * var(--op-font-size));
+  }
+
+  .slideology.op-presentation-stage .slideology-lead {
+    max-inline-size: 62ch;
+    font-size: calc(2.125 * var(--op-font-size));
+    line-height: 1.35;
+  }
+
+  .slideology.op-presentation-stage .slideology-start {
+    margin-block-start: var(--op-space-7);
+  }
+
+  .slideology.op-presentation-stage .slideology-callout,
+  .slideology.op-presentation-stage .slideology-example {
+    padding: var(--op-space-6);
+    background: var(--op-bg-subtle);
+    border: 1px solid var(--op-border-strong);
+    border-radius: calc(2 * var(--op-radius-lg));
+  }
+
+  .slideology.op-presentation-stage .slideology-callout {
+    max-inline-size: var(--op-content-width);
+    margin-block-start: var(--op-space-8);
+    border-inline-start: var(--op-space-2) solid var(--op-blue);
+  }
+
+  .slideology.op-presentation-stage .slideology-callout > .op-eyebrow {
+    margin: 0;
+    color: var(--op-text-label);
+    --op-eyebrow-size: calc(1.375 * var(--op-font-size));
+  }
+
+  .slideology.op-presentation-stage .slideology-question,
+  .slideology.op-presentation-stage .slideology-claim {
+    margin-block: var(--op-space-4);
+    font-size: calc(3.375 * var(--op-font-size));
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .slideology.op-presentation-stage .slideology-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--op-space-6);
+    margin-block: var(--op-space-7) var(--op-space-5);
+  }
+
+  .slideology.op-presentation-stage .slideology-example h3 {
+    margin: 0 0 var(--op-space-5);
+    color: var(--op-text-label);
+    font-size: calc(1.5 * var(--op-font-size));
+  }
+
+  .slideology.op-presentation-stage .slideology-claim > strong {
+    color: var(--op-link);
+  }
+
+  .slideology.op-presentation-stage .slideology-charts > figure {
+    --op-figure-max-width: 100%;
+    width: 100%;
+    padding: var(--op-space-5);
+    margin: 0;
+    border: 1px solid var(--op-border-strong);
+    border-radius: calc(2 * var(--op-radius-lg));
+  }
+
+  .slideology.op-presentation-stage .slideology-charts figcaption {
+    font-size: calc(1.6875 * var(--op-font-size));
+    font-weight: 650;
+    text-align: start;
+  }
+
+  .slideology.op-presentation-stage .slideology-charts {
+    --op-text-faint: var(--op-text);
+    --op-text-muted: var(--op-text-label);
+  }
+
+  .slideology.op-presentation-stage .slideology-charts [data-op-chart] svg {
+    font-size: calc(1.125 * var(--op-font-size));
+  }
+
+  .slideology.op-presentation-stage .slideology-builds {
+    max-inline-size: 48em;
+    padding: 0;
+    margin-block: var(--op-space-7) var(--op-space-5);
+    list-style: none;
+  }
+
+  .slideology.op-presentation-stage .slideology-builds > li {
+    display: grid;
+    grid-template-columns: 7em 1fr;
+    gap: 1em;
+    padding: var(--op-space-4) var(--op-space-5);
+    margin: 0;
+    border-block-start: 1px solid var(--op-border-strong);
+    font-size: calc(2 * var(--op-font-size));
+  }
+
+  .slideology.op-presentation-stage .slideology-builds > li:last-child {
+    background: var(--op-blue-bg);
+  }
+
+  .slideology.op-presentation-stage .slideology-checks {
+    margin-block: var(--op-space-7);
+    font-size: calc(2 * var(--op-font-size));
+  }
+
+  .slideology.op-presentation-stage .slideology-checks li {
+    margin-block: 0.5em;
+  }
+
+  .slideology.op-presentation-stage .slideology-credit {
+    color: var(--op-text-label);
+    font-size: calc(1.5 * var(--op-font-size));
+  }
+
+  .slideology.op-presentation-stage .slideology-return {
+    margin-block-start: var(--op-space-6);
+  }
+}

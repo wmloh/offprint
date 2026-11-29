@@ -36,6 +36,10 @@ window.OffPrintSite = {
         {
           "title": "The signal ladder",
           "path": "../pages/hierarchy/signal-ladder.html"
+        },
+        {
+          "title": "Slide:ology demo",
+          "path": "../pages/hierarchy/slideology.html"
         }
       ]
     },

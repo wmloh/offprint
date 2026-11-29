@@ -36,6 +36,7 @@
   var trackPosition;
   var updateControls;
   var scale = 1;
+  var rehearsalOpen = false;
 
   function fit() {
     var width = html.clientWidth || root.innerWidth;
@@ -126,7 +127,7 @@
   }
 
   function animate(el, frames, duration, delay, leaving) {
-    if (!el.animate) return;
+    if (rehearsalOpen || !el.animate) return;
     if (leaving) el.setAttribute(LEAVING, '');
     var animation = el.animate(frames, { duration: duration, delay: delay, fill: 'backwards', easing: MOTION.easing });
     function clear() {
@@ -350,6 +351,7 @@
             'Split the content across slides or use a bounded data-op-slide-detail region.');
         }
       });
+      rehearsal?.check();
     }
     var pending = false;
     function schedule() {
@@ -357,10 +359,14 @@
       pending = true;
       root.requestAnimationFrame(check);
     }
+    var rehearsal = !exportRoute && !boot.replaying ? mountRehearsal(schedule) : null;
     subscribe(schedule, true);
     stage.addEventListener('load', schedule, true);
+    stage.addEventListener('toggle', schedule, true);
+    stage.addEventListener('animationend', schedule);
     stage.addEventListener('transitionend', schedule);
     doc.fonts?.ready.then(schedule);
+    doc.fonts?.addEventListener('loadingdone', schedule);
     if (root.ResizeObserver) {
       var sizes = new root.ResizeObserver(schedule);
       slides.forEach(function (slide) {
@@ -369,10 +375,86 @@
       });
     }
     if (root.MutationObserver) {
-      new root.MutationObserver(schedule).observe(stage, { subtree: true, childList: true, characterData: true,
-        attributes: true, attributeFilter: ['class', 'hidden', 'open', 'style'] });
+      new root.MutationObserver(function (changes) {
+        if (changes.some(function (change) {
+          var name = change.attributeName;
+          return rehearsalOpen ? name !== 'data-op-rehearsal-measuring' : !name || ['class', 'hidden', 'open', 'style'].includes(name);
+        })) schedule();
+      }).observe(stage, { subtree: true, childList: true, characterData: true, attributes: true });
     }
     root.addEventListener('resize', schedule);
+  }
+
+  function outside(rect, bounds) {
+    return rect.left < bounds.left - scale || rect.right > bounds.right + scale ||
+      rect.top < bounds.top - scale || rect.bottom > bounds.bottom + scale;
+  }
+
+  function clipAxis(bounds, start, offset, length, scroll, extent, reverse, overflow) {
+    if (!overflow || overflow === 'visible') return bounds;
+    var clipped = [Math.max(bounds[0], start + offset), Math.min(bounds[1], start + offset + length)];
+    if (clipped[0] >= clipped[1] || !['auto', 'scroll'].includes(overflow)) return clipped;
+    // Convert the visible scrollport to the range reachable from the current scroll offset.
+    var travel = Math.max(0, extent - length);
+    return [clipped[0] - scroll - (reverse ? travel : 0), clipped[1] - scroll + (reverse ? 0 : travel)];
+  }
+
+  function inspectSlide(slide, canvas, observe) {
+    var issues = [];
+    var hidden = new Set();
+    records.get(slide).groups.forEach(function (group, index) {
+      if (slide !== current.slide || index >= build) group.items.forEach(function (item) { hidden.add(item); });
+    });
+    var range = doc.createRange?.();
+    function inspectText(el, bounds) {
+      if (!range) return;
+      Array.from(el.childNodes).forEach(function (node) {
+        if (node.nodeType !== 3 || !node.textContent.trim()) return;
+        range.selectNodeContents(node);
+        Array.from(range.getClientRects()).forEach(function (line) {
+          if (outside(line, bounds)) issues.push({ rect: line, control: false });
+        });
+      });
+    }
+    function visitElement(el, clip, contentBounds, inert) {
+      if (hidden.has(el) || el.matches(TOP_LAYER)) return;
+      var style = root.getComputedStyle(el);
+      if (style.display === 'none' || style.contentVisibility === 'hidden') return;
+      var visible = style.visibility !== 'hidden' && style.visibility !== 'collapse';
+      var rect = el.getBoundingClientRect();
+      var measurable = rect.width > 0 && rect.height > 0;
+      inert ||= el.inert && !el.hasAttribute(INERT);
+      var control = !inert && !el.matches(':disabled, [aria-disabled="true"]') && el.matches(WIDGET);
+      var svg = el.namespaceURI === 'http://www.w3.org/2000/svg';
+      var clipped = measurable && visible && outside(rect, control ? clip : contentBounds);
+      if (measurable && (!svg || el.localName === 'svg' || control)) {
+        observe(el);
+        if (clipped) issues.push({ rect: rect, control: control });
+      }
+      // Inspect an SVG as a viewport, while still checking its focusable controls.
+      if (svg && el.localName !== 'svg') {
+        Array.from(el.children).forEach(function (child) { visitElement(child, clip, contentBounds, inert); });
+        return;
+      }
+      if (measurable) {
+        var x = clipAxis([clip.left, clip.right], rect.left, (el.clientLeft || 0) * scale,
+          el.clientWidth * scale, (el.scrollLeft || 0) * scale, el.scrollWidth * scale, style.direction === 'rtl', style.overflowX);
+        var y = clipAxis([clip.top, clip.bottom], rect.top, (el.clientTop || 0) * scale,
+          el.clientHeight * scale, (el.scrollTop || 0) * scale, el.scrollHeight * scale, false, style.overflowY);
+        clip = { left: x[0], right: x[1], top: y[0], bottom: y[1] };
+        var boundedX = style.overflowX && style.overflowX !== 'visible';
+        var boundedY = style.overflowY && style.overflowY !== 'visible';
+        // The viewport represents intentionally clipped or scrolling content on each bounded axis.
+        contentBounds = { left: boundedX ? -Infinity : contentBounds.left, right: boundedX ? Infinity : contentBounds.right,
+          top: boundedY ? -Infinity : contentBounds.top, bottom: boundedY ? Infinity : contentBounds.bottom };
+      }
+      if (svg) contentBounds = { left: -Infinity, right: Infinity, top: -Infinity, bottom: Infinity };
+      if (visible && !clipped && !svg) inspectText(el, contentBounds);
+      Array.from(el.children).forEach(function (child) { visitElement(child, clip, contentBounds, inert); });
+    }
+    inspectText(slide, canvas);
+    Array.from(slide.children).forEach(function (child) { visitElement(child, canvas, canvas, slide.inert && !slide.hasAttribute(INERT)); });
+    return issues;
   }
 
   function nameButton(el, label, icon) {
@@ -388,6 +470,133 @@
     nameButton(el, label, icon);
     el.addEventListener('click', function () { action(el); });
     return parent.appendChild(el);
+  }
+
+  function mountRehearsal(schedule) {
+    var panel = doc.createElement('section');
+    panel.id = 'op-rehearsal-panel';
+    panel.className = 'op-rehearsal-panel';
+    panel.setAttribute('aria-label', 'Slide rehearsal');
+    var overlay = doc.createElement('div');
+    overlay.className = 'op-rehearsal-overlay';
+    overlay.setAttribute('aria-hidden', 'true');
+    var safe = doc.createElement('div');
+    safe.className = 'op-rehearsal-safe';
+    var marks = doc.createElement('div');
+    overlay.append(safe, marks);
+    var heading = doc.createElement('h2');
+    heading.textContent = 'Slide rehearsal';
+    var header = doc.createElement('div');
+    header.appendChild(heading);
+    var close = button(header, 'Close rehearsal', function () { setOpen(false); });
+    var summary = doc.createElement('p');
+    summary.setAttribute('role', 'status');
+    var legend = doc.createElement('p');
+    legend.textContent = 'Dashed blue: safe area. Red: clipped content. Double red: clipped control.';
+    var list = doc.createElement('ul');
+    var rows = slides.map(function (slide, index) {
+      var row = doc.createElement('li');
+      var link = doc.createElement('a');
+      link.setAttribute('href', '#' + encodeURIComponent(slide.id));
+      link.textContent = (index + 1) + '. ' + records.get(slide).title;
+      var detail = doc.createElement('span');
+      row.append(link, detail);
+      list.appendChild(row);
+      return { row: row, link: link, detail: detail };
+    });
+    panel.append(header, summary, legend, list);
+    chrome.append(overlay, panel);
+    var control = button(tools, 'Rehearsal', function () { setOpen(!rehearsalOpen); });
+    control.className = 'op-rehearsal-toggle';
+    control.setAttribute('aria-controls', panel.id);
+    var sizes = root.ResizeObserver && new root.ResizeObserver(schedule);
+    var observed = new Set();
+
+    function setOpen(open) {
+      rehearsalOpen = open && !doc.fullscreenElement;
+      control.setAttribute('aria-expanded', String(rehearsalOpen));
+      panel.hidden = overlay.hidden = !rehearsalOpen;
+      if (rehearsalOpen) {
+        animations.forEach(function (clear) { clear(); });
+        check();
+        close.focus({ preventScroll: true });
+      } else {
+        sizes?.disconnect();
+        observed.clear();
+        marks.replaceChildren();
+        if (!doc.fullscreenElement && panel.contains(doc.activeElement)) control.focus({ preventScroll: true });
+      }
+    }
+
+    function mark(issue, canvas) {
+      var rect = issue.rect;
+      var left = Math.max(0, Math.min(canvas.width - 8, rect.left - canvas.left));
+      var top = Math.max(0, Math.min(canvas.height - 8, rect.top - canvas.top));
+      var marker = doc.createElement('div');
+      marker.className = 'op-rehearsal-mark';
+      marker.toggleAttribute('data-op-rehearsal-control', issue.control);
+      Object.assign(marker.style, { left: left + 'px', top: top + 'px',
+        width: Math.max(8, Math.min(canvas.right, rect.right) - canvas.left - left) + 'px',
+        height: Math.max(8, Math.min(canvas.bottom, rect.bottom) - canvas.top - top) + 'px' });
+      return marker;
+    }
+
+    function check() {
+      if (!rehearsalOpen) return;
+      var canvas = stage.getBoundingClientRect();
+      if (!canvas.width || !canvas.height) return;
+      var measured = new Set();
+      stage.setAttribute('data-op-rehearsal-measuring', '');
+      var results;
+      try {
+        results = slides.map(function (slide) {
+          return inspectSlide(slide, canvas, function (el) { measured.add(el); });
+        });
+      } finally {
+        stage.removeAttribute('data-op-rehearsal-measuring');
+      }
+      if (sizes) {
+        observed.forEach(function (el) { if (!measured.has(el)) sizes.unobserve(el); });
+        measured.forEach(function (el) { if (!observed.has(el)) sizes.observe(el); });
+        observed = measured;
+      }
+      Object.assign(overlay.style, { left: canvas.left + 'px', top: canvas.top + 'px',
+        width: canvas.width + 'px', height: canvas.height + 'px' });
+      var padding = root.getComputedStyle(current.slide);
+      Object.assign(safe.style, { top: (parseFloat(padding.paddingTop) || 0) * scale + 'px',
+        right: (parseFloat(padding.paddingRight) || 0) * scale + 'px',
+        bottom: (parseFloat(padding.paddingBottom) || 0) * scale + 'px',
+        left: (parseFloat(padding.paddingLeft) || 0) * scale + 'px' });
+      marks.replaceChildren(...results[current.index].map(function (issue) { return mark(issue, canvas); }));
+      var affected = 0;
+      results.forEach(function (issues, index) {
+        var entry = rows[index];
+        var active = index === current.index;
+        entry.row.hidden = !issues.length;
+        if (!issues.length) return;
+        affected++;
+        if (active) entry.link.setAttribute('aria-current', 'location');
+        else entry.link.removeAttribute('aria-current');
+        var state = active && current.groups.length ? 'build ' + build + ' of ' + current.groups.length : 'opening build';
+        var label = ' · ' + state + ' · ' + issues.length + (issues.length === 1 ? ' issue' : ' issues');
+        if (entry.detail.textContent !== label) entry.detail.textContent = label;
+      });
+      var message = affected ? affected + (affected === 1 ? ' slide with clipping.' : ' slides with clipping.') : 'No clipping found.';
+      if (summary.textContent !== message) summary.textContent = message;
+    }
+
+    setOpen(false);
+    doc.addEventListener('fullscreenchange', function () {
+      control.hidden = !!doc.fullscreenElement;
+      if (doc.fullscreenElement) setOpen(false);
+    });
+    doc.addEventListener('keydown', function (event) {
+      if (!rehearsalOpen || event.key !== 'Escape' || event.defaultPrevented || shortcutOverlayOpen()) return;
+      event.preventDefault();
+      setOpen(false);
+    });
+    stage.addEventListener('scroll', function () { if (rehearsalOpen) schedule(); }, true);
+    return { check: check };
   }
 
   function toolbarVisibility() {

@@ -47,7 +47,7 @@
     pointer-events: none;
   }
 
-  .op-presentation-stage > [data-op-slide-inactive]:not([data-op-slide-leaving]),
+  .op-presentation-stage:not([data-op-rehearsal-measuring]) > [data-op-slide-inactive]:not([data-op-slide-leaving]),
   .op-presentation-stage [data-op-slide-unrevealed]:not([data-op-slide-leaving]) {
     visibility: hidden;
   }
@@ -242,6 +242,62 @@
 
   .op-presentation-chrome > .op-presentation-toggle { display: none; }
 
+  .op-rehearsal-overlay {
+    position: fixed;
+    pointer-events: none;
+    overflow: clip;
+  }
+
+  .op-rehearsal-safe,
+  .op-rehearsal-mark {
+    position: absolute;
+    box-sizing: border-box;
+  }
+
+  .op-rehearsal-safe { border: 2px dashed light-dark(#1466b0, #74bbff); }
+  .op-rehearsal-mark {
+    border: 2px solid light-dark(#c12736, #ff737f);
+    background: #ed405525;
+  }
+  .op-rehearsal-mark[data-op-rehearsal-control] { border: 4px double light-dark(#c12736, #ff737f); }
+
+  .op-rehearsal-panel {
+    position: fixed;
+    inset: auto auto 12px 12px;
+    box-sizing: border-box;
+    width: min(23rem, calc(100% - 24px));
+    max-height: min(55vh, 24rem);
+    overflow: auto;
+    padding: 12px;
+    border: 1px solid var(--op-border-strong, #c3c6cb);
+    border-radius: 12px;
+    background: var(--op-bg, Canvas);
+    box-shadow: 0 4px 16px #0003;
+    pointer-events: auto;
+  }
+
+  .op-rehearsal-panel > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .op-rehearsal-panel h2 { margin: 0; font: bold 1em system-ui; }
+  .op-rehearsal-panel button { font: inherit; cursor: pointer; }
+  .op-rehearsal-panel p { margin: 8px 0 0; }
+  .op-rehearsal-panel ul { margin: 8px 0 0; padding: 0; list-style: none; }
+  .op-rehearsal-panel li + li { margin-top: 4px; }
+  .op-rehearsal-panel a[aria-current] { font-weight: bold; }
+  .op-presentation .op-presentation-bar .op-rehearsal-toggle[hidden],
+  .op-rehearsal-panel [hidden],
+  .op-rehearsal-panel[hidden],
+  .op-rehearsal-overlay[hidden] { display: none; }
+  .op-presentation-bar .op-rehearsal-toggle[aria-expanded="true"] {
+    background: var(--op-blue-bg, #e7f3f8);
+    color: var(--op-blue, #337ea9);
+  }
+
   @media (any-pointer: coarse), (any-hover: none) {
     .op-presentation-chrome > .op-presentation-toggle {
       display: inline-flex;
@@ -257,5 +313,5 @@
 }
 
 @media print {
-  :is(.op-presentation-chrome, .op-presentation-laser) { display: none; }
+  :is(.op-presentation-chrome, .op-presentation-laser, .op-rehearsal-panel, .op-rehearsal-overlay) { display: none; }
 }

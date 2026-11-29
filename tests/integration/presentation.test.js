@@ -20,7 +20,8 @@ function point(layer, type, clientX, clientY, props = {}) {
   return event.defaultPrevented;
 }
 
-function presentation(source = deckSource, hash = '', shortcuts, { reading, modules = [], site, globals, presentationRoute } = {}) {
+function presentation(source = deckSource, hash = '', shortcuts,
+  { reading, modules = [], site, globals, presentationRoute, readerState = !!presentationRoute } = {}) {
   const document = parseHTML(source);
   document.compatMode = 'CSS1Compat';
   const location = new URL('deck.html' + hash, fixture);
@@ -32,6 +33,7 @@ function presentation(source = deckSource, hash = '', shortcuts, { reading, modu
   const playback = new Map();
   const stage = document.querySelector('main');
   const observed = [];
+  const mutations = [];
   const after = [];
   const html = document.documentElement;
   function events(element) {
@@ -56,7 +58,7 @@ function presentation(source = deckSource, hash = '', shortcuts, { reading, modu
       el.children.filter(child => child.matches(selector.slice(9))) : queryAll(selector);
     const matches = el.matches.bind(el);
     el.matches = selector => selector === ':hover' ? false : selector === ':focus-within' ? el.contains(document.activeElement) :
-      matches(selector.replace(':popover-open', '[data-test-popover-open]'));
+      matches(selector.replace('dialog:modal', 'dialog[open]').replace(':popover-open', '[data-test-popover-open]').replace(':disabled', '[disabled]'));
     el.replaceWith = node => el.parentNode.replaceChild(node, el);
     el.remove = () => {
       if (!el.parentNode) return;
@@ -73,6 +75,7 @@ function presentation(source = deckSource, hash = '', shortcuts, { reading, modu
     Object.defineProperties(el, {
       tabIndex: { get: () => Number(el.getAttribute('tabindex') ?? -1), set: value => el.setAttribute('tabindex', value) },
       inert: { get: () => el.hasAttribute('inert'), set: on => el.toggleAttribute('inert', on) },
+      hidden: { get: () => el.hasAttribute('hidden'), set: on => el.toggleAttribute('hidden', on) },
       type: { get: () => el.getAttribute('type'), set: value => el.setAttribute('type', value) },
       valueAsNumber: { get: () => Number(el.value) }
     });
@@ -134,9 +137,13 @@ function presentation(source = deckSource, hash = '', shortcuts, { reading, modu
     cancelAnimationFrame() {},
     ResizeObserver: class {
       observe(el) { observed.push(el); }
+      unobserve() {}
       disconnect() {}
     },
-    MutationObserver: class { observe() {} },
+    MutationObserver: class {
+      constructor(callback) { this.callback = callback; }
+      observe(target, options) { mutations.push({ callback: this.callback, target, options }); }
+    },
     history: {
       state: null,
       pushState(state, _, href) {
@@ -160,7 +167,7 @@ function presentation(source = deckSource, hash = '', shortcuts, { reading, modu
   if (!reading || modules.includes('zoomtools')) load('laser');
   if (!reading) load('presentation');
   const deck = OP._presentation;
-  if (presentationRoute) {
+  if (readerState) {
     context.OffPrintExportContext = { interactive: true, identities: [] };
     load('reader-state');
     OP._page = location.href;
@@ -176,7 +183,7 @@ function presentation(source = deckSource, hash = '', shortcuts, { reading, modu
   boot.initialize();
   after.forEach(callback => callback());
   deck?.mount(OP._laser);
-  if (presentationRoute) OP._readerState.start();
+  if (readerState) OP._readerState.start();
   return { deck, document, html, stage, style, diagnostics, history, observed, fullscreen, animations, playback, location, OP,
     load,
     changeHash(hash, event = 'hashchange', state = null) {
@@ -190,6 +197,15 @@ function presentation(source = deckSource, hash = '', shortcuts, { reading, modu
       windowEvents.dispatchEvent(new Event('resize'));
     },
     scroll() { windowEvents.dispatchEvent(new Event('scroll')); },
+    mutate(target, attributeName) {
+      mutations.forEach(observer => {
+        const { options } = observer;
+        if (options.attributes && (target === observer.target || (options.subtree && observer.target.contains(target))) &&
+          (!options.attributeFilter || options.attributeFilter.includes(attributeName))) {
+          observer.callback([{ target, type: 'attributes', attributeName }]);
+        }
+      });
+    },
     flush() { frames.splice(0).forEach(callback => callback()); },
     key(key, target = document.activeElement, props = {}) {
       const event = Object.assign(new Event('keydown', { cancelable: true }), { key }, props);
@@ -216,6 +232,8 @@ test('an exported deck replays keyed builds and hands fragment history to the ex
   const opts = { presentationRoute: (position, ...route) => routes.push([{ ...position }, ...route]) };
   const first = presentation(deckSource, '', undefined, opts);
   assert.equal(first.button('Fullscreen'), undefined);
+  assert.equal(first.button('Rehearsal'), undefined);
+  assert.equal(first.deck.chrome.querySelector('.op-rehearsal-overlay'), null);
   assert.ok(first.deck.show('sample%notes', null, true));
   assert.equal(first.document.activeElement.id, 'sample%notes');
   assert.equal(first.document.querySelector('details').open, true);
@@ -297,7 +315,9 @@ test('the isolated author frame applies one deck step per command alongside its 
 test('Reader capture linearizes a mounted deck while keeping authored widget visibility', async () => {
   const source = deckSource.replace('Every run used the same starting conditions.</p>',
     'Every run used the same starting conditions.<span id="authored-hidden" hidden>Hidden</span></p>');
-  const p = presentation(source, '', undefined, { presentationRoute() {} });
+  const p = presentation(source, '', undefined, { readerState: true });
+  p.button('Rehearsal').dispatchEvent(new Event('click'));
+  assert.equal(p.deck.chrome.querySelector('.op-rehearsal-panel').hidden, false);
   assert.ok(p.stage.querySelector('[data-op-slide-inactive] [data-op-slide-unrevealed]'));
   const queryAll = p.document.querySelectorAll.bind(p.document);
   p.document.querySelectorAll = selector => {
@@ -331,7 +351,7 @@ test('Reader capture linearizes a mounted deck while keeping authored widget vis
   assert.equal(stage.querySelectorAll('[data-op-slide-build]').length, 4);
   assert.ok(stage.querySelector('[id="sample%notes"]'));
   assert.equal(stage.querySelector('[data-op-slide-inactive],[data-op-slide-unrevealed],[inert],[hidden]'), null);
-  assert.equal(snapshot.body.querySelector('.op-presentation-chrome, .op-presentation-laser'), null);
+  assert.equal(snapshot.body.querySelector('.op-presentation-chrome, .op-presentation-laser, .op-rehearsal-panel, .op-rehearsal-overlay'), null);
   assert.ok(geometry.every(name => !stage.style.getPropertyValue(name)));
   assert.equal(p.stage.querySelector('#authored-hidden').hasAttribute('hidden'), true);
   assert.ok(snapshot.committed.views.some(([key]) => key.includes('"presentation"')));
@@ -694,6 +714,82 @@ test('the stage centers with a 1× cap, refits on fullscreen changes, and diagno
   p.flush();
   assert.ok(p.observed.includes(measurements));
   assert.deepEqual(p.diagnostics.map(({ code, target }) => [code, target.id]), [['slide-overflow', 'summary']]);
+});
+
+test('rehearsal reports live build and opening slide clipping, and keeps reachable scrolled controls clear', () => {
+  const source = deckSource.replace('<details>', '<div><button id="scroll-control">Scroll control</button></div><details>');
+  const styles = new Map();
+  const p = presentation(source, '', undefined, { globals: { getComputedStyle: el => styles.get(el) || {} } });
+  const [summary, measurements] = p.deck.slides;
+  const title = summary.querySelector('h1');
+  const detail = measurements.querySelector('[data-op-slide-detail]');
+  const control = detail.querySelector('#scroll-control');
+  p.stage.getBoundingClientRect = () => bounds(0, 0, 1200, 675);
+  title.getBoundingClientRect = () => bounds(-20, 20, 300, 60);
+  summary.querySelector('a').getBoundingClientRect = () => bounds(1180, 100, 55, 30);
+  measurements.querySelector('h2').getBoundingClientRect = () => bounds(30, 650, 300, 45);
+  detail.getBoundingClientRect = () => bounds(0, 400, 400, 100);
+  detail.querySelectorAll('*').forEach(el => { el.getBoundingClientRect = () => bounds(20, 410, 150, 30); });
+  control.getBoundingClientRect = () => bounds(20, 700, 150, 30);
+  Object.assign(detail, { clientWidth: 640, clientHeight: 160, scrollWidth: 640, scrollHeight: 600 });
+  styles.set(detail, { overflowX: 'auto', overflowY: 'auto' });
+  styles.set(summary, { paddingTop: '84px', paddingLeft: '112px' });
+  const toggle = p.button('Rehearsal');
+  const panel = p.deck.chrome.querySelector('.op-rehearsal-panel');
+  const overlay = p.deck.chrome.querySelector('.op-rehearsal-overlay');
+  const rows = () => panel.querySelectorAll('li').filter(row => !row.hidden);
+  const markers = () => overlay.querySelectorAll('.op-rehearsal-mark');
+  assert.equal(panel.hidden, true);
+  assert.equal(overlay.hidden, true);
+  toggle.dispatchEvent(new Event('click'));
+  assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+  assert.equal(p.document.activeElement.textContent, 'Close rehearsal');
+  assert.equal(overlay.querySelector('.op-rehearsal-safe').style.left, '70px');
+  assert.deepEqual(rows().map(row => row.querySelector('a').getAttribute('href')), ['#summary', '#measurements']);
+  assert.match(rows()[1].textContent, /opening build/);
+  assert.equal(markers().length, 1);
+  assert.equal(p.stage.hasAttribute('data-op-rehearsal-measuring'), false);
+
+  p.button('Next').dispatchEvent(new Event('click'));
+  p.flush();
+  assert.match(rows()[0].textContent, /build 1 of 1/);
+  assert.equal(markers().length, 2);
+  assert.equal(markers().filter(mark => mark.hasAttribute('data-op-rehearsal-control')).length, 1);
+  title.getBoundingClientRect = () => bounds(0, 20, 300, 60);
+  p.mutate(title, 'style');
+  p.flush();
+  assert.equal(markers().length, 1);
+
+  assert.equal(p.click(rows()[1].querySelector('a')).defaultPrevented, true);
+  p.flush();
+  assert.equal(p.document.activeElement, measurements);
+  assert.equal(rows().length, 1);
+  assert.equal(rows()[0].querySelector('a').getAttribute('aria-current'), 'location');
+  p.button('Next').dispatchEvent(new Event('click'));
+  p.button('Next').dispatchEvent(new Event('click'));
+  p.flush();
+  assert.equal(markers().length, 1);
+  styles.set(detail, { overflowX: 'clip', overflowY: 'clip' });
+  p.mutate(detail, 'class');
+  p.flush();
+  assert.equal(markers().length, 2);
+  assert.equal(markers().filter(mark => mark.hasAttribute('data-op-rehearsal-control')).length, 1);
+
+  p.button('Fullscreen').dispatchEvent(new Event('click'));
+  assert.equal(panel.hidden, true);
+  assert.equal(overlay.hidden, true);
+  assert.equal(toggle.hidden, true);
+  assert.equal(markers().length, 0);
+  p.button('Exit fullscreen').dispatchEvent(new Event('click'));
+  assert.equal(toggle.hidden, false);
+  assert.equal(panel.hidden, true);
+  toggle.dispatchEvent(new Event('click'));
+  assert.equal(p.key('Escape'), true);
+  assert.equal(p.document.activeElement, toggle);
+
+  const css = fs.readFileSync(new URL('css/presentation.css', library), 'utf8');
+  const print = css.slice(css.indexOf('@media print'));
+  assert.match(print, /:is\([^)]*\.op-rehearsal-panel, \.op-rehearsal-overlay\) \{ display: none; \}/);
 });
 
 test('invalid deck sections retain their authored reading order', () => {

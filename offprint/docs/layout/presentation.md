@@ -35,6 +35,7 @@ Add the deck to the site manifest like any other page. Set its mode in `script[t
 - Choose Laser (`3`) to point at the slide. Press and drag to draw a trace that fades on release. Choose Cursor (`1`) to interact with slide controls. An enlarged figure uses its own tools and returns to the deck’s selected tool on close.
 - Widgets and detail scroll positions persist across slide and build changes. Hiding a slide or build closes its viewport overlays and pauses playback and the quiz stopwatch. The stopwatch resumes when an open, unanswered question is visible again.
 - Hover at the top right, tab to a toolbar control, or tap **Show presentation toolbar** on a touchscreen. The toolbar offers fullscreen, export, and enabled navigation, search, and theme controls. Without JavaScript and in print, all builds and slides read in source order.
+- Open **Rehearsal** from the source deck toolbar. Follow a result link to its slide. The list checks the active build on the current slide and the opening build on other slides. Advance through builds to check later states. The dashed outline follows the slide padding. Red outlines mark content beyond the canvas and controls clipped by the canvas or a local container. Scrollable detail content counts as reachable within its scroll range. Press Escape or choose **Close rehearsal** to return to the deck. Fullscreen closes rehearsal.
 
 ## Compose and check a deck
 

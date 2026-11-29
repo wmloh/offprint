@@ -54,7 +54,7 @@ function presentation(source = deckSource, hash = '', shortcuts, { reading, modu
     el.querySelectorAll = selector => selector.startsWith(':scope > ') ?
       el.children.filter(child => child.matches(selector.slice(9))) : queryAll(selector);
     const matches = el.matches.bind(el);
-    el.matches = selector => selector === ':focus-within' ? el.contains(document.activeElement) :
+    el.matches = selector => selector === ':hover' ? false : selector === ':focus-within' ? el.contains(document.activeElement) :
       matches(selector.replace(':popover-open', '[data-test-popover-open]'));
     el.replaceWith = node => el.parentNode.replaceChild(node, el);
     el.remove = () => {
@@ -155,7 +155,7 @@ function presentation(source = deckSource, hash = '', shortcuts, { reading, modu
   const OP = context.OffPrint;
   OP._site = { ...site, options: { shortcuts } };
   OP.sequence.get = host => playback.get(host);
-  OP._search = { open: el => { el.searchOpened = true; } };
+  OP._search = { icon: '<svg aria-hidden="true"></svg>', open: el => { el.searchOpened = true; } };
   if (!reading || modules.includes('zoomtools')) load('laser');
   if (!reading) load('presentation');
   const deck = OP._presentation;
@@ -198,7 +198,7 @@ function presentation(source = deckSource, hash = '', shortcuts, { reading, modu
       return event.defaultPrevented;
     },
     button(label) {
-      return [...deck.chrome.querySelectorAll('button')].find(el => el.textContent === label);
+      return [...deck.chrome.querySelectorAll('button')].find(el => (el.getAttribute('aria-label') || el.textContent) === label);
     },
     click(link, props = {}) {
       const event = Object.assign(new Event('click', { cancelable: true }), { button: 0 }, props);
@@ -290,9 +290,9 @@ test('deck startup and same-page links route stable slide and descendant fragmen
   assert.equal(notes.closest('details').open, true);
   assert.equal(notes.scrolled, true);
   assert.equal(notes.closest('[data-op-slide-detail]').tabIndex, 0);
-  assert.equal(p.deck.chrome.hasAttribute('data-export-mounted'), true);
+  assert.equal(p.deck.tools.hasAttribute('data-export-mounted'), true);
   const search = p.button('Search');
-  assert.equal(search.textContent, 'Search');
+  assert.match(search.innerHTML, /^<svg /);
   search.dispatchEvent(new Event('click'));
   assert.equal(search.searchOpened, true);
 
@@ -376,10 +376,55 @@ test('next and previous follow cumulative build groups with stable focus, animat
   assert.equal(detail.inert, false);
   assert.equal(progress.textContent, 'Slide 2 of 2 · Build 2 of 2');
 
+  picker.focus();
   picker.value = 'summary';
   picker.dispatchEvent(new Event('change'));
+  assert.equal(p.document.activeElement, picker);
   assert.equal(peak.inert, true);
   assert.equal(summary.inert, false);
+});
+
+test('the toolbar uses hover without capturing input and the touch toggle returns focus when closing', () => {
+  const p = presentation(deckSource, '', { 'presentation.next': 'N' }, { modules: ['tooltip', 'theme'] });
+  const { chrome, tools } = p.deck;
+  const toggle = p.button('Show presentation toolbar');
+  const bar = p.document.getElementById(toggle.getAttribute('aria-controls'));
+  const next = p.button('Next');
+  const theme = tools.querySelector('.op-theme-toggle');
+  const hover = () => chrome.hasAttribute('data-op-toolbar-hover');
+
+  assert.equal(bar.contains(next), true);
+  assert.equal(bar.contains(toggle), false);
+  assert.equal(bar.querySelector('[role="status"]').textContent, 'Slide 1 of 2 · Build 0 of 1');
+  assert.equal(next.innerHTML, p.OP._icons.next);
+  assert.equal(next.getAttribute('aria-keyshortcuts'), 'N');
+  next.dispatchEvent(new Event('focus'));
+  assert.equal(p.document.querySelector('.op-tooltip-hint').textContent, 'Next (N)');
+  assert.match(theme.getAttribute('aria-label'), /Switch to Dark/);
+  theme.dispatchEvent(new Event('click'));
+  assert.match(theme.getAttribute('aria-label'), /Switch to Light/);
+  assert.equal(theme.hasAttribute('title'), false);
+
+  assert.equal(hover(), false);
+  point(chrome, 'pointerenter', 1190, 5, { pointerType: 'touch' });
+  point(chrome, 'pointerenter', 1190, 5, { pointerType: 'mouse', buttons: 1 });
+  assert.equal(hover(), false);
+  assert.equal(point(chrome, 'pointerenter', 1190, 5, { pointerType: 'mouse', buttons: 0 }), false);
+  assert.equal(hover(), true);
+  point(chrome, 'pointerleave', 900, 300, { pointerType: 'mouse' });
+  assert.equal(hover(), false);
+
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+  toggle.dispatchEvent(new Event('click'));
+  assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+  assert.equal(p.button('Hide presentation toolbar'), toggle);
+  next.focus();
+  next.dispatchEvent(new Event('click'));
+  assert.equal(p.document.activeElement, next);
+  toggle.dispatchEvent(new Event('click'));
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(p.document.activeElement, toggle);
+  assert.equal(p.button('Show presentation toolbar'), toggle);
 });
 
 test('deep links expose their build and reverse navigation clears a hidden fragment', () => {
@@ -573,16 +618,19 @@ test('the stage centers with a 1× cap, refits on fullscreen changes, and diagno
   assert.ok(Math.abs(parseFloat(p.style.get('--op-slide-left')) - 266.667) < 0.001);
   assert.equal(p.style.get('--op-slide-top'), '0px');
 
-  const control = [...p.deck.chrome.querySelectorAll('button')].find(el => el.textContent === 'Fullscreen');
+  const control = p.button('Fullscreen');
+  assert.equal(control.innerHTML, p.OP._icons.fullscreen);
   p.html.clientWidth = 1280;
   p.html.clientHeight = 720;
   control.dispatchEvent(new Event('click'));
   assert.equal(p.document.fullscreenElement, p.html);
-  assert.equal(control.textContent, 'Exit fullscreen');
+  assert.equal(p.button('Exit fullscreen'), control);
+  assert.equal(control.innerHTML, p.OP._icons.exitFullscreen);
   assert.deepEqual(geometry(), [2 / 3, '0px', '0px']);
   control.dispatchEvent(new Event('click'));
   assert.deepEqual(p.fullscreen, ['enter', 'exit']);
-  assert.equal(control.textContent, 'Fullscreen');
+  assert.equal(p.button('Fullscreen'), control);
+  assert.equal(control.innerHTML, p.OP._icons.fullscreen);
 
   Object.assign(summary, { clientWidth: 1920, scrollWidth: 1950, clientHeight: 1080, scrollHeight: 1080 });
   Object.assign(measurements, { clientWidth: 1920, scrollWidth: 1920, clientHeight: 1080, scrollHeight: 1080 });

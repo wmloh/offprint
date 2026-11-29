@@ -660,7 +660,7 @@
       host.appendChild(outline);
     }
 
-    OffPrint._navigation.drawer = drawer(sidebar, chrome);
+    OffPrint._navigation.drawer = drawer(sidebar, presentation?.tools);
     if (chrome) {
       presentation.subscribe(function (slide) {
         Object.keys(links).forEach(function (id) {

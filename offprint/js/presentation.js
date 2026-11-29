@@ -24,6 +24,8 @@
   var animations = new Map();
   var stage;
   var chrome;
+  var bar;
+  var tools;
   var laserSurface;
   var slides = [];
   var records = new Map();
@@ -370,12 +372,50 @@
     root.addEventListener('resize', schedule);
   }
 
-  function button(label, action) {
+  function nameButton(el, label, icon) {
+    if (icon) {
+      el.innerHTML = icon;
+      el.setAttribute('aria-label', label);
+    } else el.textContent = label;
+  }
+
+  function button(parent, label, action, icon) {
     var el = doc.createElement('button');
     el.type = 'button';
-    el.textContent = label;
+    nameButton(el, label, icon);
     el.addEventListener('click', function () { action(el); });
-    return chrome.appendChild(el);
+    return parent.appendChild(el);
+  }
+
+  function toolbarVisibility() {
+    var edge = doc.createElement('div');
+    edge.className = 'op-presentation-edge';
+    edge.setAttribute('aria-hidden', 'true');
+    chrome.insertBefore(edge, bar);
+    chrome.addEventListener('pointerenter', function (event) {
+      if (event.pointerType !== 'touch' && !event.buttons) chrome.setAttribute('data-op-toolbar-hover', '');
+    });
+    chrome.addEventListener('pointerleave', function (event) {
+      if (event.pointerType !== 'touch') chrome.removeAttribute('data-op-toolbar-hover');
+    });
+    root.addEventListener('blur', function () { chrome.removeAttribute('data-op-toolbar-hover'); });
+
+    function expand(open) {
+      var label = open ? 'Hide presentation toolbar' : 'Show presentation toolbar';
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', label);
+      if (OP._tooltips) OP.util.hint(toggle, label);
+    }
+
+    var toggle = button(chrome, 'Show presentation toolbar', function () {
+      var open = toggle.getAttribute('aria-expanded') === 'true';
+      if (open && bar.contains(doc.activeElement)) toggle.focus({ preventScroll: true });
+      expand(!open);
+    }, OP._icons.toolbar);
+    toggle.className = 'op-presentation-toggle';
+    toggle.setAttribute('aria-controls', bar.id);
+    chrome.insertBefore(toggle, bar);
+    expand(false);
   }
 
   function shortcutScope(event, target) {
@@ -390,10 +430,14 @@
   }
 
   function transport() {
+    var group = doc.createElement('div');
+    group.className = 'op-presentation-transport';
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', 'Slide navigation');
+    bar.insertBefore(group, tools);
     var progress = doc.createElement('span');
     progress.className = 'op-presentation-progress';
     progress.setAttribute('role', 'status');
-    chrome.appendChild(progress);
     var picker = doc.createElement('select');
     picker.setAttribute('aria-label', 'Go to slide');
     slides.forEach(function (slide, index) {
@@ -407,16 +451,20 @@
       if (next && next !== current) visit(next, 0, next.slide, Math.sign(next.index - current.index), false,
         '#' + encodeURIComponent(next.slide.id));
     });
-    chrome.appendChild(picker);
-    var previous = button('Previous', function () { step(-1); });
-    var next = button('Next', function () { step(1); });
-    [[previous, 'prev', ['ArrowLeft', 'PageUp'], -1], [next, 'next', ['ArrowRight', 'PageDown'], 1]]
-      .forEach(function ([el, id, keys, direction]) {
-        id = 'presentation.' + id;
-        OP.shortcuts.register({ id: id, key: keys, scope: shortcutScope, label: el.textContent,
-          run: function () { step(direction); } });
-        OP._shortcutHint(el, id, el.textContent, !!OP._tooltips);
-      });
+    var stepping = doc.createElement('div');
+    stepping.className = 'op-presentation-stepping';
+    group.append(picker, stepping);
+    function stepControl(icon, label, keys, direction) {
+      var action = function () { step(direction); };
+      var el = button(stepping, label, action, OP._icons[icon]);
+      var id = 'presentation.' + icon;
+      OP.shortcuts.register({ id: id, key: keys, scope: shortcutScope, label: label, run: action });
+      OP._shortcutHint(el, id, label, !!OP._tooltips);
+      return el;
+    }
+    var previous = stepControl('prev', 'Previous', ['ArrowLeft', 'PageUp'], -1);
+    stepping.appendChild(progress);
+    var next = stepControl('next', 'Next', ['ArrowRight', 'PageDown'], 1);
     updateControls = function () {
       var count = current.groups.length;
       previous.setAttribute('aria-disabled', String(!current.index && !build));
@@ -446,7 +494,7 @@
     }
     [['cursor', 'Cursor', '1'], ['laser', 'Laser', '3']].forEach(function ([tool, label, key]) {
       var action = function () { choose(tool); };
-      var control = buttons[tool] = button(label, action);
+      var control = buttons[tool] = button(tools, label, action);
       var id = 'presentation.' + tool;
       OP.shortcuts.register({ id: id, key: key, scope: shortcutScope, label: label, exactShift: true, run: action });
       OP._shortcutHint(control, id, label, !!OP._tooltips);
@@ -466,7 +514,7 @@
     if (!doc.fullscreenEnabled || !html.requestFullscreen) return;
     var status = doc.createElement('span');
     status.setAttribute('role', 'status');
-    var control = button('Fullscreen', async function () {
+    var control = button(tools, 'Fullscreen', async function () {
       status.textContent = '';
       try {
         if (doc.fullscreenElement) await doc.exitFullscreen();
@@ -476,12 +524,19 @@
         boot.report('presentation-fullscreen', 'presentation', control, 'Could not change fullscreen: ' + error.message,
           'Check the browser’s fullscreen settings.');
       }
-    });
-    chrome.appendChild(status);
+    }, OP._icons.fullscreen);
+    bar.appendChild(status);
+    function update() {
+      var active = !!doc.fullscreenElement;
+      var label = active ? 'Exit fullscreen' : 'Fullscreen';
+      nameButton(control, label, active ? OP._icons.exitFullscreen : OP._icons.fullscreen);
+      if (OP._tooltips) OP.util.hint(control, label);
+    }
     doc.addEventListener('fullscreenchange', function () {
-      control.textContent = doc.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
+      update();
       fit();
     });
+    update();
   }
 
   function prepare() {
@@ -510,8 +565,15 @@
     });
     chrome = doc.createElement('div');
     chrome.className = 'op-presentation-chrome';
-    chrome.setAttribute('role', 'group');
-    chrome.setAttribute('aria-label', 'Presentation controls');
+    bar = doc.createElement('div');
+    bar.id = 'op-presentation-toolbar';
+    bar.className = 'op-presentation-bar';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'Presentation controls');
+    tools = doc.createElement('div');
+    tools.className = 'op-presentation-actions';
+    bar.appendChild(tools);
+    chrome.appendChild(bar);
     doc.body.insertBefore(chrome, stage);
     html.classList.add('op-presentation');
     fit();
@@ -523,9 +585,14 @@
   function mount(laser) {
     if (!stage) return;
     if (!exportRoute) sync();
-    if (boot.enabled('search')) button('Search', function (el) { OP._search.open(el); });
+    toolbarVisibility();
+    if (boot.enabled('search')) {
+      var search = button(tools, 'Search', function (el) { OP._search.open(el); }, OP._search.icon);
+      search.setAttribute('aria-haspopup', 'dialog');
+      OP._shortcutHint(search, 'search.open', 'Search', !!OP._tooltips);
+    }
     if (boot.enabled('theme')) {
-      var theme = chrome.appendChild(doc.createElement('button'));
+      var theme = tools.appendChild(doc.createElement('button'));
       OP._theme.mount(theme);
       OP._theme.subscribe(function () {
         theme.removeAttribute('title');
@@ -533,7 +600,8 @@
       }, { immediate: true });
     }
     if (!exportRoute) fullscreen();
-    boot.mountExport(chrome);
+    var exportButton = boot.mountExport(tools, true);
+    if (exportButton && OP._tooltips) OP.util.hint(exportButton, 'Export');
     transport();
     if (laser) pointing(laser);
     if (!exportRoute) {
@@ -563,6 +631,7 @@
     prepare: prepare, mount: mount, go: go, show: show,
     get stage() { return stage; },
     get chrome() { return chrome; },
+    get tools() { return tools; },
     get slides() { return slides.slice(); },
     isHidden: isHidden,
     scaleFor: scaleFor, scrollRegion: scrollRegion, viewport: viewport, anchorVisible: anchorVisible, subscribe: subscribe

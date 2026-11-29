@@ -12,7 +12,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     nav.css: Sidebar tree with group dividers and section links, numbered subsection rail, resize handle, heading links, prev/next links, and drawer
     theme.css: Theme toggle button styles
     controls.css: Top-left frosted reading and page navigation pills, hover-aware focus-mode blur, hideable sidebar, and near-edge page scrollbar
-    presentation.css: Fixed-aspect presentation canvas, slide and build visibility, viewport controls, and bounded slide details
+    presentation.css: Fixed-aspect presentation canvas, slide and build visibility, frosted toolbar with hover, focus, and touch access, and bounded slide details
     laser.css: Shared laser overlay, hover ring, dot, and trace styling
     export-dialog.css: Responsive reader export dialog, folder pickers, page picker, preview, and saved-data section
     math.css: Display math layout and inline TeX error styles
@@ -76,7 +76,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     nav.js: Sidebar tree and h1 outlines, subsection progress rail, resizing, heading and prev/next links, and a subscribable drawer
     theme.js: Light and dark theme state, saved preferences, and mountable toggles
     controls.js: Reading controls, floating previous and next page links, saved sidebar modes, and heading shortcuts
-    presentation.js: Page-local decks with ordered builds, transitions, keyboard and clicker controls, fragment routing, stage and scroll geometry for widgets, fullscreen, Cursor and Laser tools, and overflow diagnostics
+    presentation.js: Page-local decks with ordered builds, transitions, a grouped toolbar with slide picker and progress, keyboard and clicker controls, fragment routing, widget geometry, fullscreen, Cursor and Laser tools, and overflow diagnostics
     laser.js: Shared figure zoom and deck laser with pointer capture and fading traces
     math.js: KaTeX rendering of .op-math elements with manifest macros, inline errors, a re-render API, and $…$ text helpers
     tooltip.js: data-op-tip tooltips, glossary terms with hold-to-expand extended text and required glossary tags, glossary-labelled tags, required tag classes and tooltips with warned fallbacks, opt-in automatic term linking, and lazy HTML cards for other modules

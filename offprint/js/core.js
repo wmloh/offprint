@@ -1298,10 +1298,14 @@
 
   var PILL_SVG = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" ' +
     'stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">';
-  // Reading-control and theme icons, shared with the standalone export shell so both stay identical.
+  // Reading, presentation, and theme icons shared with the standalone export shell.
   var CONTROL_ICONS = Object.freeze({
     prev: PILL_SVG + '<path d="M12.5 8h-9m4-4-4 4 4 4"/></svg>',
     next: PILL_SVG + '<path d="M3.5 8h9m-4-4 4 4-4 4"/></svg>',
+    fullscreen: PILL_SVG + '<path d="M6 2H2v4m8-4h4v4M2 10v4h4m8-4v4h-4"/></svg>',
+    exitFullscreen: PILL_SVG + '<path d="M2 6h4V2m8 4h-4V2M6 14v-4H2m8 4v-4h4"/></svg>',
+    toolbar: PILL_SVG + '<rect x="1.5" y="4.5" width="13" height="7" rx="3.5"/>' +
+      '<path d="M5 8h.01M8 8h.01M11 8h.01"/></svg>',
     nav: PILL_SVG + '<rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M6 2.5v11M3.5 5.5h0.5M3.5 8h0.5"/></svg>',
     navHidden: PILL_SVG + '<rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="m7 5.5-2.5 2.5L7 10.5"/></svg>',
     navAuto: PILL_SVG + '<rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M6 3v10" stroke-dasharray="1.2 2"/><path d="m8.5 5.5 2.5 2.5-2.5 2.5"/></svg>',

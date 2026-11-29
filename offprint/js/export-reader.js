@@ -183,49 +183,43 @@
     var content;
     var deck = false;
     var deckFullscreen = false;
-    var fullscreen;
-    var fullscreenStatus;
+
+    function updateFullscreen() {
+      var active = !!document.fullscreenElement;
+      var available = active ? !!document.exitFullscreen : !!(document.fullscreenEnabled && html.requestFullscreen);
+      fullscreen.innerHTML = active ? icons.exitFullscreen : icons.fullscreen;
+      fullscreen.setAttribute('aria-disabled', String(!available));
+      fullscreenName(active ? 'Exit fullscreen' : 'Fullscreen',
+        available ? '' : 'Fullscreen is unavailable in this browser.');
+    }
+
+    async function toggleFullscreen() {
+      if (fullscreen.getAttribute('aria-disabled') === 'true') return;
+      hideTip?.();
+      fullscreenStatus.hidden = true;
+      var frame = host.querySelector('iframe');
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else {
+          deckFullscreen = true;
+          await html.requestFullscreen();
+        }
+        if (deck && frame === host.querySelector('iframe')) frame?.focus();
+      } catch (error) {
+        deckFullscreen = document.fullscreenElement === html && deckFullscreen;
+        if (deck && frame === host.querySelector('iframe')) {
+          fullscreenStatus.textContent = 'Fullscreen unavailable';
+          fullscreenStatus.hidden = false;
+        }
+      }
+    }
 
     function setDeck(on) {
-      if (on && !fullscreen) {
-        fullscreen = make('button', 'Fullscreen');
-        fullscreen.id = 'export-fullscreen';
-        fullscreen.className = 'op-controls-btn';
-        fullscreen.type = 'button';
-        fullscreen.disabled = !document.fullscreenEnabled || !html.requestFullscreen;
-        if (fullscreen.disabled) fullscreen.title = 'Fullscreen is unavailable in this browser.';
-        fullscreenStatus = make('span');
-        fullscreenStatus.setAttribute('role', 'status');
-        fullscreenStatus.hidden = true;
-        pill.append(fullscreen, fullscreenStatus);
-        fullscreen.addEventListener('click', async function () {
-          fullscreenStatus.hidden = true;
-          var frame = host.querySelector('iframe');
-          try {
-            if (document.fullscreenElement) await document.exitFullscreen();
-            else {
-              deckFullscreen = true;
-              await html.requestFullscreen();
-            }
-            if (deck && frame === host.querySelector('iframe')) frame?.focus();
-          } catch (error) {
-            deckFullscreen = false;
-            fullscreenStatus.textContent = 'Fullscreen unavailable';
-            fullscreenStatus.hidden = false;
-          }
-        });
-        document.addEventListener('fullscreenchange', function () {
-          if (!document.fullscreenElement) deckFullscreen = false;
-          if (!deck && deckFullscreen) document.exitFullscreen().catch(function () {});
-          fullscreen.textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
-        });
-      }
-      if (fullscreen) {
-        fullscreen.hidden = !on;
-        fullscreenStatus.hidden = true;
-      }
+      fullscreen.hidden = !on;
+      fullscreenStatus.hidden = true;
       if (deck === on) return;
       deck = on;
+      if (on) updateFullscreen();
       drawer = false;
       html.toggleAttribute('data-export-deck', on);
       progress.hidden = on;
@@ -356,9 +350,9 @@
       bank.append(card);
       node.setAttribute('data-op-snapshot-tip', card.id);
       if (key) node.setAttribute('aria-keyshortcuts', key);
-      function name(text) {
+      function name(text, detail) {
         node.setAttribute('aria-label', text);
-        card.textContent = text + (key ? ' (' + key + ')' : '');
+        card.textContent = detail || text + (key ? ' (' + key + ')' : '');
       }
       name(label);
       return name;
@@ -395,6 +389,21 @@
     var [focusButton, focusName] = button('focus', 'Turn on focus mode', 'F', icons.focus, toggleFocus);
     focusButton.setAttribute('aria-pressed', 'false');
     var [themeButton, themeName] = button('theme', 'Switch theme', 'T', icons.dark, toggleTheme);
+    var [fullscreen, fullscreenName] = button('fullscreen', 'Fullscreen', null, icons.fullscreen, toggleFullscreen);
+    fullscreen.id = 'export-fullscreen';
+    fullscreen.hidden = true;
+    var fullscreenStatus = make('span');
+    fullscreenStatus.id = 'export-fullscreen-status';
+    fullscreenStatus.className = 'op-tooltip';
+    fullscreenStatus.setAttribute('role', 'status');
+    fullscreenStatus.hidden = true;
+    pill.append(fullscreenStatus);
+    document.addEventListener('fullscreenchange', function () {
+      if (!document.fullscreenElement) deckFullscreen = false;
+      if (!deck && deckFullscreen) document.exitFullscreen().catch(function () {});
+      fullscreenStatus.hidden = true;
+      updateFullscreen();
+    });
 
     var pageLinks = Array.from(pager.querySelectorAll('a'), function (link, index) {
       link.innerHTML = index ? icons.next : icons.prev;

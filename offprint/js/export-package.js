@@ -9,6 +9,10 @@
     '[type="text/yaml"],[type="application/yaml"],[type="text/x-yaml"],[type="application/x-yaml"])';
   var popMotion = 'opacity:0;transform:translateY(-3px);transition:opacity .12s,transform .12s}' +
     '.op-export-pop[data-op-side=above]{transform:translateY(3px)}.op-export-pop.is-visible{opacity:1;transform:none}';
+  var deckOverlay = '(min-width:760px)';
+  // Leave space for the shell's three 30px controls, two page links, and pill spacing.
+  var deckCSS = '@media screen and ' + deckOverlay +
+    '{.op-presentation .op-presentation-chrome{max-inline-size:calc(100% - 200px)}}';
   var tipCSS = '.op-export-pop{position:fixed;z-index:50;display:flex;flex-direction:column;gap:6px;' +
     'max-width:min(320px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;' + popMotion +
     '.op-export-pop[hidden]{display:none}' +
@@ -34,7 +38,7 @@
     body{margin:0;font:1rem system-ui;background:Canvas;color:CanvasText}
     #export-page{box-sizing:border-box;margin-left:var(--nav-slot);height:100dvh;padding-top:var(--bar);
       transition:margin-left .25s ease}
-    @media (min-width:760px){:root:fullscreen[data-export-deck] #export-page{padding-top:0}}
+    @media screen and ${deckOverlay}{:root:fullscreen[data-export-deck] #export-page{padding-top:0}}
     iframe{display:block;width:100%;height:100%;border:0}
     #export-page:has(#export-status:not([hidden])){display:grid;grid-template-rows:auto minmax(0,1fr)}
     #export-status{margin:0;padding:.45rem 1rem;background:var(--wash);font-size:.88rem}
@@ -66,7 +70,8 @@
     #export-edge{position:fixed;z-index:2;inset:var(--bar) auto 0 0;width:8px}
     #export-controls{z-index:5;left:calc(var(--nav-slot) + var(--op-space-3))}
     #export-controls :focus-visible{outline:2px solid var(--op-focus);outline-offset:2px}
-    #export-fullscreen{width:auto;padding-inline:.65rem;font:inherit}
+    #export-fullscreen[aria-disabled=true]{opacity:.5;cursor:default}
+    #export-fullscreen-status{position:absolute;top:calc(100% + 8px);left:0;width:max-content}
     [data-zoom] :is(#export-controls,.op-section-rail){visibility:hidden}
     /* base.css is not loaded in the shell: give the rail its border-box sizing and page typography. */
     .op-section-rail,.op-section-rail *,.op-section-rail *::before,.op-section-rail *::after{box-sizing:border-box}
@@ -513,7 +518,7 @@
         if (!linked.has(href)) records.push({ href: href });
       }
     }
-    for (var record of [...records, { text: tipCSS }]) {
+    for (var record of [...records, { text: tipCSS + (page.payload?.slides ? deckCSS : '') }]) {
       signal?.throwIfAborted();
       var reference = record.href ? await resources.stylesheet(record.href, page.base, report) :
         await resources.inlineStylesheet(record.text, page.base, report);

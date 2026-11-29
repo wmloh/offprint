@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const vm = require('node:vm');
 const { load, file } = require('../support/export-runtime');
 const { page } = require('../support/offline-page');
@@ -583,10 +584,13 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
   assert.match(handout.split('</head>')[1], /data-op-snapshot-deck.*?id="intro".*?Opening build.*?id="evidence".*?Rendered chart data from import/s);
   const includeImports = mixedFallback.importChoices.map(choice => choice.id);
   const mixedPreview = await mixed.build(selected, { mode: 'interactive', includeImports });
-  assert.equal(readBundle(await mixedPreview.blob.text()).pages[1].interactive.author, undefined);
+  const mixedPreviewHTML = await mixedPreview.blob.text();
+  const trustedBundle = readBundle(mixedPreviewHTML);
+  assert.equal(trustedBundle.pages[1].interactive.author, undefined);
   const mixedReport = await mixed.build(selected, { mode: 'interactive', includeImports,
     includeScripts: mixedPreview.scriptChoices.filter(choice => choice.available).map(choice => choice.id) });
-  const mixedBundle = readBundle(await mixedReport.blob.text());
+  const mixedReportHTML = await mixedReport.blob.text();
+  const mixedBundle = readBundle(mixedReportHTML);
   const liveDeck = mixedBundle.pages[1].interactive;
   assert.deepEqual(liveDeck.slides.map(([id]) => id), ['intro', 'evidence']);
   assert.equal(mixedBundle.pages[0].interactive.slides, undefined);
@@ -596,6 +600,17 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
   const deckMarkup = runtime._exportReader.assemble(liveDeck.markup, mixedBundle.assets);
   assert.match(deckMarkup, /data-op-slide-build="opening">Opening build/);
   assert.doesNotMatch(deckMarkup, /op-pager-link/);
+  const presentationCSS = fs.readFileSync(new URL('../../offprint/css/presentation.css', 'file://' + __filename), 'utf8');
+  for (const [html, bundle] of [[mixedPreviewHTML, trustedBundle], [mixedReportHTML, mixedBundle]]) {
+    const shell = html.split('<script id="export-bundle"')[0];
+    assert.match(shell, /#export-page\{[^}]*padding-top:var\(--bar\)/);
+    assert.match(shell, /@media screen and \(min-width:760px\)\{:root:fullscreen\[data-export-deck\] #export-page\{padding-top:0\}\}/);
+    const frame = runtime._exportReader.assemble(bundle.pages[1].interactive.markup, bundle.assets);
+    const sheets = Array.from(frame.matchAll(/href="(data:text\/css;[^"]+)"/g), ([, url]) => decodeSheet(url));
+    assert.ok(sheets.includes(presentationCSS), 'Interactive deck embeds the source toolbar and background styles');
+    assert.ok(sheets.some(sheet => sheet.includes('@media screen and (min-width:760px)' +
+      '{.op-presentation .op-presentation-chrome{max-inline-size:calc(100% - 200px)}}')));
+  }
   assert.match(runtime._exportReader.assemble(mixedBundle.pages[0].interactive.markup, mixedBundle.assets),
     /href="#page-2\/caf%C3%A9%2Fmore"/);
   malformedDeck = true;

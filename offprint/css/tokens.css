@@ -94,6 +94,9 @@
   --op-figure-max-width: 100%;
   --op-page-gutter: var(--op-space-5);
   --op-sidebar-width: 260px;
+  /* Named-area grids: gap between areas, and the container width below which reading-page grids stack. */
+  --op-grid-gap: var(--op-space-5);
+  --op-grid-collapse: 36rem;
 
   /* Page sections: space before top-level headings, and the h2 colour cycle with its left-margin line.
      The cycle lists named colours in order; sections.js reads it, and the no-script bars use the default order. */

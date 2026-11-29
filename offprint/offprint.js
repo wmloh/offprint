@@ -24,6 +24,8 @@
     callouts: { needs: ['base'], css: ['blocks'] },
     blocks: { needs: ['tags', 'callouts'] },
     'concept-tables': { needs: ['base'] },
+    // Presentation pages enable grid unless their features turn it off, since its presets are the slide layouts.
+    grid: { needs: ['base'], css: ['grid'], script: 'grid' },
     theme: { needs: ['tokens'], css: ['theme'], script: 'theme', api: '_theme' },
     roles: { needs: ['base'], css: ['roles'], script: 'roles', api: '_roles' },
     math: { needs: ['base'], css: ['vendor/katex/katex.min.css', 'math'],
@@ -255,6 +257,7 @@
     }
     if (pageProfile !== 'none') applyFeatures(site.features, siteScript);
     applyFeatures(page.features, 'page');
+    if (mode === 'presentation' && !wanted.has('grid')) wanted.set('grid', true);
 
     function include(id) {
       if (selected.has(id)) return selected.get(id);

@@ -815,17 +815,21 @@
       if (entry.keys.some(function (key) { return state.hidden.has(key); })) hidden.add(entry.item);
     });
     var range = doc.createRange?.();
-    function inspectText(el, bounds) {
+    function inspectText(el, bounds, cell) {
       if (!range) return;
       Array.from(el.childNodes).forEach(function (node) {
         if (node.nodeType !== 3 || !node.textContent.trim()) return;
         range.selectNodeContents(node);
         Array.from(range.getClientRects()).forEach(function (line) {
-          if (outside(line, bounds)) issues.push({ rect: line, control: false });
+          if (outside(line, bounds)) issues.push({ rect: line, control: false, cell: cell });
         });
       });
     }
-    function visitElement(el, clip, contentBounds, inert) {
+    function within(bounds, rect) {
+      return { left: Math.max(bounds.left, rect.left), right: Math.min(bounds.right, rect.right),
+        top: Math.max(bounds.top, rect.top), bottom: Math.min(bounds.bottom, rect.bottom) };
+    }
+    function visitElement(el, clip, contentBounds, inert, cell) {
       if (hidden.has(el) || el.matches(TOP_LAYER)) return;
       var style = root.getComputedStyle(el);
       if (style.display === 'none' || style.contentVisibility === 'hidden') return;
@@ -838,12 +842,21 @@
       var clipped = measurable && visible && outside(rect, control ? clip : contentBounds);
       if (measurable && (!svg || el.localName === 'svg' || control)) {
         observe(el);
-        if (clipped) issues.push({ rect: rect, control: control });
+        if (clipped) issues.push({ rect: rect, control: control, cell: cell });
       }
       // Inspect an SVG as a viewport, while still checking its focusable controls.
       if (svg && el.localName !== 'svg') {
-        Array.from(el.children).forEach(function (child) { visitElement(child, clip, contentBounds, inert); });
+        Array.from(el.children).forEach(function (child) { visitElement(child, clip, contentBounds, inert, cell); });
         return;
+      }
+      // Content and controls of a slide grid cell must stay inside its area, unless a step emphasis moves them.
+      var emphasis = '[' + FOCUS + '], [' + ZOOM + ']';
+      if (measurable && el.hasAttribute('data-op-grid-cell') &&
+          el.parentElement?.getAttribute('data-op-grid-context') === 'slide' &&
+          !el.matches(emphasis) && !el.querySelector(emphasis)) {
+        cell = el.getAttribute('data-op-grid-cell');
+        clip = within(clip, rect);
+        contentBounds = within(contentBounds, rect);
       }
       if (measurable) {
         var x = clipAxis([clip.left, clip.right], rect.left, (el.clientLeft || 0) * scale,
@@ -858,8 +871,8 @@
           top: boundedY ? -Infinity : contentBounds.top, bottom: boundedY ? Infinity : contentBounds.bottom };
       }
       if (svg) contentBounds = { left: -Infinity, right: Infinity, top: -Infinity, bottom: Infinity };
-      if (visible && !clipped && !svg) inspectText(el, contentBounds);
-      Array.from(el.children).forEach(function (child) { visitElement(child, clip, contentBounds, inert); });
+      if (visible && !clipped && !svg) inspectText(el, contentBounds, cell);
+      Array.from(el.children).forEach(function (child) { visitElement(child, clip, contentBounds, inert, cell); });
     }
     inspectText(slide, canvas);
     Array.from(slide.children).forEach(function (child) { visitElement(child, canvas, canvas, slide.inert && !slide.hasAttribute(INERT)); });
@@ -987,7 +1000,9 @@
         if (active) entry.link.setAttribute('aria-current', 'location');
         else entry.link.removeAttribute('aria-current');
         var state = active && current.steps.length ? 'step ' + at + ' of ' + current.steps.length : 'opening step';
-        var label = ' · ' + state + ' · ' + issues.length + (issues.length === 1 ? ' issue' : ' issues');
+        var cells = unique(issues.map(function (issue) { return issue.cell; }).filter(Boolean));
+        var label = ' · ' + state + ' · ' + issues.length + (issues.length === 1 ? ' issue' : ' issues') +
+          (cells.length ? ' · ' + (cells.length === 1 ? 'cell ' : 'cells ') + cells.join(', ') : '');
         if (entry.detail.textContent !== label) entry.detail.textContent = label;
       });
       var message = affected ? affected + (affected === 1 ? ' slide with clipping.' : ' slides with clipping.') : 'No clipping found.';

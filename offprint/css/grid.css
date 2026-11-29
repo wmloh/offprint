@@ -1,0 +1,171 @@
+/* Named-area grids (grid.js writes the areas and tracks). Without the script, children stay stacked in source order;
+   print and Reader deck handouts stack them in map reading order. */
+@media screen {
+  [data-op-grid-ready] {
+    display: grid;
+    grid-template-areas: var(--op-grid-areas);
+    grid-template-rows: var(--op-grid-rows);
+    grid-template-columns: var(--op-grid-cols);
+    gap: var(--op-grid-gap, 24px);
+  }
+
+  [data-op-grid-ready][data-op-grid-layout="narrow"] {
+    grid-template-areas: var(--op-grid-narrow-areas);
+    grid-template-rows: var(--op-grid-narrow-rows);
+    grid-template-columns: var(--op-grid-narrow-cols);
+  }
+
+  [data-op-grid-ready] > * { min-inline-size: 0; }
+  [data-op-grid-ready] > [data-op-grid-cell] { box-sizing: border-box; margin: 0; }
+  [data-op-grid-ready] > [data-op-grid-loose] { grid-column: 1 / -1; }
+  [data-op-grid-cell] > :first-child { margin-block-start: 0; }
+  [data-op-grid-cell] > :last-child { margin-block-end: 0; }
+  [data-op-grid-cell] > figure { --op-figure-max-width: 100%; }
+
+  /* A slide grid fills the canvas below the slide header, and each cell fills its area; a chart with no authored
+     height in a cell, or in a figure there, takes the remaining cell height. */
+  [data-op-grid-context="slide"] { --op-grid-gap: 48px; }
+
+  .op-presentation-stage > [data-op-slide]:has(> [data-op-grid-ready]):not([data-op-grid-ready]) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .op-presentation-stage > [data-op-slide]:has(> [data-op-grid-ready]):not([data-op-grid-ready]) > * { flex: none; }
+
+  .op-presentation-stage > [data-op-slide] > [data-op-grid-ready],
+  .op-presentation-stage [data-op-grid-cell] > [data-op-grid-ready] {
+    flex: 1 1 auto;
+    min-block-size: 0;
+  }
+
+  .op-presentation-stage > [data-op-slide][data-op-grid-ready] > [data-op-grid-head] {
+    margin-block: 0 calc(var(--op-grid-head-space, 0.3em) - var(--op-grid-gap));
+  }
+
+  .op-presentation-stage > [data-op-slide][data-op-grid-ready] > [data-op-grid-head="last"] { margin-block-end: 0; }
+
+  .op-presentation-stage [data-op-grid-context="slide"] > [data-op-grid-cell] {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+
+  .op-presentation-stage [data-op-grid-context="slide"] > [data-op-grid-cell] > * { flex: none; }
+
+  .op-presentation-stage [data-op-grid-context="slide"] > [data-op-grid-cell] > :is(figure, .op-chart),
+  .op-presentation-stage [data-op-grid-context="slide"] > [data-op-grid-cell] > figure > .op-chart {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-block-size: 0;
+    margin: 0;
+  }
+
+  .op-presentation-stage [data-op-grid-context="slide"] > [data-op-grid-cell] > figure > :not(.op-chart) { flex: none; }
+
+  .op-presentation-stage [data-op-grid-context="slide"] > [data-op-grid-cell] > figure > :is(img, svg, video) {
+    flex: 0 1 auto;
+    min-block-size: 0;
+    inline-size: 100%;
+    object-fit: contain;
+  }
+
+  .op-presentation-stage [data-op-grid-context="slide"] > [data-op-grid-cell].op-chart,
+  .op-presentation-stage [data-op-grid-context="slide"] > [data-op-grid-cell] > .op-chart,
+  .op-presentation-stage [data-op-grid-context="slide"] > [data-op-grid-cell] > figure > .op-chart {
+    --op-chart-fill: 1;
+  }
+}
+
+@media screen and (max-width: 36rem) {
+  [data-op-grid-ready][data-op-grid-context="page"] {
+    grid-template-areas: var(--op-grid-narrow-areas);
+    grid-template-rows: var(--op-grid-narrow-rows);
+    grid-template-columns: var(--op-grid-narrow-cols);
+  }
+}
+
+@media screen {
+  [data-op-snapshot-deck] [data-op-grid-ready] {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media print {
+  [data-op-grid-ready] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--op-space-4, 16px);
+  }
+}
+
+[data-op-grid-ready] > * { order: var(--op-grid-order, 0); }
+
+/* Stat tile: a large value with its unit, a label, and an optional change and context line. The change carries its
+   direction in words; data-op-trend adds an arrow and data-op-tone a colour, never as the only signal. */
+.op-stat {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--op-space-1, 4px);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--op-stat-padding, var(--op-space-4, 16px));
+  border: 1px solid var(--op-border, #e3e4e6);
+  border-radius: var(--op-radius-lg, 8px);
+  background: var(--op-bg-subtle, transparent);
+}
+
+.op-stat > * { margin: 0; }
+
+.op-stat-label {
+  color: var(--op-text-label, inherit);
+  font-size: var(--op-eyebrow-size, 0.75em);
+  font-weight: var(--op-eyebrow-weight, 650);
+  letter-spacing: var(--op-eyebrow-tracking, 0.07em);
+  text-transform: var(--op-eyebrow-case, uppercase);
+}
+
+.op-stat-value {
+  font-size: var(--op-stat-value-size, clamp(1.75em, 22cqi, 3.5em));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.op-stat-unit {
+  margin-inline-start: 0.12em;
+  color: var(--op-text-muted, inherit);
+  font-size: 0.5em;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.op-stat-delta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+  font-size: 0.9em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.op-stat-delta[data-op-trend="up"]::before { content: "\2191" / ""; }
+.op-stat-delta[data-op-trend="down"]::before { content: "\2193" / ""; }
+.op-stat-delta[data-op-trend="flat"]::before { content: "\2192" / ""; }
+.op-stat-delta[data-op-tone="good"] { color: var(--op-green, green); }
+.op-stat-delta[data-op-tone="bad"] { color: var(--op-red, firebrick); }
+.op-stat-delta[data-op-tone="neutral"] { color: var(--op-text-muted, inherit); }
+
+.op-stat-context {
+  color: var(--op-text-muted, inherit);
+  font-size: 0.8em;
+}
+
+@media print {
+  .op-stat { break-inside: avoid; }
+}

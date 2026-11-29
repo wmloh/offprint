@@ -2174,8 +2174,22 @@
     item.lastChild.textContent = on ? '' : cut ? 'outside range' : 'off scale';
   }
 
+  // In a filling slide grid cell (--op-chart-fill: 1), a chart without an authored height takes the plot's laid-out
+  // height. The plot grows and shrinks with the cell, so its content height cannot feed back into the measurement.
+  function fillHeight(chart) {
+    var style = root.getComputedStyle?.(chart.box);
+    var on = !isNum(chart.spec?.height) && String(style?.getPropertyValue?.('--op-chart-fill') || '').trim() === '1';
+    chart.box.classList.toggle('is-fill', on);
+    if (!on) return null;
+    var plot = root.getComputedStyle(chart.plot);
+    var height = chart.plot.clientHeight - (parseFloat(plot.paddingTop) || 0) - (parseFloat(plot.paddingBottom) || 0);
+    return height > 0 ? Math.max(100, Math.round(height)) : null;
+  }
+
   // The y axis covers every series unless the chart rescales to the series and range shown.
   function draw(chart, animate) {
+    chart.filled = fillHeight(chart);
+    chart.view.height = chart.filled || chart.model.height;
     var model = chart.view;
     var width = Math.round(chart.plot.clientWidth);
     var previous = animate && width === chart.width && chart.markMap && chart.playhead === null &&
@@ -3256,7 +3270,8 @@
       chart.observer = new ResizeObserver(function () {
         cancelAnimationFrame(frame);
         frame = requestAnimationFrame(function () {
-          if (!chart.plot.hidden && Math.round(chart.plot.clientWidth) !== chart.width) draw(chart);
+          if (!chart.plot.hidden && (Math.round(chart.plot.clientWidth) !== chart.width ||
+            (chart.filled !== undefined && fillHeight(chart) !== chart.filled))) draw(chart);
         });
       });
       chart.observer.observe(chart.plot);

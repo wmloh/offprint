@@ -1011,7 +1011,11 @@ test('the entry selects presentation independently of the site, profile, and fea
   const deck = page({ lateConfig: { mode: 'presentation', profile: 'none', features: { theme: true } } });
   const missing = page({ config: { mode: 'presentation', profile: 'none' }, fail: ['offprint/css/presentation.css'] });
   const unknown = page({ config: { profile: 'none', mode: 'slides' } });
-  await Promise.all([reading.start(), deck.start(), missing.start(), unknown.start()]);
+  const gridless = page({ config: { mode: 'presentation', profile: 'none', features: { grid: false } } });
+  await Promise.all([reading.start(), deck.start(), missing.start(), unknown.start(), gridless.start()]);
+  assert.ok(deck.loads.includes('offprint/js/grid.js') && deck.loads.includes('offprint/css/grid.css'));
+  assert.equal(reading.loads.includes('offprint/js/grid.js'), false);
+  assert.equal(gridless.loads.includes('offprint/js/grid.js'), false);
   assert.equal(reading.loads.includes('offprint/js/presentation.js'), false);
   assert.equal(reading.loads.includes('offprint/js/laser.js'), false);
   assert.equal(deck.loads.includes('offprint/js/presentation.js'), true);
@@ -1559,4 +1563,55 @@ test('the presenter paints dimming and emphasis for the current and next steps',
   assert.deepEqual(marks('op-presenter-next', '#plain'), ['backdrop']);
   assert.deepEqual(marks('op-presenter-next', '[data-op-slide-group="late"]'), ['unrevealed', 'backdrop']);
   assert.equal(p.document.getElementById('plain').hasAttribute('data-op-slide-backdrop'), false);
+});
+
+const gridSource = `<!doctype html><html lang="en"><head><title>Grid deck</title></head><body><main class="op-page">
+  <section data-op-slide id="board" data-op-grid="chart notes" data-op-grid-cols="2fr 1fr" data-op-slide-steps="show notes; focus chart">
+    <p class="op-eyebrow">Check-in</p>
+    <h2>Shorter queues after the change</h2>
+    <p>Medians from a fictional sample.</p>
+    <figure data-op-cell="chart"><figcaption>Median wait</figcaption></figure>
+    <aside data-op-cell="notes"><p id="note">Queues shortened on every weekday.</p></aside>
+  </section>
+  <section data-op-slide id="metrics">
+    <h2>Three numbers</h2>
+    <div data-op-grid-preset="metrics" data-op-grid-narrow="a / b">
+      <div class="op-stat"><p class="op-stat-value">36</p></div><div class="op-stat"><p class="op-stat-value">12</p></div>
+      <div class="op-stat"><p class="op-stat-value">4</p></div><p>Fictional sample.</p><figure></figure><table></table>
+    </div>
+  </section>
+</main></body></html>`;
+
+test('slide grids take header rows and fill-height tracks, and rehearsal reports content outside its cell', () => {
+  const p = stagePresentation(gridSource, '', undefined, { modules: ['grid'] });
+  const [board, metrics] = p.deck.slides;
+  const style = (el, key) => el.style.getPropertyValue(key);
+  assert.equal(board.getAttribute('data-op-grid-context'), 'slide');
+  assert.equal(style(board, '--op-grid-areas'), '"op-head-1 op-head-1" "op-head-2 op-head-2" "op-head-3 op-head-3" "chart notes"');
+  assert.equal(style(board, '--op-grid-rows'), 'auto auto auto minmax(0, 1fr)');
+  assert.equal(style(board, '--op-grid-cols'), 'minmax(0, 2fr) minmax(0, 1fr)');
+  assert.deepEqual(board.children.slice(0, 3).map(el => el.getAttribute('data-op-grid-head')), ['', '', 'last']);
+  assert.equal(board.querySelector('figure').getAttribute('data-op-grid-cell'), 'chart');
+  const grid = metrics.querySelector('[data-op-grid-preset]');
+  assert.equal(metrics.hasAttribute('data-op-grid-ready'), false);
+  assert.equal(style(grid, '--op-grid-rows'), 'auto auto minmax(0, 1fr)');
+  assert.equal(style(grid, '--op-grid-narrow-areas'), '');
+  assert.equal(grid.querySelector('table').getAttribute('data-op-grid-cell'), 'f');
+  assert.deepEqual(p.diagnostics.map(item => item.code), ['grid-narrow']);
+
+  const notes = board.querySelector('aside');
+  const note = notes.querySelector('p');
+  p.stage.getBoundingClientRect = () => bounds(0, 0, 1200, 675);
+  notes.getBoundingClientRect = () => bounds(800, 200, 300, 300);
+  note.getBoundingClientRect = () => bounds(800, 450, 300, 100);
+  p.button('Rehearsal').dispatchEvent(new Event('click'));
+  p.button('Next').dispatchEvent(new Event('click'));
+  p.flush();
+  const panel = p.deck.chrome.querySelector('.op-rehearsal-panel');
+  const rows = () => panel.querySelectorAll('li').filter(row => !row.hidden).map(row => row.textContent);
+  assert.deepEqual(rows(), ['1. Shorter queues after the change · step 1 of 2 · 1 issue · cell notes']);
+  note.getBoundingClientRect = () => bounds(800, 300, 300, 100);
+  p.mutate(note, 'style');
+  p.flush();
+  assert.deepEqual(rows(), []);
 });

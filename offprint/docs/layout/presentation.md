@@ -34,12 +34,21 @@ Add the deck to the site manifest like any other page. Set its mode in `script[t
 - Use Left/Right or Page Up/Page Down on the deck. Focused widgets, detail regions, and open overlays retain their own keys. [Shortcut remapping](../interact/shortcuts.md)
 - Choose Laser (`3`) to point at the slide. Press and drag to draw a trace that fades on release. Choose Cursor (`1`) to interact with slide controls. An enlarged figure uses its own tools and returns to the deck’s selected tool on close.
 - Widgets and detail scroll positions persist across slide and build changes. Hiding a slide or build closes its viewport overlays and pauses playback and the quiz stopwatch. The stopwatch resumes when an open, unanswered question is visible again.
-- Use the deck toolbar for fullscreen, export, and enabled navigation, search, and theme controls. Without JavaScript and in print, all builds and slides read in source order.
+- Hover at the top right, tab to a toolbar control, or tap **Show presentation toolbar** on a touchscreen. The toolbar offers fullscreen, export, and enabled navigation, search, and theme controls. Without JavaScript and in print, all builds and slides read in source order.
 
 ## Compose and check a deck
 
 - Give each slide a claim or question. Use a headline and short lead for the point, two equal-width columns for a comparison, or a wide figure with a caption for evidence. Keep controls and qualifiers inside the safe inset. Scope fixed layout styles to `.op-presentation-stage` inside `@media screen`. Use reading layout for no-script, print, and Reader.
 - For chart comparisons, label units, match scales for the same measure, and keep the baseline visible. State what was measured and what the evidence supports. Provide an authored table for exact values without scripting. Check titles, chart controls, and each build at 1920×1080 and in a smaller window. [SVG charts](../data/charts.md)
 - Reader exports flatten every slide and build in source order, keeping captured widget views and supported Reader stepping. Interactive exports retain the stage, builds, and supported widgets and state. Fullscreen runs from the export shell. Interactive uses the Reader handout as its startup fallback. [Standalone export](../setup/export.md)
+- The viewport uses a theme-aware slate gradient. Slides use the theme surface with a soft lower-right tint. Set `--op-slide-background` to a CSS `background` value on `main.op-page` for the whole deck or on `section[data-op-slide]` to override an individual slide. Use `var(--op-bg)` for a plain theme surface or `light-dark()` for custom theme colours. Each slide carries its own background during transitions. The overrides apply in screen presentation mode.
+
+```css
+.op-page { --op-slide-background: var(--op-bg); }
+section[data-op-slide]#summary {
+  --op-slide-background: radial-gradient(ellipse at bottom right,
+    light-dark(#ccdef0, #2a4059), transparent 60%) var(--op-bg);
+}
+```
 
 [Slide:ology docs demo](../../../docs/pages/hierarchy/slideology.html) · [Offline search index](../tools/search-index.md)

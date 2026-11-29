@@ -12,7 +12,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     nav.css: Sidebar tree with group dividers and section links, numbered subsection rail, resize handle, heading links, prev/next links, and drawer
     theme.css: Theme toggle button styles
     controls.css: Top-left frosted reading and page navigation pills, hover-aware focus-mode blur, hideable sidebar, and near-edge page scrollbar
-    presentation.css: Fixed-aspect presentation canvas, slide and build visibility, frosted toolbar with hover, focus, and touch access, and bounded slide details
+    presentation.css: Fixed-aspect canvas with theme-aware backgrounds and slide overrides, slide and build visibility, frosted toolbar with hover, focus, and touch access, and bounded slide details
     laser.css: Shared laser overlay, hover ring, dot, and trace styling
     export-dialog.css: Responsive reader export dialog, folder pickers, page picker, preview, and saved-data section
     math.css: Display math layout and inline TeX error styles

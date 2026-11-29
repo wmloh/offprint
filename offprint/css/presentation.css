@@ -1,7 +1,9 @@
 @media screen {
   html.op-presentation {
     overflow: clip;
-    background: #252a34;
+    background-color: #252a34;
+    background-image: linear-gradient(145deg, light-dark(#e2e8f0, #303947), light-dark(#cbd5e1, #202632));
+    background-attachment: fixed;
   }
 
   .op-presentation body {
@@ -35,7 +37,8 @@
     margin: 0;
     padding: var(--op-slide-padding, 84px 112px);
     overflow: clip;
-    background: var(--op-bg, white);
+    background: var(--op-slide-background,
+      radial-gradient(ellipse at bottom right, light-dark(#e8f0f8, #23303e), transparent 55%) var(--op-bg, white));
   }
 
   .op-presentation-stage > [data-op-slide-inactive],

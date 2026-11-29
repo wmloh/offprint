@@ -3,6 +3,11 @@
     --op-slide-padding: calc(2 * var(--op-space-7) + var(--op-space-2)) calc(2 * var(--op-space-8));
   }
 
+  .slideology.op-presentation-stage > .slideology-accent {
+    --op-slide-background:
+      radial-gradient(ellipse at bottom right, light-dark(#ccdef0, #2a4059), transparent 60%) var(--op-bg);
+  }
+
   .slideology.op-presentation-stage > [data-op-slide] > :is(h1, h2):first-child {
     margin-block-end: var(--op-space-6);
     font-size: calc(4.5 * var(--op-font-size));

@@ -1,5 +1,5 @@
 @media screen {
-  .op-presentation .slideology.op-presentation-stage {
+  .slideology.op-presentation-stage {
     --op-slide-padding: calc(2 * var(--op-space-7) + var(--op-space-2)) calc(2 * var(--op-space-8));
   }
 

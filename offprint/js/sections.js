@@ -120,7 +120,10 @@
         if (child !== layer) observer.observe(child);
       });
     }
-    if (deck) deck.subscribe(function (slide) { if (slide === page) schedule(); }, true);
+    if (deck) {
+      deck.subscribe(function (slide) { if (slide === page) schedule(); }, true);
+      deck.subscribeMode(function (on) { if (!on) schedule(); });
+    }
     // Added or removed top-level blocks and heading colour changes; deeper changes that move content resize the page.
     if (root.MutationObserver) {
       new root.MutationObserver(function (records) {

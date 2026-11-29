@@ -343,7 +343,7 @@
     else if (r.bottom > b.bottom - pad) box.scrollTop += r.bottom - b.bottom + pad;
   }
 
-  function spy(headings, links, sidebar, main) {
+  function spy(headings, links, sidebar, main, deck) {
     if (!headings.length) return;
     var rail = renderRail(headings);
     var sentinel = main.appendChild(make('div', 'op-outline-sentinel'));
@@ -356,18 +356,7 @@
     var active = null;
     var pending = false;
 
-    function update() {
-      pending = false;
-      var height = root.innerHeight;
-      var max = document.documentElement.scrollHeight - height;
-      var remaining = Math.max(0, max - root.scrollY);
-      var atBottom = max > 0 && remaining <= 2;
-      // Near the end, follow the visible text below the usual reading line.
-      var line = max > 0 ? Math.max(height * SPY_LINE, height - remaining) : height * SPY_LINE;
-      var tops = headings.map(function (h) { return h.el.getBoundingClientRect().top; });
-      var index = pickActive(tops, line, atBottom);
-      var link = index >= 0 ? sectionLinks[index] : null;
-      rail.update(index, sectionProgress(tops, index, line, sentinel.getBoundingClientRect().top, atBottom));
+    function activate(link) {
       if (link === active) return;
       if (active) {
         active.classList.remove('is-active');
@@ -379,6 +368,21 @@
         link.setAttribute('aria-current', 'location');
         reveal(link, sidebar);
       }
+    }
+
+    function update() {
+      pending = false;
+      if (deck?.presenting) return;
+      var height = root.innerHeight;
+      var max = document.documentElement.scrollHeight - height;
+      var remaining = Math.max(0, max - root.scrollY);
+      var atBottom = max > 0 && remaining <= 2;
+      // Near the end, follow the visible text below the usual reading line.
+      var line = max > 0 ? Math.max(height * SPY_LINE, height - remaining) : height * SPY_LINE;
+      var tops = headings.map(function (h) { return h.el.getBoundingClientRect().top; });
+      var index = pickActive(tops, line, atBottom);
+      rail.update(index, sectionProgress(tops, index, line, sentinel.getBoundingClientRect().top, atBottom));
+      activate(index >= 0 ? sectionLinks[index] : null);
     }
 
     function schedule() {
@@ -394,26 +398,34 @@
       observer.observe(main);
       observer.observe(rail.list);
     }
+    deck?.subscribe(function (slide) {
+      if (deck.presenting) activate(links[slide.id]);
+      else schedule();
+    });
     schedule();
   }
 
-  function drawer(sidebar, chrome) {
+  function drawer(sidebar, deck) {
     var html = document.documentElement;
     var button = make('button', 'op-nav-toggle');
+    var stageButton = deck && make('button', 'op-presentation-nav', 'Navigation');
     var backdrop = make('div', 'op-nav-backdrop');
     var narrow = root.matchMedia ? root.matchMedia(DRAWER) : null;
 
     if (!sidebar.id) sidebar.id = 'op-sidebar';
     if (!sidebar.hasAttribute('tabindex')) sidebar.tabIndex = -1;
     button.type = 'button';
-    if (chrome) button.textContent = 'Navigation';
-    else button.innerHTML = MENU;
-    button.setAttribute('aria-controls', sidebar.id);
+    button.innerHTML = MENU;
     backdrop.setAttribute('aria-hidden', 'true');
     sidebar.parentNode.insertBefore(backdrop, sidebar.nextSibling);
-    if (chrome) chrome.appendChild(button);
-    else sidebar.parentNode.insertBefore(button, sidebar.nextSibling);
-    html.classList.toggle('op-has-drawer', !!chrome || !!narrow?.matches);
+    sidebar.parentNode.insertBefore(button, sidebar.nextSibling);
+    if (stageButton) deck.tools.appendChild(stageButton);
+    var buttons = stageButton ? [button, stageButton] : [button];
+    buttons.forEach(function (control) {
+      control.type = 'button';
+      control.setAttribute('aria-controls', sidebar.id);
+      control.addEventListener('click', function () { toggle(control, 'user'); });
+    });
     var opener = button;
     var component = OffPrint._boot && OffPrint._component;
     var changes = component && component.signal('navigation', null, snapshot, { action: 'drawer' });
@@ -428,9 +440,11 @@
       var previous = snapshot();
       var changed = open !== isOpen();
       html.classList.toggle('op-nav-open', open);
-      if (chrome) sidebar.inert = !open;
-      button.setAttribute('aria-expanded', String(open));
-      button.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+      buttons.forEach(function (control) {
+        control.setAttribute('aria-expanded', String(open));
+        control.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+      });
+      if (deck?.presenting) sidebar.inert = !open;
       if (moveFocus && changed) {
         if (open) sidebar.focus({ preventScroll: true });
         else opener.focus();
@@ -452,8 +466,15 @@
       return mutate(function () { return setOpen(false, moveFocus, origin); });
     }
 
-    setOpen(false, false, 'init');
-    button.addEventListener('click', function () { toggle(button, 'user'); });
+    function syncDrawer() {
+      var on = !!deck?.presenting || !!narrow?.matches;
+      html.classList.toggle('op-has-drawer', on);
+      if (deck) sidebar.inert = !!deck.presenting;
+      close(false, 'init');
+    }
+
+    if (deck) deck.subscribeMode(syncDrawer);
+    else syncDrawer();
     backdrop.addEventListener('click', function () { close(true, 'user'); });
     OffPrint.shortcuts.register({
       id: 'navigation.close-drawer', key: 'Escape', label: 'Close navigation drawer',
@@ -463,12 +484,9 @@
     sidebar.addEventListener('click', function (event) {
       if (isOpen() && event.target.closest('a[href]')) close(false, 'user');
     });
-    if (narrow && !chrome) {
-      narrow.addEventListener('change', function () {
-        html.classList.toggle('op-has-drawer', narrow.matches);
-        if (!narrow.matches && isOpen()) close(false, 'user');
-      });
-    }
+    narrow?.addEventListener('change', function () {
+      if (!deck?.presenting) syncDrawer();
+    });
     return {
       isOpen: isOpen,
       toggle: function (from) {
@@ -614,14 +632,13 @@
 
   OffPrint.register('nav', function (site) {
     var main = document.querySelector('.op-page') || document.querySelector('main') || document.body;
-    var presentation = OffPrint._presentation;
-    var chrome = presentation?.chrome;
+    var deck = OffPrint._presentation?.stage ? OffPrint._presentation : null;
     var anchorHeadings = collectHeadings(main);
     anchorHeadings.forEach(function (h) { linkHeading(h.el); });
-    var sections = chrome ? presentation.slides.filter(function (slide) {
+    var sections = deck ? deck.slides.filter(function (slide) {
       return !OffPrint._component.closestFlag(slide, 'no-outline', 'navigation');
     }).map(function (slide) {
-      return { id: slide.id, text: OffPrint._slideHeading(slide)?.textContent.trim() || slide.id };
+      return { id: slide.id, text: OffPrint._slideHeading(slide)?.textContent.trim() || slide.id, el: slide, level: 1 };
     }) : outlineSections(anchorHeadings);
     var hasTree = site.provided && site.pages.length > 0;
     var sidebar = document.querySelector('.op-sidebar');
@@ -629,7 +646,7 @@
 
     var index = findCurrent(site.order, OffPrint._page);
     var links = Object.create(null);
-    var outline = sections.length ? renderOutline(sections, chrome ? root.location.href : '', links) : null;
+    var outline = sections.length ? renderOutline(sections, '', links) : null;
 
     if (!sidebar) {
       sidebar = make('nav', 'op-sidebar');
@@ -656,24 +673,13 @@
       if (pages.found) outline = null;
     }
     if (outline) {
-      host.appendChild(make('div', 'op-nav-heading', chrome ? 'Slides' : 'On this page'));
+      host.appendChild(make('div', 'op-nav-heading', deck ? 'Slides' : 'On this page'));
       host.appendChild(outline);
     }
 
-    OffPrint._navigation.drawer = drawer(sidebar, presentation?.tools);
-    if (chrome) {
-      presentation.subscribe(function (slide) {
-        Object.keys(links).forEach(function (id) {
-          var active = id === slide.id;
-          links[id].classList.toggle('is-active', active);
-          if (active) links[id].setAttribute('aria-current', 'location');
-          else links[id].removeAttribute('aria-current');
-        });
-      });
-    } else {
-      spy(anchorHeadings.filter(function (h) { return h.level < 3; }), links, sidebar, main);
-      OffPrint._navigation.pageLinks = renderPager(main, site.order, index);
-      resizer(sidebar);
-    }
+    OffPrint._navigation.drawer = drawer(sidebar, deck);
+    spy(deck ? sections : anchorHeadings.filter(function (h) { return h.level < 3; }), links, sidebar, main, deck);
+    OffPrint._navigation.pageLinks = renderPager(main, site.order, index);
+    resizer(sidebar);
   });
 })(typeof window !== 'undefined' ? window : globalThis);

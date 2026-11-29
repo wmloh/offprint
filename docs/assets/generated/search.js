@@ -1710,7 +1710,7 @@ window.OffPrintSearch = {
         "file": "pages/hierarchy/slideology.html",
         "path": "../pages/hierarchy/slideology.html",
         "title": "Slide:ology demo",
-        "sha256": "d0d8da2778a4bb724c0a5395220b6a00c61ee0fd7c2ca17d73ac0c0c88b2658b"
+        "sha256": "d3231c43150091162c008372eb36b650e14a86090105add48645fbd458bab4d4"
       },
       {
         "file": "pages/write/text.html",
@@ -1974,13 +1974,13 @@ window.OffPrintSearch = {
         "file": "pages/recipes/present-and-publish.html",
         "path": "../pages/recipes/present-and-publish.html",
         "title": "Present and publish a site",
-        "sha256": "fbf357837ea5db7316c565a2d2188601525863bb133dfd4f6eb52906d1f0c164"
+        "sha256": "38f0682f43785658694b19acbd58eda803129846b815b343bd6017375c265b8b"
       },
       {
         "file": "pages/recipes/starter-deck.html",
         "path": "../pages/recipes/starter-deck.html",
         "title": "Starter deck",
-        "sha256": "cba5dc38943b848894e4e23f3f3372986dc0bda64f7b83008fe0b0cb9144f34a"
+        "sha256": "b260bb8fcde80f7766bd282e12f492dd053b04f855d57d5c726d317796542cfa"
       },
       {
         "file": "pages/reference/features.html",
@@ -3328,7 +3328,7 @@ window.OffPrintSearch = {
           "id": "start",
           "title": "Help the audience see what matters",
           "level": 1,
-          "text": "Slide:ology demo A library team is deciding whether to try a revised check-in again. Use their fictional trial to practise giving an audience a clear question, a fair comparison, and a reason to act. Use → or Next to advance. To show the toolbar, hover over or tap the small pill at the top right, or press Tab until a toolbar control is focused."
+          "text": "Slide:ology demo A library team is deciding whether to try a revised check-in again. Use their fictional trial to practise giving an audience a clear question, a fair comparison, and a reason to act. Choose Present to run the deck. On the stage, use → or Next to advance. Hover over or tap the small pill at the top right to show the toolbar."
         },
         {
           "id": "audience",
@@ -11900,7 +11900,7 @@ window.OffPrintSearch = {
           "id": "present-a-deck",
           "title": "Present a deck",
           "level": 2,
-          "text": "Open the Slide:ology demo. Choose Fullscreen for the whole screen and use → and ← or Next and Previous to move through the slides and reveals. Use Laser to point and Cursor to work with the chart controls. To start your own deck, copy the starter deck. It shows an opening slide, a wide chart, and a two-column comparison, each with a reveal. Fix the three file paths at the top of the copy, then replace the words and data. Export the deck as Interactive to keep the slides and reveals, or as Reader for a handout with all the reveals visible."
+          "text": "Open the Slide:ology demo to read the slides. Choose Present to start at the beginning or Present from here above a slide. On the stage, choose Fullscreen for the whole screen. Use → and ← or Next and Previous to move through the slides and reveals. Choose Page view or press Esc to return to the current slide on the page. To start your own deck, copy the starter deck. It shows an opening slide, a wide chart, and a two-column comparison, each with a reveal. Fix the three file paths at the top of the copy, then replace the words and data. An Interactive export opens in page view and lets readers present the deck. A Reader export is a continuous handout with all the reveals visible."
         },
         {
           "id": "presenter-view",
@@ -12151,7 +12151,7 @@ window.OffPrintSearch = {
           "id": "opening",
           "title": "Put the main point in the headline",
           "level": 1,
-          "text": "Starter deck Each slide in this deck uses one reusable layout. Copy the file, replace the words and data, and keep one idea per slide. Use → or Next to advance. Hover over or tap the small pill at the top right to show the toolbar."
+          "text": "Starter deck Each slide in this deck uses one reusable layout. Copy the file, replace the words and data, and keep one idea per slide. Choose Present to run the deck. On the stage, use → or Next to advance."
         },
         {
           "id": "wide-figure",
@@ -12188,11 +12188,6 @@ window.OffPrintSearch = {
         {
           "text": "file",
           "term": "file",
-          "section": "opening"
-        },
-        {
-          "text": "Hover",
-          "term": "hover",
           "section": "opening"
         },
         {

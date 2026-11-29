@@ -21,6 +21,7 @@
     '[role="checkbox"], [role="radio"], [role="switch"], [role="treeitem"], [role="gridcell"], ' +
     '[tabindex]:not([tabindex="-1"]), ' + DETAIL;
   var listeners = new Map();
+  var modeListeners = new Set();
   var animations = new Map();
   var stage;
   var chrome;
@@ -38,9 +39,17 @@
   var trackPosition;
   var updateControls;
   var scale = 1;
+  var presenting = false;
   var rehearsalOpen = false;
 
   function fit() {
+    if (!presenting) {
+      var style = root.getComputedStyle(stage);
+      var padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+      scale = Math.min(Math.max(1, (stage.clientWidth || html.clientWidth) - padding) / WIDTH, 1);
+      stage.style.setProperty('--op-slide-scale', scale);
+      return;
+    }
     var width = html.clientWidth || root.innerWidth;
     var height = html.clientHeight || root.innerHeight;
     scale = Math.min(width / WIDTH, height / HEIGHT, 1);
@@ -54,7 +63,8 @@
   }
 
   function scaleFor(el) {
-    return stage?.contains(el) && !el.closest(TOP_LAYER) ? scale : 1;
+    return (presenting ? stage?.contains(el) : records.has(el.closest('[data-op-slide]'))) &&
+      !el.closest(TOP_LAYER) ? scale : 1;
   }
 
   function scrollRegion(el) {
@@ -66,6 +76,7 @@
     var slide = el.closest('[data-op-slide]');
     if (!records.has(slide)) return null;
     var region = scrollRegion(el);
+    if (!region && !presenting) return null;
     var bounds = (region || slide).getBoundingClientRect();
     if (!region) return { top: bounds.top, height: bounds.height, scrolled: 0, remaining: 0 };
     var factor = scaleFor(region);
@@ -171,6 +182,13 @@
     target.focus({ preventScroll: true });
   }
 
+  function exposeTarget(next, target) {
+    for (var parent = target.parentElement; parent && parent !== next.slide; parent = parent.parentElement) {
+      if (parent.tagName === 'DETAILS' && !parent.querySelector('summary')?.contains(target)) parent.open = true;
+    }
+    OP._peekBubbles?.expose?.(target);
+  }
+
   function setPosition(next, count, target, direction, focus) {
     var previous = current;
     var changedSlide = next !== previous;
@@ -180,6 +198,13 @@
     if (changed) {
       animations.forEach(function (clear) { clear(); });
       conceal(next.slide, INACTIVE, false);
+      if (!previous) slides.forEach(function (slide) {
+        if (slide === next.slide) return;
+        pauseWithin(slide);
+        records.get(slide).groups.forEach(function (group) {
+          group.items.forEach(function (item) { conceal(item, UNREVEALED, true); });
+        });
+      });
       next.groups.forEach(function (group, index) {
         group.items.forEach(function (item, order) {
           var hidden = index >= count;
@@ -192,10 +217,7 @@
         });
       });
     }
-    for (var parent = target.parentElement; parent && parent !== next.slide; parent = parent.parentElement) {
-      if (parent.tagName === 'DETAILS' && !parent.querySelector('summary')?.contains(target)) parent.open = true;
-    }
-    OP._peekBubbles?.expose?.(target);
+    exposeTarget(next, target);
     if (focus) focusTarget(target);
     else if (doc.hasFocus?.() !== false) {
       if (changedSlide && previous?.slide.contains(active)) focusTarget(target);
@@ -224,10 +246,44 @@
         animate(previous.slide, [from, away], MOTION.slide, 0, true);
       }
     }
+    notifyPosition(changedSlide);
+  }
+
+  function notifyPosition(changedSlide) {
     updateControls?.();
     listeners.forEach(function (withBuilds, fn) {
-      if (changedSlide || withBuilds) fn(next.slide);
+      if (changedSlide || withBuilds) fn(current.slide);
     });
+  }
+
+  function pagePosition(next, target, focus, scroll) {
+    var changedSlide = next !== current;
+    current = next;
+    build = next.groups.length;
+    if (scroll || focus) exposeTarget(next, target);
+    if (focus) focusTarget(target);
+    if (scroll) target.scrollIntoView({ block: 'start', inline: 'nearest' });
+    notifyPosition(changedSlide);
+  }
+
+  function applyMode(on) {
+    if (presenting === on) return;
+    presenting = on;
+    OP._zoom?.closeWithin?.(stage);
+    animations.forEach(function (clear) { clear(); });
+    slides.forEach(function (slide) {
+      conceal(slide, INACTIVE, on);
+      if (!on) records.get(slide).groups.forEach(function (group) {
+        group.items.forEach(function (item) { conceal(item, UNREVEALED, false); });
+      });
+    });
+    current = null;
+    html.classList.toggle('op-presentation', on);
+    html.classList.toggle('op-deck-page', !on);
+    chrome.hidden = !on;
+    modeListeners.forEach(function (fn) { fn(on); });
+    fit();
+    if (!on && !exportRoute && doc.fullscreenElement === html) doc.exitFullscreen().catch(function () {});
   }
 
   function recordFor(target) {
@@ -241,18 +297,17 @@
   }
 
   function savePosition(href, next, count) {
-    var state = { offprintPresentation: { slide: next.slide.id, build: next.groups[count - 1]?.key ?? null } };
-    if (href && new URL(href, root.location.href).href !== root.location.href) {
-      root.history.pushState(state, '', href);
-      return;
-    }
+    var saved = root.history.state?.offprintPresentation;
+    var state = { offprintPresentation: { slide: next.slide.id, build: next.groups[count - 1]?.key ?? null,
+      ...(saved?.singleVisit ? { singleVisit: true } : {}) } };
+    // Present creates one stage entry, so Back reaches the page from any slide.
+    var push = href && !saved?.singleVisit && new URL(href, root.location.href).href !== root.location.href;
     var target = destination(root.location.hash);
     if (target && recordFor(target) === next && minimumBuild(next, target) > count) {
       href = '#' + encodeURIComponent(next.slide.id);
     }
-    var saved = root.history.state?.offprintPresentation;
     if (!href && saved?.slide === state.offprintPresentation.slide && saved.build === state.offprintPresentation.build) return;
-    root.history.replaceState(Object.assign({}, root.history.state, state), '', href);
+    root.history[push ? 'pushState' : 'replaceState'](Object.assign({}, root.history.state, state), '', href);
   }
 
   function position() {
@@ -274,7 +329,7 @@
       if (href || (linked && recordFor(linked) === next && minimumBuild(next, linked) > count)) {
         exportFragment = next.slide.id;
       }
-      exportRoute(position(), exportFragment, previous, !href);
+      exportRoute(position(), exportFragment, previous, true, presenting);
     }
   }
 
@@ -298,9 +353,16 @@
   }
 
   function sync() {
-    var target = destination(root.location.hash);
-    if (!target) return;
+    var on = new URL(root.location.href).searchParams.has('present');
+    var linked = destination(root.location.hash);
+    if (!linked && current && presenting === on) return;
+    var target = linked || slides[0];
     var next = recordFor(target);
+    applyMode(on);
+    if (!on) {
+      pagePosition(next, target, false, !!root.location.hash && !!linked);
+      return;
+    }
     var saved = root.history.state?.offprintPresentation;
     var count = saved?.slide === next.slide.id ? buildCount(next, saved.build) : 0;
     visit(next, count, target, 0, false);
@@ -310,29 +372,85 @@
     if (!stage || exportRoute) return false;
     var url;
     try { url = new URL(href, root.location.href); } catch (error) { return false; }
-    if (!url.href.includes('#') || url.href.split('#')[0] !== root.location.href.split('#')[0]) return false;
+    var here = new URL(root.location.href);
+    var presentLink = url.searchParams.has('present');
+    url.searchParams.delete('present');
+    here.searchParams.delete('present');
+    if ((!url.hash && !presentLink) || url.href.split('#')[0] !== here.href.split('#')[0]) return false;
     var target = destination(url.hash);
     if (!target) return false;
     var next = recordFor(target);
-    visit(next, next === current ? build : 0, target, Math.sign(next.index - current.index), true, url.href);
+    var hash = '#' + encodeURIComponent(target.id);
+    if (presentLink && !presenting) enterStage(next.slide, target);
+    else if (presenting) visit(next, next === current ? build : 0, target, Math.sign(next.index - current.index), true, hash);
+    else {
+      if (root.location.hash !== hash) root.history.pushState(null, '', hash);
+      pagePosition(next, target, true, true);
+      trackPosition?.('user');
+    }
     return true;
   }
 
-  function show(fragment, saved, focus) {
+  function show(fragment, saved, focus, on) {
     if (!exportRoute || !current) return false;
     exportFragment = fragment;
-    var target = fragment ? destination('#' + encodeURIComponent(fragment)) : current.slide;
+    var target = fragment ? destination('#' + encodeURIComponent(fragment)) : on ? current.slide : slides[0];
     if (!target && fragment.toLowerCase() === 'top') target = slides[0];
-    if (!target) return false;
+    if (!target) target = slides[0];
     var next = recordFor(target);
     if (!fragment && saved) {
       target = destination('#' + encodeURIComponent(saved.slide)) || target;
       next = recordFor(target);
     }
-    var count = saved?.slide === next.slide.id ? buildCount(next, saved.build) : next === current ? build : 0;
-    setPosition(next, Math.max(count, minimumBuild(next, target)), target, 0, focus);
+    var count = saved?.slide === next.slide.id ? buildCount(next, saved.build) : on && presenting && next === current ? build : 0;
+    applyMode(!!on);
+    if (on) setPosition(next, Math.max(count, minimumBuild(next, target)), target, 0, focus);
+    else {
+      pagePosition(next, target, focus, !!fragment);
+      if (!fragment) root.scrollTo?.({ top: 0 });
+    }
     trackPosition?.('user');
-    exportRoute(position(), fragment, fragment, true);
+    exportRoute(position(), fragment, fragment, true, presenting);
+    return true;
+  }
+
+  function enterStage(slide, target = slide) {
+    if (presenting) return;
+    var next = records.get(slide);
+    var count = minimumBuild(next, target);
+    var fragment = target.id;
+    if (!exportRoute) {
+      var url = new URL(root.location.href);
+      url.search += (url.search ? '&' : '?') + 'present';
+      url.hash = encodeURIComponent(fragment);
+      root.history.pushState({ offprintPresentation: { slide: slide.id, build: next.groups[count - 1]?.key ?? null,
+        singleVisit: true } }, '', url.href);
+    }
+    applyMode(true);
+    setPosition(next, count, target, 0, true);
+    if (exportRoute) {
+      exportRoute(position(), slide.id, exportFragment, false, true);
+      exportFragment = slide.id;
+    }
+    trackPosition?.('user');
+  }
+
+  function leaveStage() {
+    if (!presenting || shortcutOverlayOpen()) return false;
+    var next = current;
+    if (!exportRoute) {
+      var url = new URL(root.location.href);
+      url.searchParams.delete('present');
+      url.hash = encodeURIComponent(next.slide.id);
+      root.history.replaceState(null, '', url.href);
+    }
+    applyMode(false);
+    if (exportRoute) {
+      exportRoute({ slide: next.slide.id, build: null }, next.slide.id, exportFragment, true, false);
+      exportFragment = next.slide.id;
+    }
+    pagePosition(next, next.slide, true, true);
+    trackPosition?.('user');
     return true;
   }
 
@@ -598,6 +716,7 @@
       setOpen(false);
     });
     stage.addEventListener('scroll', function () { if (rehearsalOpen) schedule(); }, true);
+    subscribeMode(function (on) { if (!on && rehearsalOpen) setOpen(false); });
     return { check: check };
   }
 
@@ -637,7 +756,7 @@
   }
 
   function shortcutScope(event, target) {
-    if (event.key === 'Tab' || shortcutOverlayOpen()) return null;
+    if (!presenting || event.key === 'Tab' || shortcutOverlayOpen()) return null;
     if (chrome.contains(target)) {
       if (event.key === 'Enter' || event.key === ' ') return null;
     } else if (target?.closest?.(WIDGET) || (stage !== target && !stage.contains(target) && target !== doc.body && target !== html)) {
@@ -653,7 +772,7 @@
   }
 
   function stepFromShell(direction) {
-    if (!exportRoute || !current || (direction !== -1 && direction !== 1) || shortcutOverlayOpen()) return false;
+    if (!exportRoute || !presenting || (direction !== -1 && direction !== 1) || shortcutOverlayOpen()) return false;
     step(direction);
     return true;
   }
@@ -728,6 +847,7 @@
       event.preventDefault();
       dismiss();
     });
+    subscribeMode(function (on) { if (!on && dialog.open) dialog.close(); });
     dialog.addEventListener('keydown', function (event) {
       if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       var key = event.key;
@@ -816,7 +936,7 @@
       selected = tool;
       buttons.cursor.setAttribute('aria-pressed', String(tool === 'cursor'));
       buttons.laser.setAttribute('aria-pressed', String(tool === 'laser'));
-      laser.setEnabled(tool === 'laser' && !zoomed);
+      laser.setEnabled(presenting && tool === 'laser' && !zoomed);
     }
     [['cursor', 'Cursor', '1'], ['laser', 'Laser', '3']].forEach(function ([tool, label, key]) {
       var action = function () { choose(tool); };
@@ -826,10 +946,14 @@
       OP._shortcutHint(control, id, label, !!OP._tooltips);
     });
     choose('cursor');
+    subscribeMode(function (on) {
+      laserSurface.hidden = !on;
+      if (!on) choose('cursor');
+    });
     subscribe(laser.clear, true);
     OP._zoom?.subscribe(function (current) {
       zoomed = !!current;
-      laser.setEnabled(selected === 'laser' && !zoomed);
+      laser.setEnabled(presenting && selected === 'laser' && !zoomed);
     }, { immediate: true });
     doc.addEventListener('fullscreenchange', laser.clear);
     root.addEventListener('resize', laser.clear);
@@ -847,7 +971,7 @@
     },
     position: function () { return { index: current.index, build: build }; },
     step: function (direction) {
-      if (shortcutOverlayOpen()) return false;
+      if (!presenting || shortcutOverlayOpen()) return false;
       step(direction);
       return true;
     },
@@ -929,13 +1053,10 @@
     stage = page;
     OP._searchHeadingIds(doc, stage);
     stage.classList.add('op-presentation-stage');
+    html.classList.add('op-deck-page');
     slides.forEach(function (slide, index) {
       var record = readSlide(slide, index);
       records.set(slide, record);
-      conceal(slide, INACTIVE, true);
-      record.groups.forEach(function (group) {
-        group.items.forEach(function (item) { conceal(item, UNREVEALED, true); });
-      });
       if (!slide.hasAttribute('aria-label') && !slide.hasAttribute('aria-labelledby')) {
         slide.setAttribute('aria-label', record.title);
       }
@@ -945,6 +1066,7 @@
     });
     chrome = doc.createElement('div');
     chrome.className = 'op-presentation-chrome';
+    chrome.hidden = true;
     var rail = chrome.appendChild(doc.createElement('div'));
     rail.className = 'op-presentation-rail';
     dock = rail.appendChild(doc.createElement('div'));
@@ -961,17 +1083,35 @@
     bar.appendChild(tools);
     reveal.appendChild(bar);
     doc.body.insertBefore(chrome, stage);
-    html.classList.add('op-presentation');
     fit();
     root.addEventListener('resize', fit);
+    if (root.ResizeObserver) new root.ResizeObserver(fit).observe(stage);
     if (!exportRoute) sync();
-    if (!current) setPosition(records.get(slides[0]), 0, slides[0], 0, false);
+    if (!current) pagePosition(records.get(slides[0]), slides[0], false, false);
+  }
+
+  function pageActions() {
+    function addActions(before) {
+      var actions = doc.createElement('div');
+      actions.className = 'op-deck-actions';
+      stage.insertBefore(actions, before);
+      return actions;
+    }
+    var pill = doc.querySelector('.op-controls-bar .op-controls') || addActions(slides[0]);
+    button(pill, 'Present', function () { enterStage(slides[0]); }).className = 'op-button op-deck-present';
+    slides.forEach(function (slide) {
+      var action = button(addActions(slide), 'Present from here', function () { enterStage(slide); });
+      action.className = 'op-button';
+      action.setAttribute('aria-label', 'Present from here: ' + records.get(slide).title);
+    });
   }
 
   function mount(laser) {
     if (!stage) return;
     if (!exportRoute) sync();
+    pageActions();
     toolbarVisibility();
+    button(tools, 'Page view', leaveStage);
     if (boot.enabled('search')) {
       var search = button(tools, 'Search', function (el) { OP._search.open(el); }, OP._search.icon);
       search.setAttribute('aria-haspopup', 'dialog');
@@ -991,6 +1131,12 @@
     transport();
     if (laser) pointing(laser);
     if (!exportRoute && !boot.replaying) presenterControl();
+    doc.addEventListener('keydown', function (event) {
+      if (!presenting || event.key !== 'Escape' || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+          event.defaultPrevented || rehearsalOpen || shortcutOverlayOpen()) return;
+      event.preventDefault();
+      leaveStage();
+    }, true);
     if (!exportRoute) {
       doc.addEventListener('click', followLink);
       root.addEventListener('hashchange', sync);
@@ -1002,7 +1148,8 @@
       if (!next) return false;
       var count = buildCount(next, saved.build);
       if (!count && saved.build !== null) return false;
-      setPosition(next, count, next.slide, 0, false);
+      if (presenting) setPosition(next, count, next.slide, 0, false);
+      else pagePosition(next, next.slide, false, false);
       return true;
     }, { order: 100 });
     watchOverflow();
@@ -1014,9 +1161,16 @@
     return function () { listeners.delete(fn); };
   }
 
+  function subscribeMode(fn) {
+    modeListeners.add(fn);
+    fn(presenting);
+    return function () { modeListeners.delete(fn); };
+  }
+
   OP._presentation = {
     prepare: prepare, mount: mount, go: go, show: show,
-    navigationKeys: navigationKeys, stepFromShell: stepFromShell,
+    navigationKeys: navigationKeys, stepFromShell: stepFromShell, leaveStage: leaveStage, subscribeMode: subscribeMode,
+    get presenting() { return presenting; },
     get stage() { return stage; },
     get chrome() { return chrome; },
     get tools() { return tools; },

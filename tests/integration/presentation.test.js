@@ -91,6 +91,18 @@ function presentation(source = deckSource, hash = '', shortcuts,
       el.close = () => el.removeAttribute('open');
     }
     el.scrollIntoView = () => { el.scrolled = true; };
+    if (el.tagName === 'SPAN') {
+      let markup;
+      Object.defineProperty(el, 'innerHTML', {
+        get: () => markup,
+        set(value) {
+          markup = value;
+          if (value.includes('class="op-progress-bar"')) {
+            el.appendChild(document.createElement('circle')).className = 'op-progress-bar';
+          }
+        }
+      });
+    }
     el.getBoundingClientRect = () => bounds(0, 0, 400, 100);
     el.getClientRects = () => [el.getBoundingClientRect()];
     const properties = new Map();
@@ -116,7 +128,7 @@ function presentation(source = deckSource, hash = '', shortcuts,
     document.fullscreenElement = html;
     document.dispatchEvent(new Event('fullscreenchange'));
   };
-  document.exitFullscreen = () => {
+  document.exitFullscreen = async () => {
     fullscreen.push('exit');
     document.fullscreenElement = null;
     document.dispatchEvent(new Event('fullscreenchange'));
@@ -154,13 +166,15 @@ function presentation(source = deckSource, hash = '', shortcuts,
     history: {
       state: null,
       pushState(state, _, href) {
-        this.replaceState(state, _, href);
+        this.state = state;
+        location.href = new URL(href, location).href;
         history.push({ href: location.href, state });
       },
       replaceState(state, _, href) {
+        const entry = history.at(-1)?.href === location.href ? history.at(-1) : null;
         this.state = state;
         if (href) location.href = new URL(href, location).href;
-        if (history.at(-1)?.href === location.href) history.at(-1).state = state;
+        if (entry) Object.assign(entry, { href: location.href, state });
       }
     }, ...globals
   });
@@ -193,6 +207,11 @@ function presentation(source = deckSource, hash = '', shortcuts,
   if (readerState) OP._readerState.start();
   return { deck, document, html, stage, style, diagnostics, history, observed, fullscreen, animations, playback, location, OP,
     load,
+    navigate(href, state = null) {
+      location.href = new URL(href, location).href;
+      context.history.state = state;
+      windowEvents.dispatchEvent(new Event('popstate'));
+    },
     changeHash(hash, event = 'hashchange', state = null) {
       location.hash = hash;
       context.history.state = state;
@@ -235,8 +254,73 @@ function presentation(source = deckSource, hash = '', shortcuts,
   };
 }
 
+function stagePresentation(source, hash = '', shortcuts, options) {
+  return presentation(source, '?present' + hash, shortcuts, options);
+}
+
+test('page view keeps wide live canvases and routes slide links and a single presentation visit', () => {
+  const p = presentation(deckSource, '?example=1#sample%25notes', undefined, { modules: ['nav', 'controls'] });
+  const [summary, measurements] = p.deck.slides;
+  const notes = p.document.getElementById('sample%notes');
+  const peak = summary.querySelector('[data-op-slide-build="peak"]');
+  const fromHere = p.stage.querySelectorAll('.op-deck-actions button').at(-1);
+  const original = p.location.href;
+
+  assert.equal(p.html.classList.contains('op-deck-page'), true);
+  assert.ok(p.document.querySelector('.op-controls-bar .op-deck-present'));
+  assert.deepEqual(p.document.querySelectorAll('.op-outline-link').map(link => link.href), ['#summary', '#measurements']);
+  assert.equal(p.deck.chrome.hidden, true);
+  assert.equal(p.document.querySelector('.op-presentation-laser').hidden, true);
+  assert.equal(p.deck.isHidden(peak), false);
+  assert.equal(p.deck.isHidden(notes), false);
+  assert.equal(notes.closest('details').open, true);
+  assert.equal(notes.scrolled, true);
+  p.stage.clientWidth = 1440;
+  p.resize(1920, 1080);
+  assert.equal(p.deck.scaleFor(notes), .75);
+  assert.equal(p.key('PageDown'), false);
+  assert.equal(p.key('Escape'), false);
+
+  fromHere.click();
+  assert.equal(p.location.searchParams.has('present'), true);
+  assert.equal(p.location.hash, '#measurements');
+  assert.equal(p.deck.chrome.hidden, false);
+  assert.equal(p.deck.isHidden(summary), true);
+  assert.equal(p.deck.isHidden(notes), true);
+  assert.equal(p.document.activeElement, measurements);
+  p.button('Previous').click();
+  assert.equal(p.location.hash, '#summary');
+  assert.equal(p.history.length, 1);
+  const stageEntry = { ...p.history[0] };
+
+  p.navigate(original);
+  assert.equal(p.deck.presenting, false);
+  assert.equal(p.deck.isHidden(notes), false);
+  assert.equal(p.deck.isHidden(peak), false);
+  p.navigate(stageEntry.href, stageEntry.state);
+  assert.equal(p.deck.presenting, true);
+  assert.equal(p.deck.isHidden(peak), false);
+  assert.equal(p.key('Escape'), true);
+  assert.equal(p.location.search, '?example=1');
+  assert.equal(p.location.hash, '#summary');
+  assert.equal(p.document.activeElement, summary);
+  assert.equal(summary.scrolled, true);
+
+  assert.equal(p.deck.go('#measurements-2'), true);
+  assert.equal(p.document.activeElement, measurements.querySelector('h2'));
+  assert.equal(p.document.activeElement.scrolled, true);
+  assert.equal(p.deck.go('?example=1&present#sample%25notes'), true);
+  assert.equal(p.deck.presenting, true);
+  assert.equal(p.deck.isHidden(notes), false);
+  p.button('Page view').click();
+  assert.equal(p.location.hash, '#measurements');
+  assert.equal(p.document.activeElement, measurements);
+  assert.equal(measurements.scrolled, true);
+  assert.equal(measurements.parentElement, p.stage);
+});
+
 test('slide overview filters by title or number, supports keyboard navigation, and preserves the current build', () => {
-  const p = presentation();
+  const p = stagePresentation();
   const control = p.button('Overview');
   const dialog = p.document.getElementById(control.getAttribute('aria-controls'));
   const input = dialog.querySelector('input');
@@ -299,6 +383,7 @@ test('Interactive slide overview uses packaged titles and sends selection throug
     presentationSlides: [['summary', 'Packaged summary', 1], ['measurements', 'Packaged results', 1]],
     presentationRoute: (position, ...route) => routes.push([{ ...position }, ...route])
   });
+  p.stage.querySelector('.op-deck-present').click();
   const control = p.button('Overview');
   const dialog = p.document.getElementById(control.getAttribute('aria-controls'));
   const input = dialog.querySelector('input');
@@ -307,7 +392,10 @@ test('Interactive slide overview uses packaged titles and sends selection throug
   input.value = 'packaged results';
   input.dispatchEvent(new Event('input'));
   assert.equal(p.key('Enter'), true);
-  assert.deepEqual(routes, [[{ slide: 'measurements', build: null }, 'measurements', '', false]]);
+  assert.deepEqual(routes, [
+    [{ slide: 'summary', build: null }, 'summary', '', false, true],
+    [{ slide: 'measurements', build: null }, 'measurements', 'summary', true, true]
+  ]);
   assert.equal(p.history.length, 0);
   assert.equal(p.document.activeElement, control);
 });
@@ -316,43 +404,48 @@ test('an exported deck replays keyed builds and hands fragment history to the ex
   const routes = [];
   const opts = { presentationRoute: (position, ...route) => routes.push([{ ...position }, ...route]) };
   const first = presentation(deckSource, '', undefined, opts);
+  assert.equal(first.deck.chrome.hidden, true);
+  assert.equal(first.deck.stepFromShell(1), false);
+  assert.ok(first.deck.show('sample%notes', null, true));
+  assert.equal(first.document.activeElement.scrolled, true);
+  assert.equal(routes.at(-1).at(-1), false);
   assert.equal(first.button('Fullscreen'), undefined);
   assert.equal(first.button('Rehearsal'), undefined);
   assert.equal(first.deck.chrome.querySelector('.op-rehearsal-overlay'), null);
-  assert.ok(first.deck.show('sample%notes', null, true));
+  assert.ok(first.deck.show('sample%notes', null, true, true));
   assert.equal(first.document.activeElement.id, 'sample%notes');
   assert.equal(first.document.querySelector('details').open, true);
-  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: 'details' }, 'sample%notes', 'sample%notes', true]);
+  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: 'details' }, 'sample%notes', 'sample%notes', true, true]);
 
   const saved = first.OP._readerState.capture();
   assert.deepEqual(first.history, []);
   assert.equal(first.key('ArrowLeft', first.button('Previous')), true);
-  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: 'conditions' }, 'measurements', 'sample%notes', true]);
+  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: 'conditions' }, 'measurements', 'sample%notes', true, true]);
   assert.equal(first.click(first.document.querySelector('[href="#summary"]')).defaultPrevented, false);
 
   const returned = presentation(deckSource, '', undefined, opts);
   assert.equal(returned.OP._readerState.replay(saved).issues.length, 0);
-  assert.ok(returned.deck.show('', null, false));
-  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: 'details' }, '', '', true]);
-  assert.ok(returned.deck.show('summary', null, true));
+  assert.ok(returned.deck.show('', { slide: 'measurements', build: 'details' }, false, true));
+  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: 'details' }, '', '', true, true]);
+  assert.ok(returned.deck.show('summary', null, true, true));
   assert.equal(returned.key('ArrowRight'), true);
   assert.equal(returned.key('PageDown'), true);
-  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: null }, 'measurements', 'summary', false]);
-  assert.ok(returned.deck.show('summary', { slide: 'summary', build: 'peak' }, false));
-  assert.deepEqual(routes.at(-1), [{ slide: 'summary', build: 'peak' }, 'summary', 'summary', true]);
+  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: null }, 'measurements', 'summary', true, true]);
+  assert.ok(returned.deck.show('summary', { slide: 'summary', build: 'peak' }, false, true));
+  assert.deepEqual(routes.at(-1), [{ slide: 'summary', build: 'peak' }, 'summary', 'summary', true, true]);
   returned.document.hasFocus = () => false;
   returned.document.body.focus();
   assert.equal(returned.deck.stepFromShell(1), true);
   assert.equal(returned.document.activeElement, returned.document.body);
-  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: null }, 'measurements', 'summary', false]);
+  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: null }, 'measurements', 'summary', true, true]);
   returned.document.hasFocus = () => true;
   let routeCount = routes.length;
   assert.equal(returned.key('PageDown', undefined, { repeat: true }), true);
   assert.equal(routes.length, routeCount);
   assert.equal(returned.key('PageDown'), true);
-  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: 'conditions' }, 'measurements', 'measurements', true]);
+  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: 'conditions' }, 'measurements', 'measurements', true, true]);
   assert.equal(returned.deck.stepFromShell(-1), true);
-  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: null }, 'measurements', 'measurements', true]);
+  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: null }, 'measurements', 'measurements', true, true]);
   returned.OP._zoom = { isOpen: () => true };
   routeCount = routes.length;
   assert.equal(returned.deck.stepFromShell(1), false);
@@ -368,22 +461,31 @@ test('the isolated author frame applies one deck step per command alongside its 
   const sent = [];
   const port = { postMessage: message => sent.push(message) };
   const detached = { remove() {} };
-  const document = {
-    currentScript: detached,
-    querySelector: selector => selector.startsWith('meta') ? detached : p.document.querySelector(selector),
-    documentElement: p.document.documentElement,
-    addEventListener: p.document.addEventListener.bind(p.document)
-  };
-  vm.runInNewContext(`(${authorFrame})('session', startInteractive, null, null)`, {
+  const document = p.document;
+  document.currentScript = detached;
+  const query = document.querySelector.bind(document);
+  document.querySelector = selector => selector.startsWith('meta') ? detached : query(selector);
+  document.scrollingElement = { clientHeight: 900, scrollHeight: 1800, scrollTop: 0 };
+  vm.runInNewContext(`(${authorFrame})('session', startInteractive, null, reading)`, {
     document, window: { OffPrint: p.OP }, AbortController,
     startInteractive: async () => p.OP._readerState,
     MessageChannel: class { port1 = port; },
     MutationObserver: class { observe() {} },
+    ResizeObserver: class { observe() {} },
+    reading: p.OP._reading, requestAnimationFrame: () => 1, getComputedStyle: () => ({}),
     addEventListener() {}, parent: { postMessage() {} }
   });
   const receive = data => port.onmessage({ data });
-  await receive({ type: 'init', payload: { slides: true } });
+  await receive({ type: 'init', payload: { slides: [['summary', 'Summary', 1], ['measurements', 'Measurements', 1]] } });
+  assert.equal(sent[0].type, 'ready', JSON.stringify(sent[0]));
   assert.equal(JSON.stringify(sent[0].navigationKeys), '[[],["Control+PageDown"],["1","3"]]');
+  assert.equal(sent[1].type, 'progress');
+  await receive({ type: 'step', direction: 1 });
+  assert.deepEqual(positions, []);
+  await receive({ type: 'scroll', fragment: 'summary', focus: true,
+    position: { slide: 'summary', build: null, presenting: true } });
+  assert.equal(p.deck.presenting, true);
+  positions.length = 0;
   await receive({ type: 'step', direction: 1 });
   assert.deepEqual(positions, [{ slide: 'summary', build: 'peak' }]);
   assert.equal(p.key('PageDown', undefined, { ctrlKey: true }), true);
@@ -395,12 +497,19 @@ test('the isolated author frame applies one deck step per command alongside its 
   p.OP._zoom = { isOpen: () => true };
   await receive({ type: 'step', direction: 1 });
   assert.equal(positions.length, 3);
+  p.OP._zoom = null;
+  await receive({ type: 'page-view', extra: true });
+  assert.equal(p.deck.presenting, true);
+  await receive({ type: 'page-view' });
+  assert.equal(p.deck.presenting, false);
+  assert.equal(p.deck.chrome.hidden, true);
+  assert.equal(p.document.getElementById('measurements').scrolled, true);
 });
 
 test('Reader capture linearizes a mounted deck while keeping authored widget visibility', async () => {
   const source = deckSource.replace('Every run used the same starting conditions.</p>',
     'Every run used the same starting conditions.<span id="authored-hidden" hidden>Hidden</span></p>');
-  const p = presentation(source, '', undefined, { readerState: true });
+  const p = stagePresentation(source, '', undefined, { readerState: true });
   p.button('Rehearsal').dispatchEvent(new Event('click'));
   p.button('Overview').click();
   assert.equal(p.deck.chrome.querySelector('.op-rehearsal-panel').hidden, false);
@@ -437,7 +546,7 @@ test('Reader capture linearizes a mounted deck while keeping authored widget vis
   assert.equal(stage.querySelectorAll('[data-op-slide-build]').length, 4);
   assert.ok(stage.querySelector('[id="sample%notes"]'));
   assert.equal(stage.querySelector('[data-op-slide-inactive],[data-op-slide-unrevealed],[inert],[hidden]'), null);
-  assert.equal(snapshot.body.querySelector('.op-presentation-chrome, .op-presentation-laser, .op-rehearsal-panel, .op-rehearsal-overlay'), null);
+  assert.equal(snapshot.body.querySelector('.op-presentation-chrome, .op-presentation-laser, .op-rehearsal-panel, .op-rehearsal-overlay, .op-deck-actions'), null);
   assert.equal(snapshot.body.querySelector('.op-presentation-overview'), null);
   assert.ok(geometry.every(name => !stage.style.getPropertyValue(name)));
   assert.equal(p.stage.querySelector('#authored-hidden').hasAttribute('hidden'), true);
@@ -445,7 +554,7 @@ test('Reader capture linearizes a mounted deck while keeping authored widget vis
 });
 
 test('deck startup and same-page links route stable slide and descendant fragments through history', () => {
-  const p = presentation(deckSource, '#sample%25notes');
+  const p = stagePresentation(deckSource, '#sample%25notes');
   const [summary, measurements] = p.deck.slides;
   const notes = p.document.getElementById('sample%notes');
   assert.equal(summary.inert, true);
@@ -477,7 +586,7 @@ test('deck startup and same-page links route stable slide and descendant fragmen
 });
 
 test('next and previous follow cumulative build groups with stable focus, animations, and history', () => {
-  const p = presentation(deckSource.replace('<p data-op-slide-build="peak">', '<p class="op-anim" data-op-slide-build="peak">'));
+  const p = stagePresentation(deckSource.replace('<p data-op-slide-build="peak">', '<p class="op-anim" data-op-slide-build="peak">'));
   const [summary, measurements] = p.deck.slides;
   const peak = summary.querySelector('[data-op-slide-build]');
   const conditions = measurements.querySelectorAll('[data-op-slide-build="conditions"]');
@@ -542,7 +651,7 @@ test('next and previous follow cumulative build groups with stable focus, animat
 });
 
 test('the toolbar dock opens on hover or its toggle, shows a slide counter, and returns focus when closing', () => {
-  const p = presentation(deckSource, '', { 'presentation.next': 'N' }, { modules: ['tooltip', 'theme'] });
+  const p = stagePresentation(deckSource, '', { 'presentation.next': 'N' }, { modules: ['tooltip', 'theme'] });
   const { chrome, tools } = p.deck;
   const toggle = p.button('Show presentation toolbar');
   const bar = p.document.getElementById(toggle.getAttribute('aria-controls'));
@@ -588,7 +697,7 @@ test('the toolbar dock opens on hover or its toggle, shows a slide counter, and 
 });
 
 test('deep links expose their build and reverse navigation clears a hidden fragment', () => {
-  const p = presentation(deckSource, '#sample%25notes');
+  const p = stagePresentation(deckSource, '#sample%25notes');
   const notes = p.document.getElementById('sample%notes');
   const region = notes.closest('[data-op-slide-build]');
   assert.equal(region.inert, false);
@@ -605,7 +714,7 @@ test('deep links expose their build and reverse navigation clears a hidden fragm
 test('authored motion can be disabled and completed exit animations release their markers', () => {
   const source = deckSource.replace('data-op-slide-transition="slide"', 'data-op-slide-transition="none"')
     .replace('data-op-slide-build="peak"', 'data-op-slide-build="peak" data-op-slide-reveal="none"');
-  const p = presentation(source);
+  const p = stagePresentation(source);
   const [summary, measurements] = p.deck.slides;
   const selected = [];
   p.deck.subscribe(slide => selected.push(slide.id));
@@ -623,7 +732,7 @@ test('authored motion can be disabled and completed exit animations release thei
 
 test('slide shortcuts are remappable and leave focused widgets and open overlays in control', () => {
   const source = deckSource.replace('<h1>Response', '<button>Widget</button><input><h1>Response');
-  const p = presentation(source, '', { 'presentation.next': 'Enter', 'presentation.prev': null });
+  const p = stagePresentation(source, '', { 'presentation.next': 'Enter', 'presentation.prev': null });
   const [summary] = p.deck.slides;
   const next = p.button('Next');
   const previous = p.button('Previous');
@@ -650,7 +759,7 @@ test('slide shortcuts are remappable and leave focused widgets and open overlays
 
 test('deck Laser follows the scaled stage and releases capture and traces across navigation and fullscreen', () => {
   let time = 1000;
-  const p = presentation(deckSource, '', { 'presentation.laser': 'L' }, {
+  const p = stagePresentation(deckSource, '', { 'presentation.laser': 'L' }, {
     modules: ['tooltip'], globals: { performance: { now: () => time } }
   });
   const cursor = p.button('Cursor');
@@ -727,7 +836,7 @@ test('deck Laser follows the scaled stage and releases capture and traces across
 });
 
 test('nested figure zoom owns the laser until close and the deck resumes without a trace', () => {
-  const p = presentation(widgetSource, '#trial', undefined, { modules: ['zoom', 'zoomtools'] });
+  const p = stagePresentation(widgetSource, '#trial', undefined, { modules: ['zoom', 'zoomtools'] });
   p.button('Next').dispatchEvent(new Event('click'));
   const figure = p.stage.querySelector('figure');
   const deckLaser = p.button('Laser');
@@ -766,7 +875,7 @@ test('nested figure zoom owns the laser until close and the deck resumes without
 });
 
 test('the stage centers with a 1× cap, refits on fullscreen changes, and diagnoses oversized slides', () => {
-  const p = presentation();
+  const p = stagePresentation();
   const [summary, measurements] = p.deck.slides;
   const geometry = () => Array.from(p.style.values());
   assert.deepEqual(geometry(), [0.625, '0px', '112.5px']);
@@ -802,7 +911,7 @@ test('the stage centers with a 1× cap, refits on fullscreen changes, and diagno
 test('rehearsal reports live build and opening slide clipping, and keeps reachable scrolled controls clear', () => {
   const source = deckSource.replace('<details>', '<div><button id="scroll-control">Scroll control</button></div><details>');
   const styles = new Map();
-  const p = presentation(source, '', undefined, { globals: { getComputedStyle: el => styles.get(el) || {} } });
+  const p = stagePresentation(source, '', undefined, { globals: { getComputedStyle: el => styles.get(el) || {} } });
   const [summary, measurements] = p.deck.slides;
   const title = summary.querySelector('h1');
   const detail = measurements.querySelector('[data-op-slide-detail]');
@@ -872,7 +981,7 @@ test('rehearsal reports live build and opening slide clipping, and keeps reachab
 
   const css = fs.readFileSync(new URL('css/presentation.css', library), 'utf8');
   const print = css.slice(css.indexOf('@media print'));
-  assert.match(print, /:is\([^)]*\.op-rehearsal-panel, \.op-rehearsal-overlay\) \{ display: none; \}/);
+  assert.match(print, /:is\([^)]*\.op-rehearsal-panel, \.op-rehearsal-overlay[^)]*\) \{ display: none; \}/);
 });
 
 test('invalid deck sections retain their authored reading order', () => {
@@ -883,7 +992,7 @@ test('invalid deck sections retain their authored reading order', () => {
     deckSource.replace('</section>\n    <section', '<div data-op-slide id="nested"></div></section>\n    <section'),
     deckSource.replace('<main class="op-page">', '<main class="op-page"><p>Outside a slide</p>')
   ]) {
-    const p = presentation(source);
+    const p = stagePresentation(source);
     assert.equal(p.deck.stage, undefined);
     assert.equal(p.html.classList.contains('op-presentation'), false);
     assert.equal(p.stage.querySelectorAll('section[data-op-slide]').length, 2);
@@ -932,7 +1041,7 @@ test('math, data, chart, timeline, parameters and quiz mount in both modes and s
   const modules = ['highlight', 'math', 'data', 'choices', 'params', 'chart', 'detail', 'diagram', 'timeline', 'quiz'];
   for (const file of ['index.html', 'widgets.html']) {
     let time = 100;
-    const p = presentation(fs.readFileSync(new URL(file, fixture), 'utf8'), '', undefined, {
+    const p = stagePresentation(fs.readFileSync(new URL(file, fixture), 'utf8'), '', undefined, {
       reading: file === 'index.html', site: manifest.OffPrintSite, modules, globals: { Date: class extends Date {
         static now() { return time; }
       } }
@@ -1006,13 +1115,27 @@ test('math, data, chart, timeline, parameters and quiz mount in both modes and s
       assert.deepEqual(Array.from(chart.range()), [0, 2]);
       assert.equal(timeline.snapshot().key, 'peak');
       assert.equal(calc.textContent, '6');
+
+      p.button('Page view').click();
+      assert.equal(p.deck.presenting, false);
+      assert.equal(p.deck.isHidden(quizHost), false);
+      assert.strictEqual(p.OP._chart.get(chartHost), chart);
+      assert.strictEqual(p.OP.quiz.get(quizHost), quiz);
+      assert.strictEqual(links.querySelector('.op-quiz-match-link'), path);
+      assert.deepEqual(Array.from(chart.range()), [0, 2]);
+      assert.equal(gain.value, '3');
+      assert.equal(timeline.snapshot().key, 'peak');
+      p.stage.querySelector('.op-deck-present').click();
+      assert.equal(p.deck.presenting, true);
+      assert.deepEqual(Array.from(chart.range()), [0, 2]);
+      assert.equal(quiz.state().expanded, true);
     }
     assert.deepEqual(p.diagnostics, []);
   }
 });
 
 test('slide builds and explicit scroll regions govern reveals and viewport overlays', () => {
-  const p = presentation(widgetSource, '', undefined, { modules: ['reveal', 'dropdowns', 'detail', 'zoom'] });
+  const p = stagePresentation(widgetSource, '', undefined, { modules: ['reveal', 'dropdowns', 'detail', 'zoom'] });
   const region = p.stage.querySelector('[data-op-slide-detail]');
   const samples = p.document.getElementById('raw-samples');
   const chart = region.querySelector('figure');
@@ -1067,7 +1190,7 @@ test('slide builds and explicit scroll regions govern reveals and viewport overl
 });
 
 test('a slide bubble keeps its fragment target mounted and exposes it on a deep link', () => {
-  const p = presentation(deckSource, '', undefined, { modules: ['bubble'] });
+  const p = stagePresentation(deckSource, '', undefined, { modules: ['bubble'] });
   const target = p.document.getElementById('sample%notes');
   const sheet = target.closest('.op-bubble-sheet');
   const bubble = sheet.parentElement;
@@ -1169,7 +1292,7 @@ function presenterWindow() {
 test('the presenter window follows deck input, forwards its own steps, and keeps local notes out of the deck', async () => {
   const popup = presenterWindow();
   const opened = [];
-  const p = presentation(deckSource, '', undefined, { globals: { open: (...args) => { opened.push(args); return popup.win; } } });
+  const p = stagePresentation(deckSource, '', undefined, { globals: { open: (...args) => { opened.push(args); return popup.win; } } });
   const loaded = [];
   p.OP._boot.load = url => { loaded.push(url); p.load('presenter'); return Promise.resolve(true); };
   p.button('Presenter').click();
@@ -1257,7 +1380,7 @@ test('the presenter window follows deck input, forwards its own steps, and keeps
 
   p.OP._presenter.session.detach();
   assert.equal(popup.intervals.size, 0);
-  const again = presentation(deckSource, '#measurements', undefined, { globals: { open: () => popup.win } });
+  const again = stagePresentation(deckSource, '#measurements', undefined, { globals: { open: () => popup.win } });
   again.OP._boot.load = () => { again.load('presenter'); return Promise.resolve(true); };
   again.button('Presenter').click();
   await Promise.resolve();
@@ -1269,9 +1392,9 @@ test('the presenter window follows deck input, forwards its own steps, and keeps
 });
 
 test('a blocked presenter window is reported and Interactive decks omit the presenter control', () => {
-  const p = presentation(deckSource, '', undefined, { globals: { open: () => null } });
+  const p = stagePresentation(deckSource, '', undefined, { globals: { open: () => null } });
   p.button('Presenter').click();
   assert.equal(p.diagnostics.at(-1).code, 'presenter-window');
-  const exported = presentation(deckSource, '', undefined, { presentationRoute: () => {} });
+  const exported = stagePresentation(deckSource, '', undefined, { presentationRoute: () => {} });
   assert.equal(exported.button('Presenter'), undefined);
 });

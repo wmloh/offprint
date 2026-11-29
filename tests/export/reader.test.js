@@ -223,6 +223,7 @@ test('Reader controls draw section lines, switch to a slide outline, and own dec
     doc.defaultView = view;
     if (presentation) view.OffPrint = { _presentation: presentation };
     doc.querySelector = () => null;
+    doc.getElementById = value => [...main.children].find(node => node.id === value);
     view.document = doc;
     view.MutationObserver = class {
       constructor(fn) { zoomWatchers.push(fn); }
@@ -356,12 +357,17 @@ test('Reader controls draw section lines, switch to a slide outline, and own dec
     p.document.fullscreenElement = null;
     p.document.dispatchEvent(new Event('fullscreenchange'));
   };
-  const slides = [['opening', 'Opening', 1], ['results', 'Results', 1]];
+  const slides = [['intro', 'Opening', 1], ['next', 'Results', 1]];
   const localSteps = [];
   const deckDoc = mount('page-2', slides, {
     navigationKeys: () => [['ArrowLeft', 'PageUp'], ['ArrowRight', 'PageDown'], []],
     stepFromShell: direction => { localSteps.push(direction); return true; }
   });
+  assert.equal(p.html.hasAttribute('data-export-deck'), false);
+  assert.equal(fullscreen.hidden, true);
+  assert.equal(!!progress.hidden, false);
+  assert.equal(key(nav, 'ArrowRight'), false);
+  chrome.deckPosition('page-2', 'intro', true);
   nav.focus();
   nav.click();
   assert.equal(key(closer, 'ArrowRight'), false);
@@ -389,6 +395,8 @@ test('Reader controls draw section lines, switch to a slide outline, and own dec
     'page-2', message => messages.push(message), slides);
   theme.focus();
   theme.click();
+  assert.equal(key(theme, 'PageDown'), false);
+  chrome.deckPosition('page-2', 'intro', true);
   assert.equal(key(p.document.activeElement, 'PageDown'), true);
   assert.deepEqual(JSON.parse(JSON.stringify(messages.at(-1))), { type: 'step', direction: 1 });
   assert.equal(key(theme, 'PageDown', { repeat: true }), true);
@@ -398,10 +406,13 @@ test('Reader controls draw section lines, switch to a slide outline, and own dec
   assert.equal(key(theme, 'PageDown'), false);
   chrome.remoteZoom(false);
   assert.deepEqual(messages.filter(message => message.type === 'step').map(message => message.direction), [1]);
+  assert.equal(key(theme, 'Escape'), true);
+  assert.equal(messages.at(-1).type, 'page-view');
   chrome.page('page-2', [null, null]);
   const remapped = [];
   chrome.mountRemote({ theme: 'dark', headings: [], navigationKeys: [['X'], ['Control+PageDown'], ['Shift+X']] },
     'page-2', message => { if (message.type === 'step') remapped.push(message.direction); }, slides);
+  chrome.deckPosition('page-2', 'intro', true);
   assert.equal(key(theme, 'PageUp'), false);
   assert.equal(key(theme, 'PageDown'), false);
   assert.equal(key(theme, 'PageDown', { ctrlKey: true }), true);
@@ -411,11 +422,12 @@ test('Reader controls draw section lines, switch to a slide outline, and own dec
   chrome.page('page-2', [null, null]);
   chrome.mountRemote({ theme: 'dark', headings: [], navigationKeys: [['Space'], ['Enter'], []] },
     'page-2', message => { if (message.type === 'step') remapped.push(message.direction); }, slides);
+  chrome.deckPosition('page-2', 'intro', true);
   assert.equal(key(theme, 'Enter'), false);
   assert.equal(key(theme, ' '), false);
   assert.equal(key(p.body, 'Enter'), true);
   assert.deepEqual(remapped, [1, -1, 1]);
-  chrome.deckPosition('page-2', 'results');
+  chrome.deckPosition('page-2', 'next', true);
   assert.equal(toc.querySelectorAll().at(-1).getAttribute('aria-current'), 'location');
   assert.equal(rail.hidden, true);
   assert.equal(progress.hidden, true);

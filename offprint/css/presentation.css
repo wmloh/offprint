@@ -30,6 +30,43 @@
     font: 28px/1.45 var(--op-font, system-ui);
   }
 
+  .op-deck-page body > .op-presentation-stage {
+    --op-page-max-width: calc(1440px + 2 * var(--op-page-gutter, 0px));
+  }
+
+  :where(.op-deck-page) body > .op-presentation-stage {
+    max-width: var(--op-page-max-width);
+    margin-inline: auto;
+  }
+
+  .op-deck-page .op-presentation-stage > section[data-op-slide] {
+    position: relative;
+    inset: auto;
+    width: 1920px;
+    height: 1080px;
+    zoom: var(--op-slide-scale, 1);
+    color: var(--op-text, #252a34);
+    font: 28px/1.45 var(--op-font, system-ui);
+  }
+
+  .op-deck-page [data-op-slide] { scroll-margin-block-start: calc(3.75rem / var(--op-slide-scale, 1)); }
+
+  .op-deck-page .op-deck-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-block: var(--op-space-5, 1.25rem) var(--op-space-2, 0.5rem);
+  }
+
+  .op-deck-present { font-size: 14px; }
+
+  .op-presentation :is(.op-controls-bar, .op-nav-resize, body > .op-nav-toggle),
+  .op-presentation.op-has-controls .op-section-rail,
+  :is(.op-presentation-chrome, .op-presentation-laser)[hidden] { display: none; }
+
+  .op-presentation.op-nav-open .op-sidebar { transform: none; visibility: visible; }
+
+  .op-presentation.op-focus-mode .op-focus-dim:not(:hover) { filter: none; opacity: 1; }
+
   .op-presentation-stage > section[data-op-slide] {
     position: absolute;
     inset: 0;
@@ -54,7 +91,7 @@
 
   .op-presentation-stage > [data-op-slide-inactive][data-op-slide-leaving] { z-index: 1; }
 
-  .op-presentation-stage > :not([data-op-slide]) {
+  .op-presentation .op-presentation-stage > :not([data-op-slide]) {
     display: none;
   }
 
@@ -71,8 +108,7 @@
     overscroll-behavior: contain;
   }
 
-  /* Opt-in compositions. [data-op-slide] lifts them over the default first-heading rule; reading, print, and Reader
-     ignore them. */
+  /* Opt-in compositions apply to the fixed canvases in stage and page view. */
   .op-presentation-stage > [data-op-slide][data-op-slide-layout] {
     --op-figure-max-width: 100%;
     --op-eyebrow-size: 0.8em;
@@ -520,11 +556,12 @@
 }
 
 @media print {
-  :is(.op-presentation-chrome, .op-presentation-laser, .op-rehearsal-panel, .op-rehearsal-overlay) { display: none; }
+  :is(.op-presentation-chrome, .op-presentation-laser, .op-rehearsal-panel, .op-rehearsal-overlay,
+      .op-deck-actions, .op-deck-present) { display: none; }
 
   /* Source decks and Reader handouts print every slide and build in order. Headings stay with their lead and figures
      with their captions where the page has room; visible tables, details, and long text break between rows and lines. */
-  .op-presentation-stage > [data-op-slide] + [data-op-slide] {
+  .op-presentation-stage > [data-op-slide] ~ [data-op-slide] {
     margin-block-start: var(--op-space-6, 2rem);
     padding-block-start: var(--op-space-4, 1rem);
     border-block-start: 1px solid var(--op-border, GrayText);

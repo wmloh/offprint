@@ -303,7 +303,8 @@
   function render() {
     var main = document.querySelector('.op-page') || document.querySelector('main') || document.body;
     var sidebar = document.querySelector('.op-sidebar');
-    var headings = OffPrint._all('h2, h3', main).filter(function (h) { return !h.closest('.op-sidebar'); });
+    var deck = OffPrint._presentation?.stage ? OffPrint._presentation : null;
+    var headings = deck ? deck.slides : OffPrint._all('h2, h3', main).filter(function (h) { return !h.closest('.op-sidebar'); });
     var drawerMode = root.matchMedia ? root.matchMedia(DRAWER) : null;
     var theme = OffPrint._theme;
     var pill = make('div', 'op-controls');
@@ -326,7 +327,7 @@
     }
 
     function syncNav() {
-      if (!navButton) return;
+      if (!navButton || deck?.presenting) return;
       var d = drawer();
       var mode = d ? 'drawer' : state.navMode;
       var open = d ? d.isOpen() : navShown();
@@ -415,7 +416,8 @@
 
     Object.keys(actions).forEach(function (id) {
       var binding = SHORTCUTS[id];
-      OffPrint.shortcuts.register({ id: 'controls.' + id, key: binding[0], label: binding[1], run: actions[id] });
+      OffPrint.shortcuts.register({ id: 'controls.' + id, key: binding[0], label: binding[1], run: actions[id],
+        when: function () { return !deck?.presenting; } });
     });
     if (themeButton) {
       var themeHint = controlHint(themeButton, 'controls.theme');
@@ -430,6 +432,7 @@
     appendPagePill(bar);
     document.body.appendChild(bar);
     html.classList.add('op-has-controls');
+    deck?.subscribeMode(syncNav);
     syncNav();
     syncFocus();
     update();
@@ -462,10 +465,6 @@
   applyClasses();
 
   OffPrint.register('controls', function () {
-    if (OffPrint._presentation?.stage) {
-      html.classList.remove('op-controls-init', 'op-scrollbar-auto', 'op-focus-mode', 'op-nav-hidden');
-      return;
-    }
     boot.after('controls', render);
   });
 })(typeof window !== 'undefined' ? window : globalThis);

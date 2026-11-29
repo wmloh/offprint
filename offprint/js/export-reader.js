@@ -225,6 +225,10 @@
       drawer = false;
       html.toggleAttribute('data-export-deck', on);
       progress.hidden = on;
+      rail.hidden = on || !railList.children.length;
+      focusButton.hidden = on || !sections.length;
+      if (view) view.document.documentElement.classList.toggle('op-focus-mode', !on && focused);
+      else remote?.send({ type: 'focus', value: !on && focused });
       if (!on && deckFullscreen && document.fullscreenElement) document.exitFullscreen().catch(function () {});
       layout();
     }
@@ -753,7 +757,7 @@
       return true;
     }
 
-    function keys(event) {
+    function keys(event, inShell) {
       if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       var key = event.key.toLowerCase();
       if (drawer) {
@@ -770,6 +774,12 @@
         return;
       }
       if (event.target.closest?.('input,select,textarea,[contenteditable]')) return;
+      if (deck && key === 'escape' && inShell && !zoomed) {
+        if (remote) remote.send({ type: 'page-view' });
+        else view?.OffPrint?._presentation.leaveStage();
+        event.preventDefault();
+        return;
+      }
       if (deck && !['n', 't'].includes(key)) return;
       var action = { n: toggleNav, f: toggleFocus, t: toggleTheme,
         j: function () { jump(1); }, k: function () { jump(-1); } }[key];
@@ -780,7 +790,7 @@
 
     document.addEventListener('keydown', function (event) {
       if (deck && !drawer && shortcutEvent && deckKey(event)) return;
-      keys(event);
+      keys(event, true);
     });
     sidebar.addEventListener('keydown', function (event) {
       if (!drawer || event.key !== 'Tab') return;
@@ -855,8 +865,7 @@
       mount: function (doc, page, slides) {
         view = doc.defaultView;
         navigationKeys = slides && view.OffPrint?._presentation?.navigationKeys();
-        setDeck(!!slides);
-        doc.documentElement.classList.toggle('op-focus-mode', !deck && focused);
+        doc.documentElement.classList.toggle('op-focus-mode', focused);
         theme ??= doc.documentElement.getAttribute('data-op-theme') === 'dark' ||
           (doc.documentElement.getAttribute('data-op-theme') !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
         applyTheme();
@@ -865,12 +874,10 @@
         });
         zoomWatch.observe(doc.documentElement, { attributes: true, attributeFilter: ['class'] });
         doc.addEventListener('keydown', keys);
-        if (slides) {
-          sections = slides.map(function ([id, label, level]) { return addSection(id, label, level, page); });
-          return;
-        }
-        sections = headings(doc).filter(function (node) { return node.id; }).map(function (node) {
-          return { ...addSection(node.id, node.textContent.trim().replace(/\s+/g, ' '), Number(node.localName[1]), page), node: node };
+        sections = (slides || headings(doc).filter(function (node) { return node.id; }).map(function (node) {
+          return [node.id, node.textContent.trim().replace(/\s+/g, ' '), Number(node.localName[1])];
+        })).map(function ([id, label, level]) {
+          return { ...addSection(id, label, level, page), node: doc.getElementById(id) };
         });
         if (!outline?.children.length) outline?.remove();
         focusButton.hidden = !sections.length;
@@ -895,18 +902,17 @@
       mountRemote: function (data, page, send, slides) {
         remote = { send: send };
         navigationKeys = slides && data.navigationKeys;
-        setDeck(!!slides);
         theme ??= data.theme === 'dark' ||
           (data.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
         applyTheme();
-        if (!deck) send({ type: 'focus', value: focused });
+        send({ type: 'focus', value: focused });
         sections = (slides || data.headings).map(function ([id, label, level]) { return addSection(id, label, level, page); });
         if (!outline?.children.length) outline?.remove();
         focusButton.hidden = deck || !sections.length;
         rail.hidden = !railList.children.length;
         syncRail();
       },
-      remoteProgress: function (message) { updateRemote(message); },
+      remoteProgress: function (message) { if (!deck) updateRemote(message); },
       remoteKey: function (key) {
         if (drawer) {
           if (key === 'n') closeDrawer(true);
@@ -917,7 +923,8 @@
           j: function () { jump(1); }, k: function () { jump(-1); } })[key]();
       },
       remoteZoom: setZoom,
-      deckPosition: function (page, slide) {
+      deckPosition: function (page, slide, presenting) {
+        setDeck(presenting);
         var hash = '#' + page + '/' + encodeURIComponent(slide);
         activateSection(sections.find(function (section) { return section.hash === hash; }));
       },
@@ -1119,7 +1126,7 @@
     var deck;
 
     function inspect() {
-      if (deck) return;
+      if (deck?.presenting) return;
       var scroller = document.scrollingElement;
       var height = scroller.clientHeight;
       var max = scroller.scrollHeight - height;
@@ -1138,7 +1145,10 @@
     }
 
     function scroll(fragment, takeFocus, smooth, position) {
-      if (deck?.show(fragment, position, takeFocus)) return;
+      if (deck?.show(fragment, position, takeFocus, position?.presenting === true)) {
+        inspect();
+        return;
+      }
       var target = fragment && (document.getElementById(fragment) ||
         Array.from(document.getElementsByName(fragment)).find(function (node) { return node.localName === 'a'; }));
       if (target) target.scrollIntoView({ behavior: smooth ? 'smooth' : 'instant' });
@@ -1152,15 +1162,15 @@
     }
 
     async function init(data) {
-      var route = data.payload.slides && function (position, fragment, previous, replace) {
-        send({ type: 'deck', position: position, fragment: fragment, previous: previous, replace: replace });
+      var route = data.payload.slides && function (position, fragment, previous, replace, presenting) {
+        send({ type: 'deck', position: position, fragment: fragment, previous: previous, replace: replace, presenting: presenting });
       };
       state = await startInteractive(document, data.payload, data.shared, null, data.saved, controller.signal, route);
       deck = route && window.OffPrint._presentation;
       var main = document.querySelector('.op-page') || document.querySelector('main') || document.body;
-      sections = deck ? [] : headings(document).filter(function (node) { return node.id; });
-      if (!deck) mount = reading.focusBlocks(main);
-      send({ type: 'ready', headings: sections.map(function (node) {
+      sections = deck ? deck.slides : headings(document).filter(function (node) { return node.id; });
+      mount = reading.focusBlocks(main);
+      send({ type: 'ready', headings: deck ? [] : sections.map(function (node) {
         return [node.id, node.textContent.trim().replace(/\s+/g, ' '), Number(node.localName[1])];
       }), theme: document.documentElement.getAttribute('data-op-theme'),
         ...(deck ? { navigationKeys: deck.navigationKeys() } : {}) });
@@ -1168,12 +1178,11 @@
       function schedule() {
         if (!raf) raf = requestAnimationFrame(function () { raf = 0; inspect(); });
       }
-      if (!deck) {
-        var observer = new ResizeObserver(schedule);
-        observer.observe(main);
-        addEventListener('scroll', schedule, { passive: true });
-        addEventListener('resize', schedule);
-      }
+      var observer = new ResizeObserver(schedule);
+      observer.observe(main);
+      addEventListener('scroll', schedule, { passive: true });
+      addEventListener('resize', schedule);
+      deck?.subscribeMode(schedule);
       document.addEventListener('click', function (event) {
         var link = event.target.closest?.('a[href],area[href]');
         if (!link || event.defaultPrevented) return;
@@ -1185,7 +1194,7 @@
         if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
             event.target.closest?.('input,select,textarea,[contenteditable]')) return;
         var key = event.key.toLowerCase();
-        if (!(deck ? ['n', 't'] : ['n', 'f', 't', 'j', 'k']).includes(key)) return;
+        if (!(deck?.presenting ? ['n', 't'] : ['n', 'f', 't', 'j', 'k']).includes(key)) return;
         event.preventDefault();
         if (!event.repeat) send({ type: 'key', key: key });
       });
@@ -1196,18 +1205,16 @@
         send({ type: 'failure', reason: 'A page script rejected a promise.' });
       });
       var root = document.documentElement;
-      if (!deck) {
-        root.classList.add('op-scrollbar-auto');
-        document.addEventListener('pointermove', function (event) {
-          root.classList.toggle('op-scrollbar-near', event.clientX >= (root.clientWidth || innerWidth) - 40);
-        }, { passive: true });
-        root.addEventListener('pointerleave', function () { root.classList.remove('op-scrollbar-near'); });
-        var space = document.createElement('div');
-        space.className = 'op-section-rail';
-        space.setAttribute('data-export-rail-space', '');
-        space.setAttribute('aria-hidden', 'true');
-        document.documentElement.append(space);
-      }
+      root.classList.add('op-scrollbar-auto');
+      document.addEventListener('pointermove', function (event) {
+        root.classList.toggle('op-scrollbar-near', event.clientX >= (root.clientWidth || innerWidth) - 40);
+      }, { passive: true });
+      root.addEventListener('pointerleave', function () { root.classList.remove('op-scrollbar-near'); });
+      var space = document.createElement('div');
+      space.className = 'op-section-rail';
+      space.setAttribute('data-export-rail-space', '');
+      space.setAttribute('aria-hidden', 'true');
+      root.append(space);
       var zoomed = false;
       new MutationObserver(function () {
         var open = document.documentElement.classList.contains('op-zoom-open');
@@ -1230,6 +1237,9 @@
           case 'scroll': scroll(data.fragment, data.focus, data.smooth === true, data.position); break;
           case 'step':
             if (Object.keys(data).length === 2) deck?.stepFromShell(data.direction);
+            break;
+          case 'page-view':
+            if (Object.keys(data).length === 1) deck?.leaveStage();
             break;
           case 'rail':
             document.documentElement.toggleAttribute('data-export-rail', data.value !== null);
@@ -1256,6 +1266,7 @@
     var active;
     var ready = false;
     var deck;
+    var routedHash;
     var focusHash;
     var smoothHash = null;
     var hideTip = null;
@@ -1277,25 +1288,26 @@
       return [page, fragment];
     }
 
-    function deckRoute(record, position, fragment, previous, replace) {
+    function deckRoute(record, position, fragment, previous, replace, presenting) {
       var [page, selected] = destination();
       if (!ready || page !== active || page !== record.id || previous !== selected ||
           !position || Object.keys(position).length !== 2 ||
           !record.interactive.slides.some(function ([id]) { return id === position.slide; }) ||
           !(position.build === null || typeof position.build === 'string' && /^\S+$/.test(position.build)) ||
-          typeof fragment !== 'string' || typeof replace !== 'boolean' ||
+          typeof fragment !== 'string' || typeof replace !== 'boolean' || typeof presenting !== 'boolean' ||
           (fragment !== selected && fragment !== position.slide)) return;
-      var state = { offprintPresentation: { page: page, slide: position.slide, build: position.build } };
+      var state = { offprintPresentation: { page: page, slide: position.slide, build: position.build, presenting: presenting } };
       var hash = fragment === selected ? location.href : '#' + page + '/' + encodeURIComponent(fragment);
       if (replace) history.replaceState(state, '', hash);
       else history.pushState(state, '', hash);
-      chrome.deckPosition(page, position.slide);
+      routedHash = location.hash;
+      chrome.deckPosition(page, position.slide, presenting);
     }
 
     function scroll(fragment, entered) {
       if (!ready) return;
       var focus = focusHash === location.hash ||
-        (entered && !!deck && (document.activeElement === document.body || document.activeElement === frame));
+        (entered && !!deck && !!fragment && (document.activeElement === document.body || document.activeElement === frame));
       var behavior = smoothHash === location.hash ? 'smooth' : 'instant';
       smoothHash = null;
       var position = deck && history.state?.offprintPresentation;
@@ -1308,7 +1320,7 @@
         return;
       }
       var doc = frame.contentDocument;
-      if (deck && doc.defaultView.OffPrint._presentation.show(fragment, position, focus)) {
+      if (deck && doc.defaultView.OffPrint._presentation.show(fragment, position, focus, position?.presenting === true)) {
         focusHash = null;
         return;
       }
@@ -1440,7 +1452,10 @@
       focusHash = hash;
       smoothHash = smooth ? hash : null;
       if (location.hash === hash) render();
-      else location.hash = hash;
+      else if (deck && history.state?.offprintPresentation?.presenting === true && hash.slice(1).split('/')[0] === active) {
+        history.replaceState(history.state, '', hash);
+        render();
+      } else location.hash = hash;
     }
 
     function follow(event) {
@@ -1552,20 +1567,22 @@
                     return typeof key === 'string';
                   });
                 }))) return;
-          headingCount = data.headings.length;
+          headingCount = payload.slides?.length ?? data.headings.length;
           // Only rendered headings with known destinations are offered by the outer outline.
-          var retained = data.headings.map(function (item, index) { return targets.has(item[0]) ? index : -1; })
+          var retained = (payload.slides || data.headings).map(function (item, index) {
+            return payload.slides || targets.has(item[0]) ? index : -1;
+          })
             .filter(function (index) { return index >= 0; });
           state.readings = retained;
           started = ready = true;
           deck = payload.slides;
           clearTimeout(deadline);
           current.inert = false;
-          chrome.mountRemote({ ...data, headings: retained.map(function (index) { return data.headings[index]; }) },
+          chrome.mountRemote({ ...data, headings: payload.slides ? [] : retained.map(function (index) { return data.headings[index]; }) },
             record.id, state.send, deck);
           scroll(destination()[1], true);
-        } else if (deck && data.type === 'deck' && size === 5) {
-          deckRoute(record, data.position, data.fragment, data.previous, data.replace);
+        } else if (deck && data.type === 'deck' && size === 6) {
+          deckRoute(record, data.position, data.fragment, data.previous, data.replace, data.presenting);
         } else if (data.type === 'progress' && size === 7 && Array.isArray(data.readings) &&
             data.readings.length === headingCount && data.readings.every(function (value) { return value === null || Number.isFinite(value); }) &&
             Number.isFinite(data.height) && Number.isFinite(data.percent) && typeof data.bottom === 'boolean' &&
@@ -1623,6 +1640,7 @@
     }
 
     function render(skipCapture) {
+      routedHash = location.hash;
       var [page, fragment] = destination();
       if (active === page) {
         scroll(fragment);
@@ -1686,8 +1704,8 @@
           if (payload) {
             try {
               var state = await startInteractive(doc, payload, bundle.shared, nonce,
-                committed.get(page) || payload.state, controller.signal, payload.slides && function (position, fragment, previous, replace) {
-                  if (current === frame) deckRoute(record, position, fragment, previous, replace);
+                committed.get(page) || payload.state, controller.signal, payload.slides && function (position, fragment, previous, replace, presenting) {
+                  if (current === frame) deckRoute(record, position, fragment, previous, replace, presenting);
                 });
               if (current !== frame || controller.signal.aborted) return;
               pageState = state;
@@ -1730,6 +1748,10 @@
     window.addEventListener('hashchange', function () {
       chrome.follow(focusHash !== location.hash);
       render();
+    });
+    window.addEventListener('popstate', function () {
+      // Page and stage can have the same fragment, in which case hashchange will not fire.
+      if (location.hash === routedHash) render();
     });
     render();
   }

@@ -207,7 +207,9 @@ test('an isolated deck routes slide history and captures its session before leav
     replaceState(state, _, url) { this.state = state; location.href = new URL(url, location).href; }
   };
   const activeSlides = [];
-  const chrome = { page() {}, follow() {}, scrolled() {}, deckPosition: (_, slide) => activeSlides.push(slide),
+  const progress = [];
+  const chrome = { page() {}, follow() {}, scrolled() {}, deckPosition: (_, slide, presenting) => activeSlides.push([slide, presenting]),
+    remoteProgress: data => progress.push(data.readings),
     mountRemote(data, _, send, deck) { assert.deepEqual(JSON.stringify(deck), JSON.stringify(slides)); } };
   const readingSource = () => 'null';
   vm.runInNewContext(`(${run})(assemble, null, null, controls, null, fileKey, authorFrame, null, readingSource)`, {
@@ -241,13 +243,32 @@ test('an isolated deck routes slide history and captures its session before leav
   const first = connect();
   assert.equal(first.sent.at(-1).fragment, 'café/more');
   assert.equal(first.sent.at(-1).focus, true);
-  first.send({ type: 'deck', position: { slide: 'unknown', build: null }, fragment: 'unknown', previous: 'café/more', replace: false });
+  const report = { type: 'progress', readings: [4, 220], height: 240, percent: 10, bottom: false, remaining: 20, end: 270 };
+  first.send({ ...report, readings: [4] });
+  first.send(report);
+  assert.equal(JSON.stringify(progress), '[[4,220]]');
+  const route = (slide, build, fragment, previous, replace, presenting) => first.send({
+    type: 'deck', position: { slide, build }, fragment, previous, replace, presenting
+  });
+  route('unknown', null, 'unknown', 'café/more', false, true);
+  route('intro', null, 'intro', 'café/more', false, 'true');
   assert.deepEqual(history.writes, []);
-  first.send({ type: 'deck', position: { slide: 'intro', build: 'details' }, fragment: 'café/more', previous: 'café/more', replace: true });
-  first.send({ type: 'deck', position: { slide: 'intro', build: null }, fragment: 'intro', previous: 'café/more', replace: true });
-  first.send({ type: 'deck', position: { slide: 'results', build: null }, fragment: 'results', previous: 'intro', replace: false });
-  assert.deepEqual(activeSlides, ['intro', 'intro', 'results']);
-  assert.deepEqual(history.writes, ['#page-2/results']);
+  route('intro', 'details', 'café/more', 'café/more', true, false);
+  const pageEntry = history.state;
+  route('intro', null, 'intro', 'café/more', false, true);
+  route('results', null, 'results', 'intro', true, true);
+  assert.deepEqual(activeSlides, [['intro', false], ['intro', true], ['results', true]]);
+  assert.deepEqual(history.writes, ['#page-2/intro']);
+  const stageEntry = history.state;
+  history.replaceState(pageEntry, '', '#page-2/caf%C3%A9%2Fmore');
+  window.dispatchEvent(new Event('hashchange'));
+  assert.equal(first.sent.at(-1).position.presenting, false);
+  history.replaceState(stageEntry, '', '#page-2/results');
+  window.dispatchEvent(new Event('hashchange'));
+  assert.equal(first.sent.at(-1).position.presenting, true);
+  route('results', null, 'results', 'results', true, false);
+  window.dispatchEvent(new Event('popstate'));
+  assert.equal(first.sent.at(-1).position.presenting, false);
   first.send({ type: 'link', href: '#page-1/omitted' });
   assert.equal(location.hash, '#page-2/results');
   first.send({ type: 'link', href: '../source/index.html' });

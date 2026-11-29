@@ -13,24 +13,40 @@
 </head>
 <body>
   <!-- Copy this file beside your pages and fix the three paths in the head.
-       Layouts: data-op-slide-layout="title", "figure", or "columns". Builds: data-op-slide-build="key". -->
+       Layout: data-op-slide-layout="title", or a grid with data-op-grid-preset (columns, thirds, split, metrics, figure)
+       or a data-op-grid area map. Steps: name elements with data-op-slide-group="key" and list the steps in
+       data-op-slide-steps on the slide, such as "stats; chart; focus takeaway". -->
   <main class="op-page">
     <section id="opening" data-op-slide data-op-slide-layout="title">
       <p class="op-eyebrow">Starter deck</p>
       <h1>Put the main point in the headline</h1>
-      <p>Each slide in this deck uses one reusable layout. Copy the file, replace the words and data, and keep one idea per slide.</p>
-      <p data-op-slide-build="how-to">Choose <strong>Present</strong> to run the deck. On the stage, use <kbd>→</kbd> or <strong>Next</strong> to advance.</p>
+      <p>This page opens in page view, where each slide shows its final state. Copy the file, replace the words and data, and keep one idea per slide.</p>
+      <p data-op-slide-group="how-to">Choose <strong>Present</strong> to run the deck, or <strong>Present from here</strong> under any slide. On the stage, use <kbd>→</kbd> or <strong>Next</strong> to advance and <kbd>Esc</kbd> to return.</p>
     </section>
 
-    <section id="wide-figure" data-op-slide data-op-slide-layout="figure">
+    <section id="metrics" data-op-slide data-op-grid-preset="metrics" data-op-slide-steps="stats; chart; focus takeaway">
       <h2>Median page load fell by a third after the cache change</h2>
-      <p>The wide figure layout gives one chart the full width of the slide. Use the headline to say what the chart shows.</p>
-      <figure id="load-time">
+      <div class="op-stat" data-op-slide-group="stats">
+        <p class="op-stat-label">Before</p>
+        <p class="op-stat-value">448<span class="op-stat-unit">ms</span></p>
+        <p class="op-stat-context">Median, weeks 1–4</p>
+      </div>
+      <div class="op-stat" data-op-slide-group="stats">
+        <p class="op-stat-label">After</p>
+        <p class="op-stat-value">298<span class="op-stat-unit">ms</span></p>
+        <p class="op-stat-context">Median, weeks 5–8</p>
+      </div>
+      <div class="op-stat" data-op-slide-group="stats">
+        <p class="op-stat-label">Change</p>
+        <p class="op-stat-value">−33<span class="op-stat-unit">%</span></p>
+        <p class="op-stat-delta" data-op-trend="down" data-op-tone="good">150 ms quicker</p>
+      </div>
+      <p>The metrics grid puts three stat tiles above a wide chart and a short takeaway.</p>
+      <figure id="load-time" data-op-slide-group="chart">
         <div id="load-time-chart" data-op-chart="line">
           <script type="application/json">
             {
               "title": "Median page load by week",
-              "height": 380,
               "x": "Week",
               "y": {"label": "Median load time (ms)", "min": 0, "max": 500, "unit": " ms"},
               "series": [{"name": "Median load", "color": "blue",
@@ -47,33 +63,32 @@
         </div>
         <figcaption>Fictional weekly medians. The cache change shipped at the start of week 5.</figcaption>
       </figure>
-      <p data-op-slide-build="takeaway"><strong>Takeaway:</strong> keep the cache and check the slowest pages next.</p>
+      <p data-op-slide-group="takeaway"><strong>Takeaway:</strong> keep the cache and check the slowest pages next.</p>
     </section>
 
-    <section id="comparison" data-op-slide data-op-slide-layout="columns">
+    <section id="comparison" data-op-slide data-op-grid-preset="columns" data-op-slide-steps="option-b; zoom option-b">
       <h2>Compare two options side by side</h2>
-      <p>Each <code>article</code> or <code>figure</code> placed directly in the slide takes one column. Other content spans both.</p>
-      <article>
+      <p>The columns grid places the first two elements after the headline side by side. The last step spotlights Option B.</p>
+      <article data-op-slide-group="option-a">
         <h3>Option A: keep the current cache</h3>
         <ul>
           <li>No extra work this month</li>
           <li>Slow pages stay slow</li>
         </ul>
       </article>
-      <article data-op-slide-build="option-b">
+      <article data-op-slide-group="option-b">
         <h3>Option B: cache the slowest pages too</h3>
         <ul>
           <li>About two days of work</li>
           <li>Helps the pages readers complain about</li>
         </ul>
       </article>
-      <p data-op-slide-build="option-b">Reveal the second column when you are ready to compare.</p>
     </section>
 
     <section id="closing" data-op-slide data-op-slide-layout="title">
       <p class="op-eyebrow">Next steps</p>
       <h2>Make the deck your own</h2>
-      <p>Replace each headline with a claim, and check every build at full size and in a smaller window.</p>
+      <p>Replace each headline with a claim, and replay every slide’s steps in page view before you present.</p>
       <p><a href="present-and-publish.html#present-a-deck">Return to Present and publish a site</a></p>
     </section>
   </main>

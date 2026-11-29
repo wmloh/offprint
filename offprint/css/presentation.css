@@ -90,10 +90,12 @@
     --op-slide-step-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     --op-slide-dim-opacity: 0.35;
     --op-slide-focus-scale: 1.04;
-    --op-slide-scrim: color-mix(in srgb, var(--op-bg, Canvas) 84%, transparent);
+    --op-slide-scrim: color-mix(in srgb, var(--op-bg, Canvas) 92%, transparent);
+    --op-slide-zoom-backdrop-opacity: 0.12;
   }
 
-  :where(.op-presentation-stage [data-op-slide-eased]) {
+  /* Outranks component transitions such as reading focus mode's, which would otherwise snap scale and transform. */
+  .op-presentation-stage [data-op-slide-eased] {
     transition: opacity var(--op-slide-step-duration) var(--op-slide-step-ease),
       filter var(--op-slide-step-duration) var(--op-slide-step-ease),
       scale var(--op-slide-step-duration) var(--op-slide-step-ease),
@@ -109,6 +111,9 @@
     opacity: 1;
     filter: none;
   }
+
+  /* Under zoom, everything off the target path recedes further so translucent targets stay readable over the scrim. */
+  .op-presentation-stage [data-op-slide-backdrop="zoom"] { opacity: var(--op-slide-zoom-backdrop-opacity); }
 
   .op-presentation-stage :is([data-op-slide-emphasis-path], [data-op-slide-focus], [data-op-slide-zoom]) {
     opacity: 1;
@@ -181,25 +186,32 @@
     overscroll-behavior: contain;
   }
 
-  /* Opt-in compositions apply to the fixed canvases in stage and page view. */
-  .op-presentation-stage > [data-op-slide][data-op-slide-layout] {
+  /* Opt-in compositions apply to the fixed canvases in stage and page view: the title layout, and slides arranged by a
+     grid map or preset. */
+  .op-presentation-stage > [data-op-slide]:is([data-op-slide-layout], :has(> [data-op-grid-ready]), [data-op-grid-ready]) {
     --op-figure-max-width: 100%;
     --op-eyebrow-size: 0.8em;
   }
 
-  .op-presentation-stage > [data-op-slide][data-op-slide-layout] > .op-eyebrow {
+  .op-presentation-stage > [data-op-slide]:is([data-op-slide-layout], :has(> [data-op-grid-ready]), [data-op-grid-ready]) > .op-eyebrow {
     margin: 0 0 0.5em;
     color: var(--op-link, #337ea9);
   }
 
-  .op-presentation-stage > [data-op-slide][data-op-slide-layout] .op-chart-plot > svg { font-size: 18px; }
-  .op-presentation-stage > [data-op-slide][data-op-slide-layout] .op-chart-head { font-size: 18px; }
+  .op-presentation-stage > [data-op-slide]:is([data-op-slide-layout], :has(> [data-op-grid-ready]), [data-op-grid-ready]) :is(.op-chart-plot > svg, .op-chart-head) {
+    font-size: 18px;
+  }
 
-  .op-presentation-stage > [data-op-slide][data-op-slide-layout] figcaption {
+  .op-presentation-stage > [data-op-slide]:is([data-op-slide-layout], :has(> [data-op-grid-ready]), [data-op-grid-ready]) figcaption {
     margin-block-start: 0.5em;
     color: var(--op-text-label, inherit);
     font-size: 0.8em;
     text-align: start;
+  }
+
+  .op-presentation-stage [data-op-grid-context="slide"] > article > :is(h2, h3, h4):first-child {
+    margin: 0 0 0.4em;
+    font-size: 1.15em;
   }
 
   .op-presentation-stage > [data-op-slide][data-op-slide-layout="title"] {
@@ -224,54 +236,6 @@
     margin-block: 0 0.6em;
     font-size: 1.2em;
     line-height: 1.4;
-  }
-
-  .op-presentation-stage > [data-op-slide][data-op-slide-layout="figure"] {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .op-presentation-stage > [data-op-slide][data-op-slide-layout="figure"] > * { flex: none; }
-
-  .op-presentation-stage > [data-op-slide][data-op-slide-layout="figure"] > figure {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    justify-content: center;
-    box-sizing: border-box;
-    inline-size: 100%;
-    min-block-size: 0;
-    margin: 0.4em 0;
-  }
-
-  .op-presentation-stage > [data-op-slide][data-op-slide-layout="figure"] > figure > :is(img, svg, video) {
-    flex: 0 1 auto;
-    min-block-size: 0;
-    inline-size: 100%;
-    object-fit: contain;
-  }
-
-  /* Direct figure and article children pair into equal columns in source order; everything else spans both. */
-  .op-presentation-stage > [data-op-slide][data-op-slide-layout="columns"] {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-content: start;
-    column-gap: 64px;
-  }
-
-  .op-presentation-stage > [data-op-slide][data-op-slide-layout="columns"] > * { grid-column: 1 / -1; }
-
-  .op-presentation-stage > [data-op-slide][data-op-slide-layout="columns"] > :is(figure, article) {
-    grid-column: auto;
-    box-sizing: border-box;
-    inline-size: 100%;
-    min-inline-size: 0;
-    margin: 0.6em 0;
-  }
-
-  .op-presentation-stage > [data-op-slide][data-op-slide-layout="columns"] > article > :is(h2, h3, h4):first-child {
-    margin: 0 0 0.4em;
-    font-size: 1.15em;
   }
 
   .op-presentation-laser {

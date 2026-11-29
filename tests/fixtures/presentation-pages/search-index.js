@@ -20,13 +20,13 @@ window.OffPrintSearch = {
         "file": "deck.html",
         "path": "deck.html",
         "title": "Response deck",
-        "sha256": "923b8400253da48d01ab8797bd6af4497144674747aa81fd4aa2d1a1e0619d4a"
+        "sha256": "6bd739bf0442b37c95c17e40849d2e0fde7ab9d0ed22f13848681e8a9cf4dc0e"
       },
       {
         "file": "widgets.html",
         "path": "widgets.html",
         "title": "Widget deck",
-        "sha256": "6cd538c9a4782680d28d38e4250946995de385fe1c35eca3dfc559ccf06200ba"
+        "sha256": "406670ba55485ea245a29571246df138212dd9672e4eebdb9f025b484037cfa4"
       }
     ]
   },

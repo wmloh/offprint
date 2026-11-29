@@ -112,7 +112,7 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
     opening.setAttribute('data-op-slide', '');
     const title = element('h1', 'Opening');
     const lead = element('p', 'Opening build');
-    lead.setAttribute('data-op-slide-build', 'opening');
+    lead.setAttribute('data-op-slide-group', 'opening');
     opening.append(title, lead);
     const second = element('section');
     second.setAttribute('data-op-slide', '');
@@ -598,7 +598,7 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
   for (const script of ['js/presentation.js', 'js/laser.js']) assert.ok(liveDeck.modules.some(([path]) => path === script));
   for (const css of ['css/presentation.css', 'css/laser.css']) assert.ok(liveDeck.styles.includes(css));
   const deckMarkup = runtime._exportReader.assemble(liveDeck.markup, mixedBundle.assets);
-  assert.match(deckMarkup, /data-op-slide-build="opening">Opening build/);
+  assert.match(deckMarkup, /data-op-slide-group="opening">Opening build/);
   assert.doesNotMatch(deckMarkup, /op-pager-link/);
   const presentationCSS = fs.readFileSync(new URL('../../offprint/css/presentation.css', 'file://' + __filename), 'utf8');
   for (const [html, bundle] of [[mixedPreviewHTML, trustedBundle], [mixedReportHTML, mixedBundle]]) {

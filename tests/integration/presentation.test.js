@@ -139,7 +139,7 @@ function presentation(source = deckSource, hash = '', shortcuts,
     pageMode: 'presentation',
     entryURL: new URL('offprint.js', library).href,
     enabled: id => id === 'search' || modules.includes(id) || (id === 'callouts' && modules.includes('reveal')),
-    report: (code, feature, target, message) => diagnostics.push({ code, target, message }),
+    report: (code, feature, target, message, correction) => diagnostics.push({ code, target, message, correction }),
     mountExport: chrome => { chrome.setAttribute('data-export-mounted', ''); },
     after: (_, fn) => after.push(fn), canInitialize: () => true, optionLayers: () => [], merge: Object.assign,
     moduleFailed: (_, error) => { throw error; }
@@ -262,7 +262,7 @@ test('page view keeps wide live canvases and routes slide links and a single pre
   const p = presentation(deckSource, '?example=1#sample%25notes', undefined, { modules: ['nav', 'controls'] });
   const [summary, measurements] = p.deck.slides;
   const notes = p.document.getElementById('sample%notes');
-  const peak = summary.querySelector('[data-op-slide-build="peak"]');
+  const peak = summary.querySelector('[data-op-slide-group="peak"]');
   const fromHere = p.stage.querySelectorAll('.op-deck-actions button').at(-1);
   const original = p.location.href;
 
@@ -345,7 +345,7 @@ test('slide overview filters by title or number, supports keyboard navigation, a
   assert.equal(p.key('Enter'), true);
   assert.equal(dialog.hasAttribute('open'), false);
   assert.equal(p.document.activeElement, control);
-  assert.equal(p.stage.querySelector('[data-op-slide-build="peak"]').inert, false);
+  assert.equal(p.stage.querySelector('[data-op-slide-group="peak"]').inert, false);
   assert.equal(p.history.length, 0);
 
   control.click();
@@ -370,7 +370,7 @@ test('slide overview filters by title or number, supports keyboard navigation, a
   assert.deepEqual({ ...p.history[0].state.offprintPresentation }, { slide: 'measurements', step: 0 });
   p.changeHash('', 'popstate', { offprintPresentation: { slide: 'summary', step: 1 } });
   assert.equal(first.getAttribute('aria-current'), 'true');
-  assert.equal(p.stage.querySelector('[data-op-slide-build="peak"]').inert, false);
+  assert.equal(p.stage.querySelector('[data-op-slide-group="peak"]').inert, false);
   control.click();
   assert.equal(dialog.dispatchEvent(new Event('cancel', { cancelable: true })), false);
   assert.equal(p.document.activeElement, control);
@@ -547,7 +547,7 @@ test('Reader capture linearizes a mounted deck while keeping authored widget vis
   const stage = snapshot.body.querySelector('main');
   assert.equal(stage.hasAttribute('data-op-snapshot-deck'), true);
   assert.deepEqual(stage.children.map(node => node.id), ['summary', 'measurements']);
-  assert.equal(stage.querySelectorAll('[data-op-slide-build]').length, 4);
+  assert.equal(stage.querySelectorAll('[data-op-slide-group]').length, 4);
   assert.ok(stage.querySelector('[id="sample%notes"]'));
   assert.equal(stage.querySelector('[data-op-slide-inactive],[data-op-slide-unrevealed],[inert],[hidden]'), null);
   assert.equal(snapshot.body.querySelector('.op-presentation-chrome, .op-presentation-laser, .op-rehearsal-panel, .op-rehearsal-overlay, .op-deck-actions'), null);
@@ -590,11 +590,11 @@ test('deck startup and same-page links route stable slide and descendant fragmen
 });
 
 test('next and previous follow cumulative build groups with stable focus, animations, and history', () => {
-  const p = stagePresentation(deckSource.replace('<p data-op-slide-build="peak">', '<p class="op-anim" data-op-slide-build="peak">'));
+  const p = stagePresentation(deckSource.replace('<p data-op-slide-group="peak">', '<p class="op-anim" data-op-slide-group="peak">'));
   const [summary, measurements] = p.deck.slides;
-  const peak = summary.querySelector('[data-op-slide-build]');
-  const conditions = measurements.querySelectorAll('[data-op-slide-build="conditions"]');
-  const detail = measurements.querySelector('[data-op-slide-build="details"]');
+  const peak = summary.querySelector('[data-op-slide-group]');
+  const conditions = measurements.querySelectorAll('[data-op-slide-group="conditions"]');
+  const detail = measurements.querySelector('[data-op-slide-group="details"]');
   const progress = p.deck.chrome.querySelector('.op-presentation-progress');
   const previous = p.button('Previous');
   const next = p.button('Next');
@@ -703,7 +703,7 @@ test('the toolbar dock opens on hover or its toggle, shows a slide counter, and 
 test('deep links expose their build and reverse navigation clears a hidden fragment', () => {
   const p = stagePresentation(deckSource, '#sample%25notes');
   const notes = p.document.getElementById('sample%notes');
-  const region = notes.closest('[data-op-slide-build]');
+  const region = notes.closest('[data-op-slide-group]');
   assert.equal(region.inert, false);
   assert.equal(p.deck.go('#sample%25notes'), true);
   assert.equal(p.document.activeElement, notes);
@@ -717,7 +717,7 @@ test('deep links expose their build and reverse navigation clears a hidden fragm
 
 test('authored motion can be disabled and completed exit animations release their markers', () => {
   const source = deckSource.replace('data-op-slide-transition="slide"', 'data-op-slide-transition="none"')
-    .replace('data-op-slide-build="peak"', 'data-op-slide-build="peak" data-op-slide-reveal="none"');
+    .replace('data-op-slide-group="peak"', 'data-op-slide-group="peak" data-op-slide-reveal="none"');
   const p = stagePresentation(source);
   const [summary, measurements] = p.deck.slides;
   const selected = [];
@@ -1211,21 +1211,58 @@ test('a slide bubble keeps its fragment target mounted and exposes it on a deep 
   assert.strictEqual(p.document.getElementById('sample%notes'), target);
 });
 
-test('the starter deck mounts its opt-in layouts, builds, and live chart, and the layouts stay screen-only', () => {
-  const source = fs.readFileSync(new URL('../../docs/pages/recipes/starter-deck.html', 'file://' + __filename), 'utf8');
-  const p = presentation(source, '', undefined, { modules: ['chart'] });
-  assert.deepEqual(p.diagnostics, []);
-  assert.deepEqual([...p.deck.slides].map(slide => slide.getAttribute('data-op-slide-layout')), ['title', 'figure', 'columns', 'title']);
-  assert.ok(p.OP._chart.get(p.document.querySelector('#load-time-chart')));
-  const columns = p.deck.slides[2];
-  assert.equal(columns.querySelectorAll(':scope > article').length, 2);
-  p.deck.slides.slice(0, 3).forEach(slide => assert.ok(slide.querySelector('[data-op-slide-build]')));
-  const css = fs.readFileSync(new URL('css/presentation.css', library), 'utf8');
-  const print = css.indexOf('@media print');
-  for (const layout of ['title', 'figure', 'columns']) {
-    const at = css.indexOf(`[data-op-slide-layout="${layout}"]`);
-    assert.ok(at > 0 && at < print);
+test('the docs decks mount their layouts, grids, steps, and live charts without diagnostics', () => {
+  const read = path => fs.readFileSync(new URL('../../docs/pages/' + path, 'file://' + __filename), 'utf8');
+  const layouts = slide => slide.getAttribute('data-op-slide-layout') || slide.getAttribute('data-op-grid-preset') ||
+    slide.getAttribute('data-op-grid') || slide.querySelector('[data-op-grid-preset]')?.getAttribute('data-op-grid-preset') || null;
+  const starter = presentation(read('recipes/starter-deck.html'), '', undefined, { modules: ['grid', 'chart'] });
+  assert.deepEqual(starter.diagnostics, []);
+  assert.deepEqual([...starter.deck.slides].map(layouts), ['title', 'metrics', 'columns', 'title']);
+  assert.ok(starter.OP._chart.get(starter.document.querySelector('#load-time-chart')));
+  assert.equal(starter.document.querySelectorAll('.op-stat').length, 3);
+
+  const demo = presentation(read('hierarchy/slideology.html'), '', undefined, { modules: ['grid', 'chart', 'chart-intervals'] });
+  assert.deepEqual(demo.diagnostics, []);
+  assert.deepEqual([...demo.deck.slides].map(layouts),
+    ['title', 'split', 'columns', 'metrics', 'columns', 'range range notes', 'figure', null, 'thirds']);
+  const charts = demo.document.querySelectorAll('[data-op-chart]');
+  assert.equal(charts.length, 5);
+  charts.forEach(host => assert.ok(demo.OP._chart.get(host), host.id));
+  const verbs = new Set(demo.deck.slides.flatMap(slide => (slide.getAttribute('data-op-slide-steps') || '').split(/[;,]/)
+    .map(clause => clause.trim().split(/\s+/)[0]).filter(word => ['hide', 'dim', 'focus', 'zoom'].includes(word))));
+  assert.deepEqual([...verbs].sort(), ['dim', 'focus', 'hide', 'zoom']);
+  for (const deck of [starter, demo]) {
+    deck.document.querySelectorAll('[data-op-grid-ready]').forEach(grid => assert.equal(grid.getAttribute('data-op-grid-context'), 'slide'));
   }
+  const css = fs.readFileSync(new URL('css/presentation.css', library), 'utf8');
+  assert.ok(css.indexOf('[data-op-slide-layout="title"]') < css.indexOf('@media print'));
+  assert.doesNotMatch(css, /data-op-slide-layout="(figure|columns)"/);
+});
+
+test('presentation attributes report removed, misplaced, and unknown values', () => {
+  const p = presentation(deckSource.replace(/<main class="op-page">[\s\S]*<\/main>/, `<main class="op-page">
+    <section data-op-slide id="legacy" data-op-slide-layout="columns" data-op-slide-transition="spin">
+      <h2>Legacy</h2>
+      <p data-op-slide-build="old">Old build</p>
+      <div data-op-slide-layout="title" data-op-slide-steps="old"><p data-op-slide-reveal="fade" data-op-slide-colour="red">Loose</p></div>
+    </section>
+    <section data-op-slide id="current" data-op-slide-layout="poster"><h2>Current</h2><p data-op-slide-group="ok">Fine</p></section>
+  </main>`));
+  assert.deepEqual(p.diagnostics.filter(entry => ['slide-attribute', 'slide-motion'].includes(entry.code))
+    .map(entry => entry.code + ': ' + entry.message), [
+    'slide-attribute: Unknown data-op-slide-layout value "columns".',
+    'slide-attribute: Unknown presentation attribute data-op-slide-build.',
+    'slide-attribute: data-op-slide-layout applies only to a slide section.',
+    'slide-attribute: data-op-slide-steps applies only to a slide section.',
+    'slide-attribute: data-op-slide-reveal applies only to a slide group.',
+    'slide-attribute: Unknown presentation attribute data-op-slide-colour.',
+    'slide-motion: Unknown data-op-slide-transition value "spin".',
+    'slide-attribute: Unknown data-op-slide-layout value "poster".'
+  ]);
+  const fix = p.diagnostics.find(entry => entry.message.includes('"columns"'));
+  assert.equal(fix.correction, 'Use data-op-grid-preset="columns" on the slide.');
+  assert.equal(p.document.querySelector('[data-op-slide-build]').hasAttribute('data-op-slide-unrevealed'), false);
+  assert.equal(p.document.querySelectorAll('.op-deck-steps .op-pill-count').map(el => el.textContent).join(' | '), 'Step 1 of 1');
 });
 
 test('deck print pagination applies to source decks and Reader handouts without hiding builds', () => {
@@ -1315,7 +1352,7 @@ test('the presenter window follows deck input, forwards its own steps, and keeps
   assert.equal(popup.document.querySelector('base').getAttribute('href'), p.location.href.split('#')[0]);
   const position = () => popup.text('.op-presenter-position');
   const nextCaption = () => popup.text('.op-presenter-next .op-presenter-caption');
-  const revealed = pane => popup.snapshot(pane).querySelectorAll('[data-op-slide-build]')
+  const revealed = pane => popup.snapshot(pane).querySelectorAll('[data-op-slide-group]')
     .map(el => el.hasAttribute('data-op-slide-unrevealed') ? 0 : 1);
 
   assert.equal(position(), 'Slide 1 of 2 · Response peaks after four minutes · Step 0 of 1');
@@ -1479,7 +1516,9 @@ test('page view rests each slide after its steps and the step pill replays persi
   assert.equal(plan.querySelector('.op-eyebrow').hasAttribute('data-op-slide-backdrop'), false);
   press('next');
   const table = p.document.getElementById('table-target').parentElement;
-  assert.deepEqual(stepMarks(p), { intro: ['dim'], chart: [], table: ['zoom'], plain: [], late: ['unrevealed'] });
+  assert.deepEqual(stepMarks(p), { intro: ['dim', 'backdrop'], chart: ['backdrop'], table: ['zoom'], plain: ['backdrop'],
+    late: ['unrevealed', 'backdrop'] });
+  assert.equal(plan.querySelector('h2').getAttribute('data-op-slide-backdrop'), 'zoom', 'zoom recedes the headline too');
   assert.equal(plan.hasAttribute('data-op-slide-spotlight'), true);
   // Every DOM-double box is 400 × 100 in a 400px slide, so the target spans the canvas width at 480 units tall.
   assert.equal(table.style.getPropertyValue('--op-slide-zoom-transform'), 'translate(0px, 300px) scale(1)');

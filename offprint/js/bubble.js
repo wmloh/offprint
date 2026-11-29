@@ -341,7 +341,7 @@
     var regions = new Map();
     list.forEach(function (el) {
       var region = deck.scrollRegion(el);
-      if (!region || el.matches('[data-op-slide-build], [data-op-slide-detail], [data-op-reveal]')) return;
+      if (!region || el.matches('[data-op-slide-group], [data-op-cell], [data-op-slide-detail], [data-op-reveal]')) return;
       if (!regions.has(region)) regions.set(region, []);
       regions.get(region).push(el);
     });

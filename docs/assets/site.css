@@ -17,24 +17,35 @@
     text-wrap: balance;
   }
 
-  .slideology.op-presentation-stage > .slideology-intro {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
+  /* Grid slides space their header rows with the grid gap, so the headline keeps a smaller gap to its lead. */
+  .slideology.op-presentation-stage > [data-op-grid-ready] > :is(h1, h2)[data-op-grid-head]:first-child {
+    margin-block-end: calc(var(--op-space-5) - var(--op-grid-gap));
   }
 
-  .slideology.op-presentation-stage > .slideology-intro > h1:first-child {
+  .slideology.op-presentation-stage > [data-op-grid-ready] > [data-op-grid-head="last"]:is(h1, h2):first-child {
+    margin-block-end: 0;
+  }
+
+  .slideology.op-presentation-stage > .slideology-intro > h1 {
     max-inline-size: 15ch;
     font-size: calc(6.75 * var(--op-font-size));
     text-wrap: wrap;
   }
 
-  .slideology.op-presentation-stage .slideology-kicker {
-    order: -1;
+  .slideology.op-presentation-stage > .slideology-intro > .op-eyebrow {
     margin-block-end: var(--op-space-5);
-    color: var(--op-link);
     --op-eyebrow-size: calc(1.625 * var(--op-font-size));
+  }
+
+  .slideology.op-presentation-stage > .slideology-intro > p:not(.op-eyebrow) {
+    max-inline-size: 62ch;
+    font-size: calc(2.125 * var(--op-font-size));
+    line-height: 1.35;
+  }
+
+  .slideology.op-presentation-stage > .slideology-intro > p:last-child {
+    margin-block-start: var(--op-space-6);
+    font-size: calc(1.75 * var(--op-font-size));
   }
 
   .slideology.op-presentation-stage .slideology-lead {
@@ -43,12 +54,10 @@
     line-height: 1.35;
   }
 
-  .slideology.op-presentation-stage .slideology-start {
-    margin-block-start: var(--op-space-7);
-  }
-
   .slideology.op-presentation-stage .slideology-callout,
-  .slideology.op-presentation-stage .slideology-example {
+  .slideology.op-presentation-stage .slideology-card,
+  .slideology.op-presentation-stage .slideology-panel {
+    box-sizing: border-box;
     padding: var(--op-space-6);
     background: var(--op-bg-subtle);
     border: 1px solid var(--op-border-strong);
@@ -56,16 +65,23 @@
   }
 
   .slideology.op-presentation-stage .slideology-callout {
-    max-inline-size: var(--op-content-width);
-    margin-block-start: var(--op-space-8);
     border-inline-start: var(--op-space-2) solid var(--op-blue);
   }
 
-  .slideology.op-presentation-stage .slideology-callout > .op-eyebrow {
-    margin: 0;
+  .slideology.op-presentation-stage :is(.slideology-callout, .slideology-card) .op-eyebrow {
+    margin: 0 0 var(--op-space-3);
     color: var(--op-text-label);
     --op-eyebrow-size: calc(1.375 * var(--op-font-size));
   }
+
+  .slideology.op-presentation-stage :is(.slideology-callout, .slideology-card) > :last-child { margin-block-end: 0; }
+
+  .slideology.op-presentation-stage .slideology-card ul {
+    padding-inline-start: var(--op-space-6);
+    margin: 0;
+  }
+
+  .slideology.op-presentation-stage .slideology-card li { margin-block: var(--op-space-2); }
 
   .slideology.op-presentation-stage .slideology-question,
   .slideology.op-presentation-stage .slideology-claim {
@@ -75,14 +91,7 @@
     line-height: 1.1;
   }
 
-  .slideology.op-presentation-stage .slideology-pair {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--op-space-6);
-    margin-block: var(--op-space-7) var(--op-space-5);
-  }
-
-  .slideology.op-presentation-stage .slideology-example h3 {
+  .slideology.op-presentation-stage .slideology-card h3 {
     margin: 0 0 var(--op-space-5);
     color: var(--op-text-label);
     font-size: calc(1.5 * var(--op-font-size));
@@ -92,29 +101,52 @@
     color: var(--op-link);
   }
 
-  .slideology.op-presentation-stage .slideology-charts > figure {
-    --op-figure-max-width: 100%;
-    width: 100%;
-    padding: var(--op-space-5);
-    margin: 0;
-    border: 1px solid var(--op-border-strong);
-    border-radius: calc(2 * var(--op-radius-lg));
-  }
-
-  .slideology.op-presentation-stage .slideology-charts figcaption {
-    font-size: calc(1.6875 * var(--op-font-size));
-    font-weight: 650;
-    text-align: start;
-  }
-
-  .slideology.op-presentation-stage .slideology-charts {
+  .slideology.op-presentation-stage .slideology-panel {
     --op-text-faint: var(--op-text);
     --op-text-muted: var(--op-text-label);
+    background: var(--op-bg);
   }
 
-  .slideology.op-presentation-stage .slideology-charts [data-op-chart] svg {
+  .slideology.op-presentation-stage .slideology-panel > figcaption {
+    margin-block: 0 var(--op-space-3);
+    color: var(--op-text);
+    font-size: calc(1.5 * var(--op-font-size));
+    font-weight: 650;
+  }
+
+  .slideology.op-presentation-stage .slideology-panel > figcaption:last-child {
+    margin-block: var(--op-space-3) 0;
+    color: var(--op-text-label);
+    font-size: calc(1.25 * var(--op-font-size));
+    font-weight: 400;
+  }
+
+  .slideology.op-presentation-stage .slideology-panel [data-op-chart] svg {
     font-size: calc(1.125 * var(--op-font-size));
   }
+
+  /* The compared cards hug their text, so zooming the recommendation enlarges words rather than an empty panel. */
+  .slideology.op-presentation-stage #hierarchy > .slideology-card { align-self: start; }
+
+  .slideology.op-presentation-stage .slideology-stat-key {
+    border-color: var(--op-blue);
+    background: var(--op-blue-bg);
+  }
+
+  .slideology.op-presentation-stage .op-stat .op-stat-label { --op-eyebrow-size: calc(1.25 * var(--op-font-size)); }
+
+  .slideology.op-presentation-stage .slideology-note {
+    align-self: center;
+    color: var(--op-text-label);
+  }
+
+  /* Swapped notes share one area, so hiding the prompt and showing the answer keeps the layout still. */
+  .slideology.op-presentation-stage .slideology-swap {
+    display: grid;
+    align-content: start;
+  }
+
+  .slideology.op-presentation-stage .slideology-swap > * { grid-area: 1 / 1; }
 
   .slideology.op-presentation-stage .slideology-builds {
     max-inline-size: 48em;
@@ -138,12 +170,9 @@
   }
 
   .slideology.op-presentation-stage .slideology-checks {
-    margin-block: var(--op-space-7);
-    font-size: calc(2 * var(--op-font-size));
-  }
-
-  .slideology.op-presentation-stage .slideology-checks li {
-    margin-block: 0.5em;
+    flex: none;
+    margin-block: var(--op-space-5) var(--op-space-7);
+    font-size: calc(1.75 * var(--op-font-size));
   }
 
   .slideology.op-presentation-stage .slideology-credit {

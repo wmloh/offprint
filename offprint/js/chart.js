@@ -3200,7 +3200,7 @@
     if (sourceTable && chart.playhead === null && (!model.stack || addonOf(model)?.table)) {
       chart.table.appendChild(sourceTable);
       layerTables(chart);
-    }
+    } else if (sourceTable?.parentNode === host) sourceTable.remove();
     host.insertBefore(chart.table, host.firstChild);
     host.insertBefore(chart.plot, chart.table);
     host.insertBefore(head, chart.plot);

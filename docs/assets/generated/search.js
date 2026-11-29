@@ -1710,7 +1710,7 @@ window.OffPrintSearch = {
         "file": "pages/hierarchy/slideology.html",
         "path": "../pages/hierarchy/slideology.html",
         "title": "Slide:ology demo",
-        "sha256": "d3231c43150091162c008372eb36b650e14a86090105add48645fbd458bab4d4"
+        "sha256": "db5b228aae3b61be0a865217c4e9696fe0c0d60f4799408272fabc44348ceb28"
       },
       {
         "file": "pages/write/text.html",
@@ -1974,13 +1974,13 @@ window.OffPrintSearch = {
         "file": "pages/recipes/present-and-publish.html",
         "path": "../pages/recipes/present-and-publish.html",
         "title": "Present and publish a site",
-        "sha256": "38f0682f43785658694b19acbd58eda803129846b815b343bd6017375c265b8b"
+        "sha256": "636e244f46ee6d33882826cd1584cb1d6f8855bc8a3c88b2ffff623a46335b42"
       },
       {
         "file": "pages/recipes/starter-deck.html",
         "path": "../pages/recipes/starter-deck.html",
         "title": "Starter deck",
-        "sha256": "b260bb8fcde80f7766bd282e12f492dd053b04f855d57d5c726d317796542cfa"
+        "sha256": "1176eddf04b4be62dffa83e2b5164f30316eeeed63a2659b1adc4c799dc3b437"
       },
       {
         "file": "pages/reference/features.html",
@@ -3334,13 +3334,13 @@ window.OffPrintSearch = {
           "id": "audience",
           "title": "Start with the audience’s decision",
           "level": 1,
-          "text": "The front-desk team has time for one more practice run. What do they need to know before they choose a layout? Decision for this meeting Should we try the revised check-in again? Show how long each layout took and what the practice runs can tell us."
+          "text": "The front-desk team has time for one more practice run. What do they need to know before they choose a layout? Decision for this meeting Should we try the revised check-in again? Show how long each layout took and what the practice runs can tell us. Known so far 12 practice runs per layout One task, the same for every run No staffed desk yet"
         },
         {
           "id": "hierarchy",
           "title": "Give the recommendation first place",
           "level": 1,
-          "text": "Try finding the proposed action in the first version. Advance once to see the same words with size, weight, and space guiding your eye."
+          "text": "Try finding the proposed action in the first version. Advance to see the same words with size, weight, and space guiding your eye."
         },
         {
           "id": "equal-emphasis",
@@ -3355,22 +3355,40 @@ window.OffPrintSearch = {
           "text": "Try the revised layout again. The median was 12 seconds shorter. These were practice runs."
         },
         {
+          "id": "at-a-glance",
+          "title": "Lead with the numbers the decision needs",
+          "level": 1,
+          "text": "Current layout 48s Median of 12 runs Revised layout 36s Median of 12 runs Difference −12s 25% quicker Big numbers answer “how much?” at a glance. A chart then shows where the time went. Layout Scan card (s) Find record (s) Confirm (s) Current 8 28 12 Revised 8 17 11 Fictional typical stage times. Each layout’s stages add up to its median. Where the time went Finding the record saved 11 of the 12 seconds. Scanning the card took the same time."
+        },
+        {
           "id": "honest-charts",
           "title": "The revised check-in was 12 seconds quicker",
           "level": 1,
-          "text": "Each bar shows the median of 12 fictional practice runs on the same check-in task. Both time axes span 0–60 seconds. Upright bars Layout Median time (seconds) Current 48 Revised 36 Sideways bars Layout Median time (seconds) Current 48 Revised 36 Compare where the labels sit. Point at either chart or tab to Table for exact medians. The medians alone give no measure of spread."
+          "text": "Each bar shows the median of 12 fictional practice runs on the same task. Both time axes span 0–60 seconds. Upright bars Layout Median time (seconds) Current 48 Revised 36 Sideways bars leave room for long labels Layout Median time (seconds) Current layout 48 Revised layout 36"
+        },
+        {
+          "id": "spread",
+          "title": "Show the spread, not just the middle",
+          "level": 1,
+          "text": "Each dot is a median and each line runs from the quickest to the slowest of the 12 runs. Layout Median (s) Quickest (s) Slowest (s) Current 48 41 58 Revised 36 30 49 Ask first Is 12 seconds a real difference? What the range adds The ranges overlap from 41 to 49 seconds. Three revised runs were no quicker than the quickest current run."
+        },
+        {
+          "id": "practice",
+          "title": "The gap held as the team practised",
+          "level": 1,
+          "text": "Both layouts got quicker with each run. After the first run, the revised layout stayed 11–12 seconds ahead. Practice run Current (s) Revised (s) 1 58 49 2 55 44 3 53 41 4 51 39 5 50 38 6 48 36 7 48 36 8 47 35 9 46 34 10 45 33 11 44 32 12 41 30 Fictional times in run order. Dashed lines mark each layout’s median."
         },
         {
           "id": "purposeful-movement",
           "title": "Reveal the evidence in the order you tell it",
           "level": 1,
-          "text": "Use one advance for each new idea. Give the audience a reference point, then make the comparison, then ask for a decision. Baseline The current layout took a median of 48 seconds. Comparison The revised median was 36 seconds, 12 seconds less. Next action Repeat the trial at a staffed desk before choosing a layout. The earlier lines stay in place so the audience can still compare them."
+          "text": "Use one advance for each new idea. Dim what you have covered, then bring every line back when you ask for the decision. Baseline The current layout took a median of 48 seconds. Comparison The revised median was 36 seconds, 12 seconds less. Next action Repeat the trial at a staffed desk before choosing a layout."
         },
         {
           "id": "glance-test",
           "title": "Try Duarte’s Glance Test",
           "level": 1,
-          "text": "Show a slide to someone for three seconds, then take it away. Ask what they noticed first and what they think the slide was saying. Put the decision into the headline if the point was hard to find. Give the evidence space, with labels, units, and a fair scale. Advance only when the audience needs the next piece of the argument. Inspired by Nancy Duarte’s Slide:ology and The Glance Test. The library trial and figures are fictional examples. Return to Present and publish a site"
+          "text": "Show a slide to someone for three seconds, then take it away. Ask what they noticed first and what they think the slide was saying. Headline Put the decision into the headline if the point was hard to find. Evidence Give the evidence space, with labels, units, and a fair scale. Advance Advance only when the audience needs the next piece of the argument. Inspired by Nancy Duarte’s Slide:ology and The Glance Test. The library trial and figures are fictional examples. Return to Present and publish a site"
         }
       ],
       "terms": [],
@@ -3391,8 +3409,23 @@ window.OffPrintSearch = {
           "level": 1
         },
         {
+          "id": "at-a-glance",
+          "title": "Lead with the numbers the decision needs",
+          "level": 1
+        },
+        {
           "id": "honest-charts",
           "title": "The revised check-in was 12 seconds quicker",
+          "level": 1
+        },
+        {
+          "id": "spread",
+          "title": "Show the spread, not just the middle",
+          "level": 1
+        },
+        {
+          "id": "practice",
+          "title": "The gap held as the team practised",
           "level": 1
         },
         {
@@ -11900,13 +11933,13 @@ window.OffPrintSearch = {
           "id": "present-a-deck",
           "title": "Present a deck",
           "level": 2,
-          "text": "Open the Slide:ology demo to read the slides. Choose Present to start at the beginning or Present from here above a slide. On the stage, choose Fullscreen for the whole screen. Use → and ← or Next and Previous to move through the slides and reveals. Choose Page view or press Esc to return to the current slide on the page. To start your own deck, copy the starter deck. It shows an opening slide, a wide chart, and a two-column comparison, each with a reveal. Fix the three file paths at the top of the copy, then replace the words and data. An Interactive export opens in page view and lets readers present the deck. A Reader export is a continuous handout with all the reveals visible."
+          "text": "Open the Slide:ology demo. It opens in page view, where you can scroll through the slides like a normal page. Each slide shows how it looks after its last step. Use the small step control under a slide to replay its steps in place. Choose Present to start at the beginning or Present from here under a slide. On the stage, choose Fullscreen for the whole screen. Use → and ← or Next and Previous to move through each slide’s steps and on to the next slide. Choose Page view or press Esc to return to the current slide on the page. A step can do more than show the next item. It can fade earlier points so the new one stands out, lift one item for a moment, or enlarge a chart in the middle of the slide while you talk about it. The demo uses each of these, together with side-by-side columns, a row of headline numbers, and full-width charts. To start your own deck, copy the starter deck. It has an opening slide, a slide with three headline numbers above a chart, and a two-option comparison that ends by enlarging the second option. Fix the three file paths at the top of the copy, then replace the words and data. Replay every slide in page view before you present. An Interactive export opens in page view and lets readers present the deck. A Reader export is a continuous handout with every step’s content visible."
         },
         {
           "id": "presenter-view",
           "title": "Keep notes on your own screen",
           "level": 3,
-          "text": "Choose Presenter in the deck toolbar to open a second window. It shows the current slide, what comes next, the elapsed time, and your notes. If the browser blocks it, allow pop-up windows for the file and choose Presenter again. Set your displays to extend, not mirror, so the audience sees only the deck. Drag the deck window to the projector and choose Fullscreen there. Keep the presenter window on your laptop screen. Use the clicker or arrow keys from either window. Next and Previous in the presenter window also move the deck. Write notes in a separate Markdown file and choose it with Choose notes file. Start each slide’s notes with ## slide-id, and add ### build-key for what to say at a reveal. The notes stay in the presenter window. They are not added to the deck, its search, or its exports. Choose the file again after editing it. Presenter view works on decks opened from their own files, not on exported copies. If you reload the deck, choose Presenter again to reconnect. Your notes and timer carry over."
+          "text": "Choose Presenter in the deck toolbar to open a second window. It shows the current slide, what comes next, the elapsed time, and your notes. If the browser blocks it, allow pop-up windows for the file and choose Presenter again. Set your displays to extend, not mirror, so the audience sees only the deck. Drag the deck window to the projector and choose Fullscreen there. Keep the presenter window on your laptop screen. Use the clicker or arrow keys from either window. Next and Previous in the presenter window also move the deck. Write notes in a separate Markdown file and choose it with Choose notes file. Start each slide’s notes with ## slide-id, and add ### 2 (a step number) or ### group-key for what to say at a step. The notes stay in the presenter window. They are not added to the deck, its search, or its exports. Choose the file again after editing it. Presenter view works on decks opened from their own files, not on exported copies. If you reload the deck, choose Presenter again to reconnect. Your notes and timer carry over."
         },
         {
           "id": "prepare-the-offline-copy",
@@ -12007,6 +12040,11 @@ window.OffPrintSearch = {
           "text": "caption",
           "term": "caption",
           "section": "present-a-figure"
+        },
+        {
+          "text": "scroll",
+          "term": "scroll",
+          "section": "present-a-deck"
         },
         {
           "text": "chart",
@@ -12151,19 +12189,19 @@ window.OffPrintSearch = {
           "id": "opening",
           "title": "Put the main point in the headline",
           "level": 1,
-          "text": "Starter deck Each slide in this deck uses one reusable layout. Copy the file, replace the words and data, and keep one idea per slide. Choose Present to run the deck. On the stage, use → or Next to advance."
+          "text": "Starter deck This page opens in page view, where each slide shows its final state. Copy the file, replace the words and data, and keep one idea per slide. Choose Present to run the deck, or Present from here under any slide. On the stage, use → or Next to advance and Esc to return."
         },
         {
-          "id": "wide-figure",
+          "id": "metrics",
           "title": "Median page load fell by a third after the cache change",
           "level": 1,
-          "text": "The wide figure layout gives one chart the full width of the slide. Use the headline to say what the chart shows. Week Median load time (ms) 1 450 2 440 3 455 4 445 5 310 6 300 7 295 8 290 Fictional weekly medians. The cache change shipped at the start of week 5. Takeaway: keep the cache and check the slowest pages next."
+          "text": "Before 448ms Median, weeks 1–4 After 298ms Median, weeks 5–8 Change −33% 150 ms quicker The metrics grid puts three stat tiles above a wide chart and a short takeaway. Week Median load time (ms) 1 450 2 440 3 455 4 445 5 310 6 300 7 295 8 290 Fictional weekly medians. The cache change shipped at the start of week 5. Takeaway: keep the cache and check the slowest pages next."
         },
         {
           "id": "comparison",
           "title": "Compare two options side by side",
           "level": 1,
-          "text": "Each article or figure placed directly in the slide takes one column. Other content spans both."
+          "text": "The columns grid places the first two elements after the headline side by side. The last step spotlights Option B."
         },
         {
           "id": "option-a-keep-the-current-cache",
@@ -12175,13 +12213,13 @@ window.OffPrintSearch = {
           "id": "option-b-cache-the-slowest-pages-too",
           "title": "Option B: cache the slowest pages too",
           "level": 3,
-          "text": "About two days of work Helps the pages readers complain about Reveal the second column when you are ready to compare."
+          "text": "About two days of work Helps the pages readers complain about"
         },
         {
           "id": "closing",
           "title": "Make the deck your own",
           "level": 1,
-          "text": "Next steps Replace each headline with a claim, and check every build at full size and in a smaller window. Return to Present and publish a site"
+          "text": "Next steps Replace each headline with a claim, and replay every slide’s steps in page view before you present. Return to Present and publish a site"
         }
       ],
       "terms": [
@@ -12193,7 +12231,7 @@ window.OffPrintSearch = {
         {
           "text": "chart",
           "term": "chart",
-          "section": "wide-figure"
+          "section": "metrics"
         }
       ],
       "outline": [
@@ -12203,7 +12241,7 @@ window.OffPrintSearch = {
           "level": 1
         },
         {
-          "id": "wide-figure",
+          "id": "metrics",
           "title": "Median page load fell by a third after the cache change",
           "level": 1
         },

@@ -9,7 +9,7 @@
   var HEIGHT = 1080;
   var DETAIL = '[data-op-slide-detail]';
   var TOP_LAYER = ':popover-open, dialog:modal';
-  var TARGET_ATTRIBUTES = [['data-op-slide-group', true], ['data-op-slide-build', true], ['data-op-cell', false]];
+  var TARGET_ATTRIBUTES = [['data-op-slide-group', true], ['data-op-cell', false]];
   var TARGETS = TARGET_ATTRIBUTES.map(function (entry) { return '[' + entry[0] + ']'; }).join(', ');
   var VERBS = ['show', 'hide', 'dim', 'focus', 'zoom'];
   var INACTIVE = 'data-op-slide-inactive';
@@ -25,6 +25,13 @@
   var EASED = 'data-op-slide-eased';
   var MEASURE = 'data-op-slide-measure';
   var EMPHASIS = [FOCUS, ZOOM, EMPHASIS_PATH, BACKDROP];
+  var AUTHORED = ['data-op-slide', 'data-op-slide-group', 'data-op-slide-steps', 'data-op-slide-transition', 'data-op-slide-reveal',
+    'data-op-slide-detail', 'data-op-slide-layout'];
+  var MARKERS = [INACTIVE, UNREVEALED, LEAVING, INERT, DIM, SPOTLIGHT, EASED, MEASURE].concat(EMPHASIS);
+  var REPLACED = {
+    'data-op-slide-build': 'Use data-op-slide-group="key"; groups without a data-op-slide-steps script show in order.'
+  };
+  var LAYOUTS = ['title'];
   var ZOOM_FIT = 0.8;
   var ZOOM_MAX = 3;
   var MOTION = { slide: 220, enter: 190, exit: 130, stagger: 45, maxDelay: 180, easing: 'ease-out' };
@@ -134,6 +141,36 @@
     });
   }
 
+  // Unknown data-op-slide-* attributes and layout values are reported once each; runtime markers are skipped.
+  function checkAttributes(slide) {
+    [slide].concat(Array.from(slide.querySelectorAll('*'))).forEach(function (el) {
+      Array.from(el.attributes).forEach(function (attribute) {
+        var name = attribute.name;
+        if (!/^data-op-slide(?:-|$)/.test(name) || MARKERS.includes(name)) return;
+        if (!AUTHORED.includes(name)) {
+          boot.report('slide-attribute', 'presentation', el, 'Unknown presentation attribute ' + name + '.',
+            REPLACED[name] || 'Use ' + AUTHORED.slice(1).join(', ') + '.', name);
+        } else if (name === 'data-op-slide-layout') {
+          if (el !== slide) {
+            boot.report('slide-attribute', 'presentation', el, 'data-op-slide-layout applies only to a slide section.',
+              'Move it to section[data-op-slide].', name);
+          } else if (!LAYOUTS.includes(attribute.value)) {
+            boot.report('slide-attribute', 'presentation', el, 'Unknown data-op-slide-layout value "' + attribute.value + '".',
+              /^(?:figure|columns)$/.test(attribute.value) ? 'Use data-op-grid-preset="' + attribute.value + '" on the slide.' :
+                'Choose ' + LAYOUTS.join(', ') + ', or arrange the slide with data-op-grid or data-op-grid-preset.',
+              [name, attribute.value]);
+          }
+        } else if ((name === 'data-op-slide-steps' || name === 'data-op-slide-transition') && el !== slide) {
+          boot.report('slide-attribute', 'presentation', el, name + ' applies only to a slide section.',
+            'Move it to section[data-op-slide].', name);
+        } else if (name === 'data-op-slide-reveal' && !el.hasAttribute('data-op-slide-group') && !el.hasAttribute('data-op-cell')) {
+          boot.report('slide-attribute', 'presentation', el, 'data-op-slide-reveal applies only to a slide group.',
+            'Add data-op-slide-group="key" to the element, or remove the reveal.', name);
+        }
+      });
+    });
+  }
+
   // Group keys and grid cell names share one slide-local namespace; several elements can carry one key.
   function readTargets(slide) {
     var targets = new Map();
@@ -148,7 +185,7 @@
         }
         var target = targets.get(key);
         if (!target) targets.set(key, target = { key: key, items: [], group: false,
-          motion: variant(item, 'data-op-slide-reveal', ['rise', 'fade', 'stagger', 'none']) });
+          motion: variant(item, 'data-op-slide-reveal', ['fade', 'rise', 'stagger', 'none']) });
         target.group ||= group;
         if (!target.items.includes(item)) target.items.push(item);
       });
@@ -254,6 +291,7 @@
   }
 
   function readSlide(slide, index) {
+    checkAttributes(slide);
     var targets = readTargets(slide);
     var entries = new Map();
     targets.forEach(function (target) {
@@ -344,13 +382,13 @@
         item.style.setProperty('--op-slide-zoom-transform', geometry[index].transform);
         item.style.setProperty('--op-slide-zoom-origin', geometry[index].origin);
       });
-      return;
     }
     var heading = OP._slideHeading(scope);
     path.forEach(function (el) {
       Array.from(el.parentElement.children).forEach(function (sibling) {
-        if (path.has(sibling) || sibling.contains(heading) || sibling.matches('.op-eyebrow, script, style, template')) return;
-        sibling.setAttribute(BACKDROP, '');
+        if (path.has(sibling) || sibling.matches('script, style, template') ||
+          (!zoom && (sibling.contains(heading) || sibling.matches('.op-eyebrow')))) return;
+        sibling.setAttribute(BACKDROP, zoom ? 'zoom' : '');
         sibling.setAttribute(EASED, '');
       });
     });

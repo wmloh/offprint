@@ -118,7 +118,9 @@
   background: var(--op-bg-subtle, transparent);
 }
 
-.op-stat > * { margin: 0; }
+/* .op-page sets em-based paragraph margins, which the large value would turn into wide gaps. */
+.op-stat > *,
+.op-page .op-stat > * { margin: 0; }
 
 .op-stat-label {
   color: var(--op-text-label, inherit);

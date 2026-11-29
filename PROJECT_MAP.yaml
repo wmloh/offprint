@@ -12,7 +12,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     nav.css: Sidebar tree with group dividers and section links, numbered subsection rail, resize handle, heading links, prev/next links, and drawer
     theme.css: Theme toggle button styles
     controls.css: Top-left frosted reading and page navigation pills, hover-aware focus-mode blur, hideable sidebar, and near-edge page scrollbar
-    presentation.css: Wide page-view canvases, fixed stage, opt-in slide layouts, slide and build visibility, toolbar, Overview, bounded details, and rehearsal markers
+    presentation.css: Wide page-view canvases, fixed stage, opt-in slide layouts, slide and step visibility, dim, focus, and zoom emphasis, toolbar, Overview, bounded details, and rehearsal markers
     presenter.css: Presenter window bar, current and next slide snapshots, elapsed clock, and speaker notes
     laser.css: Shared laser overlay, hover ring, dot, and trace styling
     export-dialog.css: Responsive reader export dialog, folder pickers, page picker, preview, and saved-data section
@@ -77,8 +77,8 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     nav.js: Sidebar tree and h1 outlines, subsection progress rail, resizing, heading and prev/next links, and a subscribable drawer
     theme.js: Light and dark theme state, saved preferences, and mountable toggles
     controls.js: Reading controls, floating previous and next page links, saved sidebar modes, and heading shortcuts
-    presentation.js: Scrollable page view and presentation stage with shared slide nodes, ordered builds, fragment and history routing, stage shortcuts, Overview, fullscreen, laser, rehearsal, and Presenter
-    presenter.js: Lazily loaded private presenter popup with scaled current and next snapshots, elapsed time, forwarded Previous and Next, and local Markdown notes by slide ID
+    presentation.js: Scrollable page view and presentation stage with shared slide nodes, scripted slide steps with page-view step pills, fragment and history routing, stage shortcuts, Overview, fullscreen, laser, rehearsal, and Presenter
+    presenter.js: Lazily loaded private presenter popup with scaled current and next snapshots, elapsed time, forwarded Previous and Next, and local Markdown notes by slide ID and step
     laser.js: Shared figure zoom and deck laser with pointer capture and fading traces
     math.js: KaTeX rendering of .op-math elements with manifest macros, inline errors, a re-render API, and $…$ text helpers
     tooltip.js: data-op-tip tooltips, glossary terms with hold-to-expand extended text and required glossary tags, glossary-labelled tags, required tag classes and tooltips with warned fallbacks, opt-in automatic term linking, and lazy HTML cards for other modules
@@ -140,7 +140,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
   docs/: Agent-facing setup and site structure, layout, reading, interaction, diagram, data, and offline tool references
     LIB_MAP.tsv: Index of agent references by component, description, and relative path
     AUTHORING.md: Agent author conventions, recommended project layout, custom-code ladder, export rules, and pre-ship checklist
-    layout/presentation.md: Page and stage views, slide markup and layouts, builds and controls, presenter view and notes, and standalone exports
+    layout/presentation.md: Page and stage views, slide markup and layouts, groups and steps, controls, presenter view and notes, and standalone exports
     interact/step-contract.md: Shared step markup, selection binding, controller, and event
     interact/shortcuts.md: Shortcut scopes, defaults, conflict diagnostics, and manifest remapping
     setup/export.md: Standalone Reader and Interactive export dialog, modes, exported file, and local author scripts

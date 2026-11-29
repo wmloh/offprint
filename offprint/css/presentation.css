@@ -53,7 +53,10 @@
 
   .op-deck-page .op-deck-actions {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
+    gap: var(--op-space-3, 0.75rem);
     margin-block: var(--op-space-5, 1.25rem) var(--op-space-2, 0.5rem);
   }
 
@@ -74,9 +77,79 @@
     margin: 0;
     padding: var(--op-slide-padding, 84px 112px);
     overflow: clip;
+    isolation: isolate;
     background: var(--op-slide-background,
       radial-gradient(ellipse at bottom right, light-dark(#e8f0f8, #23303e), transparent 55%) var(--op-bg, white));
   }
+
+  /* Step emphasis shares these motion tokens. Dim fades and desaturates, focus lifts in place, and zoom moves the
+     targets to the canvas centre over a scrim; marked elements keep easing back after a step clears them. */
+  .op-presentation-stage {
+    --op-slide-step-duration: 280ms;
+    --op-slide-zoom-duration: 420ms;
+    --op-slide-step-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --op-slide-dim-opacity: 0.35;
+    --op-slide-focus-scale: 1.04;
+    --op-slide-scrim: color-mix(in srgb, var(--op-bg, Canvas) 84%, transparent);
+  }
+
+  :where(.op-presentation-stage [data-op-slide-eased]) {
+    transition: opacity var(--op-slide-step-duration) var(--op-slide-step-ease),
+      filter var(--op-slide-step-duration) var(--op-slide-step-ease),
+      scale var(--op-slide-step-duration) var(--op-slide-step-ease),
+      transform var(--op-slide-zoom-duration) var(--op-slide-step-ease);
+  }
+
+  .op-presentation-stage :is([data-op-slide-dim], [data-op-slide-backdrop]) {
+    opacity: var(--op-slide-dim-opacity);
+    filter: grayscale(1);
+  }
+
+  .op-presentation-stage :is([data-op-slide-dim], [data-op-slide-backdrop]) :is([data-op-slide-dim], [data-op-slide-backdrop]) {
+    opacity: 1;
+    filter: none;
+  }
+
+  .op-presentation-stage :is([data-op-slide-emphasis-path], [data-op-slide-focus], [data-op-slide-zoom]) {
+    opacity: 1;
+    filter: none;
+  }
+
+  .op-presentation-stage [data-op-slide-focus] {
+    scale: var(--op-slide-focus-scale);
+    filter: drop-shadow(0 16px 24px rgb(15 23 42 / 0.2));
+  }
+
+  .op-presentation-stage [data-op-slide-emphasis-path="zoom"] {
+    overflow: visible;
+    contain: none;
+  }
+
+  .op-presentation-stage [data-op-slide-zoom] {
+    position: relative;
+    z-index: 3;
+    transform: var(--op-slide-zoom-transform, none);
+    transform-origin: var(--op-slide-zoom-origin, center);
+  }
+
+  .op-presentation-stage [data-op-slide-measure] {
+    transition: none;
+    transform: none;
+    scale: none;
+  }
+
+  .op-presentation-stage > [data-op-slide]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: var(--op-slide-scrim);
+    opacity: 0;
+    transition: opacity var(--op-slide-zoom-duration) var(--op-slide-step-ease);
+  }
+
+  .op-presentation-stage > [data-op-slide][data-op-slide-spotlight]::after { opacity: 1; }
 
   .op-presentation-stage > [data-op-slide-inactive],
   .op-presentation-stage [data-op-slide-unrevealed] {

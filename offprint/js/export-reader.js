@@ -1293,10 +1293,10 @@
       if (!ready || page !== active || page !== record.id || previous !== selected ||
           !position || Object.keys(position).length !== 2 ||
           !record.interactive.slides.some(function ([id]) { return id === position.slide; }) ||
-          !(position.build === null || typeof position.build === 'string' && /^\S+$/.test(position.build)) ||
+          !(Number.isInteger(position.step) && position.step >= 0) ||
           typeof fragment !== 'string' || typeof replace !== 'boolean' || typeof presenting !== 'boolean' ||
           (fragment !== selected && fragment !== position.slide)) return;
-      var state = { offprintPresentation: { page: page, slide: position.slide, build: position.build, presenting: presenting } };
+      var state = { offprintPresentation: { page: page, slide: position.slide, step: position.step, presenting: presenting } };
       var hash = fragment === selected ? location.href : '#' + page + '/' + encodeURIComponent(fragment);
       if (replace) history.replaceState(state, '', hash);
       else history.pushState(state, '', hash);

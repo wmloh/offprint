@@ -364,6 +364,15 @@
           item.removeAttribute('inert');
         }
       });
+      // Handouts show every group without step dimming, focus, or zoom.
+      var marks = ['data-op-slide-dim', 'data-op-slide-backdrop', 'data-op-slide-focus', 'data-op-slide-zoom',
+        'data-op-slide-emphasis-path', 'data-op-slide-spotlight', 'data-op-slide-eased', 'data-op-slide-measure'];
+      body.querySelectorAll(marks.map(function (name) { return '[' + name + ']'; }).join(', ')).forEach(function (item) {
+        marks.forEach(function (name) { item.removeAttribute(name); });
+        item.style?.removeProperty('--op-slide-zoom-transform');
+        item.style?.removeProperty('--op-slide-zoom-origin');
+        if (item.getAttribute('style') === '') item.removeAttribute('style');
+      });
     }
 
     var zoom = runtime?._zoom?.snapshotPlacement();

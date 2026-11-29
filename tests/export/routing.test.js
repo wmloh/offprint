@@ -247,16 +247,18 @@ test('an isolated deck routes slide history and captures its session before leav
   first.send({ ...report, readings: [4] });
   first.send(report);
   assert.equal(JSON.stringify(progress), '[[4,220]]');
-  const route = (slide, build, fragment, previous, replace, presenting) => first.send({
-    type: 'deck', position: { slide, build }, fragment, previous, replace, presenting
+  const route = (slide, step, fragment, previous, replace, presenting) => first.send({
+    type: 'deck', position: { slide, step }, fragment, previous, replace, presenting
   });
-  route('unknown', null, 'unknown', 'café/more', false, true);
-  route('intro', null, 'intro', 'café/more', false, 'true');
+  route('unknown', 0, 'unknown', 'café/more', false, true);
+  route('intro', 0, 'intro', 'café/more', false, 'true');
+  route('intro', 'details', 'intro', 'café/more', false, true);
+  route('intro', -1, 'intro', 'café/more', false, true);
   assert.deepEqual(history.writes, []);
-  route('intro', 'details', 'café/more', 'café/more', true, false);
+  route('intro', 2, 'café/more', 'café/more', true, false);
   const pageEntry = history.state;
-  route('intro', null, 'intro', 'café/more', false, true);
-  route('results', null, 'results', 'intro', true, true);
+  route('intro', 0, 'intro', 'café/more', false, true);
+  route('results', 0, 'results', 'intro', true, true);
   assert.deepEqual(activeSlides, [['intro', false], ['intro', true], ['results', true]]);
   assert.deepEqual(history.writes, ['#page-2/intro']);
   const stageEntry = history.state;
@@ -266,7 +268,7 @@ test('an isolated deck routes slide history and captures its session before leav
   history.replaceState(stageEntry, '', '#page-2/results');
   window.dispatchEvent(new Event('hashchange'));
   assert.equal(first.sent.at(-1).position.presenting, true);
-  route('results', null, 'results', 'results', true, false);
+  route('results', 0, 'results', 'results', true, false);
   window.dispatchEvent(new Event('popstate'));
   assert.equal(first.sent.at(-1).position.presenting, false);
   first.send({ type: 'link', href: '#page-1/omitted' });

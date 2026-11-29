@@ -11,7 +11,7 @@ Colour roles	Assign semantic colours and display a role legend	layout/roles.md
 Theme	Switch and save light or dark mode	layout/theme.md
 Navigation	Navigate the page tree, heading outline, and adjacent pages	layout/navigation.md
 Reading controls	Track reading progress, toggle focus mode, and control the sidebar	layout/controls.md
-Presentation pages	Author addressable slides, presenter builds, fixed-canvas and opt-in slide layouts, a private presenter window with local notes, and Reader or Interactive exports	layout/presentation.md
+Presentation pages	Author addressable slides, slide groups with non-linear show, hide, dim, focus, and zoom steps, fixed-canvas and opt-in slide layouts, a private presenter window with local notes, and Reader or Interactive exports	layout/presentation.md
 Text roles	Introduce blocks with eyebrows and align labels with values	layout/text-roles.md
 Buttons	Style actions as tinted pills and step controls as a frosted pill	layout/buttons.md
 Tags	Mark phrases with class shapes and required tooltips	reading/tags.md

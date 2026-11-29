@@ -26,7 +26,8 @@
     return h ? h + ':' + String(m).padStart(2, '0') + ':' + s : m + ':' + s;
   }
 
-  // `## slide-id` starts a slide's notes and `### build-key` the notes for one of its builds; `#` titles are ignored.
+  // `## slide-id` starts a slide's notes and `### n` (1-based step) or `### group-key` (the step that first shows it)
+  // the notes for one step; `#` titles are ignored.
   function parseNotes(text) {
     var slides = new Map();
     var target = null;
@@ -37,18 +38,23 @@
         record = target = null;
       } else if (heading && heading[1].length === 2) {
         var id = heading[2];
-        record = slides.get(id) || { notes: [], builds: new Map() };
+        record = slides.get(id) || { notes: [], steps: new Map() };
         slides.set(id, record);
         target = record.notes;
       } else if (heading && record) {
         var key = heading[2];
-        if (!record.builds.has(key)) record.builds.set(key, []);
-        target = record.builds.get(key);
+        if (!record.steps.has(key)) record.steps.set(key, []);
+        target = record.steps.get(key);
       } else if (target) {
         target.push(line);
       }
     });
     return slides;
+  }
+
+  function stepOf(slide, key) {
+    if (/^\d+$/.test(key)) return Number(key) >= 1 && Number(key) <= slide.steps ? Number(key) : 0;
+    return slide.shows.get(key) || 0;
   }
 
   function unmatched(notes, slides) {
@@ -57,8 +63,8 @@
     notes.forEach(function (record, id) {
       var slide = byId.get(id);
       if (!slide) problems.push('No slide with ID “' + id + '”.');
-      else record.builds.forEach(function (_, key) {
-        if (slide.builds.indexOf(key) < 0) problems.push('Slide “' + id + '” has no build “' + key + '”.');
+      else record.steps.forEach(function (_, key) {
+        if (!stepOf(slide, key)) problems.push('Slide “' + id + '” has no step “' + key + '”.');
       });
     });
     return problems;
@@ -282,26 +288,15 @@
       });
     }
 
-    function snapshot(frame, slide, count) {
+    function snapshot(frame, slide, step) {
       var host = make(pdoc, 'main', '');
       var source = deck.stage();
       host.className = source.className;
       host.classList.add('op-presenter-stage');
       if (source.getAttribute('style')) host.setAttribute('style', source.getAttribute('style'));
       ['--op-slide-scale', '--op-slide-left', '--op-slide-top'].forEach(function (name) { host.style.removeProperty(name); });
-      var clone = OP._prepareClone(slide.slide.cloneNode(true), '');
-      ['data-op-slide-inactive', 'data-op-slide-leaving', 'data-op-slide-inert'].forEach(function (name) {
-        clone.removeAttribute(name);
-      });
-      clone.querySelectorAll('[data-op-slide-unrevealed], [data-op-slide-leaving], [data-op-slide-inert]').forEach(function (el) {
-        el.removeAttribute('data-op-slide-unrevealed');
-        el.removeAttribute('data-op-slide-leaving');
-        el.removeAttribute('data-op-slide-inert');
-        el.removeAttribute('inert');
-      });
-      clone.querySelectorAll('[data-op-slide-build]').forEach(function (el) {
-        if (slide.builds.indexOf(el.getAttribute('data-op-slide-build')) >= count) el.setAttribute('data-op-slide-unrevealed', '');
-      });
+      // Paint before sanitizing so the clone still mirrors the live slide's element order.
+      var clone = OP._prepareClone(deck.paint(slide.slide.cloneNode(true), slide.index, step), '');
       clone.querySelectorAll('.op-chart-await').forEach(function (el) { el.classList.remove('op-chart-await'); });
       var from = slide.slide.querySelectorAll('canvas');
       clone.querySelectorAll('canvas').forEach(function (canvas, index) {
@@ -320,11 +315,11 @@
       });
     }
 
-    function buildLabel(slide, count) {
-      return slide.builds.length ? 'Build ' + count + ' of ' + slide.builds.length : 'No builds';
+    function stepLabel(slide, step) {
+      return slide.steps ? 'Step ' + step + ' of ' + slide.steps : 'No steps';
     }
 
-    function renderNotes(slide, count) {
+    function renderNotes(slide, step) {
       notesBody.replaceChildren();
       var record = notes.get(slide.id);
       if (!notes.size) {
@@ -332,19 +327,22 @@
           'Choose a Markdown file with a “## slide-id” heading for each slide.');
         return;
       }
-      if (!record || (!hasText(record.notes) && !Array.from(record.builds.values()).some(hasText))) {
+      if (!record || (!hasText(record.notes) && !Array.from(record.steps.values()).some(hasText))) {
         make(pdoc, 'p', 'op-presenter-empty', notesBody, 'No notes for this slide.');
         return;
       }
       if (hasText(record.notes)) renderBlocks(pdoc, make(pdoc, 'div', 'op-presenter-slide-notes', notesBody), record.notes);
-      slide.builds.forEach(function (key, index) {
-        var lines = record.builds.get(key);
-        if (!hasText(lines)) return;
-        var order = index + 1;
-        var state = order < count ? 'Shown' : order === count ? 'Now' : order === count + 1 ? 'Next' : 'Later';
+      var blocks = [];
+      record.steps.forEach(function (lines, key) {
+        var order = stepOf(slide, key);
+        if (order && hasText(lines)) blocks.push({ key: key, order: order, lines: lines });
+      });
+      blocks.sort(function (a, b) { return a.order - b.order; }).forEach(function (entry) {
+        var order = entry.order;
+        var state = order < step ? 'Shown' : order === step ? 'Now' : order === step + 1 ? 'Next' : 'Later';
         var block = make(pdoc, 'section', 'op-presenter-build is-' + state.toLowerCase(), notesBody);
-        make(pdoc, 'h3', '', block, state + ' · Build ' + order + ' (' + key + ')');
-        renderBlocks(pdoc, block, lines);
+        make(pdoc, 'h3', '', block, state + ' · Step ' + order + (/^\d+$/.test(entry.key) ? '' : ' (' + entry.key + ')'));
+        renderBlocks(pdoc, block, entry.lines);
       });
     }
 
@@ -358,26 +356,28 @@
       var slide = slides[at.index];
       syncTheme();
       position.textContent = 'Slide ' + (at.index + 1) + ' of ' + slides.length + ' · ' + slide.title +
-        (slide.builds.length ? ' · ' + buildLabel(slide, at.build) : '');
+        (slide.steps ? ' · ' + stepLabel(slide, at.step) : '');
       currentPane.caption.textContent = (at.index + 1) + '. ' + slide.title +
-        (slide.builds.length ? ' · ' + buildLabel(slide, at.build) : '');
-      snapshot(currentPane.frame, slide, at.build);
-      var upcoming = at.build < slide.builds.length ? { slide: slide, count: at.build + 1 } :
-        slides[at.index + 1] ? { slide: slides[at.index + 1], count: 0 } : null;
+        (slide.steps ? ' · ' + stepLabel(slide, at.step) : '');
+      snapshot(currentPane.frame, slide, at.step);
+      var upcoming = at.step < slide.steps ? { slide: slide, step: at.step + 1 } :
+        slides[at.index + 1] ? { slide: slides[at.index + 1], step: 0 } : null;
       if (!upcoming) {
         nextPane.caption.textContent = 'End of deck';
         nextPane.frame.replaceChildren();
       } else if (upcoming.slide === slide) {
-        nextPane.caption.textContent = 'Next build · ' + buildLabel(slide, upcoming.count) +
-          ' (' + slide.builds[upcoming.count - 1] + ')';
-        snapshot(nextPane.frame, slide, upcoming.count);
+        var shown = Array.from(slide.shows).filter(function (entry) { return entry[1] === upcoming.step; })
+          .map(function (entry) { return entry[0]; });
+        nextPane.caption.textContent = 'Next step · ' + stepLabel(slide, upcoming.step) +
+          (shown.length ? ' (' + shown.join(', ') + ')' : '');
+        snapshot(nextPane.frame, slide, upcoming.step);
       } else {
         nextPane.caption.textContent = 'Next slide · ' + (at.index + 2) + '. ' + upcoming.slide.title;
         snapshot(nextPane.frame, upcoming.slide, 0);
       }
-      previous.setAttribute('aria-disabled', String(!at.index && !at.build));
+      previous.setAttribute('aria-disabled', String(!at.index && !at.step));
       next.setAttribute('aria-disabled', String(!upcoming));
-      renderNotes(slide, at.build);
+      renderNotes(slide, at.step);
       layout();
     }
 

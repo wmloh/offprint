@@ -337,7 +337,7 @@ test('slide overview filters by title or number, supports keyboard navigation, a
   assert.equal(p.document.activeElement, input);
   assert.match(first.textContent, /^1\. Response peaks after four minutes/);
   assert.equal(first.getAttribute('aria-current'), 'true');
-  assert.equal(first.querySelector('span').textContent, 'Current slide · Build 1 of 1');
+  assert.equal(first.querySelector('span').textContent, 'Current slide · Step 1 of 1');
   assert.deepEqual(filter('missing'), []);
   assert.equal(dialog.querySelector('[role="status"]').textContent, 'No matching slides.');
   assert.deepEqual(filter(' ReSPoNse '), [rows[0]]);
@@ -367,8 +367,8 @@ test('slide overview filters by title or number, supports keyboard navigation, a
   assert.equal(second.getAttribute('aria-current'), 'true');
   assert.equal(first.hasAttribute('aria-current'), false);
   assert.equal(p.location.hash, '#measurements');
-  assert.deepEqual({ ...p.history[0].state.offprintPresentation }, { slide: 'measurements', build: null });
-  p.changeHash('', 'popstate', { offprintPresentation: { slide: 'summary', build: 'peak' } });
+  assert.deepEqual({ ...p.history[0].state.offprintPresentation }, { slide: 'measurements', step: 0 });
+  p.changeHash('', 'popstate', { offprintPresentation: { slide: 'summary', step: 1 } });
   assert.equal(first.getAttribute('aria-current'), 'true');
   assert.equal(p.stage.querySelector('[data-op-slide-build="peak"]').inert, false);
   control.click();
@@ -393,8 +393,8 @@ test('Interactive slide overview uses packaged titles and sends selection throug
   input.dispatchEvent(new Event('input'));
   assert.equal(p.key('Enter'), true);
   assert.deepEqual(routes, [
-    [{ slide: 'summary', build: null }, 'summary', '', false, true],
-    [{ slide: 'measurements', build: null }, 'measurements', 'summary', true, true]
+    [{ slide: 'summary', step: 0 }, 'summary', '', false, true],
+    [{ slide: 'measurements', step: 0 }, 'measurements', 'summary', true, true]
   ]);
   assert.equal(p.history.length, 0);
   assert.equal(p.document.activeElement, control);
@@ -415,37 +415,37 @@ test('an exported deck replays keyed builds and hands fragment history to the ex
   assert.ok(first.deck.show('sample%notes', null, true, true));
   assert.equal(first.document.activeElement.id, 'sample%notes');
   assert.equal(first.document.querySelector('details').open, true);
-  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: 'details' }, 'sample%notes', 'sample%notes', true, true]);
+  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', step: 2 }, 'sample%notes', 'sample%notes', true, true]);
 
   const saved = first.OP._readerState.capture();
   assert.deepEqual(first.history, []);
   assert.equal(first.key('ArrowLeft', first.button('Previous')), true);
-  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: 'conditions' }, 'measurements', 'sample%notes', true, true]);
+  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', step: 1 }, 'measurements', 'sample%notes', true, true]);
   assert.equal(first.click(first.document.querySelector('[href="#summary"]')).defaultPrevented, false);
 
   const returned = presentation(deckSource, '', undefined, opts);
   assert.equal(returned.OP._readerState.replay(saved).issues.length, 0);
-  assert.ok(returned.deck.show('', { slide: 'measurements', build: 'details' }, false, true));
-  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: 'details' }, '', '', true, true]);
+  assert.ok(returned.deck.show('', { slide: 'measurements', step: 2 }, false, true));
+  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', step: 2 }, '', '', true, true]);
   assert.ok(returned.deck.show('summary', null, true, true));
   assert.equal(returned.key('ArrowRight'), true);
   assert.equal(returned.key('PageDown'), true);
-  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: null }, 'measurements', 'summary', true, true]);
-  assert.ok(returned.deck.show('summary', { slide: 'summary', build: 'peak' }, false, true));
-  assert.deepEqual(routes.at(-1), [{ slide: 'summary', build: 'peak' }, 'summary', 'summary', true, true]);
+  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', step: 0 }, 'measurements', 'summary', true, true]);
+  assert.ok(returned.deck.show('summary', { slide: 'summary', step: 1 }, false, true));
+  assert.deepEqual(routes.at(-1), [{ slide: 'summary', step: 1 }, 'summary', 'summary', true, true]);
   returned.document.hasFocus = () => false;
   returned.document.body.focus();
   assert.equal(returned.deck.stepFromShell(1), true);
   assert.equal(returned.document.activeElement, returned.document.body);
-  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: null }, 'measurements', 'summary', true, true]);
+  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', step: 0 }, 'measurements', 'summary', true, true]);
   returned.document.hasFocus = () => true;
   let routeCount = routes.length;
   assert.equal(returned.key('PageDown', undefined, { repeat: true }), true);
   assert.equal(routes.length, routeCount);
   assert.equal(returned.key('PageDown'), true);
-  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: 'conditions' }, 'measurements', 'measurements', true, true]);
+  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', step: 1 }, 'measurements', 'measurements', true, true]);
   assert.equal(returned.deck.stepFromShell(-1), true);
-  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: null }, 'measurements', 'measurements', true, true]);
+  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', step: 0 }, 'measurements', 'measurements', true, true]);
   returned.OP._zoom = { isOpen: () => true };
   routeCount = routes.length;
   assert.equal(returned.deck.stepFromShell(1), false);
@@ -483,17 +483,17 @@ test('the isolated author frame applies one deck step per command alongside its 
   await receive({ type: 'step', direction: 1 });
   assert.deepEqual(positions, []);
   await receive({ type: 'scroll', fragment: 'summary', focus: true,
-    position: { slide: 'summary', build: null, presenting: true } });
+    position: { slide: 'summary', step: 0, presenting: true } });
   assert.equal(p.deck.presenting, true);
   positions.length = 0;
   await receive({ type: 'step', direction: 1 });
-  assert.deepEqual(positions, [{ slide: 'summary', build: 'peak' }]);
+  assert.deepEqual(positions, [{ slide: 'summary', step: 1 }]);
   assert.equal(p.key('PageDown', undefined, { ctrlKey: true }), true);
   assert.equal(p.key('PageDown', undefined, { ctrlKey: true, repeat: true }), true);
   await receive({ type: 'step', direction: 1, key: 'PageDown' });
-  assert.deepEqual(positions, [{ slide: 'summary', build: 'peak' }, { slide: 'measurements', build: null }]);
+  assert.deepEqual(positions, [{ slide: 'summary', step: 1 }, { slide: 'measurements', step: 0 }]);
   await receive({ type: 'step', direction: 1 });
-  assert.deepEqual(positions.at(-1), { slide: 'measurements', build: 'conditions' });
+  assert.deepEqual(positions.at(-1), { slide: 'measurements', step: 1 });
   p.OP._zoom = { isOpen: () => true };
   await receive({ type: 'step', direction: 1 });
   assert.equal(positions.length, 3);
@@ -506,21 +506,13 @@ test('the isolated author frame applies one deck step per command alongside its 
   assert.equal(p.document.getElementById('measurements').scrolled, true);
 });
 
-test('Reader capture linearizes a mounted deck while keeping authored widget visibility', async () => {
-  const source = deckSource.replace('Every run used the same starting conditions.</p>',
-    'Every run used the same starting conditions.<span id="authored-hidden" hidden>Hidden</span></p>');
-  const p = stagePresentation(source, '', undefined, { readerState: true });
-  p.button('Rehearsal').dispatchEvent(new Event('click'));
-  p.button('Overview').click();
-  assert.equal(p.deck.chrome.querySelector('.op-rehearsal-panel').hidden, false);
-  assert.ok(p.stage.querySelector('[data-op-slide-inactive] [data-op-slide-unrevealed]'));
+function captureHandout(p) {
   const queryAll = p.document.querySelectorAll.bind(p.document);
   p.document.querySelectorAll = selector => {
     if (selector.includes('figure:has(')) return [];
     if (selector.startsWith('style,link')) return queryAll('style,link[href]');
     return queryAll(selector);
   };
-  const geometry = ['--op-slide-scale', '--op-slide-left', '--op-slide-top'];
   p.document.implementation.createHTMLDocument = () => {
     const output = parseHTML('<!doctype html><title>Snapshot</title>');
     function copy(node) {
@@ -539,7 +531,19 @@ test('Reader capture linearizes a mounted deck while keeping authored widget vis
     return output;
   };
   p.load('page-snapshot');
-  const snapshot = await p.OP._pageSnapshot.capture(undefined, { interactive: true });
+  return p.OP._pageSnapshot.capture(undefined, { interactive: true });
+}
+
+test('Reader capture linearizes a mounted deck while keeping authored widget visibility', async () => {
+  const source = deckSource.replace('Every run used the same starting conditions.</p>',
+    'Every run used the same starting conditions.<span id="authored-hidden" hidden>Hidden</span></p>');
+  const p = stagePresentation(source, '', undefined, { readerState: true });
+  p.button('Rehearsal').dispatchEvent(new Event('click'));
+  p.button('Overview').click();
+  assert.equal(p.deck.chrome.querySelector('.op-rehearsal-panel').hidden, false);
+  assert.ok(p.stage.querySelector('[data-op-slide-inactive] [data-op-slide-unrevealed]'));
+  const snapshot = await captureHandout(p);
+  const geometry = ['--op-slide-scale', '--op-slide-left', '--op-slide-top'];
   const stage = snapshot.body.querySelector('main');
   assert.equal(stage.hasAttribute('data-op-snapshot-deck'), true);
   assert.deepEqual(stage.children.map(node => node.id), ['summary', 'measurements']);
@@ -598,7 +602,7 @@ test('next and previous follow cumulative build groups with stable focus, animat
   p.playback.set(peak, { pause: () => { pauses++; } });
   assert.equal(previous.getAttribute('aria-disabled'), 'true');
   assert.equal(peak.inert, true);
-  assert.equal(progress.textContent, 'Slide 1 of 2 · Build 0 of 1');
+  assert.equal(progress.textContent, 'Slide 1 of 2 · Step 0 of 1');
   assert.equal(p.key('PageDown'), true);
   assert.equal(peak.inert, false);
   assert.equal(p.history.length, 0);
@@ -635,7 +639,7 @@ test('next and previous follow cumulative build groups with stable focus, animat
   p.key('ArrowRight');
   assert.equal(detail.inert, false);
   assert.equal(next.getAttribute('aria-disabled'), 'true');
-  assert.equal(p.history[0].state.offprintPresentation.build, 'details');
+  assert.equal(p.history[0].state.offprintPresentation.step, 2);
   const fullVisit = p.history[0].state;
   p.key('ArrowLeft');
   p.key('ArrowLeft');
@@ -645,7 +649,7 @@ test('next and previous follow cumulative build groups with stable focus, animat
   p.changeHash('#measurements', 'popstate', fullVisit);
   p.changeHash('#measurements', 'hashchange', fullVisit);
   assert.equal(detail.inert, false);
-  assert.equal(progress.textContent, 'Slide 2 of 2 · Build 2 of 2');
+  assert.equal(progress.textContent, 'Slide 2 of 2 · Step 2 of 2');
 
   assert.equal(p.deck.chrome.querySelector('select'), null);
 });
@@ -664,7 +668,7 @@ test('the toolbar dock opens on hover or its toggle, shows a slide counter, and 
   assert.equal(bar.contains(toggle), false);
   assert.equal(toggle.parentElement, dock);
   assert.equal(toggle.querySelector('.op-presentation-count').textContent, '1 / 2');
-  assert.equal(bar.querySelector('[role="status"]').textContent, 'Slide 1 of 2 · Build 0 of 1');
+  assert.equal(bar.querySelector('[role="status"]').textContent, 'Slide 1 of 2 · Step 0 of 1');
   assert.equal(next.innerHTML, p.OP._icons.next);
   assert.equal(next.getAttribute('aria-keyshortcuts'), 'N');
   next.dispatchEvent(new Event('focus'));
@@ -938,13 +942,13 @@ test('rehearsal reports live build and opening slide clipping, and keeps reachab
   assert.equal(p.document.activeElement.textContent, 'Close rehearsal');
   assert.equal(overlay.querySelector('.op-rehearsal-safe').style.left, '70px');
   assert.deepEqual(rows().map(row => row.querySelector('a').getAttribute('href')), ['#summary', '#measurements']);
-  assert.match(rows()[1].textContent, /opening build/);
+  assert.match(rows()[1].textContent, /opening step/);
   assert.equal(markers().length, 1);
   assert.equal(p.stage.hasAttribute('data-op-rehearsal-measuring'), false);
 
   p.button('Next').dispatchEvent(new Event('click'));
   p.flush();
-  assert.match(rows()[0].textContent, /build 1 of 1/);
+  assert.match(rows()[0].textContent, /step 1 of 1/);
   assert.equal(markers().length, 2);
   assert.equal(markers().filter(mark => mark.hasAttribute('data-op-rehearsal-control')).length, 1);
   title.getBoundingClientRect = () => bounds(0, 20, 300, 60);
@@ -1310,44 +1314,44 @@ test('the presenter window follows deck input, forwards its own steps, and keeps
   const revealed = pane => popup.snapshot(pane).querySelectorAll('[data-op-slide-build]')
     .map(el => el.hasAttribute('data-op-slide-unrevealed') ? 0 : 1);
 
-  assert.equal(position(), 'Slide 1 of 2 · Response peaks after four minutes · Build 0 of 1');
+  assert.equal(position(), 'Slide 1 of 2 · Response peaks after four minutes · Step 0 of 1');
   assert.equal(popup.snapshot('op-presenter-current').id, 'summary');
   assert.ok(popup.snapshot('op-presenter-current').hasAttribute('inert'));
   assert.deepEqual(revealed('op-presenter-current'), [0]);
-  assert.equal(nextCaption(), 'Next build · Build 1 of 1 (peak)');
+  assert.equal(nextCaption(), 'Next step · Step 1 of 1 (peak)');
   assert.deepEqual(revealed('op-presenter-next'), [1]);
   assert.equal(popup.document.querySelector('.op-presenter-stage').style.getPropertyValue('--op-presenter-scale'), String(640 / 1920));
 
   assert.equal(p.key('ArrowRight'), true);
-  assert.equal(position(), 'Slide 1 of 2 · Response peaks after four minutes · Build 1 of 1');
+  assert.equal(position(), 'Slide 1 of 2 · Response peaks after four minutes · Step 1 of 1');
   assert.equal(nextCaption(), 'Next slide · 2. Measurements');
   assert.equal(popup.key('PageDown'), true);
   assert.equal(p.location.hash, '#measurements');
-  assert.equal(position(), 'Slide 2 of 2 · Measurements · Build 0 of 2');
+  assert.equal(position(), 'Slide 2 of 2 · Measurements · Step 0 of 2');
   assert.equal(popup.snapshot('op-presenter-current').id, 'measurements');
   popup.button('Next').click();
   popup.button('Next').click();
   assert.equal(nextCaption(), 'End of deck');
   assert.equal(popup.button('Next').getAttribute('aria-disabled'), 'true');
   popup.button('Previous').click();
-  assert.equal(position(), 'Slide 2 of 2 · Measurements · Build 1 of 2');
+  assert.equal(position(), 'Slide 2 of 2 · Measurements · Step 1 of 2');
 
   p.click(p.document.querySelector('a[href="#summary"]'));
-  assert.equal(position(), 'Slide 1 of 2 · Response peaks after four minutes · Build 0 of 1');
-  p.changeHash('#measurements', 'popstate', { offprintPresentation: { slide: 'measurements', build: 'details' } });
-  assert.equal(position(), 'Slide 2 of 2 · Measurements · Build 2 of 2');
+  assert.equal(position(), 'Slide 1 of 2 · Response peaks after four minutes · Step 0 of 1');
+  p.changeHash('#measurements', 'popstate', { offprintPresentation: { slide: 'measurements', step: 2 } });
+  assert.equal(position(), 'Slide 2 of 2 · Measurements · Step 2 of 2');
 
   p.button('Overview').click();
   assert.equal(popup.key('ArrowLeft'), true);
-  assert.equal(position(), 'Slide 2 of 2 · Measurements · Build 2 of 2');
+  assert.equal(position(), 'Slide 2 of 2 · Measurements · Step 2 of 2');
   assert.match(popup.text('.op-presenter-notice'), /Close the open overlay/);
   p.document.querySelector('dialog').close();
   popup.key('ArrowLeft');
-  assert.equal(position(), 'Slide 2 of 2 · Measurements · Build 1 of 2');
+  assert.equal(position(), 'Slide 2 of 2 · Measurements · Step 1 of 2');
   assert.equal(popup.text('.op-presenter-notice'), '');
 
   const notes = '# Talk\n\n## measurements\nSet up the **runs** first.\n\n- Same start\n- Same interval\n\n' +
-    '### conditions\nPoint at the conditions.\n\n### details\nOpen the sampling details.\n\n### missing-build\nx\n\n' +
+    '### conditions\nPoint at the conditions.\n\n### 2\nOpen the sampling details.\n\n### missing-build\nx\n\n' +
     '## missing-slide\nNothing here.\n';
   const picker = popup.document.querySelector('input');
   picker.files = [{ name: 'talk.md', text: async () => notes }];
@@ -1356,16 +1360,16 @@ test('the presenter window follows deck input, forwards its own steps, and keeps
   await Promise.resolve();
   assert.equal(popup.text('.op-presenter-file'), 'Notes: talk.md (2 slides)');
   assert.deepEqual(popup.document.querySelectorAll('.op-presenter-problems li').map(li => li.textContent),
-    ['Slide “measurements” has no build “missing-build”.', 'No slide with ID “missing-slide”.']);
+    ['Slide “measurements” has no step “missing-build”.', 'No slide with ID “missing-slide”.']);
   assert.equal(popup.text('.op-presenter-slide-notes strong'), 'runs');
   assert.deepEqual(popup.document.querySelectorAll('.op-presenter-slide-notes li').map(li => li.textContent),
     ['Same start', 'Same interval']);
   assert.deepEqual(popup.document.querySelectorAll('.op-presenter-build h3').map(h => h.textContent),
-    ['Now · Build 1 (conditions)', 'Next · Build 2 (details)']);
+    ['Now · Step 1 (conditions)', 'Next · Step 2']);
   assert.ok(!p.document.documentElement.textContent.includes('Point at the conditions'));
   popup.button('Previous').click();
   popup.button('Previous').click();
-  assert.equal(position(), 'Slide 1 of 2 · Response peaks after four minutes · Build 1 of 1');
+  assert.equal(position(), 'Slide 1 of 2 · Response peaks after four minutes · Step 1 of 1');
   assert.equal(popup.text('.op-presenter-empty'), 'No notes for this slide.');
 
   assert.equal(p.OP._presenter.formatTime(65_400), '1:05');
@@ -1397,4 +1401,162 @@ test('a blocked presenter window is reported and Interactive decks omit the pres
   assert.equal(p.diagnostics.at(-1).code, 'presenter-window');
   const exported = stagePresentation(deckSource, '', undefined, { presentationRoute: () => {} });
   assert.equal(exported.button('Presenter'), undefined);
+});
+
+const stepSource = deckSource.replace(/<main class="op-page">[\s\S]*<\/main>/, `<main class="op-page">
+    <section data-op-slide id="plan"
+      data-op-slide-steps="intro; chart, dim intro; focus chart; zoom table; hide intro, show late, focus late">
+      <p class="op-eyebrow">Plan</p>
+      <h2>Plan the trial</h2>
+      <p data-op-slide-group="intro" id="intro-target">Start from the baseline.</p>
+      <div data-op-cell="chart"><figure>Chart</figure></div>
+      <div data-op-slide-group="table"><table id="table-target"><tr><td>1</td></tr></table></div>
+      <p id="plain">Unnamed context stays visible.</p>
+      <p data-op-slide-group="late" id="late-target">Run the next trial.</p>
+    </section>
+    <section data-op-slide id="errors" data-op-slide-steps="ghost; ; hide a, show; zoom a; focus b, zoom c">
+      <h2>Errors</h2>
+      <p data-op-slide-group="a">A</p>
+      <p data-op-slide-group="b">B</p>
+      <p data-op-slide-group="c">C</p>
+      <p data-op-slide-group="all">Reserved</p>
+      <p data-op-slide-group="has,comma">Comma</p>
+    </section>
+  </main>`);
+
+function stepMarks(p) {
+  const el = id => p.document.getElementById(id);
+  const marks = item => ['unrevealed', 'dim', 'focus', 'zoom', 'backdrop'].filter(name => item.hasAttribute('data-op-slide-' + name));
+  return { intro: marks(el('intro-target')), chart: marks(p.document.querySelector('[data-op-cell="chart"]')),
+    table: marks(el('table-target').parentElement), plain: marks(el('plain')), late: marks(el('late-target')) };
+}
+
+test('slide step scripts report invalid keys, clauses, and emphasis, and keep linear order without a script', () => {
+  const p = presentation(stepSource);
+  const messages = p.diagnostics.filter(entry => ['slide-steps', 'slide-group'].includes(entry.code)).map(entry => entry.message);
+  assert.deepEqual(messages, [
+    'Invalid slide group key "all".',
+    'Invalid slide group key "has,comma".',
+    'Slide "errors": step 1 names unknown group "ghost".',
+    'Slide "errors": step 2 is empty.',
+    'Slide "errors": a clause in step 2 names no group.',
+    'Slide "errors": step 3 cannot zoom hidden group "a".',
+    'Slide "errors": step 4 combines focus and zoom; only zoom applies.'
+  ]);
+  const linear = presentation(deckSource);
+  assert.equal(linear.diagnostics.length, 0);
+  assert.equal(linear.document.querySelectorAll('.op-deck-steps .op-pill-count').map(el => el.textContent).join(' | '),
+    'Step 1 of 1 | Step 2 of 2');
+});
+
+test('page view rests each slide after its steps and the step pill replays persistent and transient states', () => {
+  const p = presentation(stepSource);
+  const plan = p.document.getElementById('plan');
+  const pill = p.stage.children[p.stage.children.indexOf(plan) - 1].querySelector('.op-deck-steps');
+  const count = () => pill.querySelector('.op-pill-count').textContent;
+  const press = name => pill.querySelector('.op-pill-' + name).click();
+  assert.equal(pill.querySelector('.op-pill-next').getAttribute('aria-controls'), 'plan');
+  assert.equal(count(), 'Final state');
+  assert.deepEqual(stepMarks(p), { intro: ['unrevealed', 'dim'], chart: [], table: [], plain: [], late: [] });
+  assert.equal(p.document.getElementById('intro-target').inert, true);
+  assert.equal(pill.querySelector('.op-pill-next').getAttribute('aria-disabled'), 'true');
+
+  press('reset');
+  assert.equal(count(), 'Step 0 of 5');
+  assert.deepEqual(stepMarks(p), { intro: ['unrevealed'], chart: ['unrevealed'], table: [], plain: [], late: ['unrevealed'] });
+  press('next');
+  press('next');
+  assert.deepEqual(stepMarks(p), { intro: ['dim'], chart: [], table: [], plain: [], late: ['unrevealed'] });
+  press('next');
+  const marks = stepMarks(p);
+  assert.deepEqual(marks, { intro: ['dim', 'backdrop'], chart: ['focus'], table: ['backdrop'], plain: ['backdrop'],
+    late: ['unrevealed', 'backdrop'] });
+  assert.equal(plan.querySelector('h2').hasAttribute('data-op-slide-backdrop'), false);
+  assert.equal(plan.querySelector('.op-eyebrow').hasAttribute('data-op-slide-backdrop'), false);
+  press('next');
+  const table = p.document.getElementById('table-target').parentElement;
+  assert.deepEqual(stepMarks(p), { intro: ['dim'], chart: [], table: ['zoom'], plain: [], late: ['unrevealed'] });
+  assert.equal(plan.hasAttribute('data-op-slide-spotlight'), true);
+  // Every DOM-double box is 400 × 100 in a 400px slide, so the target spans the canvas width at 480 units tall.
+  assert.equal(table.style.getPropertyValue('--op-slide-zoom-transform'), 'translate(0px, 300px) scale(1)');
+  assert.equal(table.style.getPropertyValue('--op-slide-zoom-origin'), '960px 240px');
+  press('previous');
+  assert.equal(plan.hasAttribute('data-op-slide-spotlight'), false);
+  assert.deepEqual(stepMarks(p).chart, ['focus']);
+  press('next');
+  press('next');
+  assert.equal(count(), 'Step 5 of 5');
+  assert.deepEqual(stepMarks(p).late, ['focus']);
+  press('next');
+  assert.equal(count(), 'Final state');
+  assert.deepEqual(stepMarks(p), { intro: ['unrevealed', 'dim'], chart: [], table: [], plain: [], late: [] });
+
+  press('reset');
+  p.document.querySelector('.op-deck-present').click();
+  assert.equal(p.html.classList.contains('op-presentation'), true);
+  p.key('Escape');
+  assert.equal(count(), 'Final state', 'returning to page view rests every slide again');
+  p.changeHash('#intro-target');
+  assert.equal(count(), 'Step 4 of 5', 'a link into a group hidden at rest replays the nearest step that shows it');
+  assert.equal(p.document.getElementById('intro-target').hasAttribute('data-op-slide-unrevealed'), false);
+});
+
+test('stage steps compute each state from the script, replay on Previous, and store step indexes in history', () => {
+  const p = stagePresentation(stepSource, '#plan');
+  const progress = p.deck.chrome.querySelector('.op-presentation-progress');
+  assert.equal(progress.textContent, 'Slide 1 of 2 · Step 0 of 5');
+  assert.deepEqual(stepMarks(p), { intro: ['unrevealed'], chart: ['unrevealed'], table: [], plain: [], late: ['unrevealed'] });
+  ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight'].forEach(key => p.key(key));
+  assert.equal(progress.textContent, 'Slide 1 of 2 · Step 4 of 5');
+  assert.deepEqual(stepMarks(p).table, ['zoom']);
+  p.key('ArrowLeft');
+  assert.deepEqual(stepMarks(p), { intro: ['dim', 'backdrop'], chart: ['focus'], table: ['backdrop'], plain: ['backdrop'],
+    late: ['unrevealed', 'backdrop'] });
+  p.key('ArrowRight');
+  p.key('ArrowRight');
+  p.key('ArrowRight');
+  assert.equal(progress.textContent, 'Slide 2 of 2 · Step 0 of 4');
+  assert.deepEqual({ ...p.history.at(-1).state.offprintPresentation }, { slide: 'errors', step: 0 });
+  p.key('ArrowLeft');
+  assert.equal(progress.textContent, 'Slide 1 of 2 · Step 5 of 5', 'Previous enters the slide at its last step');
+  assert.deepEqual({ ...p.history.at(-1).state.offprintPresentation }, { slide: 'plan', step: 5 });
+  assert.deepEqual(stepMarks(p).late, ['focus']);
+  assert.deepEqual(stepMarks(p).intro, ['unrevealed', 'dim', 'backdrop']);
+  p.changeHash('#plan', 'popstate', { offprintPresentation: { slide: 'plan', step: 2 } });
+  assert.deepEqual(stepMarks(p), { intro: ['dim'], chart: [], table: [], plain: [], late: ['unrevealed'] });
+
+  const linked = stagePresentation(stepSource, '#late-target');
+  assert.equal(linked.deck.chrome.querySelector('.op-presentation-progress').textContent, 'Slide 1 of 2 · Step 5 of 5');
+});
+
+test('Reader capture clears step hiding, dimming, focus, and zoom from the handout', async () => {
+  const p = stagePresentation(stepSource, '#plan', undefined, { readerState: true });
+  ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight'].forEach(key => p.key(key));
+  assert.ok(p.stage.querySelector('[data-op-slide-zoom]'));
+  const snapshot = await captureHandout(p);
+  const stage = snapshot.body.querySelector('main');
+  assert.equal(stage.querySelectorAll('[data-op-slide-group]').length, 8);
+  assert.equal(stage.querySelector(['unrevealed', 'dim', 'backdrop', 'focus', 'zoom', 'emphasis-path', 'spotlight', 'eased']
+    .map(name => '[data-op-slide-' + name + ']').join(', ')), null);
+  assert.ok(p.stage.querySelector('[data-op-slide-zoom]'), 'capture leaves the live stage untouched');
+});
+
+test('the presenter paints dimming and emphasis for the current and next steps', async () => {
+  const popup = presenterWindow();
+  const p = stagePresentation(stepSource, '#plan', undefined, { globals: { open: () => popup.win } });
+  p.OP._boot.load = () => { p.load('presenter'); return Promise.resolve(true); };
+  p.key('ArrowRight');
+  p.key('ArrowRight');
+  p.button('Presenter').click();
+  await Promise.resolve();
+  await Promise.resolve();
+  const marks = (pane, selector) => ['unrevealed', 'dim', 'focus', 'backdrop']
+    .filter(name => popup.snapshot(pane).querySelector(selector).hasAttribute('data-op-slide-' + name));
+  assert.equal(popup.text('.op-presenter-next .op-presenter-caption'), 'Next step · Step 3 of 5');
+  assert.deepEqual(marks('op-presenter-current', '[data-op-slide-group="intro"]'), ['dim']);
+  assert.deepEqual(marks('op-presenter-current', '[data-op-cell="chart"]'), []);
+  assert.deepEqual(marks('op-presenter-next', '[data-op-cell="chart"]'), ['focus']);
+  assert.deepEqual(marks('op-presenter-next', '#plain'), ['backdrop']);
+  assert.deepEqual(marks('op-presenter-next', '[data-op-slide-group="late"]'), ['unrevealed', 'backdrop']);
+  assert.equal(p.document.getElementById('plain').hasAttribute('data-op-slide-backdrop'), false);
 });

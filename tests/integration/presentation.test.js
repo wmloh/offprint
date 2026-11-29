@@ -149,6 +149,7 @@ function presentation(source = deckSource, hash = '', shortcuts,
     MutationObserver: class {
       constructor(callback) { this.callback = callback; }
       observe(target, options) { mutations.push({ callback: this.callback, target, options }); }
+      disconnect() {}
     },
     history: {
       state: null,
@@ -1105,4 +1106,172 @@ test('deck print pagination applies to source decks and Reader handouts without 
   assert.ok(print.includes(`${scope} figure > figcaption:last-child { break-before: avoid; }`));
   assert.doesNotMatch(print, /table\s*(,[^{]*)?\{[^}]*break-inside: avoid|data-op-slide-(build|detail|unrevealed)|visibility|opacity/);
   assert.equal(print.match(/display: none/g).length, 1);
+});
+
+function presenterWindow() {
+  const document = parseHTML('<!doctype html><html><head></head><body></body></html>');
+  const events = new EventTarget();
+  const docEvents = new EventTarget();
+  const intervals = new Set();
+  const node = Object.getPrototypeOf(Object.getPrototypeOf(document.body));
+  node.cloneNode ||= function (deep) {
+    if (this.nodeType !== 1) return this.ownerDocument.createTextNode(this.nodeValue ?? '');
+    const copy = this.ownerDocument.createElement(this.localName);
+    this.attributes.forEach(({ name, value }) => copy.setAttribute(name, value));
+    if (deep) this.childNodes.forEach(child => copy.appendChild(child.cloneNode(true)));
+    return copy;
+  };
+  const wrap = el => {
+    const target = new EventTarget();
+    el.addEventListener = target.addEventListener.bind(target);
+    el.dispatchEvent = target.dispatchEvent.bind(target);
+    el.append = (...nodes) => nodes.forEach(child => el.appendChild(child));
+    el.replaceChildren = (...nodes) => { el.textContent = ''; el.append(...nodes); };
+    el.click = () => el.dispatchEvent(new Event('click'));
+    el.clientWidth = 640;
+    const properties = new Map();
+    el.style = { setProperty: (key, value) => properties.set(key, value), removeProperty: key => properties.delete(key),
+      getPropertyValue: key => properties.get(key) || '' };
+    Object.defineProperty(el, 'hidden', { get: () => el.hasAttribute('hidden'), set: on => on ? el.setAttribute('hidden', '') :
+      el.removeAttribute('hidden') });
+    return el;
+  };
+  const create = document.createElement.bind(document);
+  document.createElement = tag => wrap(create(tag));
+  document.addEventListener = docEvents.addEventListener.bind(docEvents);
+  document.dispatchEvent = docEvents.dispatchEvent.bind(docEvents);
+  const writes = [];
+  document.open = () => { document.head.textContent = ''; document.body.textContent = ''; };
+  document.write = html => writes.push(html);
+  document.close = () => {};
+  const win = {
+    document, closed: false, focused: 0,
+    focus() { win.focused++; },
+    close() { win.closed = true; },
+    setInterval(fn) { intervals.add(fn); return fn; },
+    clearInterval(fn) { intervals.delete(fn); },
+    addEventListener: events.addEventListener.bind(events),
+    dispatchEvent: events.dispatchEvent.bind(events)
+  };
+  const text = selector => document.querySelector(selector)?.textContent;
+  return { win, document, writes, intervals, text,
+    button: label => document.querySelectorAll('button').find(el => el.textContent === label),
+    key(key) {
+      const event = Object.assign(new Event('keydown', { cancelable: true }), { key });
+      Object.defineProperty(event, 'target', { value: document.body });
+      document.dispatchEvent(event);
+      return event.defaultPrevented;
+    },
+    snapshot: pane => document.querySelector('.' + pane + ' .op-presenter-frame main > section')
+  };
+}
+
+test('the presenter window follows deck input, forwards its own steps, and keeps local notes out of the deck', async () => {
+  const popup = presenterWindow();
+  const opened = [];
+  const p = presentation(deckSource, '', undefined, { globals: { open: (...args) => { opened.push(args); return popup.win; } } });
+  const loaded = [];
+  p.OP._boot.load = url => { loaded.push(url); p.load('presenter'); return Promise.resolve(true); };
+  p.button('Presenter').click();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.deepEqual(opened[0].slice(0, 2), ['', 'offprint-presenter']);
+  assert.match(loaded[0], /\/offprint\/js\/presenter\.js$/);
+  assert.match(popup.writes[0], /^<!doctype html>/);
+  const links = popup.document.head.querySelectorAll('link').map(link => link.getAttribute('href'));
+  assert.ok(links.includes(new URL('../../../offprint/offprint.css', p.location).href));
+  assert.ok(links.some(href => href.endsWith('/offprint/css/presenter.css')));
+  assert.equal(popup.document.querySelector('base').getAttribute('href'), p.location.href.split('#')[0]);
+  const position = () => popup.text('.op-presenter-position');
+  const nextCaption = () => popup.text('.op-presenter-next .op-presenter-caption');
+  const revealed = pane => popup.snapshot(pane).querySelectorAll('[data-op-slide-build]')
+    .map(el => el.hasAttribute('data-op-slide-unrevealed') ? 0 : 1);
+
+  assert.equal(position(), 'Slide 1 of 2 · Response peaks after four minutes · Build 0 of 1');
+  assert.equal(popup.snapshot('op-presenter-current').id, 'summary');
+  assert.ok(popup.snapshot('op-presenter-current').hasAttribute('inert'));
+  assert.deepEqual(revealed('op-presenter-current'), [0]);
+  assert.equal(nextCaption(), 'Next build · Build 1 of 1 (peak)');
+  assert.deepEqual(revealed('op-presenter-next'), [1]);
+  assert.equal(popup.document.querySelector('.op-presenter-stage').style.getPropertyValue('--op-presenter-scale'), String(640 / 1920));
+
+  assert.equal(p.key('ArrowRight'), true);
+  assert.equal(position(), 'Slide 1 of 2 · Response peaks after four minutes · Build 1 of 1');
+  assert.equal(nextCaption(), 'Next slide · 2. Measurements');
+  assert.equal(popup.key('PageDown'), true);
+  assert.equal(p.location.hash, '#measurements');
+  assert.equal(position(), 'Slide 2 of 2 · Measurements · Build 0 of 2');
+  assert.equal(popup.snapshot('op-presenter-current').id, 'measurements');
+  popup.button('Next').click();
+  popup.button('Next').click();
+  assert.equal(nextCaption(), 'End of deck');
+  assert.equal(popup.button('Next').getAttribute('aria-disabled'), 'true');
+  popup.button('Previous').click();
+  assert.equal(position(), 'Slide 2 of 2 · Measurements · Build 1 of 2');
+
+  p.click(p.document.querySelector('a[href="#summary"]'));
+  assert.equal(position(), 'Slide 1 of 2 · Response peaks after four minutes · Build 0 of 1');
+  p.changeHash('#measurements', 'popstate', { offprintPresentation: { slide: 'measurements', build: 'details' } });
+  assert.equal(position(), 'Slide 2 of 2 · Measurements · Build 2 of 2');
+
+  p.button('Overview').click();
+  assert.equal(popup.key('ArrowLeft'), true);
+  assert.equal(position(), 'Slide 2 of 2 · Measurements · Build 2 of 2');
+  assert.match(popup.text('.op-presenter-notice'), /Close the open overlay/);
+  p.document.querySelector('dialog').close();
+  popup.key('ArrowLeft');
+  assert.equal(position(), 'Slide 2 of 2 · Measurements · Build 1 of 2');
+  assert.equal(popup.text('.op-presenter-notice'), '');
+
+  const notes = '# Talk\n\n## measurements\nSet up the **runs** first.\n\n- Same start\n- Same interval\n\n' +
+    '### conditions\nPoint at the conditions.\n\n### details\nOpen the sampling details.\n\n### missing-build\nx\n\n' +
+    '## missing-slide\nNothing here.\n';
+  const picker = popup.document.querySelector('input');
+  picker.files = [{ name: 'talk.md', text: async () => notes }];
+  picker.dispatchEvent(new Event('change'));
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(popup.text('.op-presenter-file'), 'Notes: talk.md (2 slides)');
+  assert.deepEqual(popup.document.querySelectorAll('.op-presenter-problems li').map(li => li.textContent),
+    ['Slide “measurements” has no build “missing-build”.', 'No slide with ID “missing-slide”.']);
+  assert.equal(popup.text('.op-presenter-slide-notes strong'), 'runs');
+  assert.deepEqual(popup.document.querySelectorAll('.op-presenter-slide-notes li').map(li => li.textContent),
+    ['Same start', 'Same interval']);
+  assert.deepEqual(popup.document.querySelectorAll('.op-presenter-build h3').map(h => h.textContent),
+    ['Now · Build 1 (conditions)', 'Next · Build 2 (details)']);
+  assert.ok(!p.document.documentElement.textContent.includes('Point at the conditions'));
+  popup.button('Previous').click();
+  popup.button('Previous').click();
+  assert.equal(position(), 'Slide 1 of 2 · Response peaks after four minutes · Build 1 of 1');
+  assert.equal(popup.text('.op-presenter-empty'), 'No notes for this slide.');
+
+  assert.equal(p.OP._presenter.formatTime(65_400), '1:05');
+  assert.equal(p.OP._presenter.formatTime(3_723_000), '1:02:03');
+  popup.button('Pause').click();
+  assert.equal(popup.button('Resume').getAttribute('aria-pressed'), 'true');
+  assert.equal(p.OP._presenter.session.win, popup.win);
+  p.button('Presenter').click();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(popup.writes.length, 1, 'an open presenter window is focused rather than rebuilt');
+
+  p.OP._presenter.session.detach();
+  assert.equal(popup.intervals.size, 0);
+  const again = presentation(deckSource, '#measurements', undefined, { globals: { open: () => popup.win } });
+  again.OP._boot.load = () => { again.load('presenter'); return Promise.resolve(true); };
+  again.button('Presenter').click();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(popup.writes.length, 2);
+  assert.equal(popup.text('.op-presenter-file'), 'Notes: talk.md (2 slides)');
+  assert.ok(popup.button('Resume'), 'a reconnected presenter keeps its paused clock');
+  assert.equal(popup.document.querySelectorAll('.op-presenter-bar').length, 1);
+});
+
+test('a blocked presenter window is reported and Interactive decks omit the presenter control', () => {
+  const p = presentation(deckSource, '', undefined, { globals: { open: () => null } });
+  p.button('Presenter').click();
+  assert.equal(p.diagnostics.at(-1).code, 'presenter-window');
+  const exported = presentation(deckSource, '', undefined, { presentationRoute: () => {} });
+  assert.equal(exported.button('Presenter'), undefined);
 });

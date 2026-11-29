@@ -44,10 +44,6 @@
   var ZOOM = { min: 1.5, max: 6, step: 1.25, start: 2.5 };
   var LENS = 180;
   var ERASER = 8;
-  // Attributes a clone must not keep: they name other elements, join form groups, or run code.
-  var DROP = { name: 1, for: 1, form: 1, autofocus: 1, 'aria-labelledby': 1, 'aria-describedby': 1, 'aria-controls': 1,
-    'aria-owns': 1, 'aria-activedescendant': 1, 'aria-details': 1, 'aria-errormessage': 1, 'aria-flowto': 1 };
-
   var colors = { pen: INK.pen.color, highlighter: INK.highlighter.color };
   var session = null;
   var clones = 0;
@@ -189,43 +185,6 @@
     state.stroke = null;
     state.history = [];
     return n;
-  }
-
-  // Readies a deep clone, not yet in the document, to show beside its original: ids gain a prefix and references to
-  // them follow, attributes that would link or group it with other elements go, and it is hidden from assistive tech
-  // and input.
-  function prepareClone(node, prefix) {
-    var all = [node].concat(Array.prototype.slice.call(node.querySelectorAll('*')));
-    var ids = Object.create(null);
-    all.forEach(function (el) {
-      var id = el.getAttribute('id');
-      if (id) ids[id] = prefix + id;
-    });
-    var ref = function (value) {
-      return value.replace(/url\(\s*(['"]?)#([^'")\s]+)\1\s*\)/g, function (m, q, id) {
-        return ids[id] ? 'url(#' + ids[id] + ')' : m;
-      });
-    };
-    all.forEach(function (el) {
-      if (el.tagName && el.tagName.toLowerCase() === 'script') {
-        el.parentNode.removeChild(el);
-        return;
-      }
-      Array.prototype.slice.call(el.attributes).forEach(function (a) {
-        var name = a.name.toLowerCase();
-        var value = a.value;
-        if (name === 'id') el.setAttribute(a.name, ids[value]);
-        else if (DROP[name] || name.slice(0, 2) === 'on') el.removeAttribute(a.name);
-        else if ((name === 'href' || name === 'xlink:href') && value.charAt(0) === '#' && ids[value.slice(1)]) {
-          el.setAttribute(a.name, '#' + ids[value.slice(1)]);
-        } else if (value.indexOf('url(') >= 0) {
-          el.setAttribute(a.name, ref(value));
-        }
-      });
-    });
-    node.setAttribute('aria-hidden', 'true');
-    node.setAttribute('inert', '');
-    return node;
   }
 
   // Decides when the lens re-clones: after a change to the figure or when its size changes.
@@ -555,7 +514,7 @@
 
   // Copies what a deep clone leaves out: current form values, canvas pixels, and scroll offsets.
   function cloneInto(view, target) {
-    var clone = prepareClone(target.cloneNode(true), 'op-lens-' + (++clones) + '-');
+    var clone = OffPrint._prepareClone(target.cloneNode(true), 'op-lens-' + (++clones) + '-');
     var rect = target.getBoundingClientRect();
     clone.style.boxSizing = 'border-box';
     clone.style.width = rect.width + 'px';
@@ -800,7 +759,7 @@
     clear: clear,
     touches: touches,
     erase: erase,
-    prepareClone: prepareClone,
+    prepareClone: OffPrint._prepareClone,
     lensSync: lensSync,
     // The tool chosen in the open zoom view, or null when no view is open.
     active: function () { return session ? session.state.tool : null; },

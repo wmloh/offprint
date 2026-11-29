@@ -836,6 +836,60 @@
     root.addEventListener('blur', laser.clear);
   }
 
+  var presenterDeck = {
+    document: doc,
+    stage: function () { return stage; },
+    slides: function () {
+      return slides.map(function (slide) {
+        var record = records.get(slide);
+        return { slide: slide, id: slide.id, title: record.title, builds: record.groups.map(function (group) { return group.key; }) };
+      });
+    },
+    position: function () { return { index: current.index, build: build }; },
+    step: function (direction) {
+      if (shortcutOverlayOpen()) return false;
+      step(direction);
+      return true;
+    },
+    keys: navigationKeys,
+    subscribe: subscribe
+  };
+
+  // The presenter window opens synchronously inside the click so pop-up blockers see the user's action.
+  function presenterControl() {
+    var status = doc.createElement('span');
+    status.setAttribute('role', 'status');
+    function failed(message, fix) {
+      status.textContent = message;
+      boot.report('presenter-window', 'presentation', control, message, fix);
+    }
+    var control = button(tools, 'Presenter', function () {
+      status.textContent = '';
+      var win = root.open('', 'offprint-presenter', 'popup,width=1280,height=760');
+      if (!win) {
+        failed('Presenter window blocked', 'Allow pop-up windows for this file and choose Presenter again.');
+        return;
+      }
+      var ready = OP._presenter ? Promise.resolve(true) : boot.load(new URL('js/presenter.js', boot.entryURL).href);
+      ready.then(function (loaded) {
+        if (loaded && OP._presenter) {
+          try {
+            OP._presenter.open(win, presenterDeck);
+            return;
+          } catch (error) {
+            failed('Presenter window unavailable', 'Close the presenter window and choose Presenter again. ' + error.message);
+            return;
+          }
+        }
+        win.close();
+        failed('Presenter view unavailable', 'Restore js/presenter.js beside the OffPrint entry.');
+      });
+    });
+    control.className = 'op-presenter-toggle';
+    if (OP._tooltips) OP.util.hint(control, 'Open presenter view in a separate window');
+    bar.appendChild(status);
+  }
+
   function fullscreen() {
     if (!doc.fullscreenEnabled || !html.requestFullscreen) return;
     var status = doc.createElement('span');
@@ -936,6 +990,7 @@
     if (exportButton && OP._tooltips) OP.util.hint(exportButton, 'Export');
     transport();
     if (laser) pointing(laser);
+    if (!exportRoute && !boot.replaying) presenterControl();
     if (!exportRoute) {
       doc.addEventListener('click', followLink);
       root.addEventListener('hashchange', sync);

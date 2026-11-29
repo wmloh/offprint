@@ -1481,6 +1481,47 @@
     }
   };
 
+  // Attributes a clone must not keep: they name other elements, join form groups, or run code.
+  var CLONE_DROP = { name: 1, for: 1, form: 1, autofocus: 1, 'aria-labelledby': 1, 'aria-describedby': 1, 'aria-controls': 1,
+    'aria-owns': 1, 'aria-activedescendant': 1, 'aria-details': 1, 'aria-errormessage': 1, 'aria-flowto': 1 };
+
+  // Readies a deep clone, not yet in the document, to show beside its original: ids gain a prefix and references to
+  // them follow, attributes that would link or group it with other elements go, and it is hidden from assistive tech
+  // and input.
+  function prepareClone(node, prefix) {
+    var all = [node].concat(Array.prototype.slice.call(node.querySelectorAll('*')));
+    var ids = Object.create(null);
+    all.forEach(function (el) {
+      var id = el.getAttribute('id');
+      if (id) ids[id] = prefix + id;
+    });
+    var ref = function (value) {
+      return value.replace(/url\(\s*(['"]?)#([^'")\s]+)\1\s*\)/g, function (m, q, id) {
+        return ids[id] ? 'url(#' + ids[id] + ')' : m;
+      });
+    };
+    all.forEach(function (el) {
+      if (el.tagName && el.tagName.toLowerCase() === 'script') {
+        el.parentNode.removeChild(el);
+        return;
+      }
+      Array.prototype.slice.call(el.attributes).forEach(function (a) {
+        var name = a.name.toLowerCase();
+        var value = a.value;
+        if (name === 'id') el.setAttribute(a.name, ids[value]);
+        else if (CLONE_DROP[name] || name.slice(0, 2) === 'on') el.removeAttribute(a.name);
+        else if ((name === 'href' || name === 'xlink:href') && value.charAt(0) === '#' && ids[value.slice(1)]) {
+          el.setAttribute(a.name, '#' + ids[value.slice(1)]);
+        } else if (value.indexOf('url(') >= 0) {
+          el.setAttribute(a.name, ref(value));
+        }
+      });
+    });
+    node.setAttribute('aria-hidden', 'true');
+    node.setAttribute('inert', '');
+    return node;
+  }
+
   var OffPrint = root.OffPrint = Object.assign(root.OffPrint || { _site: null, _page: null }, {
     _colors: COLORS.slice(),
     _icons: CONTROL_ICONS,
@@ -1505,6 +1546,7 @@
     _slideHeading: slideHeading,
     _searchHeadingIds: searchHeadingIds,
     _warnOnce: warnOnce,
+    _prepareClone: prepareClone,
     _component: {
       target: elementTarget, flag: attributeFlag, closestFlag: closestFlag, number: attributeNumber, option: option, issue: issue,
       transaction: transaction, notify: notifyNow, signal: signal

@@ -1974,7 +1974,7 @@ window.OffPrintSearch = {
         "file": "pages/recipes/present-and-publish.html",
         "path": "../pages/recipes/present-and-publish.html",
         "title": "Present and publish a site",
-        "sha256": "bd9b4f616203fc65333ed8c082d7114beb5d54680776b143f08d80f74b100caa"
+        "sha256": "fbf357837ea5db7316c565a2d2188601525863bb133dfd4f6eb52906d1f0c164"
       },
       {
         "file": "pages/recipes/starter-deck.html",
@@ -11903,6 +11903,12 @@ window.OffPrintSearch = {
           "text": "Open the Slide:ology demo. Choose Fullscreen for the whole screen and use → and ← or Next and Previous to move through the slides and reveals. Use Laser to point and Cursor to work with the chart controls. To start your own deck, copy the starter deck. It shows an opening slide, a wide chart, and a two-column comparison, each with a reveal. Fix the three file paths at the top of the copy, then replace the words and data. Export the deck as Interactive to keep the slides and reveals, or as Reader for a handout with all the reveals visible."
         },
         {
+          "id": "presenter-view",
+          "title": "Keep notes on your own screen",
+          "level": 3,
+          "text": "Choose Presenter in the deck toolbar to open a second window. It shows the current slide, what comes next, the elapsed time, and your notes. If the browser blocks it, allow pop-up windows for the file and choose Presenter again. Set your displays to extend, not mirror, so the audience sees only the deck. Drag the deck window to the projector and choose Fullscreen there. Keep the presenter window on your laptop screen. Use the clicker or arrow keys from either window. Next and Previous in the presenter window also move the deck. Write notes in a separate Markdown file and choose it with Choose notes file. Start each slide’s notes with ## slide-id, and add ### build-key for what to say at a reveal. The notes stay in the presenter window. They are not added to the deck, its search, or its exports. Choose the file again after editing it. Presenter view works on decks opened from their own files, not on exported copies. If you reload the deck, choose Presenter again to reconnect. Your notes and timer carry over."
+        },
+        {
           "id": "prepare-the-offline-copy",
           "title": "Prepare the offline copy",
           "level": 2,
@@ -12011,6 +12017,16 @@ window.OffPrintSearch = {
           "text": "file",
           "term": "file",
           "section": "present-a-deck"
+        },
+        {
+          "text": "browser",
+          "term": "browser",
+          "section": "presenter-view"
+        },
+        {
+          "text": "file",
+          "term": "file",
+          "section": "presenter-view"
         },
         {
           "text": "search index",

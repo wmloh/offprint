@@ -13,6 +13,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     theme.css: Theme toggle button styles
     controls.css: Top-left frosted reading and page navigation pills, hover-aware focus-mode blur, hideable sidebar, and near-edge page scrollbar
     presentation.css: Fixed-aspect canvas, opt-in title, wide-figure, and two-column slide layouts, slide and build visibility, toolbar, slide overview, bounded slide details, and rehearsal panel and markers
+    presenter.css: Presenter window bar, current and next slide snapshots, elapsed clock, and speaker notes
     laser.css: Shared laser overlay, hover ring, dot, and trace styling
     export-dialog.css: Responsive reader export dialog, folder pickers, page picker, preview, and saved-data section
     math.css: Display math layout and inline TeX error styles
@@ -71,12 +72,13 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     export-resources.js: Offline resolution and content-based sharing of stylesheets, fonts, and images
     export-reader.js: Interactive page and deck startup and replay, isolated author pages, shell shortcuts and fullscreen, mixed-site navigation, Reader figure steps, reading controls, and tooltips
     export-dialog.js: Reader and Interactive mode selection, folder and page pickers, preview and consent for imports and author scripts, cancellation, download, and saved-data clearing
-    core.js: OffPrint namespace, shared reading-control and theme icons, self-contained focus-block, heading-jump, and disclosure-slide helpers also run by the export shell, module and shortcut registries, data-op-* and clipboard helpers, shared control hints in the tooltip card, data-op-max-width limits, the shared sequence registry, controller, events, group binding, and step pill, reveal-step followers, heading slugs, glossary term keys, tag shapes and the tag class registry, manifest normalization including the glossary page entry
+    core.js: OffPrint namespace, shared reading-control and theme icons, the shared clone sanitizer, self-contained focus-block, heading-jump, and disclosure-slide helpers also run by the export shell, module and shortcut registries, data-op-* and clipboard helpers, shared control hints in the tooltip card, data-op-max-width limits, the shared sequence registry, controller, events, group binding, and step pill, reveal-step followers, heading slugs, glossary term keys, tag shapes and the tag class registry, manifest normalization including the glossary page entry
     roles.js: Manifest role colours as CSS variables, role tips, and data-op-legend rendering with tooltips
     nav.js: Sidebar tree and h1 outlines, subsection progress rail, resizing, heading and prev/next links, and a subscribable drawer
     theme.js: Light and dark theme state, saved preferences, and mountable toggles
     controls.js: Reading controls, floating previous and next page links, saved sidebar modes, and heading shortcuts
-    presentation.js: Page-local decks with ordered builds, transitions, toolbar and shortcuts, searchable slide overview, fragment routing, fullscreen and laser, and live rehearsal checks
+    presentation.js: Page-local decks with ordered builds, transitions, toolbar and shortcuts, searchable slide overview, fragment routing, fullscreen and laser, live rehearsal checks, and the Presenter control
+    presenter.js: Lazily loaded private presenter popup with scaled current and next snapshots, elapsed time, forwarded Previous and Next, and local Markdown notes by slide ID
     laser.js: Shared figure zoom and deck laser with pointer capture and fading traces
     math.js: KaTeX rendering of .op-math elements with manifest macros, inline errors, a re-render API, and $…$ text helpers
     tooltip.js: data-op-tip tooltips, glossary terms with hold-to-expand extended text and required glossary tags, glossary-labelled tags, required tag classes and tooltips with warned fallbacks, opt-in automatic term linking, and lazy HTML cards for other modules
@@ -138,7 +140,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
   docs/: Agent-facing setup and site structure, layout, reading, interaction, diagram, data, and offline tool references
     LIB_MAP.tsv: Index of agent references by component, description, and relative path
     AUTHORING.md: Agent author conventions, recommended project layout, custom-code ladder, export rules, and pre-ship checklist
-    layout/presentation.md: Slide markup, fixed-canvas composition and opt-in layouts, builds and controls, and standalone exports
+    layout/presentation.md: Slide markup, fixed-canvas composition and opt-in layouts, builds and controls, presenter view and notes, and standalone exports
     interact/step-contract.md: Shared step markup, selection binding, controller, and event
     interact/shortcuts.md: Shortcut scopes, defaults, conflict diagnostics, and manifest remapping
     setup/export.md: Standalone Reader and Interactive export dialog, modes, exported file, and local author scripts

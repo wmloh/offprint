@@ -145,7 +145,7 @@
   }
 
   // reading is core.js OffPrint._reading, shared with the live controls.js and nav.js.
-  function controls(host, headings, tips, navigate, icons, reading) {
+  function controls(host, headings, tips, navigate, icons, reading, shortcutInput) {
     var html = document.documentElement;
     var pill = document.querySelector('#export-pill');
     var pager = document.querySelector('#export-pager');
@@ -165,6 +165,8 @@
     var theme;
     var view;
     var remote;
+    var navigationKeys;
+    var shortcutEvent = shortcutInput?.().event;
     var drawLines;
     var sections = [];
     var blocks = [];
@@ -730,8 +732,29 @@
       navigate(sections[at].hash, true);
     }
 
+    function deckKey(event) {
+      if (!navigationKeys || zoomed || event.key === 'Tab' ||
+          document.querySelector('dialog[open], [popover]:popover-open, .op-filter-menu, .op-tooltip.is-expanded')) return false;
+      var target = event.composedPath?.()[0] || event.target;
+      if (target !== document.body && target !== html &&
+          (!pill.contains(target) || !target.closest?.('button') || event.key === 'Enter' || event.key === ' ')) return false;
+      var [key, shifted] = shortcutEvent(event);
+      var [previous, next, tools] = navigationKeys;
+      // An exact tool binding in the deck takes precedence over a shifted navigation alias.
+      if (tools.includes(key)) return false;
+      var direction = previous.includes(key) ? -1 : next.includes(key) ? 1 :
+        previous.includes(shifted) ? -1 : next.includes(shifted) ? 1 : 0;
+      if (!direction) return false;
+      if (!event.repeat) {
+        if (remote) remote.send({ type: 'step', direction: direction });
+        else if (!view.OffPrint._presentation.stepFromShell(direction)) return false;
+      }
+      event.preventDefault();
+      return true;
+    }
+
     function keys(event) {
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       var key = event.key.toLowerCase();
       if (drawer) {
         if (key === 'escape' || key === 'n') {
@@ -755,7 +778,10 @@
       if (!event.repeat) action();
     }
 
-    document.addEventListener('keydown', keys);
+    document.addEventListener('keydown', function (event) {
+      if (deck && !drawer && shortcutEvent && deckKey(event)) return;
+      keys(event);
+    });
     sidebar.addEventListener('keydown', function (event) {
       if (!drawer || event.key !== 'Tab') return;
       var last = Array.from(toc.querySelectorAll('a,summary')).findLast(function (link) { return link.getClientRects().length; });
@@ -786,6 +812,7 @@
       follow: function (restoreFocus) { hideTip?.(); closeDrawer(restoreFocus); },
       page: function (page, adjacent) {
         view = remote = drawLines = lastRemote = content = railSpace = null;
+        navigationKeys = null;
         railList.replaceChildren();
         railRight = undefined;
         railActive = null;
@@ -827,6 +854,7 @@
       },
       mount: function (doc, page, slides) {
         view = doc.defaultView;
+        navigationKeys = slides && view.OffPrint?._presentation?.navigationKeys();
         setDeck(!!slides);
         doc.documentElement.classList.toggle('op-focus-mode', !deck && focused);
         theme ??= doc.documentElement.getAttribute('data-op-theme') === 'dark' ||
@@ -866,6 +894,7 @@
       },
       mountRemote: function (data, page, send, slides) {
         remote = { send: send };
+        navigationKeys = slides && data.navigationKeys;
         setDeck(!!slides);
         theme ??= data.theme === 'dark' ||
           (data.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
@@ -1132,7 +1161,8 @@
       if (!deck) mount = reading.focusBlocks(main);
       send({ type: 'ready', headings: sections.map(function (node) {
         return [node.id, node.textContent.trim().replace(/\s+/g, ' '), Number(node.localName[1])];
-      }), theme: document.documentElement.getAttribute('data-op-theme') });
+      }), theme: document.documentElement.getAttribute('data-op-theme'),
+        ...(deck ? { navigationKeys: deck.navigationKeys() } : {}) });
       var raf;
       function schedule() {
         if (!raf) raf = requestAnimationFrame(function () { raf = 0; inspect(); });
@@ -1197,6 +1227,9 @@
             inspect();
             break;
           case 'scroll': scroll(data.fragment, data.focus, data.smooth === true, data.position); break;
+          case 'step':
+            if (Object.keys(data).length === 2) deck?.stepFromShell(data.direction);
+            break;
           case 'rail':
             document.documentElement.toggleAttribute('data-export-rail', data.value !== null);
             if (data.value !== null) document.documentElement.style.setProperty('--export-rail-right', data.value + 'px');
@@ -1213,7 +1246,7 @@
   }
 
   function reader(assemble, figureSteps, headings, controls, startInteractive, fileKey, authorFrame, reading,
-      readingSource) {
+      readingSource, shortcutInput) {
     var bundle = JSON.parse(document.querySelector('#export-bundle').textContent);
     document.querySelector('#export-bundle').remove();
     var pages = new Map(bundle.pages.map(function (page) { return [page.id, page]; }));
@@ -1234,7 +1267,7 @@
       return [fileKey(new URL(page.url), true), page.id];
     }) : []);
     var running, pageState, isolated;
-    var chrome = controls(host, headings, tips, navigate, bundle.icons, reading);
+    var chrome = controls(host, headings, tips, navigate, bundle.icons, reading, shortcutInput);
 
     function destination() {
       var [page, fragment] = location.hash.slice(1).split('/');
@@ -1507,11 +1540,17 @@
         if (data.type === 'failure' && size === 2 && typeof data.reason === 'string' && data.reason.length <= 300) {
           fallback(data.reason);
         } else if (!started) {
-          if (data.type !== 'ready' || size !== 3 || !Array.isArray(data.headings) || data.headings.length > 10000 ||
+          if (data.type !== 'ready' || size !== (payload.slides ? 4 : 3) ||
+              !Array.isArray(data.headings) || data.headings.length > 10000 ||
               ![null, 'light', 'dark'].includes(data.theme) || !data.headings.every(function (item) {
                 return Array.isArray(item) && item.length === 3 && typeof item[0] === 'string' &&
                   typeof item[1] === 'string' && item[1].length <= 2000 && [1, 2, 3].includes(item[2]);
-              })) return;
+              }) || payload.slides && (!Array.isArray(data.navigationKeys) || data.navigationKeys.length !== 3 ||
+                !data.navigationKeys.every(function (keys) {
+                  return Array.isArray(keys) && keys.length <= 2 && keys.every(function (key) {
+                    return typeof key === 'string';
+                  });
+                }))) return;
           headingCount = data.headings.length;
           // Only rendered headings with known destinations are offered by the outer outline.
           var retained = data.headings.map(function (item, index) { return targets.has(item[0]) ? index : -1; })

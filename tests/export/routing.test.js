@@ -232,7 +232,10 @@ test('an isolated deck routes slide history and captures its session before leav
     handshake('null');
     assert.equal(sent[0].type, 'init');
     const send = data => port.onmessage({ data });
-    send({ type: 'ready', headings: [], theme: null });
+    send({ type: 'ready', headings: [], theme: null, navigationKeys: [[], 'PageDown', []] });
+    assert.equal(frame.inert, true);
+    send({ type: 'ready', headings: [], theme: null, navigationKeys: [[], ['PageDown'], []] });
+    assert.equal(frame.inert, false);
     return { sent, send, port };
   }
   const first = connect();

@@ -23,30 +23,47 @@
 
   var shortcuts = new Map();
   var shortcutListener = false;
-  var modifiers = ['Control', 'Alt', 'Shift', 'Meta'];
-  var modifierNames = { ctrl: 'Control', control: 'Control', alt: 'Alt', shift: 'Shift', cmd: 'Meta', meta: 'Meta' };
+  var { binding: shortcutKey, event: shortcutEvent } = shortcutInput();
   var editable = 'input, textarea, select, [role="textbox"], [role="searchbox"], [role="combobox"]';
 
-  function keyName(key) {
-    if (key === ' ' || key.toLowerCase() === 'space') return 'Space';
-    if (/^\S$/u.test(key)) return key.toUpperCase();
-    if (!/^[a-z][a-z0-9]*$/i.test(key)) return null;
-    return key.toLowerCase().replace(/^(arrow|page|caps|num|scroll|context|audio)([a-z])|^./, function (text, start, next) {
-      return text[0].toUpperCase() + (start ? start.slice(1) + next.toUpperCase() : '');
-    });
-  }
+  function shortcutInput() {
+    var modifiers = ['Control', 'Alt', 'Shift', 'Meta'];
+    var modifierNames = { ctrl: 'Control', control: 'Control', alt: 'Alt', shift: 'Shift', cmd: 'Meta', meta: 'Meta' };
 
-  function shortcutKey(binding) {
-    if (typeof binding !== 'string') return null;
-    var parts = (binding === ' ' ? binding : binding.trim()).split(/\+(?=.)/);
-    var name = parts.pop();
-    var key = keyName(name);
-    if (!key) return null;
-    var flags = parts.map(function (part) {
-      return modifierNames[part.toLowerCase()];
-    });
-    if (flags.some(function (flag) { return !modifiers.includes(flag); }) || new Set(flags).size !== flags.length) return null;
-    return modifiers.filter(function (flag) { return flags.includes(flag); }).concat(key).join('+');
+    function keyName(key) {
+      if (key === ' ' || key.toLowerCase() === 'space') return 'Space';
+      if (/^\S$/u.test(key)) return key.toUpperCase();
+      if (!/^[a-z][a-z0-9]*$/i.test(key)) return null;
+      return key.toLowerCase().replace(/^(arrow|page|caps|num|scroll|context|audio)([a-z])|^./, function (text, start, next) {
+        return text[0].toUpperCase() + (start ? start.slice(1) + next.toUpperCase() : '');
+      });
+    }
+
+    function shortcutKey(binding) {
+      if (typeof binding !== 'string') return null;
+      var parts = (binding === ' ' ? binding : binding.trim()).split(/\+(?=.)/);
+      var name = parts.pop();
+      var key = keyName(name);
+      if (!key) return null;
+      var flags = parts.map(function (part) {
+        return modifierNames[part.toLowerCase()];
+      });
+      if (flags.some(function (flag) { return !modifiers.includes(flag); }) || new Set(flags).size !== flags.length) return null;
+      return modifiers.filter(function (flag) { return flags.includes(flag); }).concat(key).join('+');
+    }
+
+    function eventKey(event) {
+      if (event.defaultPrevented || event.isComposing || typeof event.key !== 'string' ||
+          event.key === 'Dead' || event.key === 'Process' || event.key === 'Unidentified' ||
+          event.getModifierState && event.getModifierState('AltGraph')) return [];
+      var prefix = [event.ctrlKey && 'Control', event.altKey && 'Alt', event.shiftKey && 'Shift', event.metaKey && 'Meta']
+        .filter(Boolean);
+      var key = shortcutKey(prefix.concat(event.key === ' ' ? 'Space' : event.key).join('+'));
+      var shifted = prefix.length === 1 && event.shiftKey && /^\S$/u.test(event.key) ? keyName(event.key) : null;
+      return [key, shifted, prefix];
+    }
+
+    return { binding: shortcutKey, event: eventKey };
   }
 
   function editableTarget(target) {
@@ -100,13 +117,8 @@
   }
 
   function dispatchShortcut(event) {
-    if (event.defaultPrevented || event.isComposing || typeof event.key !== 'string' ||
-        event.key === 'Dead' || event.key === 'Process' || event.key === 'Unidentified' ||
-        event.getModifierState && event.getModifierState('AltGraph')) return;
-    var prefix = [event.ctrlKey && 'Control', event.altKey && 'Alt', event.shiftKey && 'Shift', event.metaKey && 'Meta']
-      .filter(Boolean);
-    var key = shortcutKey(prefix.concat(event.key === ' ' ? 'Space' : event.key).join('+'));
-    var shifted = prefix.length === 1 && event.shiftKey && /^\S$/u.test(event.key) ? keyName(event.key) : null;
+    var [key, shifted, prefix] = shortcutEvent(event);
+    if (!key && !shifted) return;
     var path = event.composedPath ? event.composedPath() : [];
     var target = path[0] || event.target;
     var inField = editableTarget(target);
@@ -1473,6 +1485,7 @@
     _colors: COLORS.slice(),
     _icons: CONTROL_ICONS,
     _reading: READING,
+    _shortcutInput: shortcutInput,
     register: register,
     _data: data,
     _flag: flag,

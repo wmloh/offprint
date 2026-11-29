@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { parseHTML, inspect } = require('../../offprint/tools/refresh-assets');
 const { library, page } = require('../support/offline-page');
+const { load } = require('../support/export-runtime');
 
 const fixture = new URL('../fixtures/presentation-pages/', 'file://' + __filename);
 const deckSource = fs.readFileSync(new URL('deck.html', fixture), 'utf8');
@@ -236,6 +237,61 @@ test('an exported deck replays keyed builds and hands fragment history to the ex
   assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: null }, 'measurements', 'summary', false]);
   assert.ok(returned.deck.show('summary', { slide: 'summary', build: 'peak' }, false));
   assert.deepEqual(routes.at(-1), [{ slide: 'summary', build: 'peak' }, 'summary', 'summary', true]);
+  returned.document.hasFocus = () => false;
+  returned.document.body.focus();
+  assert.equal(returned.deck.stepFromShell(1), true);
+  assert.equal(returned.document.activeElement, returned.document.body);
+  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: null }, 'measurements', 'summary', false]);
+  returned.document.hasFocus = () => true;
+  let routeCount = routes.length;
+  assert.equal(returned.key('PageDown', undefined, { repeat: true }), true);
+  assert.equal(routes.length, routeCount);
+  assert.equal(returned.key('PageDown'), true);
+  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: 'conditions' }, 'measurements', 'measurements', true]);
+  assert.equal(returned.deck.stepFromShell(-1), true);
+  assert.deepEqual(routes.at(-1), [{ slide: 'measurements', build: null }, 'measurements', 'measurements', true]);
+  returned.OP._zoom = { isOpen: () => true };
+  routeCount = routes.length;
+  assert.equal(returned.deck.stepFromShell(1), false);
+  assert.equal(returned.deck.stepFromShell(0), false);
+  assert.equal(routes.length, routeCount);
+});
+
+test('the isolated author frame applies one deck step per command alongside its own keyboard input', async () => {
+  const { authorFrame } = load()._exportReader;
+  const positions = [];
+  const p = presentation(deckSource, '', { 'presentation.prev': null, 'presentation.next': 'Ctrl+PageDown' },
+    { presentationRoute: position => positions.push({ ...position }) });
+  const sent = [];
+  const port = { postMessage: message => sent.push(message) };
+  const detached = { remove() {} };
+  const document = {
+    currentScript: detached,
+    querySelector: selector => selector.startsWith('meta') ? detached : p.document.querySelector(selector),
+    documentElement: p.document.documentElement,
+    addEventListener: p.document.addEventListener.bind(p.document)
+  };
+  vm.runInNewContext(`(${authorFrame})('session', startInteractive, null, null)`, {
+    document, window: { OffPrint: p.OP }, AbortController,
+    startInteractive: async () => p.OP._readerState,
+    MessageChannel: class { port1 = port; },
+    MutationObserver: class { observe() {} },
+    addEventListener() {}, parent: { postMessage() {} }
+  });
+  const receive = data => port.onmessage({ data });
+  await receive({ type: 'init', payload: { slides: true } });
+  assert.equal(JSON.stringify(sent[0].navigationKeys), '[[],["Control+PageDown"],["1","3"]]');
+  await receive({ type: 'step', direction: 1 });
+  assert.deepEqual(positions, [{ slide: 'summary', build: 'peak' }]);
+  assert.equal(p.key('PageDown', undefined, { ctrlKey: true }), true);
+  assert.equal(p.key('PageDown', undefined, { ctrlKey: true, repeat: true }), true);
+  await receive({ type: 'step', direction: 1, key: 'PageDown' });
+  assert.deepEqual(positions, [{ slide: 'summary', build: 'peak' }, { slide: 'measurements', build: null }]);
+  await receive({ type: 'step', direction: 1 });
+  assert.deepEqual(positions.at(-1), { slide: 'measurements', build: 'conditions' });
+  p.OP._zoom = { isOpen: () => true };
+  await receive({ type: 'step', direction: 1 });
+  assert.equal(positions.length, 3);
 });
 
 test('Reader capture linearizes a mounted deck while keeping authored widget visibility', async () => {

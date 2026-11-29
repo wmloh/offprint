@@ -998,7 +998,8 @@
     var reader = OP._exportReader;
     var runtime = [reader.assemble, reader.figureSteps, reader.headings, reader.controls,
       interactive ? reader.startInteractive : null, interactive ? fileKey : null, withAuthor ? reader.authorFrame : null,
-      reader.readingSource(OP._reading), withAuthor ? reader.readingSource : null];
+      reader.readingSource(OP._reading), withAuthor ? reader.readingSource : null,
+      interactive ? OP._shortcutInput : null];
     doc.body.append(create(doc, 'script', '(' + reader.run.toString() + ')(' + runtime.map(String).join(',') + ');'));
     return '<!doctype html>\n' + doc.documentElement.outerHTML;
   }

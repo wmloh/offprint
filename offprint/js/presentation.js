@@ -193,8 +193,11 @@
       if (parent.tagName === 'DETAILS' && !parent.querySelector('summary')?.contains(target)) parent.open = true;
     }
     OP._peekBubbles?.expose?.(target);
-    if (focus || (changedSlide && previous?.slide.contains(active))) focusTarget(target);
-    else if (hiding.some(function (entry) { return entry.item.contains(active); })) focusTarget(next.slide);
+    if (focus) focusTarget(target);
+    else if (doc.hasFocus?.() !== false) {
+      if (changedSlide && previous?.slide.contains(active)) focusTarget(target);
+      else if (hiding.some(function (entry) { return entry.item.contains(active); })) focusTarget(next.slide);
+    }
     if (scrollRegion(target)) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     if (!changed) return;
     current = next;
@@ -280,7 +283,7 @@
     }
     var next = records.get(slides[current.index + direction]);
     if (next) visit(next, direction > 0 ? 0 : next.groups.length, next.slide, direction,
-      doc.activeElement === doc.body, '#' + encodeURIComponent(next.slide.id));
+      doc.activeElement === doc.body && doc.hasFocus?.() !== false, '#' + encodeURIComponent(next.slide.id));
   }
 
   function destination(hash) {
@@ -418,15 +421,31 @@
     expand(false);
   }
 
+  function shortcutOverlayOpen() {
+    return OP._zoom?.isOpen() || OP._navigation?.drawer?.isOpen() ||
+      !!doc.querySelector('dialog[open], [popover]:popover-open, .op-filter-menu, .op-tooltip.is-expanded');
+  }
+
   function shortcutScope(event, target) {
-    if (event.key === 'Tab' || OP._zoom?.isOpen() || OP._navigation?.drawer?.isOpen() ||
-        doc.querySelector('dialog[open], [popover]:popover-open, .op-filter-menu, .op-tooltip.is-expanded')) return null;
+    if (event.key === 'Tab' || shortcutOverlayOpen()) return null;
     if (chrome.contains(target)) {
       if (target.closest?.('select') || event.key === 'Enter' || event.key === ' ') return null;
     } else if (target?.closest?.(WIDGET) || (stage !== target && !stage.contains(target) && target !== doc.body && target !== html)) {
       return null;
     }
     return stage;
+  }
+
+  function navigationKeys() {
+    var keys = OP.shortcuts.keys;
+    return [keys('presentation.prev'), keys('presentation.next'),
+      keys('presentation.cursor').concat(keys('presentation.laser'))];
+  }
+
+  function stepFromShell(direction) {
+    if (!exportRoute || !current || (direction !== -1 && direction !== 1) || shortcutOverlayOpen()) return false;
+    step(direction);
+    return true;
   }
 
   function transport() {
@@ -458,7 +477,9 @@
       var action = function () { step(direction); };
       var el = button(stepping, label, action, OP._icons[icon]);
       var id = 'presentation.' + icon;
-      OP.shortcuts.register({ id: id, key: keys, scope: shortcutScope, label: label, run: action });
+      OP.shortcuts.register({ id: id, key: keys, scope: shortcutScope, label: label, run: function (event) {
+        if (!exportRoute || !event.repeat) action();
+      } });
       OP._shortcutHint(el, id, label, !!OP._tooltips);
       return el;
     }
@@ -629,6 +650,7 @@
 
   OP._presentation = {
     prepare: prepare, mount: mount, go: go, show: show,
+    navigationKeys: navigationKeys, stepFromShell: stepFromShell,
     get stage() { return stage; },
     get chrome() { return chrome; },
     get tools() { return tools; },

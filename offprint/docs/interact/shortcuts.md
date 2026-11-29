@@ -8,6 +8,8 @@ Set `options.shortcuts` in the site manifest or page JSON. Each entry replaces a
 
 Bindings use `KeyboardEvent.key`, such as `K`, `Escape`, `ArrowRight`, or `Space`. Chords join the key and modifiers with `+`. Use `Control` (`Ctrl`), `Meta` (`Cmd`), `Alt`, or `Shift`. Key names are case-insensitive. Unmodified characters can match when Shift is held. An explicit Shift binding wins in the same scope. Presentation and zoom tool shortcuts require an explicit Shift binding.
 
+Interactive exports apply the deck’s Previous and Next bindings when focus is on the export toolbar as well as inside the deck. Each press moves one build or slide. Open overlays and native control activation retain their keys.
+
 | ID | Default | Scope and action |
 | --- | --- | --- |
 | `controls.theme` | T | Page, switch theme |

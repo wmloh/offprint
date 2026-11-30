@@ -4,8 +4,7 @@
   }
 
   .slideology.op-presentation-stage > .slideology-accent {
-    --op-slide-background:
-      radial-gradient(ellipse at bottom right, light-dark(#ccdef0, #2a4059), transparent 60%) var(--op-bg);
+    --op-slide-glow: 30%;
   }
 
   .slideology.op-presentation-stage > [data-op-slide] > :is(h1, h2):first-child {

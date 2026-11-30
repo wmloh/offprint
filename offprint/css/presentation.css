@@ -2,7 +2,10 @@
   html.op-presentation {
     overflow: clip;
     background-color: #252a34;
-    background-image: linear-gradient(145deg, light-dark(#e2e8f0, #303947), light-dark(#cbd5e1, #202632));
+    background-image:
+      radial-gradient(ellipse 70% 60% at 50% 45%, light-dark(#f1f5f9a0, #3a465880), transparent 70%),
+      radial-gradient(circle, light-dark(#94a3b830, #ffffff0c) 1px, transparent 1.5px) 0 0 / 24px 24px,
+      linear-gradient(145deg, light-dark(#e2e8f0, #303947), light-dark(#cbd5e1, #202632));
     background-attachment: fixed;
   }
 
@@ -79,7 +82,30 @@
     overflow: clip;
     isolation: isolate;
     background: var(--op-slide-background,
-      radial-gradient(ellipse at bottom right, light-dark(#e8f0f8, #23303e), transparent 55%) var(--op-bg, white));
+      linear-gradient(90deg, var(--op-slide-accent), color-mix(in srgb, var(--op-slide-accent) 30%, transparent) 22%, transparent 48%)
+        top left / 100% 6px no-repeat,
+      radial-gradient(ellipse 58% 72% at 100% 100%, color-mix(in srgb, var(--op-slide-accent) var(--op-slide-glow), transparent), transparent 72%),
+      radial-gradient(ellipse 38% 46% at 100% 0%, color-mix(in srgb, var(--op-purple, #9065b0) calc(var(--op-slide-glow) / 2), transparent), transparent 70%),
+      var(--op-bg, white));
+  }
+
+  /* Decorative texture sits under the content and fades out toward the upper left, where headlines start. */
+  .op-presentation-stage > section[data-op-slide]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--op-slide-texture);
+    mask-image: radial-gradient(ellipse 62% 78% at 100% 100%, #000 10%, transparent 75%);
+  }
+
+  .op-presentation-stage {
+    --op-slide-accent: var(--op-blue, #337ea9);
+    --op-slide-glow: 16%;
+    --op-slide-texture:
+      repeating-radial-gradient(circle at 100% 100%, transparent 0 63px, color-mix(in srgb, var(--op-slide-accent) 14%, transparent) 64px 65px),
+      radial-gradient(circle, color-mix(in srgb, var(--op-text, #37352f) 16%, transparent) 1.5px, transparent 2px) 0 0 / 28px 28px;
   }
 
   /* Step emphasis shares these motion tokens. Dim fades and desaturates, focus lifts in place, and zoom moves the

@@ -78,14 +78,11 @@ Add the deck to the site manifest like any other page. Set its mode in `script[t
 - Replay each slide in page view and run Rehearsal at 1920×1080 and in a smaller window.
 - Print (source and Reader): slides in source order with dividers, no forced page per slide; headings avoid a following break; a heading's first paragraph, blockquote, or list item, figures without a visible table, and captions stay whole; tables and detail regions break between rows (orphans/widows 3). All groups print, without dim, focus, or zoom.
 - Reader exports flatten every slide with all groups shown and keep captured widget views. Interactive exports open in page view with **Present**, keep live widgets and steps, offer shell fullscreen, and fall back to the Reader handout. [Standalone export](../setup/export.md)
-- Background: viewport slate gradient; slides use the theme surface with a lower-right tint. `--op-slide-background` (a CSS `background` value) on `main.op-page` or one slide; use `var(--op-bg)` or `light-dark()`. Screen presentation only.
+- Background: viewport slate gradient with a faint dot grid; slides use the theme surface with a top-left accent edge, lower-right accent glow, faint upper-right purple glow, and a dot-and-contour texture masked to the lower right, under content. Set on `.op-presentation-stage` or one slide: `--op-slide-accent` (colour, default `--op-blue`), `--op-slide-glow` (glow strength %, default 16%), `--op-slide-texture` (`background` layers, `none` to remove), `--op-slide-background` (replaces edge, glows, and surface; use `var(--op-bg)` or `light-dark()`). Screen presentation only.
 
 ```css
-.op-page { --op-slide-background: var(--op-bg); }
-section[data-op-slide]#summary {
-  --op-slide-background: radial-gradient(ellipse at bottom right,
-    light-dark(#ccdef0, #2a4059), transparent 60%) var(--op-bg);
-}
+.op-presentation-stage { --op-slide-background: var(--op-bg); --op-slide-texture: none; }
+section[data-op-slide]#summary { --op-slide-accent: var(--op-green); --op-slide-glow: 30%; }
 ```
 
 Copyable example: [Starter deck](../../../docs/pages/recipes/starter-deck.html) (title layout, metrics grid with stat tiles, columns, focus and zoom steps, live chart, fallback table); copy it and fix the head paths. [Slide:ology docs demo](../../../docs/pages/hierarchy/slideology.html) (every grid preset, a custom map, five live charts, stat tiles, and each step verb) · [Offline search index](../tools/search-index.md)

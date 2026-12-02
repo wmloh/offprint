@@ -13,6 +13,7 @@
     '[role="button"], [role="slider"], [role="tab"], [role="option"], [role="menuitem"], ' +
     '[role="checkbox"], [role="radio"], [role="switch"], [role="treeitem"], [role="gridcell"], ' +
     '[tabindex]:not([tabindex="-1"]), [data-op-slide-detail]';
+  var PLAYBACK = '.op-anim, [data-op-chart-playback]';
 
   function nameButton(el, label, icon) {
     if (icon) {
@@ -32,6 +33,16 @@
   function overlayOpen() {
     return OP._zoom?.isOpen() || OP._navigation?.drawer?.isOpen() ||
       !!doc.querySelector('dialog[open], [popover]:popover-open, .op-filter-menu, .op-tooltip.is-expanded');
+  }
+
+  // Pauses playback and media and closes an enlarged figure inside a container that leaves the stage.
+  function pauseWithin(container) {
+    OP._zoom?.closeWithin?.(container);
+    var hosts = Array.from(container.querySelectorAll(PLAYBACK));
+    if (container.matches(PLAYBACK)) hosts.unshift(container);
+    hosts.forEach(function (host) { OP.sequence.get(host)?.pause?.(); });
+    container.querySelectorAll('audio, video').forEach(function (media) { media.pause(); });
+    if (container.matches('audio, video')) container.pause();
   }
 
   // options: stage, feature, toolbar (accessible name stem, e.g. "presentation"), id, label, hidden.
@@ -219,6 +230,6 @@
     return ui;
   }
 
-  OP._stage = { create: create, button: button, nameButton: nameButton, overlayOpen: overlayOpen, WIDGET: WIDGET,
-    WIDTH: WIDTH, HEIGHT: HEIGHT };
+  OP._stage = { create: create, button: button, nameButton: nameButton, overlayOpen: overlayOpen, pauseWithin: pauseWithin,
+    WIDGET: WIDGET, WIDTH: WIDTH, HEIGHT: HEIGHT };
 })(window);

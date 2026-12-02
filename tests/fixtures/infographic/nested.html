@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nested poster</title>
+  <link rel="stylesheet" href="../../../offprint/offprint.css">
+  <script src="site.js" data-op-site></script>
+  <script type="application/json" data-op-page>{"mode":"infographic"}</script>
+  <script src="../../../offprint/offprint.js"></script>
+</head>
+<body>
+  <main class="op-page">
+    <section data-op-canvas id="study" data-op-grid="claim methods results">
+      <h1>Response peaks after four minutes</h1>
+      <p data-op-cell="claim" id="claim">One peak across three runs.</p>
+      <article data-op-cell="methods" data-op-portal id="methods-tile">
+        <h2>Methods</h2>
+        <p>Three timed runs.</p>
+        <section data-op-canvas id="methods" data-op-grid="setup protocol">
+          <h2>How we measured</h2>
+          <p data-op-cell="setup">Sensor sampled once a minute.</p>
+          <div data-op-cell="protocol" data-op-portal>
+            <p>Protocol in four steps</p>
+            <section data-op-canvas id="protocol">
+              <h2 id="protocol-steps">Protocol</h2>
+              <div class="op-anim" id="protocol-anim">Steps</div>
+            </section>
+          </div>
+        </section>
+      </article>
+      <article data-op-cell="results" data-op-portal>
+        <h2>Results</h2>
+        <p>Peak at four minutes.</p>
+        <section data-op-canvas id="results" aria-label="Detailed results">
+          <h2>Results by run</h2>
+          <button type="button" id="results-menu-button">Runs</button>
+          <div popover id="results-menu">Run list</div>
+        </section>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

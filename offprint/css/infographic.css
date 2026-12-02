@@ -1,5 +1,9 @@
-/* Infographic canvases: one 1920×1080 poster that stage.css fits and centres in the viewport. Without script, in
-   print, and in Reader, the canvas reads as an ordinary section and its grid stacks in map order. */
+/* Infographic canvases: one 1920×1080 poster that stage.css fits and centres in the viewport, with child canvases
+   entered through portal tiles. Without script, in print, and in Reader, each canvas reads as an ordinary section and
+   its grid stacks in map order; the enter cues and the breadcrumb trail exist on screen only. */
+.op-portal-enter,
+.op-infographic-trail { display: none; }
+
 @media screen {
   .op-presentation body > .op-infographic-stage { font-size: var(--op-infographic-font-size, 22px); }
 
@@ -17,6 +21,7 @@
     padding: var(--op-infographic-padding, 56px 72px);
     overflow: clip;
     isolation: isolate;
+    transform-origin: 0 0;
     background: var(--op-infographic-background,
       linear-gradient(90deg, var(--op-infographic-accent), color-mix(in srgb, var(--op-infographic-accent) 30%, transparent) 22%, transparent 48%)
         top left / 100% 6px no-repeat,
@@ -53,4 +58,120 @@
     font-size: 0.8em;
     text-align: start;
   }
+
+  /* Canvases off screen keep their layout so widgets stay mounted and measurable. */
+  .op-infographic-stage > [data-op-canvas-inactive] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .op-infographic-stage > [data-op-canvas-inactive]:not([data-op-canvas-leaving]) { visibility: hidden; }
+  .op-infographic-stage[data-op-canvas-moving] > [data-op-canvas] { pointer-events: none; }
+  .op-infographic-stage > [data-op-canvas]:focus { outline: none; }
+
+  .op-infographic-stage [data-op-portal-ready] {
+    position: relative;
+    cursor: zoom-in;
+  }
+
+  .op-infographic-stage .op-portal-enter {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px 5px 9px;
+    border: 1px solid color-mix(in srgb, var(--op-infographic-accent) 35%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--op-infographic-accent) 10%, var(--op-bg, white));
+    color: var(--op-infographic-accent);
+    font: 600 15px/1 var(--op-font, system-ui);
+    text-decoration: none;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  }
+
+  .op-infographic-stage [data-op-portal-ready]:hover > .op-portal-enter,
+  .op-infographic-stage .op-portal-enter:focus-visible {
+    border-color: var(--op-infographic-accent);
+    background: var(--op-infographic-accent);
+    color: var(--op-bg, white);
+  }
+
+  .op-infographic-stage .op-portal-enter svg { flex: none; }
+
+  /* The breadcrumb trail: a faint top-left pill matching the toolbar pill. */
+  html.op-infographic .op-infographic-trail {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    box-sizing: border-box;
+    max-inline-size: calc(100vw - 120px);
+    padding: 3px 10px 3px 3px;
+    border: 1px solid color-mix(in srgb, var(--op-border-strong, #c3c6cb) 60%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--op-bg, Canvas) 72%, transparent);
+    -webkit-backdrop-filter: blur(10px) saturate(1.4);
+    backdrop-filter: blur(10px) saturate(1.4);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.05);
+    color: var(--op-text-muted, GrayText);
+    font: 13px/1.3 system-ui;
+  }
+
+  .op-infographic-trail:has(> .op-infographic-up[hidden]) { padding-inline-start: 10px; }
+
+  .op-infographic-up {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: 26px;
+    block-size: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .op-infographic-up[hidden] { display: none; }
+  .op-infographic-up:hover { background: var(--op-bg-hover, #e9eaed); color: var(--op-text, CanvasText); }
+
+  .op-infographic-trail ol {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .op-infographic-trail li {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  .op-infographic-trail li + li::before {
+    content: "/";
+    padding-inline: 6px;
+    opacity: 0.5;
+  }
+
+  .op-infographic-trail :is(a, span) {
+    overflow: hidden;
+    max-inline-size: 24ch;
+    color: inherit;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .op-infographic-trail a:hover { color: var(--op-text, CanvasText); text-decoration: underline; }
+  .op-infographic-trail [aria-current] { color: var(--op-text, CanvasText); font-weight: 600; }
 }

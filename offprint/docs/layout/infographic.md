@@ -1,6 +1,6 @@
 # Infographic pages
 
-One fixed 1920×1080 poster per page: headline metrics, very short text, and live charts visible at a glance, for a product pitch or a research poster. Set the mode in `script[type="application/json"][data-op-page]` before the entry; `grid` is enabled automatically unless `features` names it. Register the page in the site manifest like any other. [Page configuration](../setup/manifest.md)
+One fixed 1920×1080 poster per page: headline metrics, very short text, and live charts visible at a glance, for a product pitch or a research poster; depth lives in child canvases entered through portal tiles. Set the mode in `script[type="application/json"][data-op-page]` before the entry; `grid` is enabled automatically unless `features` names it. Register the page in the site manifest like any other. [Page configuration](../setup/manifest.md)
 
 ```html
 <!-- head -->
@@ -27,6 +27,27 @@ One fixed 1920×1080 poster per page: headline metrics, very short text, and liv
 - Broken markup → `infographic-markup` console diagnostic (also in `OffPrint.diagnostics.list()` and `op:diagnostic`) and the page keeps its reading layout: missing, duplicate, or non-section root canvas; missing or duplicate ID; `hidden` or `inert` root; other content in `main`. `data-op-slide` inside an infographic is reported but does not stop the canvas.
 - No diagnostics panel, rehearsal, overflow, word, or size checks: content past the canvas is clipped silently. Keep text short and check the canvas at 1920×1080 and in a smaller window.
 
+## Portals and nesting
+
+```html
+<article data-op-cell="methods" data-op-portal>
+  <h2>Methods</h2><p>Three timed runs.</p>          <!-- summary shown on the parent -->
+  <section data-op-canvas id="methods" data-op-grid="setup protocol">
+    <h2>How we measured</h2>…                       <!-- child canvas; may hold its own portals -->
+  </section>
+</article>
+```
+
+- Portal tile: any element with `data-op-portal` in a canvas (usually a grid cell) holding an authored summary (stat, mini chart, one-line claim) plus exactly one child `section[data-op-canvas]` with a page-unique ID. Any depth. Child canvases take the same markup, layout, and variables as the root.
+- On screen, child canvases move beside the root in depth-first order and fill the stage when shown; the tile gets an **Open** cue (link to `#child-id`, label `Open <child title>`) at its lower right and enters on any click outside its own widgets.
+- Enter: the child grows from the tile's rectangle while the parent zooms in on the tile and fades (480 ms). Leave: the reverse. Multi-level jumps zoom through the portal on the path; jumps between unrelated canvases switch without motion.
+- Breadcrumb trail, always visible top-left: an up button (below the root), then ancestor links, then the current canvas. Up one level: **Escape** (not while typing, in an open menu, or with an overlay open) or the up button; focus returns to the portal's cue.
+- URL fragment per canvas; entering or leaving pushes history, so Back and Forward move between canvases. A fragment naming an element inside a child canvas (heading links, search results, the nav outline) opens that canvas; on load it opens without motion.
+- Canvas titles (trail, cue labels, `aria-label`): `aria-label`/`aria-labelledby`, else the canvas's first heading, else its ID.
+- Hidden canvases stay mounted and laid out but invisible and `inert`; leaving one pauses its animations, chart playback, and media and closes its enlarged figure and open popovers. Tooltips, popovers, reveals, and charts follow the shown canvas; deferred chart entrances play when their canvas opens.
+- Diagnostics (`infographic-markup`, page still opens): portal without a child canvas; portal with several (first used); child canvas missing, duplicating, or with whitespace in its ID, not a `section`, or `hidden`/`inert`; a portal on a canvas; a portal inside another portal's summary; a nested canvas without its own portal. A broken portal stays an ordinary tile with its canvas inline.
+- API: `OffPrint._infographic.current`, `.canvases` (depth-first), `.parentOf(canvas)`, `.go(href)`, `.up()`.
+
 ## Canvas
 
 - Opens straight into the canvas (no page view): centred and scaled to fit the viewport up to 1×, over the slate stage background. Reading controls, the sidebar, and section lines are hidden; the outline is empty.
@@ -34,7 +55,7 @@ One fixed 1920×1080 poster per page: headline metrics, very short text, and liv
 - Background: theme surface with a top accent edge and a faint lower-right glow. Set on `.op-infographic-stage` or the canvas: `--op-infographic-accent` (default `--op-blue`) or `--op-infographic-background` (replaces it). Screen only.
 - Layout: a `data-op-grid` map or `data-op-grid-preset` on the canvas or a nested element. Canvas grids behave as slide grids: leading eyebrow, headings, and lead become header rows, rows default to `minmax(0, 1fr)`, cells fill their area, charts without `height` fill their cell, `data-op-grid-narrow` → `grid-narrow`. Gap 32px. [Grids and stat tiles](grid.md)
 - Widgets stay live. Tooltips, popovers, figure zoom, reveals, and charts map pointers through the canvas scale.
-- Without script, in print, and in Reader the canvas reads as an ordinary section with its grid stacked in map order.
+- Without script the canvas reads as an ordinary section with its grid stacked in map order and child canvases inline in their portal tiles. In print, child canvases follow their parent depth-first; cues and the trail are screen only.
 
 ## Toolbar
 

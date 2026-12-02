@@ -35,10 +35,10 @@
   var ZOOM_FIT = 0.8;
   var ZOOM_MAX = 3;
   var MOTION = { slide: 220, enter: 190, exit: 130, stagger: 45, maxDelay: 180, easing: 'ease-out' };
-  var PLAYBACK = '.op-anim, [data-op-chart-playback]';
   var WIDGET = OP._stage.WIDGET;
   var button = OP._stage.button;
   var shortcutOverlayOpen = OP._stage.overlayOpen;
+  var pauseWithin = OP._stage.pauseWithin;
   var listeners = new Map();
   var modeListeners = new Set();
   var animations = new Map();
@@ -478,15 +478,6 @@
     }
     animate(item, hidden ? [shown, away] : [away, shown], hidden ? MOTION.exit : MOTION.enter,
       motion === 'stagger' && !hidden ? Math.min(order * MOTION.stagger, MOTION.maxDelay) : 0, hidden);
-  }
-
-  function pauseWithin(container) {
-    OP._zoom?.closeWithin?.(container);
-    var hosts = Array.from(container.querySelectorAll(PLAYBACK));
-    if (container.matches(PLAYBACK)) hosts.unshift(container);
-    hosts.forEach(function (host) { OP.sequence.get(host)?.pause?.(); });
-    container.querySelectorAll('audio, video').forEach(function (media) { media.pause(); });
-    if (container.matches('audio, video')) container.pause();
   }
 
   function focusTarget(target) {

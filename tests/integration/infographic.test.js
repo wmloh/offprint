@@ -174,3 +174,189 @@ test('deck stage chrome keeps its controls, labels, and counter on the shared st
   assert.equal(p.deck.presenting, false);
   assert.equal(p.button('Cursor').getAttribute('aria-pressed'), 'true');
 });
+
+const nestedSource = fs.readFileSync(new URL('nested.html', fixture), 'utf8');
+
+function nested(source = nestedSource, options = {}) {
+  return stagePage(source, new URL(options.url || 'nested.html', fixture), undefined, { mode: 'infographic', ...options });
+}
+
+const plain = value => JSON.parse(JSON.stringify(value));
+
+function ids(p) {
+  return [...p.deck.canvases].map(el => el.id);
+}
+
+function crumbs(p) {
+  return p.deck.trail.querySelectorAll('li').map(li => li.textContent);
+}
+
+function shownState(p) {
+  return [...p.deck.canvases].map(el => [el.id, el.hasAttribute('data-op-canvas-inactive'), el.inert]);
+}
+
+function enterTile(tile) {
+  tile.dispatchEvent(Object.assign(new Event('click'), { button: 0 }));
+}
+
+test('portal tiles attach same-file child canvases at any depth, moved beside the root in depth-first order', () => {
+  const p = nested(nestedSource, { modules: ['grid'] });
+  const doc = p.document;
+  assert.deepEqual(p.diagnostics, []);
+  assert.deepEqual(ids(p), ['study', 'methods', 'protocol', 'results']);
+  assert.deepEqual(p.stage.children.map(el => el.id), ['study', 'methods', 'protocol', 'results']);
+  assert.deepEqual(['methods', 'protocol', 'results'].map(id => p.deck.parentOf(doc.getElementById(id))?.id),
+    ['study', 'methods', 'study']);
+  assert.equal(p.deck.current.id, 'study');
+  assert.deepEqual(shownState(p), [['study', false, false], ['methods', true, true], ['protocol', true, true], ['results', true, true]]);
+  assert.deepEqual(doc.querySelectorAll('.op-portal-enter').map(a => [a.getAttribute('href'), a.getAttribute('aria-label')]),
+    [['#methods', 'Open How we measured'], ['#results', 'Open Detailed results'], ['#protocol', 'Open Protocol']]);
+  assert.ok(doc.getElementById('methods-tile').hasAttribute('data-op-portal-ready'));
+  assert.equal(doc.getElementById('methods-tile').getAttribute('data-op-cell'), 'methods');
+  assert.equal(doc.getElementById('methods').getAttribute('data-op-grid-context'), 'slide');
+  assert.deepEqual(crumbs(p), ['Response peaks after four minutes']);
+  assert.equal(p.deck.trail.querySelector('.op-infographic-up').hidden, true);
+  assert.equal(p.deck.isHidden(doc.getElementById('protocol-anim')), true);
+  assert.equal(p.deck.anchorVisible(doc.getElementById('claim')), true);
+  assert.equal(p.deck.scaleFor(doc.getElementById('protocol-anim')), 0.625);
+});
+
+test('nesting markup problems are console diagnostics and leave broken portals as ordinary tiles', () => {
+  const missing = nested(nestedSource.replace('<div data-op-cell="protocol" data-op-portal>',
+    '<div data-op-cell="protocol" data-op-portal><p>Nothing here</p></div><div data-op-cell="spare">'));
+  const duplicate = nested(nestedSource.replace('<section data-op-canvas id="results" aria-label="Detailed results">',
+    '<section data-op-canvas id="extra"><h2>Extra</h2></section><section data-op-canvas id="results" aria-label="Detailed results">'));
+  const orphan = nested(nestedSource.replace('<p data-op-cell="claim" id="claim">One peak across three runs.</p>',
+    '<div data-op-cell="claim"><section data-op-canvas id="loose"><h2>Loose</h2></section></div>'));
+  const reused = nested(nestedSource.replace('id="protocol-steps"', 'id="results"'));
+  const nestedPortal = nested(nestedSource.replace('<p>Three timed runs.</p>',
+    '<div data-op-portal><section data-op-canvas id="inner"><h2>Inner</h2></section></div>'));
+  const messages = p => p.diagnostics.map(item => [item.code, item.target.id || item.target.tagName, item.message]);
+
+  assert.deepEqual(messages(missing), [['infographic-markup', 'DIV', 'A portal tile needs one child section[data-op-canvas] inside it.'],
+    ['infographic-markup', 'protocol', 'A nested canvas needs its own portal tile.']]);
+  assert.deepEqual(ids(missing), ['study', 'methods', 'results']);
+  assert.deepEqual(messages(duplicate), [['infographic-markup', 'results', 'A portal tile holds exactly one child canvas.']]);
+  assert.deepEqual(ids(duplicate), ['study', 'methods', 'protocol', 'extra']);
+  assert.deepEqual(messages(orphan), [['infographic-markup', 'loose', 'A nested canvas needs its own portal tile.']]);
+  assert.deepEqual(messages(reused), [['infographic-markup', 'results', 'The child canvas needs a unique, nonempty ID without whitespace.']]);
+  assert.deepEqual(ids(reused), ['study', 'methods', 'protocol']);
+  assert.equal(reused.document.querySelector('[data-op-cell="results"]').hasAttribute('data-op-portal-ready'), false);
+  assert.deepEqual(messages(nestedPortal), [['infographic-markup', 'DIV', 'Portal tiles cannot nest; place the inner portal in the child canvas.'],
+    ['infographic-markup', 'inner', 'A nested canvas needs its own portal tile.']]);
+  [missing, duplicate, orphan, reused, nestedPortal].forEach(p => assert.equal(p.deck.stage, p.stage));
+});
+
+test('entering zooms a child out of its portal rectangle, and Escape or the up button zooms back out', () => {
+  const p = nested();
+  const doc = p.document;
+  const tile = doc.getElementById('methods-tile');
+  enterTile(tile);
+  assert.equal(p.deck.current.id, 'methods');
+  assert.deepEqual(shownState(p).slice(0, 2), [['study', true, true], ['methods', false, false]]);
+  assert.equal(doc.activeElement, doc.getElementById('methods'));
+  assert.ok(p.stage.hasAttribute('data-op-canvas-moving'));
+  assert.ok(doc.getElementById('study').hasAttribute('data-op-canvas-leaving'));
+  // The harness tile is 400×100 screen pixels at scale 0.625: 640×160 canvas pixels at the top left.
+  assert.deepEqual(plain(p.animations.map(a => [a.el.id, a.frames])), [
+    ['methods', [{ transform: 'translate(0px, -100px) scale(0.3333333333333333)', clipPath: 'inset(300px 0px 300px 0px round 0px)' },
+      { transform: 'none', clipPath: 'inset(0px 0px 0px 0px round 0px)' }]],
+    ['methods', [{ opacity: 0 }, { opacity: 1 }]],
+    ['study', [{ transform: 'none', opacity: 1 }, { transform: 'translate(0px, 300px) scale(3)', opacity: 0 }]]
+  ]);
+  p.animations[0].onfinish();
+  assert.ok(p.animations.every(a => a.cancelled));
+  assert.equal(p.stage.hasAttribute('data-op-canvas-moving'), false);
+  assert.equal(doc.getElementById('study').hasAttribute('data-op-canvas-leaving'), false);
+  assert.deepEqual(crumbs(p), ['Response peaks after four minutes', 'How we measured']);
+  assert.equal(p.deck.trail.querySelector('a').getAttribute('href'), '#study');
+  assert.equal(p.deck.trail.querySelector('[aria-current]').textContent, 'How we measured');
+
+  p.click(doc.querySelector('a[href="#protocol"]'));
+  assert.equal(p.deck.current.id, 'protocol');
+  assert.deepEqual(crumbs(p), ['Response peaks after four minutes', 'How we measured', 'Protocol']);
+  assert.equal(p.key('Escape', doc.body), true);
+  assert.equal(p.deck.current.id, 'methods');
+  assert.equal(doc.activeElement, doc.querySelector('a[href="#protocol"]'));
+  assert.deepEqual([...p.animations.at(-1).frames].map(frame => frame.opacity), [0, 1]);
+  assert.equal(p.animations.at(-1).el.id, 'methods');
+  assert.equal(p.key('Escape', doc.createElement('input')), false);
+  p.deck.trail.querySelector('.op-infographic-up').click();
+  assert.equal(p.deck.current.id, 'study');
+  assert.equal(p.deck.trail.querySelector('.op-infographic-up').hidden, true);
+  assert.equal(p.key('Escape', doc.body), false);
+
+  const count = p.animations.length;
+  enterTile(doc.querySelector('[data-op-cell="results"]'));
+  assert.equal(p.deck.current.id, 'results');
+  doc.getElementById('results-menu-button').focus();
+  assert.equal(p.key('Escape', doc.activeElement), true);
+  assert.equal(p.deck.current.id, 'study');
+  const inner = doc.querySelector('[data-op-cell="claim"]');
+  inner.dispatchEvent(Object.assign(new Event('click'), { button: 0 }));
+  assert.equal(p.deck.current.id, 'study');
+  assert.equal(p.animations.length, count + 6);
+});
+
+test('each canvas has a URL fragment with history, and links into nested content enter its canvas', () => {
+  const opened = nested(nestedSource, { url: 'nested.html#protocol-steps' });
+  assert.equal(opened.deck.current.id, 'protocol');
+  assert.deepEqual(crumbs(opened), ['Response peaks after four minutes', 'How we measured', 'Protocol']);
+  assert.equal(opened.animations.length, 0);
+
+  const p = nested();
+  const base = p.location.href;
+  enterTile(p.document.getElementById('methods-tile'));
+  p.click(p.document.querySelector('a[href="#protocol"]'));
+  p.deck.up();
+  assert.deepEqual(p.history.map(entry => [new URL(entry.href).hash, entry.state.offprintInfographic.canvas]),
+    [['#methods', 'methods'], ['#protocol', 'protocol'], ['#methods', 'methods']]);
+
+  p.navigate(base + '#protocol');
+  assert.equal(p.deck.current.id, 'protocol');
+  const before = p.animations.length;
+  p.navigate(base);
+  assert.equal(p.deck.current.id, 'study');
+  assert.equal(p.animations.at(-1).el.id, 'study');
+  assert.equal(p.animations.length, before + 3);
+  p.navigate(base + '#results');
+  assert.equal(p.deck.current.id, 'results');
+  p.navigate(base + '#protocol');
+  assert.equal(p.deck.current.id, 'protocol');
+  assert.equal(p.animations.length, before + 6, 'sibling jumps switch without a zoom');
+  p.changeHash('#missing');
+  assert.equal(p.deck.current.id, 'study');
+
+  assert.equal(p.deck.go('#protocol-steps'), true);
+  assert.equal(p.deck.current.id, 'protocol');
+  assert.equal(p.document.activeElement.id, 'protocol-steps');
+  assert.equal(p.deck.go('#nowhere'), false);
+  assert.equal(p.deck.go('other.html#protocol'), false);
+});
+
+test('widgets in every canvas stay mounted while hidden canvases pause playback and close overlays', () => {
+  const p = nested();
+  const doc = p.document;
+  const anim = doc.getElementById('protocol-anim');
+  const menu = doc.getElementById('results-menu');
+  const paused = [];
+  p.playback.set(anim, { pause: () => paused.push('protocol') });
+  menu.hidePopover = () => menu.removeAttribute('data-test-popover-open');
+  const seen = [];
+  p.deck.subscribe(el => seen.push(el?.id), true);
+
+  p.deck.go('#protocol');
+  p.deck.go('#results');
+  menu.setAttribute('data-test-popover-open', '');
+  assert.equal(p.deck.isHidden(anim), true);
+  assert.deepEqual(paused, ['protocol']);
+  p.deck.up();
+  assert.equal(menu.hasAttribute('data-test-popover-open'), false);
+  assert.deepEqual(seen, ['study', 'protocol', 'results', 'study']);
+  assert.ok(anim.parentNode && doc.getElementById('protocol').contains(anim));
+  assert.equal(p.playback.get(anim) !== undefined, true);
+  p.deck.go('#protocol');
+  assert.equal(p.deck.isHidden(anim), false);
+  assert.equal(p.deck.scaleFor(anim), 0.625);
+  assert.deepEqual({ ...p.deck.viewport(anim) }, { top: 0, height: 100, scrolled: 0, remaining: 0 });
+});

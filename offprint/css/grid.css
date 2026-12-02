@@ -168,6 +168,188 @@
   font-size: 0.8em;
 }
 
+/* Sparkline drawn by grid.js from data-op-values; before the script runs, its authored text stands in. */
+.op-stat-spark {
+  display: block;
+  color: var(--op-stat-spark-color, var(--op-infographic-accent, var(--op-blue, #337ea9)));
+}
+
+.op-stat-spark:not([data-op-stat-ready]) {
+  color: var(--op-text-muted, inherit);
+  font-size: 0.8em;
+}
+
+.op-stat-spark-plot {
+  display: block;
+  inline-size: 100%;
+  block-size: var(--op-stat-spark-height, 2.4em);
+  overflow: visible;
+}
+
+.op-stat-spark-plot path { vector-effect: non-scaling-stroke; }
+.op-stat-spark-area { fill: currentColor; opacity: 0.12; }
+
+.op-stat-spark-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.op-stat-spark-end {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+/* Before-and-after pair and progress-to-target bars: each bar's length is --op-stat-share of its track, written by
+   grid.js. Without the script the label and value text stay readable. */
+.op-stat-pair {
+  display: grid;
+  gap: 0.4em;
+  font-size: 0.85em;
+}
+
+.op-stat-pair > *,
+.op-stat-progress {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: 0.5em;
+  row-gap: 0.25em;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.op-stat-progress { font-size: 0.85em; }
+
+.op-stat-pair[data-op-stat-ready] > [data-op-stat-bar]::after,
+.op-stat-progress[data-op-stat-ready]::after {
+  content: "";
+  flex: 0 0 100%;
+  block-size: var(--op-stat-bar-size, 0.55em);
+  border-radius: 999px;
+  background: linear-gradient(var(--op-stat-bar-color), var(--op-stat-bar-color)) 0 0 /
+    calc(var(--op-stat-share, 0) * 100%) 100% no-repeat, var(--op-stat-track, transparent);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.op-stat-pair > [data-op-stat-bar="before"] { --op-stat-bar-color: var(--op-text-muted, gray); }
+.op-stat-pair > [data-op-stat-bar="after"] { --op-stat-bar-color: var(--op-infographic-accent, var(--op-blue, #337ea9)); }
+
+.op-stat-progress {
+  --op-stat-bar-color: var(--op-infographic-accent, var(--op-blue, #337ea9));
+  --op-stat-track: color-mix(in srgb, var(--op-text-muted, gray) 18%, transparent);
+}
+
+.op-stat-progress[data-op-stat-met] { --op-stat-bar-color: var(--op-green, green); }
+
+/* Title banner: title, authors, and affiliations on the left; venue and logos on the right. As the leading child of a
+   slide or canvas grid it takes a full-width header row. */
+.op-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-auto-flow: row dense;
+  align-items: center;
+  column-gap: var(--op-space-6, 32px);
+  row-gap: 0.2em;
+}
+
+.op-banner > *,
+.op-page .op-banner > * {
+  grid-column: 1;
+  margin: 0;
+}
+
+.op-banner > :is(.op-banner-venue, .op-banner-logos) {
+  grid-column: 2;
+  justify-self: end;
+  text-align: end;
+}
+
+.op-banner > :is(h1, h2, h3) {
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.op-banner-authors { font-weight: 600; }
+
+.op-banner-affiliations {
+  color: var(--op-text-muted, inherit);
+  font-size: 0.85em;
+}
+
+.op-banner-venue {
+  color: var(--op-text-label, inherit);
+  font-size: var(--op-eyebrow-size, 0.75em);
+  font-weight: var(--op-eyebrow-weight, 650);
+  letter-spacing: var(--op-eyebrow-tracking, 0.07em);
+  text-transform: var(--op-eyebrow-case, uppercase);
+}
+
+.op-banner > .op-banner-logos {
+  display: flex;
+  grid-row: span 2;
+  align-items: center;
+  gap: 0.8em;
+}
+
+.op-banner-logos :is(img, svg) {
+  inline-size: auto;
+  max-inline-size: 12em;
+  block-size: var(--op-banner-logo-size, 2.6em);
+  object-fit: contain;
+}
+
+/* Billboard: one plain-language main finding in large type, with an optional supporting note. */
+.op-billboard {
+  --op-billboard-accent: var(--op-infographic-accent, var(--op-blue, #337ea9));
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.6em;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--op-billboard-padding, 1.4em 1.6em);
+  border-radius: var(--op-radius-lg, 8px);
+  background: var(--op-billboard-background, color-mix(in srgb, var(--op-billboard-accent) 11%, var(--op-bg, white)));
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.op-billboard > *,
+.op-page .op-billboard > * { margin: 0; }
+
+.op-billboard-claim {
+  font-size: var(--op-billboard-size, clamp(1.4em, 6.5cqi, 3.4em));
+  font-weight: 720;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.op-billboard-claim :is(strong, mark) {
+  background: none;
+  color: var(--op-billboard-accent);
+}
+
+.op-billboard-note {
+  color: var(--op-text-muted, inherit);
+  font-size: 0.9em;
+}
+
+@media screen and (max-width: 36rem) {
+  .op-banner { grid-template-columns: minmax(0, 1fr); }
+  .op-banner > :is(.op-banner-venue, .op-banner-logos) { grid-column: 1; grid-row: auto; justify-self: start; text-align: start; }
+}
+
 @media print {
-  .op-stat { break-inside: avoid; }
+  .op-stat,
+  .op-billboard { break-inside: avoid; }
 }

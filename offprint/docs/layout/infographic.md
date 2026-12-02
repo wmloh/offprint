@@ -67,7 +67,8 @@ One fixed 1920×1080 poster per page: headline metrics, very short text, and liv
 - Opens straight into the canvas (no page view): centred and scaled to fit the viewport up to 1×, over the slate stage background. Reading controls, the sidebar, and section lines are hidden; the outline is empty.
 - Inset `--op-infographic-padding` (default `56px 72px`), base text `--op-infographic-font-size` (default `22px`). First `h1`/`h2` of the canvas 2.4em; direct `.op-eyebrow` accent label; chart text 16px; small figure captions.
 - Background: theme surface with a top accent edge and a faint lower-right glow. Set on `.op-infographic-stage` or the canvas: `--op-infographic-accent` (default `--op-blue`) or `--op-infographic-background` (replaces it). Screen only.
-- Layout: a `data-op-grid` map or `data-op-grid-preset` on the canvas or a nested element. Canvas grids behave as slide grids: leading eyebrow, headings, and lead become header rows, rows default to `minmax(0, 1fr)`, cells fill their area, charts without `height` fill their cell, `data-op-grid-narrow` → `grid-narrow`. Gap 32px. [Grids and stat tiles](grid.md)
+- Layout: a `data-op-grid` map or `data-op-grid-preset` on the canvas or a nested element. Canvas grids behave as slide grids: leading eyebrow, headings, and lead become header rows, rows default to `minmax(0, 1fr)`, cells fill their area, charts without `height` fill their cell, `data-op-grid-narrow` → `grid-narrow`. Gap 32px. Poster presets `billboard`, `imrad`, `pitch`, `bento`; a leading `header.op-banner` takes the header row (heading 2.4em). [Grids and stat tiles](grid.md)
+- Count-ups and sparkline draws in stat tiles replay on page open and each time their canvas is shown; other canvases keep final values.
 - Widgets stay live. Tooltips, popovers, figure zoom, reveals, and charts map pointers through the canvas scale.
 - Without script the canvas reads as an ordinary section with its grid stacked in map order and child canvases inline in their portal tiles. In print, child canvases follow their parent depth-first; cues, glow, the trail, and the tour pill are screen only.
 
@@ -78,7 +79,8 @@ One fixed 1920×1080 poster per page: headline metrics, very short text, and liv
 
 ## Compose
 
-- One main claim in the headline; three to five stat tiles; one or two charts with units and a fallback table; a one-line method or source note.
+- One main claim in the headline or a `.op-billboard`; three to five stat tiles; one or two charts with units and a fallback table; a one-line method or source note.
+- Archetypes: research poster → `header.op-banner` + `billboard` (finding centre, methods and results columns) or `imrad`; product one-pager → `pitch`; dashboard → `bento`. Tile cell names (preset letters included) are tour keys.
 - Tour: one glow per idea, in reading order; enter a child only when its detail is the next point, and `leave` before returning to root tiles.
 - Custom fixed styles: scope to `.op-infographic-stage` inside `@media screen`; keep the reading layout for no-script, print, and Reader.
 

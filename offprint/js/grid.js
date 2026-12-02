@@ -3,7 +3,9 @@
 // data-op-grid-rows and data-op-grid-cols list one track per map row or column. Reading-page grids switch to the
 // data-op-grid-narrow map, or one area per row in map reading order, below --op-grid-collapse. On a slide section, the
 // leading eyebrow, heading, and lead paragraph take full-width header rows above the map. The script only writes
-// custom properties and markers, so without it, and in print, children stay stacked.
+// custom properties and markers, so without it, and in print, children stay stacked. Stat tiles can add a sparkline,
+// a before-and-after bar pair, a progress-to-target bar, and a count-up value; count-ups and sparkline draws replay
+// on page open and each time their slide or infographic canvas is shown, and their authored text is the final state.
 (function (root) {
   'use strict';
 
@@ -29,8 +31,18 @@
     thirds: { map: 'a b c' },
     split: { map: 'a a b' },
     metrics: { map: 'a b c / d d d / e e f', slideRows: 'auto auto 1fr' },
-    figure: { map: 'a' }
+    figure: { map: 'a' },
+    // Poster presets. fill lists the areas in source order when the most important area is not first in the map.
+    billboard: { map: 'b a c', fill: 'a b c', cols: '1fr 2fr 1fr' },
+    imrad: { map: 'a b c d', cols: '1fr 1fr 1.5fr 1fr' },
+    pitch: { map: 'a a b / c c c / d e e', fill: 'a c d e b', slideRows: 'auto auto 1fr' },
+    bento: { map: 'a a b c / a a d d / e f d d' }
   };
+  var SVG = 'http://www.w3.org/2000/svg';
+  var NUMBER = /-?(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+)/;
+  var MOTION = { count: 1000, spark: 900 };
+  var motions = [];
+  var running = new Map();
   var records = new Map();
   var sizes = typeof root.ResizeObserver === 'function' ? new root.ResizeObserver(function (entries) {
     entries.forEach(function (entry) { collapse(records.get(entry.target)); });
@@ -200,6 +212,7 @@
       spec = parseMap(host, 'data-op-grid', map);
     } else if (Object.prototype.hasOwnProperty.call(PRESETS, preset)) {
       spec = parseMap(host, 'data-op-grid-preset', PRESETS[preset].map);
+      if (PRESETS[preset].fill) spec.names = PRESETS[preset].fill.split(' ');
     } else {
       report('grid-preset', host, 'Unknown grid preset "' + preset + '".', 'Choose ' + Object.keys(PRESETS).join(', ') + '.', preset);
     }
@@ -215,7 +228,9 @@
     var style = host.style;
     style.setProperty('--op-grid-areas', areas(headRows.concat(spec.rows)));
     style.setProperty('--op-grid-rows', (head.length ? repeat(head.length, 'auto') + ' ' : '') + rows);
-    style.setProperty('--op-grid-cols', tracks(host, 'data-op-grid-cols', spec.width) || repeat(spec.width, 'minmax(0, 1fr)'));
+    style.setProperty('--op-grid-cols', tracks(host, 'data-op-grid-cols', spec.width) ||
+      (preset && PRESETS[preset].cols ? tracks(host, 'data-op-grid-cols', spec.width, PRESETS[preset].cols) : null) ||
+      repeat(spec.width, 'minmax(0, 1fr)'));
     var narrow = narrowRows(host, spec, used, slide);
     if (narrow) {
       style.setProperty('--op-grid-narrow-areas', areas(narrow.rows));
@@ -283,9 +298,208 @@
     });
   }
 
+  function number(text) {
+    return text === null || !String(text).trim() ? NaN : Number(text);
+  }
+
+  function round(value) {
+    return Math.round(value * 1e4) / 1e4;
+  }
+
+  // A sparkline from data-op-values; any authored text becomes its accessible label.
+  function spark(host) {
+    var values = String(host.getAttribute('data-op-values') || '').trim().split(/[\s,]+/).filter(Boolean).map(Number);
+    if (values.length < 2 || values.some(function (value) { return !isFinite(value); })) {
+      report('stat-markup', host, 'A stat sparkline needs at least two numbers in data-op-values.',
+        'List the values in order, separated by spaces or commas, such as "12 15 14 19".', host.getAttribute('data-op-values') || 'values');
+      return;
+    }
+    var low = Math.min.apply(null, values);
+    var high = Math.max.apply(null, values);
+    var points = values.map(function (value, index) {
+      var y = high === low ? 15 : 3 + (1 - (value - low) / (high - low)) * 24;
+      return round(index / (values.length - 1) * 100) + ' ' + round(y);
+    });
+    var line = 'M' + points.join(' L');
+    var label = host.textContent.trim().replace(/\s+/g, ' ') ||
+      'Trend of ' + values.length + ' values from ' + values[0] + ' to ' + values[values.length - 1];
+    var svg = doc.createElementNS(SVG, 'svg');
+    svg.setAttribute('class', 'op-stat-spark-plot');
+    svg.setAttribute('viewBox', '0 0 100 30');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', label);
+    [['area', line + ' L100 30 L0 30 Z'], ['line', line], ['end', 'M' + points[points.length - 1] + ' h0']].forEach(function (part) {
+      var path = svg.appendChild(doc.createElementNS(SVG, 'path'));
+      path.setAttribute('class', 'op-stat-spark-' + part[0]);
+      path.setAttribute('d', part[1]);
+    });
+    host.textContent = '';
+    host.appendChild(svg);
+    host.setAttribute('data-op-stat-ready', '');
+    // The draw reveals the line from the left; the authored state has no clip.
+    motions.push({ el: host, duration: MOTION.spark, draw: function (t) {
+      if (t >= 1) svg.style.removeProperty('clip-path');
+      else svg.style.setProperty('clip-path', 'inset(0 ' + round(100 - t * 100) + '% 0 0)');
+    } });
+  }
+
+  // Before-and-after bars share a zero-based scale: the larger value, or data-op-max for tiles that compare together.
+  function pair(host) {
+    var rows = Array.from(host.children).filter(function (el) { return el.hasAttribute('data-op-value'); });
+    var values = rows.map(function (el) { return number(el.getAttribute('data-op-value')); });
+    if (rows.length !== 2 || values.some(function (value) { return !(value >= 0); })) {
+      report('stat-markup', host, 'A before-and-after pair needs exactly two children with data-op-value numbers of zero or more.',
+        'Give the before and after children data-op-value attributes, such as data-op-value="48".', 'pair');
+      return;
+    }
+    var largest = Math.max.apply(null, values);
+    var cap = host.getAttribute('data-op-max');
+    var max = cap === null ? largest : number(cap);
+    if (cap !== null && !(max >= largest)) {
+      report('stat-markup', host, 'data-op-max on a before-and-after pair must be a number no smaller than both values.',
+        'Raise data-op-max, or remove it to scale to the larger value.', cap);
+      max = largest;
+    }
+    rows.forEach(function (el, index) {
+      el.setAttribute('data-op-stat-bar', index ? 'after' : 'before');
+      el.style.setProperty('--op-stat-share', String(max ? round(values[index] / max) : 0));
+    });
+    host.setAttribute('data-op-stat-ready', '');
+  }
+
+  function progress(host) {
+    var value = number(host.getAttribute('data-op-value'));
+    var target = number(host.getAttribute('data-op-target'));
+    if (!(value >= 0) || !(target > 0)) {
+      report('stat-markup', host, 'A progress bar needs data-op-value of zero or more and data-op-target above zero.',
+        'Add numbers such as data-op-value="72" data-op-target="100".', 'progress');
+      return;
+    }
+    host.style.setProperty('--op-stat-share', String(round(Math.min(1, value / target))));
+    host.setAttribute('role', 'meter');
+    host.setAttribute('aria-valuemin', '0');
+    host.setAttribute('aria-valuemax', String(Math.max(value, target)));
+    host.setAttribute('aria-valuenow', String(value));
+    var text = host.textContent.trim().replace(/\s+/g, ' ');
+    if (text) host.setAttribute('aria-valuetext', text);
+    if (value >= target) host.setAttribute('data-op-stat-met', '');
+    host.setAttribute('data-op-stat-ready', '');
+  }
+
+  // The first number in the value's own text (not its unit) counts up from zero, keeping its decimals and grouping.
+  function firstNumber(el) {
+    for (var node of Array.from(el.childNodes)) {
+      if (node.nodeType === 3 && NUMBER.test(node.nodeValue)) return node;
+      if (node.nodeType === 1 && !node.matches('.op-stat-unit')) {
+        var found = firstNumber(node);
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+
+  function count(value) {
+    var node = firstNumber(value);
+    if (!node) {
+      report('stat-markup', value, 'data-op-count found no number in the stat value.',
+        'Write the final number as text in .op-stat-value, such as "1,240".', 'count');
+      return;
+    }
+    var text = node.nodeValue;
+    var match = NUMBER.exec(text);
+    var digits = match[0];
+    var final = Number(digits.replace(/,/g, ''));
+    var decimals = (digits.split('.')[1] || '').length;
+    var grouped = digits.includes(',');
+    motions.push({ el: value, duration: MOTION.count, draw: function (t) {
+      if (t >= 1) {
+        node.nodeValue = text;
+        return;
+      }
+      var shown = (Math.abs(final) * t).toFixed(decimals);
+      if (grouped) shown = shown.replace(/^\d+/, function (whole) { return whole.replace(/\B(?=(\d{3})+$)/g, ','); });
+      if (final < 0 && Number(shown)) shown = '-' + shown;
+      node.nodeValue = text.slice(0, match.index) + shown + text.slice(match.index + digits.length);
+    } });
+  }
+
+  function now() {
+    return root.performance?.now ? root.performance.now() : Date.now();
+  }
+
+  function finish(item) {
+    if (!running.has(item)) return;
+    root.cancelAnimationFrame?.(running.get(item));
+    running.delete(item);
+    item.draw(1);
+  }
+
+  function run(item) {
+    finish(item);
+    if (typeof root.requestAnimationFrame !== 'function') return;
+    var begin = now();
+    var tick = function () {
+      var t = Math.min(1, (now() - begin) / item.duration);
+      if (t >= 1) {
+        running.delete(item);
+        item.draw(1);
+        return;
+      }
+      item.draw(1 - Math.pow(1 - t, 3));
+      running.set(item, root.requestAnimationFrame(tick));
+    };
+    item.draw(0);
+    running.set(item, root.requestAnimationFrame(tick));
+  }
+
+  function replay(scope) {
+    motions.forEach(function (item) {
+      if (scope.contains(item.el) && !OP._presentation?.isHidden?.(item.el)) run(item);
+    });
+  }
+
+  // Shown slides and canvases replay their motion each time they appear; elsewhere, motion plays once when it first
+  // scrolls into view. Reader capture and print keep the authored final values.
+  function animate() {
+    if (!motions.length || boot?.capturing) return;
+    root.addEventListener?.('beforeprint', function () { Array.from(running.keys()).forEach(finish); });
+    var surface = OP._presentation;
+    var stage = surface?.stage;
+    if (stage) {
+      var last = null;
+      var on = !!surface.presenting;
+      surface.subscribe(function (frame) {
+        last = frame;
+        if (frame && surface.presenting) replay(frame);
+      });
+      surface.subscribeMode?.(function (next) {
+        if (next && !on && last) replay(last);
+        on = !!next;
+      });
+    }
+    if (typeof root.IntersectionObserver !== 'function') return;
+    var poster = boot?.pageMode === 'infographic' ? stage : null;
+    var views = new root.IntersectionObserver(function (list) {
+      list.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        views.unobserve(entry.target);
+        if (!(surface?.presenting && stage?.contains(entry.target))) {
+          motions.forEach(function (item) { if (item.el === entry.target) run(item); });
+        }
+      });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0 });
+    motions.forEach(function (item) { if (!poster?.contains(item.el)) views.observe(item.el); });
+  }
+
   function start() {
     OP._all(HOST).forEach(prepare);
     OP._all('.op-stat').forEach(checkStat);
+    OP._all('.op-stat-spark').forEach(spark);
+    OP._all('.op-stat-pair').forEach(pair);
+    OP._all('.op-stat-progress').forEach(progress);
+    OP._all('.op-stat-value[data-op-count]').forEach(count);
+    animate();
   }
 
   OP.register('grid', start);

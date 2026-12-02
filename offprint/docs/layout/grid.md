@@ -1,4 +1,4 @@
-# Grids and stat tiles
+# Grids, stat tiles, banners, and billboards
 
 Enable `"grid": true` in site or page `features` for reading pages; presentation and infographic pages enable it automatically unless `features` names `grid`. Works on reading pages, slides, and infographic canvases (which follow the slide rules below). Without script, in print, and in Reader handouts, children stack in map reading order.
 
@@ -25,7 +25,16 @@ Enable `"grid": true` in site or page `features` for reading pages; presentation
 
 - `data-op-grid-preset="name"` places direct children in source order, without `data-op-cell`. A host with both attributes uses the map (`grid-preset`). Unknown name → `grid-preset`; more children than areas → `grid-cell`.
 - `columns` `a b` · `thirds` `a b c` · `split` `a a b` (wide then narrow) · `metrics` `a b c / d d d / e e f` (three tiles, a wide row, a wide cell beside a narrow one; slide rows `auto auto 1fr`) · `figure` `a` (one figure filling the slide).
-- `data-op-grid-rows` and `data-op-grid-cols` override preset tracks.
+- Poster presets, tuned for 16:9 slides and canvases, also fine on reading pages. Children fill areas in the listed fill order, which is also print, no-script, and narrow order:
+
+| Preset | Map | Fill order (children 1…n) | Default tracks |
+| --- | --- | --- | --- |
+| `billboard` | `b a c` | main finding `a` (centre), left `b`, right `c` | cols `1fr 2fr 1fr` |
+| `imrad` | `a b c d` | intro, methods, results (wide), discussion | cols `1fr 1fr 1.5fr 1fr` |
+| `pitch` | `a a b / c c c / d e e` | hero claim `a`, metric strip `c`, how it works `d`, proof `e`, call to action `b` | slide rows `auto auto 1fr` |
+| `bento` | `a a b c / a a d d / e f d d` | big `a`, `b`, `c`, big `d`, `e`, `f` | equal |
+
+- `data-op-grid-rows` and `data-op-grid-cols` override preset tracks. Put several tiles in one area (the `pitch` metric strip) with a nested `thirds` or map grid.
 - Preset letters are not slide step keys; name step targets with `data-op-slide-group`. [Presentation pages](presentation.md)
 
 ## Reading pages
@@ -55,5 +64,45 @@ Enable `"grid": true` in site or page `features` for reading pages; presentation
 - `.op-stat-value` required; `.op-stat-label`, `.op-stat-unit` (inside the value), `.op-stat-delta`, `.op-stat-context` optional. Value scales with the tile width (`--op-stat-value-size`), tabular figures. Padding `--op-stat-padding`.
 - Delta: `data-op-trend` `up|down|flat` adds an arrow; `data-op-tone` `good|bad|neutral` adds colour. Always state the change in words. Unknown values, missing value, or empty delta → `stat-markup`.
 - Works anywhere; pairs with the `metrics` preset. Tiles avoid page breaks in print.
+
+### Stat visuals (no chart feature needed)
+
+```html
+<p class="op-stat-value" data-op-count>1,240<span class="op-stat-unit">k</span></p>
+<div class="op-stat-spark" data-op-values="12 15 14 19 23">Weekly sign-ups, 12 to 23</div>
+<div class="op-stat-pair" data-op-max="60">
+  <p data-op-value="48"><span>Before</span> <span>48 s</span></p>
+  <p data-op-value="36"><span>After</span> <span>36 s</span></p>
+</div>
+<p class="op-stat-progress" data-op-value="72" data-op-target="100"><span>Enrolled</span> <span>72 / 100</span></p>
+```
+
+- `.op-stat-spark[data-op-values]`: ≥2 numbers split by spaces or commas → stretched inline SVG line, faint area, end dot; min–max scaled (flat values centre). Authored text becomes the `role="img"` label (default "Trend of N values from a to b") and is the no-script fallback. Height `--op-stat-spark-height` (2.4em), colour `--op-stat-spark-color` (infographic accent, else blue).
+- `.op-stat-pair`: exactly two children with `data-op-value` ≥ 0 (before, after) → bars on one zero-based scale, the larger value or `data-op-max` (share a scale across tiles; must be ≥ both). Before bar muted, after bar accent. Children are flex rows (two spans sit at either end), bar on its own line.
+- `.op-stat-progress[data-op-value][data-op-target]`: value ≥ 0, target > 0 → bar filled to `min(1, value/target)` on a faint track, `role="meter"` with `aria-valuetext` from its text; met targets get `data-op-stat-met` (green).
+- Bars: `--op-stat-share` written by script, `--op-stat-bar-size` (0.55em), `--op-stat-bar-color`, `--op-stat-track`; print colours kept. Without script only the text shows.
+- `data-op-count` on `.op-stat-value`: the first number in its text (unit excluded) counts up from 0 over 1s, keeping decimals, comma grouping, and sign; the authored text is the end state.
+- Motion: count-ups and sparkline draws (left-to-right clip, 0.9s) replay each time their slide (stage view) or infographic canvas is shown, including page open; elsewhere they play once on first scroll into view. Hidden canvases keep final values. Reader capture, print (`beforeprint` finishes), and no-script show final values. Ignores reduced motion.
+- `stat-markup`: sparkline with <2 numbers or non-numbers; pair without two valid values; `data-op-max` below a value (falls back to the larger value); progress without valid value and target; `data-op-count` without a number.
+
+## Title banner and billboard
+
+```html
+<header class="op-banner">
+  <h1>Response peaks after four minutes</h1>
+  <p class="op-banner-authors">A. Author<sup>1</sup>, B. Author<sup>2</sup></p>
+  <p class="op-banner-affiliations"><sup>1</sup>Lab one · <sup>2</sup>Lab two</p>
+  <p class="op-banner-venue">Conference 2026 · Poster 12</p>
+  <div class="op-banner-logos"><img src="logo.svg" alt="Lab one"></div>
+</header>
+<div class="op-billboard">
+  <p class="op-billboard-claim">Readers finish <strong>twice as fast</strong> with stat tiles.</p>
+  <p class="op-billboard-note">12 timed runs · median shown</p>
+</div>
+```
+
+- `.op-banner`: title, authors, and affiliations in the left column; `.op-banner-venue` (eyebrow style) and `.op-banner-logos` (logo height `--op-banner-logo-size` 2.6em, spanning two rows) right-aligned. All parts optional; keep that source order. As the leading child of a slide or canvas grid, a `header` banner becomes a full-width header row; its heading is 2.4em on canvases. Stacks to one column below 36rem.
+- `.op-billboard`: one plain-language finding in `.op-billboard-claim` (scales with width, `--op-billboard-size`), `strong`/`mark` in `--op-billboard-accent` (infographic accent), optional `.op-billboard-note`. Tinted panel (`--op-billboard-background`, `--op-billboard-padding`), content centred vertically. Pairs with the `billboard` preset's centre area. Avoids page breaks in print.
+- Pure CSS; no diagnostics.
 
 [Tokens](tokens.md) · [Source](../../js/grid.js)

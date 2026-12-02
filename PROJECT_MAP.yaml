@@ -4,7 +4,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
   site.template.js: Starter JSON site manifest to copy beside pages
   css/: Design tokens, base typography, and per-module styles
     tokens.css: Notion-style named colours, chart series colours, neutrals, link and cross-reference colours, per-mode heading and emphasis colours, spacing, radii, fonts, reading-column and figure-cap widths, grid gap and collapse width, section spacing and colour cycle, and eyebrow and field-label text roles via light-dark()
-    grid.css: Named-area grids with narrow and print stacking, slide and infographic canvas header rows and fill-height cells, and op-stat tiles with value, unit, label, delta, and context
+    grid.css: Named-area grids with narrow and print stacking, slide and infographic canvas header rows and fill-height cells, op-stat tiles with value, unit, label, delta, context, sparklines, before-and-after and progress bars, and title banner and billboard blocks
     base.css: Centered reading column, typography, section heading spacing, links, figure and table width limits, concept tables, table hover, list markers, scrollbars, data-op-color accents, and reveal-step fades
     text.css: Muted small-caps eyebrows and aligned labelled-field lists for visual hierarchy
     sections.css: Cycled h2 section colours and uniform left-margin section lines in an unblurred overlay layer
@@ -80,7 +80,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     nav.js: Sidebar tree and h1 outlines, subsection progress rail, resizing, heading and prev/next links, and a subscribable drawer
     theme.js: Light and dark theme state, saved preferences, and mountable toggles
     controls.js: Reading controls, floating previous and next page links, saved sidebar modes, and heading shortcuts
-    grid.js: Named-area grid maps and presets with track lists, source-order cell assignment, diagnostics, slide and canvas header rows, reading-page narrow collapse, and stat tile checks
+    grid.js: Named-area grid maps and presets (including billboard, IMRaD, pitch, and bento posters) with track lists and fill order, source-order cell assignment, diagnostics, slide and canvas header rows, reading-page narrow collapse, stat tile checks, sparklines, before-and-after and progress bars, and count-ups replayed on canvas and slide entry
     presentation.js: Scrollable page view and presentation stage with shared slide nodes, presentation attribute diagnostics, scripted slide steps with page-view step pills, fragment and history routing, stage shortcuts, Overview, fullscreen, laser, rehearsal with grid cell bounds, and Presenter
     stage.js: Shared stage helpers for decks and infographics, with viewport fit scaling, toolbar pill, stage shortcut scope, search and theme buttons, fullscreen, Cursor and Laser wiring, and pausing widgets that leave the stage
     infographic.js: Infographic page mode opening one root canvas as a fitted poster with nested child canvases entered through portal tiles by zoom, a breadcrumb trail, Escape to go up, glowing top-level tiles, a guided tour across levels with a step pill, fragment, history, and Interactive replay routing, markup and tour diagnostics, the toolbar pill, and the scaled-stage surface for other modules
@@ -147,7 +147,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     LIB_MAP.tsv: Index of agent references by component, description, and relative path
     AUTHORING.md: Agent author conventions, recommended project layout, custom-code ladder, export rules, and pre-ship checklist
     layout/presentation.md: Page and stage views, slide markup, title and grid layouts, groups and steps, controls, presenter view and notes, and standalone exports
-    layout/grid.md: Named-area grid maps, presets, narrow collapse, slide grids, and stat tiles
+    layout/grid.md: Named-area grid maps, presets and poster presets, narrow collapse, slide grids, stat tiles and their visuals, and title banner and billboard blocks
     layout/infographic.md: Infographic root canvas markup, markup diagnostics, portals and nested canvases, tile glow and tour syntax, fitted canvas, canvas grids, and toolbar
     interact/step-contract.md: Shared step markup, selection binding, controller, and event
     interact/shortcuts.md: Shortcut scopes, defaults, conflict diagnostics, and manifest remapping

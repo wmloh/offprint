@@ -22,7 +22,7 @@
         <dt>Official name</dt><dd>Infographic pages</dd>
         <dt>Turned on</dt><dd>Per page, in its <span data-op-term="page settings">page settings</span></dd>
         <dt>Signal strength</dt><dd><a href="../hierarchy/signal-ladder.html#loud">Loud</a></dd>
-        <dt>Works with</dt><dd>Grids and stat tiles, charts, navigation, search, theme</dd>
+        <dt>Works with</dt><dd>Grids and stat tiles, title banners and billboards, charts, navigation, search, theme</dd>
         <dt>Good for</dt><dd>Product pitches and research posters with detail one click away</dd>
       </dl>
     </header>
@@ -31,12 +31,23 @@
     <p>Reading pages scroll, and presentations move through slides one at a time. An infographic is a third kind of page: one fixed 16:9 canvas, laid out for a 1920 × 1080 screen and scaled to fit any window. It suits a short pitch or a conference-style poster. The content on it stays live, so charts still respond to the pointer and tooltips still open.</p>
     <p>The canvas is usually arranged with a grid: a headline across the top, a row of headline numbers, and a chart beside a short note. Keep every block brief. Anything that does not fit on the canvas is cut off at its edge.</p>
 
+    <h2 id="poster-layouts">Poster layouts and blocks</h2>
+    <p>Four ready-made layouts cover the common kinds of poster. Pick one by name and put the blocks inside in order of importance; the layout places them.</p>
+    <ul>
+      <li><strong>Billboard</strong>: one main finding in large type in the centre, with a narrow column on each side for how you got there.</li>
+      <li><strong>IMRaD</strong>: four columns for introduction, methods, results, and discussion, with the results column a little wider.</li>
+      <li><strong>Pitch</strong>: a product one-pager with a hero claim, a strip of headline numbers, how it works, proof, and a call to action.</li>
+      <li><strong>Bento</strong>: a dashboard mosaic of two large tiles and four small ones.</li>
+    </ul>
+    <p>A <strong>title banner</strong> runs across the top with the title, authors, and affiliations on the left, and the venue and logos on the right. A <strong>billboard</strong> block states the one thing a passer-by should remember, in plain words. The same layouts and blocks also work on slides and reading pages.</p>
+    <p>Stat tiles can carry a small picture of the number as well: a sparkline for a trend, a before-and-after pair of bars that start from zero, or a progress bar towards a target. None of these need the chart feature. A number can also count up from zero; it does so when the page opens and each time you zoom into its canvas. On paper, in a Reader export, or with scripts off, every number shows its final value and the bars and trend fall back to their words.</p>
+
     <h2 id="make-one">Make one</h2>
     <ol>
       <li>Add the page to the site’s list of pages like any other page.</li>
       <li>In its page settings, set the mode to <code>"infographic"</code>.</li>
       <li>Put all of the page’s content inside one section marked as the canvas, and give that section an ID.</li>
-      <li>Lay the canvas out with a grid, using stat tiles for the numbers and a chart with a fallback table for the evidence.</li>
+      <li>Lay the canvas out with one of the poster layouts or your own grid, using stat tiles for the numbers and a chart with a fallback table for the evidence.</li>
     </ol>
     <p>If the page is set up the wrong way, for example with content outside the canvas, it opens as an ordinary reading page. The browser’s developer console explains what to fix.</p>
 

@@ -526,3 +526,30 @@ test('history and Interactive replay store the shown canvas and tour step', () =
   assert.equal(reloaded.deck.tour.step, 3);
   assert.deepEqual(glowing(reloaded), ['setup']);
 });
+
+test('count-ups and sparkline draws replay on page open and each time their canvas is shown', () => {
+  let clock = 0;
+  const source = nestedSource
+    .replace('<p data-op-cell="claim" id="claim">One peak across three runs.</p>', '<div data-op-cell="claim" class="op-stat">' +
+      '<p class="op-stat-value" id="peak" data-op-count>4<span class="op-stat-unit">min</span></p>' +
+      '<div class="op-stat-spark" id="trend" data-op-values="1 4 2"></div></div>')
+    .replace('<h2>Results by run</h2>', '<h2>Results by run</h2><p class="op-stat-value" id="runs" data-op-count>30</p>');
+  const p = nested(source, { modules: ['grid'], globals: { performance: { now: () => clock } } });
+  const doc = p.document;
+  const peak = doc.getElementById('peak');
+  const runs = doc.getElementById('runs');
+  const clip = () => doc.querySelector('#trend svg').style.getPropertyValue('clip-path');
+  assert.deepEqual(p.diagnostics, []);
+  assert.deepEqual([peak.textContent, clip(), runs.textContent], ['0min', 'inset(0 100% 0 0)', '30']);
+  clock = 1000;
+  p.flush();
+  assert.deepEqual([peak.textContent, clip()], ['4min', '']);
+
+  enterTile(doc.querySelector('[data-op-cell="results"]'));
+  assert.deepEqual([runs.textContent, peak.textContent], ['0', '4min']);
+  clock = 2000;
+  p.flush();
+  assert.equal(runs.textContent, '30');
+  p.key('Escape', doc.body);
+  assert.deepEqual([p.deck.current.id, peak.textContent, runs.textContent], ['study', '0min', '30']);
+});

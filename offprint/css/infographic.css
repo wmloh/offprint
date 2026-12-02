@@ -52,6 +52,11 @@
     text-wrap: balance;
   }
 
+  .op-infographic-stage [data-op-canvas] > .op-banner > :is(h1, h2) {
+    font-size: 2.4em;
+    font-weight: 720;
+  }
+
   .op-infographic-stage [data-op-grid-context="slide"] { --op-grid-gap: 32px; }
 
   .op-infographic-stage [data-op-grid-context="slide"] > article > :is(h2, h3, h4):first-child {

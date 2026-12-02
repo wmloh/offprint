@@ -20,6 +20,7 @@ Interactive exports apply the deck’s Previous and Next bindings when focus is 
 | `presentation.prev` | Left or Page Up | Presentation, hide the last build or return to the previous slide |
 | `presentation.cursor`, `presentation.laser` | 1, 3 | Presentation, choose Cursor or Laser |
 | `infographic.cursor`, `infographic.laser` | 1, 3 | Infographic, choose Cursor or Laser |
+| `infographic.next`, `infographic.previous` | Right, Left | Infographic tour, next or previous step |
 | `search.open` | S | Page, open search |
 | `search.close` | Escape | Open search palette, close |
 | `navigation.close-drawer` | Escape | Open navigation drawer, close |

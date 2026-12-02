@@ -360,3 +360,169 @@ test('widgets in every canvas stay mounted while hidden canvases pause playback 
   assert.equal(p.deck.scaleFor(anim), 0.625);
   assert.deepEqual({ ...p.deck.viewport(anim) }, { top: 0, height: 100, scrolled: 0, remaining: 0 });
 });
+
+const tourScript = 'claim; methods, results; enter methods, setup; protocol; enter protocol; leave, leave, results';
+const tourSource = nestedSource.replace('<section data-op-canvas id="study"', `<section data-op-canvas id="study" data-op-tour="${tourScript}"`);
+
+function glowing(p) {
+  return p.stage.querySelectorAll('[data-op-tile-glow]').map(el => el.getAttribute('data-op-cell'));
+}
+
+function tourPill(p) {
+  return p.document.getElementById('op-infographic-tour');
+}
+
+test('top-level tiles of every canvas are marked for glow emphasis, with nested cells left alone', () => {
+  const source = nestedSource.replace('<p data-op-cell="claim" id="claim">One peak across three runs.</p>',
+    '<div data-op-cell="claim" id="claim" data-op-grid="a b"><p data-op-cell="a">One peak</p><p data-op-cell="b">across runs.</p></div>');
+  const p = nested(source, { modules: ['grid'] });
+  const names = id => [...p.deck.tiles(p.document.getElementById(id))].map(el => el.getAttribute('data-op-grid-cell'));
+  assert.deepEqual(names('study'), ['claim', 'methods', 'results']);
+  assert.deepEqual(names('methods'), ['setup', 'protocol']);
+  assert.deepEqual(names('protocol'), []);
+  assert.equal(p.document.querySelector('[data-op-cell="a"]').hasAttribute('data-op-tile'), false);
+  assert.equal(p.document.getElementById('methods-tile').hasAttribute('data-op-tile'), true);
+  assert.deepEqual(glowing(p), []);
+});
+
+test('the root tour parses glow, enter, and leave clauses and reports malformed ones', () => {
+  const p = nested(tourSource);
+  assert.deepEqual(p.diagnostics, []);
+  assert.equal(p.deck.tour.length, 6);
+
+  const script = 'claim;; zoom claim; enter results extra; enter protocol; glow nowhere; leave; enter methods, leave, leave; glow;';
+  const broken = nested(nestedSource.replace('<section data-op-canvas id="study"', `<section data-op-canvas id="study" data-op-tour="${script}"`)
+    .replace('<section data-op-canvas id="protocol">', '<section data-op-canvas id="protocol" data-op-tour="setup">'));
+  assert.deepEqual(broken.diagnostics.map(item => [item.code, item.target.id, item.message]), [
+    ['infographic-tour', 'protocol', 'data-op-tour applies only to the root canvas.'],
+    ['infographic-tour', 'study', 'Tour step 2: the step is empty.'],
+    ['infographic-tour', 'study', 'Tour step 2: "zoom" is not a tour verb; tours only glow tiles and enter or leave canvases.'],
+    ['infographic-tour', 'study', 'Tour step 3: "enter" names exactly one child canvas.'],
+    ['infographic-tour', 'study', 'Tour step 4: "protocol" is not a child canvas of "study".'],
+    ['infographic-tour', 'study', 'Tour step 5: canvas "study" has no tile "nowhere".'],
+    ['infographic-tour', 'study', 'Tour step 6: "leave" cannot go above the root canvas.'],
+    ['infographic-tour', 'study', 'Tour step 7: "leave" cannot go above the root canvas.'],
+    ['infographic-tour', 'study', 'Tour step 8: a glow clause names no tile.']
+  ]);
+  assert.equal(broken.deck.tour.length, 8);
+  assert.ok(broken.button('Tour'));
+
+  const empty = nested(nestedSource.replace('<section data-op-canvas id="study"', '<section data-op-canvas id="study" data-op-tour=" ; "'));
+  assert.deepEqual(empty.diagnostics.map(item => item.message), ['Tour step 1: the step is empty.', 'The tour has no steps.']);
+  assert.equal(empty.button('Tour'), undefined);
+  assert.equal(nested().button('Tour'), undefined);
+});
+
+test('the tour steps across levels in both directions, glowing tiles in the canvas each step shows', () => {
+  const p = nested(tourSource, { modules: ['theme'] });
+  const pill = tourPill(p);
+  const tour = p.button('Tour');
+  assert.ok(labels(p).indexOf('Tour') < labels(p).indexOf('Search'));
+  assert.equal(pill.hidden, true);
+  assert.equal(p.key('ArrowRight', p.document.body), false);
+
+  tour.click();
+  assert.equal(p.deck.tour.step, 1);
+  assert.equal(tour.getAttribute('aria-pressed'), 'true');
+  assert.equal(pill.hidden, false);
+  assert.equal(pill.querySelector('.op-pill-count').textContent, 'Step 1 of 6');
+  assert.equal(p.document.activeElement, pill.querySelector('.op-pill-next'));
+  assert.equal(pill.querySelector('.op-pill-previous').getAttribute('aria-disabled'), 'true');
+  assert.deepEqual(glowing(p), ['claim']);
+
+  const seen = [];
+  const record = () => seen.push([p.deck.current.id, glowing(p).join(' ')]);
+  for (let i = 0; i < 5; i++) {
+    assert.equal(p.key('ArrowRight', p.document.activeElement), true);
+    record();
+  }
+  assert.deepEqual(seen, [['study', 'methods results'], ['methods', 'setup'], ['methods', 'protocol'], ['protocol', ''],
+    ['study', 'results']]);
+  assert.equal(pill.querySelector('.op-pill-next').getAttribute('aria-disabled'), 'true');
+  assert.equal(p.key('ArrowRight', p.document.body), true);
+  assert.equal(p.deck.tour.step, 6);
+
+  seen.length = 0;
+  for (let i = 0; i < 3; i++) {
+    pill.querySelector('.op-pill-previous').click();
+    record();
+  }
+  assert.deepEqual(seen, [['protocol', ''], ['methods', 'protocol'], ['methods', 'setup']]);
+  assert.deepEqual([...p.animations.at(-1).frames].map(frame => frame.opacity), [0, 1], 'leaving the protocol canvas zooms out');
+  assert.equal(pill.querySelector('.op-pill-count').textContent, 'Step 3 of 6');
+  assert.equal(p.key('ArrowLeft', p.document.createElement('input')), false);
+  assert.equal(p.key('ArrowLeft', p.document.body), true);
+  assert.equal(p.deck.current.id, 'study');
+  assert.deepEqual(glowing(p), ['methods', 'results']);
+});
+
+test('exiting the tour keeps the current level with every tile unglowing, and leaving it by navigation ends it', () => {
+  const p = nested(tourSource);
+  const pill = tourPill(p);
+  p.button('Tour').click();
+  p.key('ArrowRight');
+  p.key('ArrowRight');
+  assert.equal(p.deck.current.id, 'methods');
+  assert.equal(p.key('Escape', p.document.activeElement), true);
+  assert.equal(p.deck.tour.step, 0);
+  assert.equal(p.deck.current.id, 'methods');
+  assert.deepEqual(glowing(p), []);
+  assert.equal(pill.hidden, true);
+  assert.equal(p.document.activeElement, p.button('Tour'));
+  assert.equal(p.button('Tour').getAttribute('aria-pressed'), 'false');
+  assert.equal(p.history.at(-1).state.offprintInfographic.tour, null);
+  assert.equal(p.key('Escape', p.document.body), true);
+  assert.equal(p.deck.current.id, 'study');
+
+  p.deck.tour.go(4);
+  assert.equal(p.deck.current.id, 'methods');
+  assert.equal(p.key('Escape', p.document.createElement('input')), false);
+  pill.querySelector('.op-pill-exit').click();
+  assert.equal(p.deck.tour.step, 0);
+  assert.equal(p.deck.current.id, 'methods');
+
+  p.button('Tour').click();
+  assert.equal(p.deck.current.id, 'study', 'the tour starts from the root');
+  enterTile(p.document.querySelector('[data-op-cell="results"]'));
+  assert.equal(p.deck.current.id, 'results');
+  assert.equal(p.deck.tour.step, 0);
+  assert.equal(pill.hidden, true);
+  p.button('Tour').click();
+  p.button('Tour').click();
+  assert.equal(p.deck.tour.step, 0, 'the Tour button toggles the tour off');
+});
+
+test('history and Interactive replay store the shown canvas and tour step', () => {
+  const p = nested(tourSource, { readerState: true });
+  const base = p.location.href;
+  p.button('Tour').click();
+  p.key('ArrowRight');
+  p.key('ArrowRight');
+  p.key('ArrowRight');
+  assert.deepEqual(p.history.map(entry => [new URL(entry.href).hash, plain(entry.state.offprintInfographic)]),
+    [['#methods', { canvas: 'methods', tour: 4 }]], 'glow-only steps update the entry; entering a canvas pushes one');
+
+  const saved = p.OP._readerState.capture();
+  const view = saved.record.views.find(([key]) => key === JSON.stringify(['infographic', ['name', 'canvas']]));
+  assert.deepEqual(plain(view[1].value), { canvas: 'methods', tour: 4 });
+  const copy = nested(tourSource, { readerState: true });
+  copy.OP._readerState.replay(saved);
+  assert.equal(copy.deck.current.id, 'methods');
+  assert.equal(copy.deck.tour.step, 4);
+  assert.deepEqual(glowing(copy), ['protocol']);
+  assert.equal(tourPill(copy).hidden, false);
+
+  p.navigate(base + '#study', { offprintInfographic: { canvas: 'study', tour: 2 } });
+  assert.equal(p.deck.current.id, 'study');
+  assert.equal(p.deck.tour.step, 2);
+  assert.deepEqual(glowing(p), ['methods', 'results']);
+  p.navigate(base + '#methods', { offprintInfographic: { canvas: 'methods', tour: 2 } });
+  assert.equal(p.deck.current.id, 'methods');
+  assert.equal(p.deck.tour.step, 0, 'a step saved for another canvas is not resumed');
+  assert.deepEqual(glowing(p), []);
+
+  const reloaded = nested(tourSource, { url: 'nested.html#methods',
+    globals: { history: { state: { offprintInfographic: { canvas: 'methods', tour: 3 } }, pushState() {}, replaceState() {} } } });
+  assert.equal(reloaded.deck.tour.step, 3);
+  assert.deepEqual(glowing(reloaded), ['setup']);
+});

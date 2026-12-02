@@ -45,8 +45,13 @@
     <p>A trail of names in the top-left corner always shows where you are. Click a name to jump back up, or press <kbd>Escape</kbd> to go up one level. Each canvas has its own address, so the browser’s Back button works and a link can open a reader straight at a detail canvas.</p>
     <p>To make one, mark the block as a portal and place the child canvas, with its own ID, inside it after the summary. Charts and other content on every level stay ready, so nothing reloads as readers move in and out.</p>
 
+    <h2 id="glow-and-tour">Glowing blocks and the tour</h2>
+    <p>Each block on the canvas you are looking at lights up when you point at it or tab into it: a band of colour travels around its edge, with a soft glow behind. Portal blocks also light up their <strong>Open</strong> button, so it is clear which blocks lead deeper.</p>
+    <p>A guided tour walks a visitor through the poster in your order. Each step lights up one or more blocks, or zooms into or back out of a detail canvas, and nothing is ever hidden, so the whole poster stays in view. Start it with <strong>Tour</strong> in the toolbar, then use the pill at the bottom of the screen or press <kbd>→</kbd> and <kbd>←</kbd> to move between steps. Press <kbd>Escape</kbd> or <strong>Exit</strong> to stop and look around freely at the level you are on.</p>
+    <p>To write a tour, list its steps on the main canvas, separated by semicolons. A step names the blocks to light up, and can say <code>enter</code> with a detail canvas’s ID to zoom in, or <code>leave</code> to zoom back out. If a step names something that does not exist, the developer console explains what to fix.</p>
+
     <h2 id="the-toolbar">The toolbar</h2>
-    <p>A faint pill sits in the top-right corner. Point at it, tab to it, or tap it to open the toolbar. From there you can open the site navigation, search, switch the theme, go fullscreen, and switch between the normal cursor and a laser pointer that leaves a fading trace. Press <kbd>1</kbd> for the cursor and <kbd>3</kbd> for the laser.</p>
+    <p>A faint pill sits in the top-right corner. Point at it, tab to it, or tap it to open the toolbar. From there you can start the tour, open the site navigation, search, switch the theme, go fullscreen, and switch between the normal cursor and a laser pointer that leaves a fading trace. Press <kbd>1</kbd> for the cursor and <kbd>3</kbd> for the laser.</p>
 
     <h2 id="for-every-reader">For every reader</h2>
     <p>With scripts off, when printed, or in a Reader export, the canvas becomes an ordinary section. Its blocks stack in reading order, and with scripts off or on paper each detail canvas appears with its parent, so nothing is lost on a small screen or on paper.</p>

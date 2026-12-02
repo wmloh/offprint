@@ -12,7 +12,7 @@ Theme	Switch and save light or dark mode	layout/theme.md
 Navigation	Navigate the page tree, heading outline, and adjacent pages	layout/navigation.md
 Reading controls	Track reading progress, toggle focus mode, and control the sidebar	layout/controls.md
 Presentation pages	Author addressable slides in page and stage view, title and grid layouts, slide groups with non-linear show, hide, dim, focus, and zoom steps, rehearsal, a private presenter window with local notes, and Reader or Interactive exports	layout/presentation.md
-Infographic pages	Open a root canvas as a fitted 1920×1080 poster with grid layout, live widgets, nested child canvases entered by zooming from portal tiles with a breadcrumb trail and URL fragments, and a toolbar pill for fullscreen, laser, navigation, search, and theme	layout/infographic.md
+Infographic pages	Open a root canvas as a fitted 1920×1080 poster with grid layout, live widgets, nested child canvases entered by zooming from portal tiles with a breadcrumb trail and URL fragments, glowing tiles, a guided tour across levels, and a toolbar pill for fullscreen, laser, navigation, search, and theme	layout/infographic.md
 Grids and stat tiles	Arrange reading pages and slides with named-area maps or presets that collapse on narrow pages, and show headline numbers in stat tiles	layout/grid.md
 Text roles	Introduce blocks with eyebrows and align labels with values	layout/text-roles.md
 Buttons	Style actions as tinted pills and step controls as a frosted pill	layout/buttons.md

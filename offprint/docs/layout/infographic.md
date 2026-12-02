@@ -46,7 +46,21 @@ One fixed 1920×1080 poster per page: headline metrics, very short text, and liv
 - Canvas titles (trail, cue labels, `aria-label`): `aria-label`/`aria-labelledby`, else the canvas's first heading, else its ID.
 - Hidden canvases stay mounted and laid out but invisible and `inert`; leaving one pauses its animations, chart playback, and media and closes its enlarged figure and open popovers. Tooltips, popovers, reveals, and charts follow the shown canvas; deferred chart entrances play when their canvas opens.
 - Diagnostics (`infographic-markup`, page still opens): portal without a child canvas; portal with several (first used); child canvas missing, duplicating, or with whitespace in its ID, not a `section`, or `hidden`/`inert`; a portal on a canvas; a portal inside another portal's summary; a nested canvas without its own portal. A broken portal stays an ordinary tile with its canvas inline.
-- API: `OffPrint._infographic.current`, `.canvases` (depth-first), `.parentOf(canvas)`, `.go(href)`, `.up()`.
+- API: `OffPrint._infographic.current`, `.canvases` (depth-first), `.parentOf(canvas)`, `.tiles(canvas)`, `.go(href)`, `.up()`.
+
+## Glow and tour
+
+```html
+<section data-op-canvas id="study" data-op-grid="claim methods results"
+         data-op-tour="claim; methods, results; enter methods, setup; leave, results">
+```
+
+- Tiles: the top-level grid cells of each canvas (`data-op-grid-cell` or `data-op-cell` whose nearest canvas is that one and that sit in no other cell of it) get `data-op-tile`. A tile glows on hover, on keyboard focus inside it (`:focus-visible`), and when a tour step names it (`data-op-tile-glow`): an accent-to-purple gradient travelling around a ring just outside the tile over a faint outer halo; a glowing portal also fills its **Open** cue. Ignores reduced motion. Variables: `--op-tile-glow-offset` (12px), `-radius` (18px), `-width` (2px), `-duration` (3.2s), `-second` (`--op-purple`); accent from `--op-infographic-accent`. Uses `::before`/`::after` on tiles and sets them `position: relative`.
+- Tour: `data-op-tour` on the root canvas only, one per page. `;` separates steps, `,` clauses. Clauses: `[glow] tile…` (default verb; cell names), `enter child-id` (a direct child canvas of the current one), `leave` (up one level). Steps run in order from the root; within a step, `enter`/`leave` move in order and tile names resolve in the canvas the step ends on. A step without glow clauses shows its canvas with nothing glowing. No show, hide, dim, focus, or zoom: the poster stays fully visible.
+- Diagnostics (`infographic-tour`; the clause is dropped, the step kept): `data-op-tour` off the root; empty step (except a trailing `;`); empty clause; a slide verb; `enter` without exactly one ID or naming a canvas that is not a direct child; `leave` with an argument or at the root; a glow clause without names; an unknown tile in the step's canvas; a tour with no steps (no Tour button).
+- **Tour** toolbar button (first after Navigation; `aria-pressed`) starts at step 1 from the root, or ends a running tour. A frosted pill centred at the bottom shows Previous, `Step n of N`, Next, and Exit; focus moves to Next. **Right**/**Left** step (`infographic.next`/`.previous`; not while a widget or overlay has focus); **Escape** or Exit ends the tour at the current level with nothing glowing, and the next Escape goes up a level. Entering a portal, the trail, Back to an entry without the step, links, and search end the tour.
+- History state `{offprintInfographic: {canvas, tour}}` (`tour` is the step or `null`): a step that changes canvas pushes its fragment; other steps and Exit update the current entry; Back/Forward and reload resume a saved step whose canvas matches. Interactive replay stores the same `{canvas, tour}`.
+- API: `OffPrint._infographic.tour.step` (0 when off), `.length`, `.go(n)`, `.exit()`.
 
 ## Canvas
 
@@ -55,16 +69,17 @@ One fixed 1920×1080 poster per page: headline metrics, very short text, and liv
 - Background: theme surface with a top accent edge and a faint lower-right glow. Set on `.op-infographic-stage` or the canvas: `--op-infographic-accent` (default `--op-blue`) or `--op-infographic-background` (replaces it). Screen only.
 - Layout: a `data-op-grid` map or `data-op-grid-preset` on the canvas or a nested element. Canvas grids behave as slide grids: leading eyebrow, headings, and lead become header rows, rows default to `minmax(0, 1fr)`, cells fill their area, charts without `height` fill their cell, `data-op-grid-narrow` → `grid-narrow`. Gap 32px. [Grids and stat tiles](grid.md)
 - Widgets stay live. Tooltips, popovers, figure zoom, reveals, and charts map pointers through the canvas scale.
-- Without script the canvas reads as an ordinary section with its grid stacked in map order and child canvases inline in their portal tiles. In print, child canvases follow their parent depth-first; cues and the trail are screen only.
+- Without script the canvas reads as an ordinary section with its grid stacked in map order and child canvases inline in their portal tiles. In print, child canvases follow their parent depth-first; cues, glow, the trail, and the tour pill are screen only.
 
 ## Toolbar
 
-- The faint top-right pill widens into the toolbar on hover, focus, or tap (click to pin or close): **Navigation** (site drawer, when the manifest has pages), **Search**, theme, **Fullscreen** (omitted in exports), **Cursor** (`1`), **Laser** (`3`). No Overview, page view, presenter, rehearsal, or export.
-- Laser: press and drag to draw a fading trace; enlarged figures use their own tools. Remap `infographic.cursor` and `infographic.laser`. [Shortcuts](../interact/shortcuts.md)
+- The faint top-right pill widens into the toolbar on hover, focus, or tap (click to pin or close): **Navigation** (site drawer, when the manifest has pages), **Tour** (when the page has one), **Search**, theme, **Fullscreen** (omitted in exports), **Cursor** (`1`), **Laser** (`3`). No Overview, page view, presenter, rehearsal, or export.
+- Laser: press and drag to draw a fading trace; enlarged figures use their own tools. Remap `infographic.cursor`, `infographic.laser`, `infographic.next`, and `infographic.previous`. [Shortcuts](../interact/shortcuts.md)
 
 ## Compose
 
 - One main claim in the headline; three to five stat tiles; one or two charts with units and a fallback table; a one-line method or source note.
+- Tour: one glow per idea, in reading order; enter a child only when its detail is the next point, and `leave` before returning to root tiles.
 - Custom fixed styles: scope to `.op-infographic-stage` inside `@media screen`; keep the reading layout for no-script, print, and Reader.
 
 [Presentation pages](presentation.md) · [Source](../../js/infographic.js) · [Shared stage](../../js/stage.js)

@@ -99,6 +99,10 @@ window.OffPrintSite = {
         {
           "title": "Design tokens",
           "path": "../pages/shape/customize.html"
+        },
+        {
+          "title": "Infographics",
+          "path": "../pages/shape/infographics.html"
         }
       ],
       "collapsed": true

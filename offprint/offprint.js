@@ -13,8 +13,15 @@
   var siteURL = exportContext && exportContext.siteURL || siteScript && siteScript.src || pageURL;
   var authoredTheme = doc.documentElement.getAttribute('data-op-theme');
   var appliedTheme;
-  var presentationScripts = ['js/presentation.js', 'js/laser.js'];
-  var presentationStyles = ['css/presentation.css', 'css/laser.css'];
+  // Fixed-canvas page modes share the stage chrome and the laser; each loads its own script and styles on demand.
+  var stageModes = {
+    presentation: { script: 'js/presentation.js', style: 'css/presentation.css', api: '_presentation' },
+    infographic: { script: 'js/infographic.js', style: 'css/infographic.css', api: '_infographic' }
+  };
+  var stageScripts = ['js/stage.js'];
+  var stageStyles = ['css/stage.css'];
+  var laserScript = 'js/laser.js';
+  var laserStyle = 'css/laser.css';
 
   // Declaration order is startup order. Shared files still load just once.
   var catalog = {
@@ -24,7 +31,8 @@
     callouts: { needs: ['base'], css: ['blocks'] },
     blocks: { needs: ['tags', 'callouts'] },
     'concept-tables': { needs: ['base'] },
-    // Presentation pages enable grid unless their features turn it off, since its presets are the slide layouts.
+    // Presentation and infographic pages enable grid unless their features turn it off, since its presets lay out
+    // their fixed canvases.
     grid: { needs: ['base'], css: ['grid'], script: 'grid' },
     theme: { needs: ['tokens'], css: ['theme'], script: 'theme', api: '_theme' },
     roles: { needs: ['base'], css: ['roles'], script: 'roles', api: '_roles' },
@@ -229,8 +237,8 @@
 
   function resolveConfiguration(site, page, requestedProfile, notify) {
     var mode = page.mode;
-    if (mode !== undefined && mode !== 'reading' && mode !== 'presentation') {
-      notify('page-mode', null, 'page', 'Unknown OffPrint page mode.', 'Choose "reading" or "presentation".', mode);
+    if (mode !== undefined && mode !== 'reading' && !own(stageModes, mode)) {
+      notify('page-mode', null, 'page', 'Unknown OffPrint page mode.', 'Choose "reading", "presentation", or "infographic".', mode);
     }
     var siteProfile = profile(site.profile, siteScript, notify);
     var entryProfile = profile(requestedProfile, entry, notify);
@@ -257,7 +265,7 @@
     }
     if (pageProfile !== 'none') applyFeatures(site.features, siteScript);
     applyFeatures(page.features, 'page');
-    if (mode === 'presentation' && !wanted.has('grid')) wanted.set('grid', true);
+    if (own(stageModes, mode) && !wanted.has('grid')) wanted.set('grid', true);
 
     function include(id) {
       if (selected.has(id)) return selected.get(id);
@@ -277,7 +285,7 @@
     }
     wanted.forEach(function (on, id) { if (on && selected.get(id)) add(id); });
     return { site: site, page: page, options: merge(site.options, page.options), enabled: enabled,
-      mode: mode === 'presentation' ? mode : 'reading' };
+      mode: own(stageModes, mode) ? mode : 'reading' };
   }
 
   function dependency(id, missing) {
@@ -406,19 +414,31 @@
       'Restore the local file or correct its path.');
   }
 
-  async function presentationAssets() {
-    var style = new URL(presentationStyles[0], library).href;
-    var script = new URL(presentationScripts[0], library).href;
-    if (!await load(style, true)) assetFailure('presentation', style);
-    else if (!await load(script, false) || !OP._presentation) assetFailure('presentation', script);
-    else return OP._presentation;
+  function modeFiles(mode) {
+    var item = stageModes[mode];
+    return { styles: stageStyles.concat(item.style), scripts: stageScripts.concat(item.script) };
   }
 
-  async function presentationLaserAssets() {
-    var style = new URL(presentationStyles[1], library).href;
-    var script = new URL(presentationScripts[1], library).href;
-    if (!await load(style, true)) assetFailure('presentation', style);
-    else if (!await load(script, false) || !OP._laser) assetFailure('presentation', script);
+  // Returns the mode's controller once the shared stage and the mode's own files load.
+  async function stageAssets(mode) {
+    var files = modeFiles(mode);
+    for (var style of files.styles) {
+      var href = new URL(style, library).href;
+      if (!await load(href, true)) return assetFailure(mode, href);
+    }
+    for (var path of files.scripts) {
+      var script = new URL(path, library).href;
+      var present = path === stageScripts[0] ? function () { return !!OP._stage; } : function () { return !!OP[stageModes[mode].api]; };
+      if (!await load(script, false) || !present()) return assetFailure(mode, script);
+    }
+    return OP[stageModes[mode].api];
+  }
+
+  async function laserAssets(mode) {
+    var style = new URL(laserStyle, library).href;
+    var script = new URL(laserScript, library).href;
+    if (!await load(style, true)) assetFailure(mode, style);
+    else if (!await load(script, false) || !OP._laser) assetFailure(mode, script);
     else return OP._laser;
   }
 
@@ -475,9 +495,10 @@
       if (item.vendor) scripts.add(item.vendor[0]);
       featureScripts(item).forEach(function (script) { scripts.add('js/' + script + '.js'); });
     });
-    if (config.mode === 'presentation') {
-      presentationScripts.forEach(function (path) { scripts.add(path); });
-      presentationStyles.forEach(function (path) { styles.add(path); });
+    if (own(stageModes, config.mode)) {
+      var files = modeFiles(config.mode);
+      files.scripts.concat(laserScript).forEach(function (path) { scripts.add(path); });
+      files.styles.concat(laserStyle).forEach(function (path) { styles.add(path); });
     }
     return { mode: config.mode, features: features, scripts: Array.from(scripts), styles: Array.from(styles) };
   }
@@ -648,9 +669,9 @@
       if (missing) dependency(id, missing);
       else if (await featureAssets(id)) active.add(id);
     }
-    var deck = config.mode === 'presentation';
-    var presentation = deck && !boot.capturing ? await presentationAssets() : null;
-    var laser = presentation ? await presentationLaserAssets() : null;
+    var staged = own(stageModes, config.mode);
+    var surface = staged && !boot.capturing ? await stageAssets(config.mode) : null;
+    var laser = surface ? await laserAssets(config.mode) : null;
     if (!active.has('theme') && appliedTheme) earlyTheme({ enabled: active });
     if (active.has('data')) {
       for (var name of Object.keys(OP._site.assets.data)) {
@@ -666,8 +687,8 @@
     boot.prepareSelection();
     setupClosed = true;
     setup.splice(0).forEach(function (callback) { run('setup', callback); });
-    if (presentation) presentation.prepare();
-    else if (deck && boot.capturing) {
+    if (surface) surface.prepare();
+    else if (staged && boot.capturing) {
       var page = doc.querySelector('.op-page');
       if (page) OP._searchHeadingIds(doc, page);
     }
@@ -676,7 +697,7 @@
     after.forEach(function (item) {
       try { item.fn(); } catch (error) { boot.moduleFailed(item.name, error); }
     });
-    presentation?.mount(laser);
+    surface?.mount(laser);
     OP._readerState?.start();
     finish();
   }

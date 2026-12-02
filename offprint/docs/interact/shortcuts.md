@@ -6,7 +6,7 @@ Set `options.shortcuts` in the site manifest or page JSON. Each entry replaces a
 {"options":{"shortcuts":{"search.open":"Ctrl+K","controls.focus":null}}}
 ```
 
-Bindings use `KeyboardEvent.key`, such as `K`, `Escape`, `ArrowRight`, or `Space`. Chords join the key and modifiers with `+`. Use `Control` (`Ctrl`), `Meta` (`Cmd`), `Alt`, or `Shift`. Key names are case-insensitive. Unmodified characters can match when Shift is held. An explicit Shift binding wins in the same scope. Presentation and zoom tool shortcuts require an explicit Shift binding.
+Bindings use `KeyboardEvent.key`, such as `K`, `Escape`, `ArrowRight`, or `Space`. Chords join the key and modifiers with `+`. Use `Control` (`Ctrl`), `Meta` (`Cmd`), `Alt`, or `Shift`. Key names are case-insensitive. Unmodified characters can match when Shift is held. An explicit Shift binding wins in the same scope. Presentation, infographic, and zoom tool shortcuts require an explicit Shift binding.
 
 Interactive exports apply the deck’s Previous and Next bindings when focus is on the export toolbar as well as inside the deck. Each press moves one build or slide. Open overlays and native control activation retain their keys.
 
@@ -19,6 +19,7 @@ Interactive exports apply the deck’s Previous and Next bindings when focus is 
 | `presentation.next` | Right or Page Down | Presentation, reveal the next build or advance a slide |
 | `presentation.prev` | Left or Page Up | Presentation, hide the last build or return to the previous slide |
 | `presentation.cursor`, `presentation.laser` | 1, 3 | Presentation, choose Cursor or Laser |
+| `infographic.cursor`, `infographic.laser` | 1, 3 | Infographic, choose Cursor or Laser |
 | `search.open` | S | Page, open search |
 | `search.close` | Escape | Open search palette, close |
 | `navigation.close-drawer` | Escape | Open navigation drawer, close |

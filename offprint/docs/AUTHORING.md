@@ -70,7 +70,7 @@ A project keeps one shared library copy in `showcase/offprint/` and one or more 
 ## Configuration
 
 - Manifest-first: anything used by two or more pages goes in `site.js`. That includes `features`, `options.roles`, `options.tags`, `options.tooltips.terms`, `options.citations.entries`, `options.math.macros`, `options.shortcuts`, `selectionGroups`, `parameterScopes`, and `assets`. [Manifest](setup/manifest.md)
-- Page JSON holds page-specific features and options. Add `"mode": "presentation"` there for a fixed-canvas deck in a mixed site. [Presentation pages](layout/presentation.md)
+- Page JSON holds page-specific features and options. Add `"mode": "presentation"` there for a fixed-canvas deck, or `"mode": "infographic"` for a one-canvas poster, in a mixed site. [Presentation pages](layout/presentation.md) · [Infographic pages](layout/infographic.md)
 - Decks: arrange slides with `data-op-slide-layout="title"` or a grid preset or map, name step targets with `data-op-slide-group`, and order them in `data-op-slide-steps`. Use grids and `.op-stat` tiles on reading pages too instead of custom layout CSS. [Grids and stat tiles](layout/grid.md)
 - The manifest is strict JSON inside one `window.OffPrintSite = {…};` assignment: no comments, trailing commas, or expressions.
 - Register every page in `pages`. An unlisted page is missing from navigation, prev/next links, search, and export page pickers.

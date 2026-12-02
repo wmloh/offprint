@@ -1,0 +1,56 @@
+/* Infographic canvases: one 1920×1080 poster that stage.css fits and centres in the viewport. Without script, in
+   print, and in Reader, the canvas reads as an ordinary section and its grid stacks in map order. */
+@media screen {
+  .op-presentation body > .op-infographic-stage { font-size: var(--op-infographic-font-size, 22px); }
+
+  .op-infographic-stage {
+    --op-infographic-accent: var(--op-blue, #337ea9);
+    --op-figure-max-width: 100%;
+    --op-eyebrow-size: 0.8em;
+  }
+
+  .op-infographic-stage > section[data-op-canvas] {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    margin: 0;
+    padding: var(--op-infographic-padding, 56px 72px);
+    overflow: clip;
+    isolation: isolate;
+    background: var(--op-infographic-background,
+      linear-gradient(90deg, var(--op-infographic-accent), color-mix(in srgb, var(--op-infographic-accent) 30%, transparent) 22%, transparent 48%)
+        top left / 100% 6px no-repeat,
+      radial-gradient(ellipse 50% 60% at 100% 100%, color-mix(in srgb, var(--op-infographic-accent) 10%, transparent), transparent 72%),
+      var(--op-bg, white));
+  }
+
+  .op-infographic-stage [data-op-canvas] > .op-eyebrow {
+    margin: 0 0 0.4em;
+    color: var(--op-link, #337ea9);
+  }
+
+  .op-infographic-stage [data-op-canvas] > :is(h1, h2):first-of-type {
+    margin: 0 0 0.3em;
+    font-size: 2.4em;
+    font-weight: 720;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .op-infographic-stage [data-op-grid-context="slide"] { --op-grid-gap: 32px; }
+
+  .op-infographic-stage [data-op-grid-context="slide"] > article > :is(h2, h3, h4):first-child {
+    margin: 0 0 0.35em;
+    font-size: 1.1em;
+  }
+
+  .op-infographic-stage [data-op-canvas] :is(.op-chart-plot > svg, .op-chart-head) { font-size: 16px; }
+
+  .op-infographic-stage [data-op-canvas] figcaption {
+    margin-block-start: 0.4em;
+    color: var(--op-text-label, inherit);
+    font-size: 0.8em;
+    text-align: start;
+  }
+}

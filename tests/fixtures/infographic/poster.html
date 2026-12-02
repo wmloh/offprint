@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Response poster</title>
+  <link rel="stylesheet" href="../../../offprint/offprint.css">
+  <script src="site.js" data-op-site></script>
+  <script type="application/json" data-op-page>{"mode":"infographic"}</script>
+  <script src="../../../offprint/offprint.js"></script>
+</head>
+<body>
+  <main class="op-page">
+    <section data-op-canvas id="poster" data-op-grid="peak runs drop / chart chart note">
+      <p class="op-eyebrow">Trial</p>
+      <h1>Response peaks after four minutes</h1>
+      <p>Three runs share one peak, and the response falls back within ten minutes.</p>
+      <div class="op-stat" data-op-cell="peak">
+        <p class="op-stat-label">Peak</p>
+        <p class="op-stat-value">4<span class="op-stat-unit">min</span></p>
+      </div>
+      <div class="op-stat" data-op-cell="runs">
+        <p class="op-stat-label">Runs</p>
+        <p class="op-stat-value">3</p>
+      </div>
+      <div class="op-stat" data-op-cell="drop">
+        <p class="op-stat-label">Recovery</p>
+        <p class="op-stat-value">10<span class="op-stat-unit">min</span></p>
+      </div>
+      <figure data-op-cell="chart" id="response-figure">
+        <table>
+          <caption>Response by minute</caption>
+          <tr><th>Minute</th><th>Response</th></tr>
+          <tr><td>4</td><td>0.92</td></tr>
+        </table>
+      </figure>
+      <p data-op-cell="note" id="method-note">Measured once a minute from the start of each run.</p>
+    </section>
+  </main>
+</body>
+</html>

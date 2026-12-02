@@ -1,6 +1,6 @@
 # Grids and stat tiles
 
-Enable `"grid": true` in site or page `features` for reading pages; presentation pages enable it automatically unless `features` names `grid`. Works on reading pages and slides. Without script, in print, and in Reader handouts, children stack in map reading order.
+Enable `"grid": true` in site or page `features` for reading pages; presentation and infographic pages enable it automatically unless `features` names `grid`. Works on reading pages, slides, and infographic canvases (which follow the slide rules below). Without script, in print, and in Reader handouts, children stack in map reading order.
 
 ```html
 <div data-op-grid="m1 m2 m3 / chart chart note" data-op-grid-rows="auto 1fr" data-op-grid-cols="1fr 1fr 1fr"

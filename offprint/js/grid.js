@@ -187,7 +187,9 @@
 
   function prepare(host) {
     if (records.has(host)) return;
-    var slide = boot?.pageMode === 'presentation' ? host.closest('[data-op-slide]') : null;
+    // Infographic canvases are fixed 1920×1080 compositions, so their grids behave as slide grids.
+    var frame = { presentation: '[data-op-slide]', infographic: '[data-op-canvas]' }[boot?.pageMode];
+    var slide = frame ? host.closest(frame) : null;
     var map = host.getAttribute('data-op-grid');
     var preset = host.getAttribute('data-op-grid-preset');
     var spec;

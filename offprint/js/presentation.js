@@ -36,20 +36,19 @@
   var ZOOM_MAX = 3;
   var MOTION = { slide: 220, enter: 190, exit: 130, stagger: 45, maxDelay: 180, easing: 'ease-out' };
   var PLAYBACK = '.op-anim, [data-op-chart-playback]';
-  var WIDGET = 'a[href], button, summary, input, textarea, select, audio[controls], video[controls], ' +
-    '[role="button"], [role="slider"], [role="tab"], [role="option"], [role="menuitem"], ' +
-    '[role="checkbox"], [role="radio"], [role="switch"], [role="treeitem"], [role="gridcell"], ' +
-    '[tabindex]:not([tabindex="-1"]), ' + DETAIL;
+  var WIDGET = OP._stage.WIDGET;
+  var button = OP._stage.button;
+  var shortcutOverlayOpen = OP._stage.overlayOpen;
   var listeners = new Map();
   var modeListeners = new Set();
   var animations = new Map();
+  var ui;
   var stage;
   var chrome;
   var bar;
-  var dock;
   var counter;
   var tools;
-  var laserSurface;
+  var shortcutScope;
   var slides = [];
   var records = new Map();
   var current;
@@ -71,16 +70,7 @@
       stage.style.setProperty('--op-slide-scale', scale);
       return;
     }
-    var width = html.clientWidth || root.innerWidth;
-    var height = html.clientHeight || root.innerHeight;
-    scale = Math.min(width / WIDTH, height / HEIGHT, 1);
-    var left = (width - WIDTH * scale) / 2 + 'px';
-    var top = (height - HEIGHT * scale) / 2 + 'px';
-    stage.style.setProperty('--op-slide-scale', scale);
-    stage.style.setProperty('--op-slide-left', left);
-    stage.style.setProperty('--op-slide-top', top);
-    if (laserSurface) Object.assign(laserSurface.style, { left: left, top: top,
-      width: WIDTH * scale + 'px', height: HEIGHT * scale + 'px' });
+    scale = ui.fit();
   }
 
   function scaleFor(el) {
@@ -917,21 +907,6 @@
     return issues;
   }
 
-  function nameButton(el, label, icon) {
-    if (icon) {
-      el.innerHTML = icon;
-      el.setAttribute('aria-label', label);
-    } else el.textContent = label;
-  }
-
-  function button(parent, label, action, icon) {
-    var el = doc.createElement('button');
-    el.type = 'button';
-    nameButton(el, label, icon);
-    el.addEventListener('click', function () { action(el); });
-    return parent.appendChild(el);
-  }
-
   function mountRehearsal(schedule) {
     var panel = doc.createElement('section');
     panel.id = 'op-rehearsal-panel';
@@ -1060,51 +1035,6 @@
     stage.addEventListener('scroll', function () { if (rehearsalOpen) schedule(); }, true);
     subscribeMode(function (on) { if (!on && rehearsalOpen) setOpen(false); });
     return { check: check };
-  }
-
-  function toolbarVisibility() {
-    dock.addEventListener('pointerenter', function (event) {
-      if (event.pointerType !== 'touch' && !event.buttons) dock.setAttribute('data-op-toolbar-hover', '');
-    });
-    dock.addEventListener('pointerleave', function (event) {
-      if (event.pointerType !== 'touch') dock.removeAttribute('data-op-toolbar-hover');
-    });
-    root.addEventListener('blur', function () { dock.removeAttribute('data-op-toolbar-hover'); });
-
-    function expand(open) {
-      var label = open ? 'Hide presentation toolbar' : 'Show presentation toolbar';
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', label);
-      if (OP._tooltips) OP.util.hint(toggle, label);
-    }
-
-    var toggle = button(dock, 'Show presentation toolbar', function () {
-      var open = toggle.getAttribute('aria-expanded') === 'true';
-      if (open && bar.contains(doc.activeElement)) toggle.focus({ preventScroll: true });
-      expand(!open);
-    }, OP._icons.toolbar);
-    toggle.className = 'op-presentation-toggle';
-    toggle.setAttribute('aria-controls', bar.id);
-    var count = toggle.appendChild(doc.createElement('span'));
-    count.className = 'op-presentation-count';
-    count.setAttribute('aria-hidden', 'true');
-    counter = count.appendChild(doc.createElement('span'));
-    expand(false);
-  }
-
-  function shortcutOverlayOpen() {
-    return OP._zoom?.isOpen() || OP._navigation?.drawer?.isOpen() ||
-      !!doc.querySelector('dialog[open], [popover]:popover-open, .op-filter-menu, .op-tooltip.is-expanded');
-  }
-
-  function shortcutScope(event, target) {
-    if (!presenting || event.key === 'Tab' || shortcutOverlayOpen()) return null;
-    if (chrome.contains(target)) {
-      if (event.key === 'Enter' || event.key === ' ') return null;
-    } else if (target?.closest?.(WIDGET) || (stage !== target && !stage.contains(target) && target !== doc.body && target !== html)) {
-      return null;
-    }
-    return stage;
   }
 
   function navigationKeys() {
@@ -1264,44 +1194,6 @@
     updateControls();
   }
 
-  function pointing(laserAPI) {
-    laserSurface = doc.createElement('div');
-    laserSurface.className = 'op-presentation-laser';
-    laserSurface.setAttribute('aria-hidden', 'true');
-    doc.body.insertBefore(laserSurface, chrome);
-    fit();
-    var laser = laserAPI.create(laserSurface);
-    var selected = 'cursor';
-    var zoomed = false;
-    var buttons = {};
-    function choose(tool) {
-      selected = tool;
-      buttons.cursor.setAttribute('aria-pressed', String(tool === 'cursor'));
-      buttons.laser.setAttribute('aria-pressed', String(tool === 'laser'));
-      laser.setEnabled(presenting && tool === 'laser' && !zoomed);
-    }
-    [['cursor', 'Cursor', '1'], ['laser', 'Laser', '3']].forEach(function ([tool, label, key]) {
-      var action = function () { choose(tool); };
-      var control = buttons[tool] = button(tools, label, action);
-      var id = 'presentation.' + tool;
-      OP.shortcuts.register({ id: id, key: key, scope: shortcutScope, label: label, exactShift: true, run: action });
-      OP._shortcutHint(control, id, label, !!OP._tooltips);
-    });
-    choose('cursor');
-    subscribeMode(function (on) {
-      laserSurface.hidden = !on;
-      if (!on) choose('cursor');
-    });
-    subscribe(laser.clear, true);
-    OP._zoom?.subscribe(function (current) {
-      zoomed = !!current;
-      laser.setEnabled(presenting && selected === 'laser' && !zoomed);
-    }, { immediate: true });
-    doc.addEventListener('fullscreenchange', laser.clear);
-    root.addEventListener('resize', laser.clear);
-    root.addEventListener('blur', laser.clear);
-  }
-
   var presenterDeck = {
     document: doc,
     stage: function () { return stage; },
@@ -1358,35 +1250,6 @@
     bar.appendChild(status);
   }
 
-  function fullscreen() {
-    if (!doc.fullscreenEnabled || !html.requestFullscreen) return;
-    var status = doc.createElement('span');
-    status.setAttribute('role', 'status');
-    var control = button(tools, 'Fullscreen', async function () {
-      status.textContent = '';
-      try {
-        if (doc.fullscreenElement) await doc.exitFullscreen();
-        else await html.requestFullscreen();
-      } catch (error) {
-        status.textContent = 'Fullscreen unavailable';
-        boot.report('presentation-fullscreen', 'presentation', control, 'Could not change fullscreen: ' + error.message,
-          'Check the browser’s fullscreen settings.');
-      }
-    }, OP._icons.fullscreen);
-    bar.appendChild(status);
-    function update() {
-      var active = !!doc.fullscreenElement;
-      var label = active ? 'Exit fullscreen' : 'Fullscreen';
-      nameButton(control, label, active ? OP._icons.exitFullscreen : OP._icons.fullscreen);
-      if (OP._tooltips) OP.util.hint(control, label);
-    }
-    doc.addEventListener('fullscreenchange', function () {
-      update();
-      fit();
-    });
-    update();
-  }
-
   function prepare() {
     var page = doc.querySelector('.op-page');
     slides = OP._deckSlides(doc, page, function (target, message) {
@@ -1409,25 +1272,12 @@
       });
       settle(record, record.rest);
     });
-    chrome = doc.createElement('div');
-    chrome.className = 'op-presentation-chrome';
-    chrome.hidden = true;
-    var rail = chrome.appendChild(doc.createElement('div'));
-    rail.className = 'op-presentation-rail';
-    dock = rail.appendChild(doc.createElement('div'));
-    dock.className = 'op-presentation-dock';
-    var reveal = dock.appendChild(doc.createElement('div'));
-    reveal.className = 'op-presentation-reveal';
-    bar = doc.createElement('div');
-    bar.id = 'op-presentation-toolbar';
-    bar.className = 'op-presentation-bar';
-    bar.setAttribute('role', 'group');
-    bar.setAttribute('aria-label', 'Presentation controls');
-    tools = doc.createElement('div');
-    tools.className = 'op-presentation-actions';
-    bar.appendChild(tools);
-    reveal.appendChild(bar);
-    doc.body.insertBefore(chrome, stage);
+    ui = OP._stage.create({ stage: stage, feature: 'presentation', toolbar: 'presentation', id: 'op-presentation-toolbar',
+      label: 'Presentation controls', hidden: true });
+    chrome = ui.chrome;
+    bar = ui.bar;
+    tools = ui.tools;
+    shortcutScope = ui.scope(function () { return presenting; });
     fit();
     root.addEventListener('resize', fit);
     if (root.ResizeObserver) new root.ResizeObserver(fit).observe(stage);
@@ -1486,26 +1336,17 @@
     if (!stage) return;
     if (!exportRoute) sync();
     pageActions();
-    toolbarVisibility();
+    ui.toggle(true);
+    counter = ui.counter;
     button(tools, 'Page view', leaveStage);
-    if (boot.enabled('search')) {
-      var search = button(tools, 'Search', function (el) { OP._search.open(el); }, OP._search.icon);
-      search.setAttribute('aria-haspopup', 'dialog');
-      OP._shortcutHint(search, 'search.open', 'Search', !!OP._tooltips);
-    }
-    if (boot.enabled('theme')) {
-      var theme = tools.appendChild(doc.createElement('button'));
-      OP._theme.mount(theme);
-      OP._theme.subscribe(function () {
-        theme.removeAttribute('title');
-        if (OP._tooltips) OP.util.hint(theme, theme.getAttribute('aria-label'));
-      }, { immediate: true });
-    }
-    if (!exportRoute) fullscreen();
+    ui.search();
+    ui.theme();
+    if (!exportRoute) ui.fullscreen(fit);
     var exportButton = boot.mountExport(tools, true);
     if (exportButton && OP._tooltips) OP.util.hint(exportButton, 'Export');
     transport();
-    if (laser) pointing(laser);
+    if (laser) ui.pointing(laser, { prefix: 'presentation', scope: shortcutScope, fit: fit,
+      active: function () { return presenting; }, subscribeMode: subscribeMode, subscribe: subscribe });
     if (!exportRoute && !boot.replaying) presenterControl();
     doc.addEventListener('keydown', function (event) {
       if (!presenting || event.key !== 'Escape' || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||

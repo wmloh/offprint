@@ -7,8 +7,8 @@
 // validation is not drawn: the element keeps its own content, and an update keeps the last valid chart.
 // Legend chips hide and show series; brush: true narrows the x range of numeric and time axes by dragging or
 // with + and -, and rescale: true fits the y axis to what is shown. Readouts and the table follow the view.
-// Motion is on by default: keyed marks morph between drawings and play an entrance the first time the chart
-// scrolls into view. motion: false or data-op-animate="false" turns it off; reduced motion and print skip it.
+// Motion is on by default: keyed marks morph between drawings and play an entrance each time the chart scrolls
+// back into view after fully leaving it (data-op-reveal-once keeps only the first). motion: false or data-op-animate="false" turns it off; reduced motion and print skip it.
 // Bar charts lie horizontal with orientation: 'horizontal' and stack with stack: 'stacked' or 'percent'.
 // Add-on features register further chart types, scales, legends, and overlay layers with OffPrint.chart.addon.
 (function (root) {
@@ -1377,6 +1377,7 @@
   var moving = new Set();
   var awaiting = new Set();
   var entrances = null;
+  var departures = null;
 
   function mix(from, to, t) { return from + (to - from) * t; }
 
@@ -1704,8 +1705,9 @@
   }
 
   // The first drawing waits, with its marks hidden, until the chart scrolls into view or above it, then plays its
-  // entrance once. Without IntersectionObserver or motion, charts draw in place.
-  function awaitEntrance(chart) {
+  // entrance. A returning chart waits until it is in view again. Without IntersectionObserver or motion, charts draw
+  // in place.
+  function awaitEntrance(chart, returning) {
     if (typeof root.IntersectionObserver !== 'function' || !motionAllowed(chart.model, motionEnv(chart))) return;
     if (!entrances) {
       entrances = new root.IntersectionObserver(function (list) {
@@ -1713,13 +1715,24 @@
           var seen = charts.get(item.target);
           if (!seen) return;
           var deck = OffPrint._presentation?.stage?.contains(seen.box);
-          seen.seen = item.isIntersecting || (!deck && item.boundingClientRect?.bottom <= 0);
+          seen.seen = item.isIntersecting || (!deck && !seen.returning && item.boundingClientRect?.bottom <= 0);
           if (seen.seen) playEntrance(seen);
         });
       }, { rootMargin: '0px 0px -10% 0px', threshold: 0 });
+      departures = new root.IntersectionObserver(function (list) {
+        list.forEach(function (item) {
+          var gone = charts.get(item.target);
+          if (!gone || item.isIntersecting || gone.entrance || gone.playhead !== null ||
+            !motionAllowed(gone.model, motionEnv(gone))) return;
+          departures.unobserve(gone.box);
+          if (gone.finishMotion) gone.finishMotion();
+          awaitEntrance(gone, true);
+        });
+      }, { threshold: 0 });
     }
     chart.entrance = true;
     chart.seen = false;
+    chart.returning = !!returning;
     awaiting.add(chart);
     chart.box.classList.add('op-chart-await');
     entrances.observe(chart.box);
@@ -1732,6 +1745,13 @@
     if (entrances) entrances.unobserve(chart.box);
   }
 
+  // On a scrolling page, a chart whose entrance has played is rearmed once it fully leaves the viewport.
+  function watchDeparture(chart) {
+    if (!departures || chart.box.hasAttribute('data-op-reveal-once') ||
+      OffPrint._presentation?.stage?.contains(chart.box)) return;
+    departures.observe(chart.box);
+  }
+
   function playEntrance(chart) {
     if (!chart.entrance || !chart.svg || OffPrint._presentation?.isHidden(chart.box)) return;
     var go = motionAllowed(chart.model, motionEnv(chart)) && chart.playhead === null && chart.motion === undefined;
@@ -1740,11 +1760,16 @@
       chart.snapshotFrame = chart.svg.cloneNode(true);
       play(chart, entranceChanges(chart.markMap), ENTRANCE);
     }
+    watchDeparture(chart);
   }
 
   // Printing and opening the zoom view show every chart as drawn: waiting charts appear and motion jumps to its end.
+  // Charts that had already entered once stay watched so they can replay later.
   function settleMotion() {
-    Array.from(awaiting).forEach(cancelEntrance);
+    Array.from(awaiting).forEach(function (chart) {
+      cancelEntrance(chart);
+      if (chart.returning) watchDeparture(chart);
+    });
     Array.from(moving).forEach(function (chart) { if (chart.finishMotion) chart.finishMotion(); });
   }
 
@@ -3408,6 +3433,7 @@
     chart.remove = function (origin) {
       stopMotion(chart);
       cancelEntrance(chart);
+      if (departures) departures.unobserve(host);
       charts.delete(host);
       if (chart.xGroup) chart.xGroup.members.delete(host);
       var notifyPlayback = reconcilePlayhead(chart, origin);

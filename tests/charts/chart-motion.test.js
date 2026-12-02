@@ -113,6 +113,37 @@ test('the entrance waits until the chart scrolls into view, grows bars and draws
   assert.equal(dotsOf(line)[0].getAttribute('r'), '4');
 });
 
+test('a chart replays its entrance after fully leaving the viewport, unless it is marked to reveal once', () => {
+  const clock = entranceClock();
+  const c = draw(barSpec, clock);
+  const final = barD(c, 'b');
+  clock.scrollTo(c.host);
+  clock.tick(0);
+  clock.tick(700);
+  assert.deepEqual(clock.departing(), [c.host]);
+  clock.scrollPast(c.host);
+  assert.ok(awaiting(c), 'marks hide again once out of view');
+  assert.deepEqual(clock.departing(), []);
+  clock.scrollPast(c.host);
+  assert.ok(awaiting(c), 'a returning chart above the viewport waits until it is back in view');
+  clock.scrollTo(c.host);
+  assert.ok(!awaiting(c));
+  assert.notEqual(barD(c, 'b'), final, 'bars grow again');
+  clock.tick(1000);
+  clock.tick(1700);
+  assert.equal(barD(c, 'b'), final);
+
+  const onceClock = entranceClock();
+  const env = setup(onceClock);
+  const host = new Node('div');
+  host.setAttribute('data-op-reveal-once', '');
+  env.document.body.appendChild(host);
+  env.chart(host, barSpec);
+  onceClock.scrollTo(host);
+  assert.deepEqual(onceClock.departing(), []);
+  assert.ok(!host.classList.contains('op-chart-await'));
+});
+
 test('a chart intersecting the viewport behind a slide build waits until the build is visible', () => {
   const clock = entranceClock();
   let hidden = true;

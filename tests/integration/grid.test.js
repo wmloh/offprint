@@ -163,12 +163,12 @@ test('reading grids switch to the narrow map below the collapse width and keep e
   assert.deepEqual(g.diagnostics.map(item => item.message), ['data-op-grid-narrow names "ghost", which has no cell in the grid.']);
 });
 
-test('grid styles stay screen-only, stack in print and Reader deck handouts, and fill slide cells', () => {
+test('grid styles stay screen-only, stack in print and Reader deck and infographic handouts, and fill slide cells', () => {
   const css = fs.readFileSync(new URL('css/grid.css', library), 'utf8');
   const print = css.slice(css.indexOf('@media print'));
   assert.match(css, /^@media screen \{\n  \[data-op-grid-ready\] \{\n    display: grid;/m);
   assert.match(print, /\[data-op-grid-ready\] \{\n    display: flex;\n    flex-direction: column;/);
-  assert.match(css, /\[data-op-snapshot-deck\] \[data-op-grid-ready\] \{\n    display: flex;/);
+  assert.match(css, /:is\(\[data-op-snapshot-deck\], \[data-op-snapshot-infographic\]\) \[data-op-grid-ready\] \{\n    display: flex;/);
   assert.match(css, /\[data-op-grid-ready\] > \* \{ order: var\(--op-grid-order, 0\); \}/);
   assert.match(css, /@media screen and \(max-width: 36rem\)/);
   assert.match(css, /> \[data-op-grid-cell\] > figure > \.op-chart \{\n    --op-chart-fill: 1;/);

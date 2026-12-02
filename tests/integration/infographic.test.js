@@ -3,7 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const { page } = require('../support/offline-page');
-const { stagePage } = require('../support/stage-page');
+const { captureHandout, stagePage } = require('../support/stage-page');
+const { parseHTML } = require('../../offprint/tools/refresh-assets');
+const { load: loadExport } = require('../support/export-runtime');
 
 const fixture = new URL('../fixtures/infographic/', 'file://' + __filename);
 const posterSource = fs.readFileSync(new URL('poster.html', fixture), 'utf8');
@@ -91,7 +93,7 @@ test('the infographic toolbar pill offers fullscreen, cursor and laser, the navi
   assert.equal(toggle.getAttribute('aria-label'), 'Show infographic toolbar');
   assert.equal(toggle.querySelector('.op-presentation-count'), null);
   assert.deepEqual(labels(p), ['Open navigation', 'Search', 'Theme', 'Fullscreen', 'Cursor', 'Laser']);
-  assert.ok(['Overview', 'Page view', 'Presenter', 'Rehearsal', 'Previous', 'Next', 'Export']
+  assert.ok(['Overview', 'Page view', 'Presenter', 'Rehearsal', 'Previous', 'Next']
     .every(label => !labels(p).includes(label)));
   toggle.click();
   assert.equal(toggle.getAttribute('aria-expanded'), 'true');
@@ -552,4 +554,138 @@ test('count-ups and sparkline draws replay on page open and each time their canv
   assert.equal(runs.textContent, '30');
   p.key('Escape', doc.body);
   assert.deepEqual([p.deck.current.id, peak.textContent, runs.textContent], ['study', '0min', '30']);
+});
+
+test('print and Reader handouts place every canvas depth-first after its parent with final stat values', async () => {
+  const authored = parseHTML(nestedSource);
+  const main = authored.querySelector('main');
+  const order = nested().OP._infographicCanvases(authored, main);
+  assert.deepEqual(plain(order.map(item => [item.canvas.id, item.depth, item.parent?.canvas.id ?? null])),
+    [['study', 0, null], ['methods', 1, 'study'], ['protocol', 2, 'methods'], ['results', 1, 'study']]);
+  assert.deepEqual(main.children.map(el => el.id), ['study'], 'reading the order leaves the authored page alone');
+
+  const source = tourSource.replace('<p data-op-cell="claim" id="claim">One peak across three runs.</p>',
+    '<div data-op-cell="claim" class="op-stat"><p class="op-stat-value" id="peak" data-op-count>4<span class="op-stat-unit">min</span></p></div>');
+  const p = nested(source, { modules: ['grid'], readerState: true, globals: { performance: { now: () => 0 } } });
+  p.button('Tour').click();
+  p.key('ArrowRight');
+  p.key('ArrowRight');
+  assert.equal(p.deck.current.id, 'methods');
+  p.deck.tour.exit();
+  p.key('Escape', p.document.body);
+  assert.equal(p.document.getElementById('peak').textContent, '0min', 'the count-up replays on return to the root');
+  p.button('Tour').click();
+  p.key('ArrowRight');
+  const snapshot = await captureHandout(p);
+  const handout = snapshot.body.querySelector('main');
+  assert.equal(handout.hasAttribute('data-op-snapshot-infographic'), true);
+  assert.equal(handout.classList.contains('op-infographic-stage'), false);
+  assert.deepEqual(handout.children.map(el => el.id), ['study', 'methods', 'protocol', 'results']);
+  assert.equal(handout.querySelector('[data-op-canvas-inactive], [data-op-canvas-inert], [inert], [data-op-tile], ' +
+    '[data-op-tile-glow], [data-op-portal-ready]'), null);
+  assert.equal(snapshot.body.querySelector('.op-portal-enter, .op-infographic-trail, .op-presentation-chrome, #op-infographic-tour'), null);
+  assert.equal(handout.querySelector('#peak').textContent, '4min');
+  assert.equal(snapshot.body.querySelector('#results-menu').textContent, 'Run list');
+  assert.ok(p.stage.querySelector('[data-op-canvas-inactive]'), 'capture leaves the live stage untouched');
+
+  const css = fs.readFileSync(new URL('../../offprint/css/infographic.css', 'file://' + __filename), 'utf8');
+  const print = css.slice(css.lastIndexOf('@media print'));
+  assert.match(print, /\.op-infographic-stage > \[data-op-canvas\] ~ \[data-op-canvas\] \{\n    margin-block-start/);
+  assert.doesNotMatch(print, /display: none|visibility|opacity/);
+  assert.match(css.slice(0, css.indexOf('@media screen')), /\.op-portal-enter,\n\.op-infographic-trail \{ display: none; \}/);
+});
+
+test('Interactive exports route canvases and tour steps through the shell and replay them', () => {
+  const routes = [];
+  const presentationRoute = (position, ...route) => routes.push([{ ...position }, ...route]);
+  const p = nested(tourSource, { presentationRoute });
+  const keys = id => [...p.OP.shortcuts.keys(id)];
+  assert.equal(p.button('Fullscreen'), undefined, 'the export shell owns fullscreen');
+  assert.ok(p.deck.tools.hasAttribute('data-export-mounted'));
+  assert.deepEqual(plain(p.deck.navigationKeys()), [keys('infographic.previous'), keys('infographic.next'),
+    [...keys('infographic.cursor'), ...keys('infographic.laser')]]);
+  assert.equal(p.deck.show('', null, false), true);
+  assert.deepEqual(routes.at(-1), [{ slide: 'study', step: 0 }, '', '', true, true]);
+  assert.equal(p.deck.go('#results'), false);
+  const cue = p.document.querySelector('.op-portal-enter[href="#protocol"]');
+  assert.equal(p.click(cue).defaultPrevented, false, 'links go to the shell');
+
+  const portal = p.document.querySelector('[data-op-cell="results"]');
+  const click = Object.assign(new Event('click', { cancelable: true }), { button: 0 });
+  portal.dispatchEvent(click);
+  assert.equal(click.defaultPrevented, true);
+  assert.deepEqual(routes.at(-1), [{ slide: 'results', step: 0 }, 'results', '', false, true]);
+  assert.equal(p.deck.show('protocol-steps', null, true), true);
+  assert.equal(p.deck.current.id, 'protocol');
+  assert.equal(p.document.activeElement.id, 'protocol-steps');
+  assert.deepEqual(crumbs(p), ['Response peaks after four minutes', 'How we measured', 'Protocol']);
+  assert.deepEqual(routes.at(-1), [{ slide: 'protocol', step: 0 }, 'protocol-steps', 'protocol-steps', true, true]);
+
+  assert.equal(p.deck.stepFromShell(1), false, 'arrows pass through without a tour');
+  p.button('Tour').click();
+  assert.deepEqual(routes.at(-1), [{ slide: 'study', step: 1 }, 'study', 'protocol-steps', false, true]);
+  assert.equal(p.deck.stepFromShell(1), true);
+  assert.deepEqual(routes.at(-1), [{ slide: 'study', step: 2 }, 'study', 'study', true, true]);
+  assert.equal(p.deck.stepFromShell(1), true);
+  assert.deepEqual(routes.at(-1), [{ slide: 'methods', step: 3 }, 'methods', 'study', false, true]);
+  assert.equal(p.deck.stepFromShell(0), false);
+  const saved = p.OP._readerState.capture();
+  assert.equal(p.deck.leaveStage(), true);
+  assert.deepEqual([p.deck.current.id, p.deck.tour.step], ['methods', 0]);
+  assert.deepEqual(routes.at(-1), [{ slide: 'methods', step: 0 }, 'methods', 'methods', true, true]);
+  assert.equal(p.deck.leaveStage(), true);
+  assert.deepEqual(routes.at(-1), [{ slide: 'study', step: 0 }, 'study', 'methods', false, true]);
+  assert.equal(p.deck.leaveStage(), false);
+  assert.deepEqual(p.history, [], 'the frame never writes its own history');
+
+  const copy = nested(tourSource, { presentationRoute });
+  assert.equal(copy.OP._readerState.replay(saved).issues.length, 0);
+  assert.equal(copy.deck.show('', null, false), true);
+  assert.deepEqual([copy.deck.current.id, copy.deck.tour.step, glowing(copy)], ['methods', 3, ['setup']]);
+  assert.deepEqual(routes.at(-1), [{ slide: 'methods', step: 3 }, '', '', true, true]);
+  copy.deck.show('', null, false);
+  assert.deepEqual([copy.deck.current.id, copy.deck.tour.step], ['study', 0], 'a later page link returns to the root');
+  copy.deck.show('methods', { slide: 'methods', step: 4 }, false);
+  assert.deepEqual([copy.deck.current.id, copy.deck.tour.step, glowing(copy)], ['methods', 4, ['protocol']]);
+  copy.deck.show('', { slide: 'protocol', step: 5 }, false);
+  assert.deepEqual([copy.deck.current.id, copy.deck.tour.step], ['protocol', 5]);
+  copy.deck.show('study', { slide: 'methods', step: 4 }, false);
+  assert.deepEqual([copy.deck.current.id, copy.deck.tour.step], ['study', 0], 'a step saved for another canvas is not resumed');
+});
+
+test('Interactive packaging outlines infographic canvases depth-first and rejects broken markup', () => {
+  const runtime = loadExport();
+  const sections = (mode, html) => {
+    const doc = parseHTML(html);
+    return plain(runtime._exportPackage.stageSections(mode, doc, doc.querySelector('.op-page')));
+  };
+  assert.deepEqual(sections('infographic', nestedSource), [['study', 'Response peaks after four minutes', 1],
+    ['methods', 'How we measured', 2], ['protocol', 'Protocol', 3], ['results', 'Detailed results', 2]]);
+  assert.throws(() => sections('infographic', nestedSource.replace('<section data-op-canvas id="study"', '<section id="study"')),
+    /inside the root canvas/);
+  const deck = fs.readFileSync(new URL('deck.html', deckFixture), 'utf8');
+  assert.deepEqual(sections('presentation', deck).map(([id, , level]) => [id, level]), [['summary', 1], ['measurements', 1]]);
+});
+
+
+test('the docs infographic demos and starter mount their canvases, grids, charts, and tours without diagnostics', () => {
+  const docsPage = path => new URL('../../docs/pages/' + path, 'file://' + __filename);
+  const mount = path => nested(fs.readFileSync(docsPage(path), 'utf8'), { url: docsPage(path).href, modules: ['grid', 'chart'] });
+  const pages = {
+    'hierarchy/research-poster.html': [['poster', 'methods', 'analysis', 'results'], 12, 3],
+    'hierarchy/offprint-pitch.html': [['pitch', 'write', 'explain', 'share'], 8, 2],
+    'recipes/starter-infographic.html': [['overview', 'details'], 4, 1]
+  };
+  for (const [path, [canvases, steps, charts]] of Object.entries(pages)) {
+    const p = mount(path);
+    assert.deepEqual(p.diagnostics.map(item => item.code + ': ' + item.message), [], path);
+    assert.deepEqual(ids(p), canvases, path);
+    assert.equal(p.deck.tour.length, steps, path);
+    const hosts = p.document.querySelectorAll('[data-op-chart]');
+    assert.equal(hosts.length, charts, path);
+    hosts.forEach(host => assert.ok(p.OP._chart.get(host), path + ' ' + host.id));
+    assert.ok(p.document.querySelectorAll('.op-stat').length > 0, path);
+    for (let step = 1; step <= steps; step++) assert.ok(p.deck.tour.go(step), path + ' step ' + step);
+    assert.equal(p.deck.current, p.deck.canvas, path + ' ends its tour on the root canvas');
+  }
 });

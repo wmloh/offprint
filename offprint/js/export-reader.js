@@ -1091,7 +1091,8 @@
     if (payload.slides) {
       var deck = runtime._presentation;
       if (!deck?.stage) throw Error('The presentation stage could not initialize.');
-      var mountedSlides = deck.slides;
+      // Infographic canvases stand in for slides.
+      var mountedSlides = runtime._infographic ? runtime._infographic.canvases : deck.slides;
       if (mountedSlides.length !== payload.slides.length ||
           payload.slides.some(function ([id], index) { return mountedSlides[index].id !== id; })) {
         throw Error('The mounted slides do not match the packaged presentation.');

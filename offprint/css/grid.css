@@ -1,5 +1,5 @@
 /* Named-area grids (grid.js writes the areas and tracks). Without the script, children stay stacked in source order;
-   print and Reader deck handouts stack them in map reading order. */
+   print and Reader deck and infographic handouts stack them in map reading order. */
 @media screen {
   [data-op-grid-ready] {
     display: grid;
@@ -87,7 +87,7 @@
 }
 
 @media screen {
-  [data-op-snapshot-deck] [data-op-grid-ready] {
+  :is([data-op-snapshot-deck], [data-op-snapshot-infographic]) [data-op-grid-ready] {
     display: flex;
     flex-direction: column;
   }

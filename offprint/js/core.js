@@ -1180,6 +1180,82 @@
     return slides;
   }
 
+  // Infographic canvases in depth-first order: the root, then each portal tile's child canvas after its parent.
+  // The live stage, Reader capture, and Interactive packaging share this order. Problems go to notify(target, message,
+  // nested); broken root markup returns no canvases, and a broken portal is skipped with its canvas left inline.
+  function infographicCanvases(doc, page, notify) {
+    var CANVAS = '[data-op-canvas]';
+    var PORTAL = '[data-op-portal]';
+    var issue = notify || function () {};
+    function problem(el, name) {
+      var uses = Array.from(doc.querySelectorAll('[id]')).filter(function (other) { return other.id === el.id; }).length;
+      return el.tagName !== 'SECTION' ? 'The ' + name + ' canvas must be a section element.' :
+        !el.id || /[\t\n\f\r ]/.test(el.id) || uses !== 1 ? 'The ' + name + ' canvas needs a unique, nonempty ID without whitespace.' :
+        el.hasAttribute('hidden') || el.hasAttribute('inert') ? 'The ' + name + ' canvas must be available in the authored page.' : null;
+    }
+    if (!page || page.tagName !== 'MAIN' || page.parentElement !== doc.body || doc.querySelectorAll('.op-page').length !== 1) {
+      issue(page, 'An infographic needs one main.op-page directly inside body.');
+      return [];
+    }
+    var valid = true;
+    var tops = [];
+    Array.from(page.childNodes).forEach(function (child) {
+      if (child.nodeType === 1 && child.hasAttribute('data-op-canvas')) tops.push(child);
+      else if ((child.nodeType === 1 && !child.matches('script, style, template, noscript')) ||
+          (child.nodeType === 3 && child.textContent.trim())) {
+        issue(child, 'Place infographic content inside the root canvas.');
+        valid = false;
+      }
+    });
+    if (tops.length !== 1) {
+      issue(tops[1] || page, tops.length ? 'An infographic has exactly one root canvas.' :
+        'An infographic needs a root section[data-op-canvas] inside main.op-page.');
+      return [];
+    }
+    var rootProblem = problem(tops[0], 'root');
+    if (rootProblem) issue(tops[0], rootProblem);
+    var slide = page.querySelector('[data-op-slide]');
+    if (slide) issue(slide, 'Slides belong to presentation pages; arrange an infographic canvas with a grid.');
+    if (!valid || rootProblem) return [];
+    var order = [];
+    var claimed = new Set();
+    (function read(el, parent, portal) {
+      var item = { canvas: el, parent: parent, portal: portal, depth: parent ? parent.depth + 1 : 0 };
+      order.push(item);
+      claimed.add(el);
+      Array.from(el.querySelectorAll(PORTAL)).forEach(function (tile) {
+        if (tile.parentElement.closest(CANVAS) !== el) return;
+        if (tile.matches(CANVAS)) return issue(tile, 'A portal tile cannot be a canvas itself.', true);
+        var outer = tile.parentElement.closest(PORTAL);
+        if (outer && outer !== el && el.contains(outer)) {
+          return issue(tile, 'Portal tiles cannot nest; place the inner portal in the child canvas.', true);
+        }
+        var targets = Array.from(tile.querySelectorAll(CANVAS)).filter(function (child) {
+          return child.parentElement.closest(CANVAS + ', ' + PORTAL) === tile;
+        });
+        targets.forEach(function (child) { claimed.add(child); });
+        if (!targets.length) return issue(tile, 'A portal tile needs one child section[data-op-canvas] inside it.', true);
+        if (targets.length > 1) issue(targets[1], 'A portal tile holds exactly one child canvas.', true);
+        var childProblem = problem(targets[0], 'child');
+        if (childProblem) issue(targets[0], childProblem, true);
+        else read(targets[0], item, tile);
+      });
+    })(tops[0], null, null);
+    page.querySelectorAll(CANVAS).forEach(function (el) {
+      if (!claimed.has(el)) issue(el, 'A nested canvas needs its own portal tile.', true);
+    });
+    return order;
+  }
+
+  // A canvas title for breadcrumbs, outlines, and labels: aria-labelledby, aria-label, its first heading, or its ID.
+  function canvasTitle(el) {
+    var ids = el.getAttribute('aria-labelledby');
+    var named = ids && ids.split(/\s+/).map(function (id) {
+      return el.ownerDocument.getElementById(id)?.textContent.trim() || '';
+    }).filter(Boolean).join(' ');
+    return (named || el.getAttribute('aria-label') || slideHeading(el)?.textContent || el.id).trim().replace(/\s+/g, ' ');
+  }
+
   function slideHeading(slide) {
     return slide.querySelector('h1, h2, h3, h4, h5, h6');
   }
@@ -1544,6 +1620,8 @@
     _glossaryTip: glossaryTip,
     _deckSlides: deckSlides,
     _slideHeading: slideHeading,
+    _infographicCanvases: infographicCanvases,
+    _canvasTitle: canvasTitle,
     _searchHeadingIds: searchHeadingIds,
     _warnOnce: warnOnce,
     _prepareClone: prepareClone,

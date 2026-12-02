@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Starter infographic · OffPrint</title>
+  <link rel="stylesheet" href="../../../offprint/offprint.css">
+  <script src="../../assets/site.js" data-op-site></script>
+  <script type="application/json" data-op-page>
+    {"mode": "infographic", "features": {"chart": true, "zoom-tools": true}}
+  </script>
+  <script src="../../../offprint/offprint.js"></script>
+</head>
+<body>
+  <!-- Copy this file beside your pages and fix the three paths in the head.
+       main.op-page holds exactly one root section[data-op-canvas] with an ID. Lay it out with a data-op-grid map (or a
+       preset: billboard, imrad, pitch, bento) and name each block with data-op-cell.
+       A portal: give a block data-op-portal and put its child section[data-op-canvas] (with its own ID) inside it, after
+       the summary. Children can hold portals too.
+       The tour: steps separated by ";" on the root canvas. A step names blocks to light up, "enter child-id" zooms
+       into a child, and "leave" zooms back out. -->
+  <main class="op-page">
+    <section data-op-canvas id="overview" data-op-grid="claim load / chart detail"
+      data-op-tour="claim; load chart; enter details, cause; leave, claim">
+      <p class="op-eyebrow">Starter infographic</p>
+      <h1>Median page load fell by a third after the cache change</h1>
+
+      <p data-op-cell="claim">Put the one finding you want remembered here, in plain words. Readers see the whole poster at once, so keep each block short.</p>
+
+      <div class="op-stat" data-op-cell="load">
+        <p class="op-stat-label">Median page load</p>
+        <p class="op-stat-value" data-op-count>298<span class="op-stat-unit">ms</span></p>
+        <p class="op-stat-delta" data-op-trend="down" data-op-tone="good">33% quicker than 448 ms</p>
+        <div class="op-stat-spark" data-op-values="450 440 455 445 310 300 295 290">Weekly median, 450 falling to 290 ms</div>
+      </div>
+
+      <figure data-op-cell="chart">
+        <div id="starter-load-chart" data-op-chart="line">
+          <script type="application/json">
+            {
+              "title": "Median page load by week",
+              "x": "Week",
+              "y": {"label": "Median load time (ms)", "min": 0, "max": 500, "unit": " ms"},
+              "series": [{"name": "Median load", "color": "blue",
+                "data": [[1, 450], [2, 440], [3, 455], [4, 445], [5, 310], [6, 300], [7, 295], [8, 290]]}]
+            }
+          </script>
+          <table>
+            <thead><tr><th scope="col">Week</th><th scope="col">Median load time (ms)</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>450</td></tr><tr><td>2</td><td>440</td></tr><tr><td>3</td><td>455</td></tr><tr><td>4</td><td>445</td></tr>
+              <tr><td>5</td><td>310</td></tr><tr><td>6</td><td>300</td></tr><tr><td>7</td><td>295</td></tr><tr><td>8</td><td>290</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figcaption>Fictional weekly medians. The cache change shipped at the start of week 5.</figcaption>
+      </figure>
+
+      <article data-op-cell="detail" data-op-portal>
+        <h2>Why it got faster</h2>
+        <p>Choose this block, or its Open button, to zoom into the detail.</p>
+
+        <section data-op-canvas id="details" data-op-grid="cause next">
+          <h2>Cached pages skip the slowest step</h2>
+          <p data-op-cell="cause">Before the change, every visit rebuilt the page list. Now the list is kept for an hour, so most visits reuse it.</p>
+          <p data-op-cell="next">Next: cache the three slowest pages too. Press <kbd>Escape</kbd> or use the trail at the top left to go back up. <a href="present-and-publish.html">Return to Present and publish a site</a>.</p>
+        </section>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

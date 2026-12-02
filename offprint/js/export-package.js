@@ -694,6 +694,24 @@
     return scripts.before.length || scripts.after.length ? scripts : null;
   }
 
+  // Slides, or infographic canvases depth-first by nesting level, route through the shell as [id, title, level].
+  function stageSections(mode, source, page) {
+    var problem;
+    var report = function (target, message) { problem ||= message; };
+    if (mode === 'infographic') {
+      var canvases = OP._infographicCanvases(source, page, report);
+      if (!canvases.length) throw Error(problem || 'The infographic markup is invalid.');
+      return canvases.map(function (item) {
+        return [item.canvas.id, OP._canvasTitle(item.canvas), Math.min(item.depth + 1, 3)];
+      });
+    }
+    var authored = OP._deckSlides(source, page, report);
+    if (!authored.length) throw Error(problem);
+    return authored.map(function (slide) {
+      return [slide.id, OP._slideHeading(slide)?.textContent.trim().replace(/\s+/g, ' ') || slide.id, 1];
+    });
+  }
+
   async function interactivePage(input, page, folder, signal, consent, preview) {
     var source = new root.DOMParser().parseFromString(input.html, 'text/html');
     var consumers = datasetConsumers(source);
@@ -719,16 +737,9 @@
       return record.href && fileKey(address(record.href, base)) === fileKey(address('offprint.css', entry));
     });
     var plan = OP._boot.exportPlan(input.site || {}, config, profile, combined);
-    var slides, deck;
-    if (plan.mode === 'presentation') {
-      var problem;
-      deck = source.querySelector('.op-page');
-      var authored = OP._deckSlides(source, deck, function (target, message) { problem ||= message; });
-      if (!authored.length) throw Error(problem);
-      slides = authored.map(function (slide) {
-        return [slide.id, OP._slideHeading(slide)?.textContent.trim().replace(/\s+/g, ' ') || slide.id, 1];
-      });
-    }
+    var staged = ['presentation', 'infographic'].includes(plan.mode);
+    var deck = staged ? source.querySelector('.op-page') : null;
+    var slides = staged ? stageSections(plan.mode, source, deck) : undefined;
     var modulesByStyle = new Map(plan.styles.map(function (path) { return [fileKey(address(path, entry)), path]; }));
     var present = new Set();
     records.forEach(function (record) {
@@ -1179,5 +1190,5 @@
       build: function (selected, options) { return build(folder, site, manifestCache, selected, options); } };
   }
 
-  OP._exportPackage = { prepare: prepare };
+  OP._exportPackage = { prepare: prepare, stageSections: stageSections };
 })(window);

@@ -463,7 +463,7 @@
   // scrolls into view. Reader capture and print keep the authored final values.
   function animate() {
     if (!motions.length || boot?.capturing) return;
-    root.addEventListener?.('beforeprint', function () { Array.from(running.keys()).forEach(finish); });
+    root.addEventListener?.('beforeprint', OP._grid.settle);
     var surface = OP._presentation;
     var stage = surface?.stage;
     if (stage) {
@@ -502,5 +502,6 @@
     animate();
   }
 
+  OP._grid = { settle: function () { Array.from(running.keys()).forEach(finish); } };
   OP.register('grid', start);
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -247,3 +247,27 @@
   .op-infographic-trail a:hover { color: var(--op-text, CanvasText); text-decoration: underline; }
   .op-infographic-trail [aria-current] { color: var(--op-text, CanvasText); font-weight: 600; }
 }
+
+/* Print and Reader handouts: every canvas in order, each after its parent and depth-first, as the stage holds them.
+   Headings stay with their lead, and figures with their captions where the page has room. */
+@media print {
+  .op-infographic-stage > [data-op-canvas] ~ [data-op-canvas] {
+    margin-block-start: var(--op-space-6, 2rem);
+    padding-block-start: var(--op-space-4, 1rem);
+    border-block-start: 1px solid var(--op-border, GrayText);
+  }
+
+  :is(.op-infographic-stage, [data-op-snapshot-infographic]) > [data-op-canvas] {
+    orphans: 3;
+    widows: 3;
+  }
+
+  :is(.op-infographic-stage, [data-op-snapshot-infographic]) > [data-op-canvas] :is(h1, h2, h3, h4, .op-eyebrow) {
+    break-after: avoid;
+  }
+
+  :is(.op-infographic-stage, [data-op-snapshot-infographic]) > [data-op-canvas] figure:not(:has(table:not([hidden], [hidden] *))),
+  :is(.op-infographic-stage, [data-op-snapshot-infographic]) > [data-op-canvas] :is(tr, figcaption, img, svg, video, canvas) {
+    break-inside: avoid;
+  }
+}

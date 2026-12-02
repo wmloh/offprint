@@ -40,6 +40,14 @@ window.OffPrintSite = {
         {
           "title": "Slide:ology demo",
           "path": "../pages/hierarchy/slideology.html"
+        },
+        {
+          "title": "Research poster demo",
+          "path": "../pages/hierarchy/research-poster.html"
+        },
+        {
+          "title": "OffPrint pitch demo",
+          "path": "../pages/hierarchy/offprint-pitch.html"
         }
       ]
     },
@@ -253,6 +261,10 @@ window.OffPrintSite = {
         {
           "title": "Starter deck",
           "path": "../pages/recipes/starter-deck.html"
+        },
+        {
+          "title": "Starter infographic",
+          "path": "../pages/recipes/starter-infographic.html"
         }
       ],
       "collapsed": true

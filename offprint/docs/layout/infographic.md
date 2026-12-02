@@ -70,11 +70,12 @@ One fixed 1920×1080 poster per page: headline metrics, very short text, and liv
 - Layout: a `data-op-grid` map or `data-op-grid-preset` on the canvas or a nested element. Canvas grids behave as slide grids: leading eyebrow, headings, and lead become header rows, rows default to `minmax(0, 1fr)`, cells fill their area, charts without `height` fill their cell, `data-op-grid-narrow` → `grid-narrow`. Gap 32px. Poster presets `billboard`, `imrad`, `pitch`, `bento`; a leading `header.op-banner` takes the header row (heading 2.4em). [Grids and stat tiles](grid.md)
 - Count-ups and sparkline draws in stat tiles replay on page open and each time their canvas is shown; other canvases keep final values.
 - Widgets stay live. Tooltips, popovers, figure zoom, reveals, and charts map pointers through the canvas scale.
-- Without script the canvas reads as an ordinary section with its grid stacked in map order and child canvases inline in their portal tiles. In print, child canvases follow their parent depth-first; cues, glow, the trail, and the tour pill are screen only.
+- Without script the canvas reads as an ordinary section with its grid stacked in map order and child canvases inline in their portal tiles. In print and Reader exports, child canvases follow their parent depth-first, separated by a rule, with final stat values; cues, glow, the trail, and the tour pill are screen only. Interactive exports keep the stage; canvas and tour step route through the export shell. [Export](../setup/export.md)
+- Shared order: `OffPrint._infographicCanvases(doc, main)` → `[{canvas, parent, portal, depth}]` depth-first; `OffPrint._canvasTitle(canvas)` → `aria-labelledby`, `aria-label`, first heading, or ID.
 
 ## Toolbar
 
-- The faint top-right pill widens into the toolbar on hover, focus, or tap (click to pin or close): **Navigation** (site drawer, when the manifest has pages), **Tour** (when the page has one), **Search**, theme, **Fullscreen** (omitted in exports), **Cursor** (`1`), **Laser** (`3`). No Overview, page view, presenter, rehearsal, or export.
+- The faint top-right pill widens into the toolbar on hover, focus, or tap (click to pin or close): **Navigation** (site drawer, when the manifest has pages), **Tour** (when the page has one), **Search**, theme, **Fullscreen** (the export shell owns it in exports), **Export**, **Cursor** (`1`), **Laser** (`3`). No Overview, page view, presenter, or rehearsal.
 - Laser: press and drag to draw a fading trace; enlarged figures use their own tools. Remap `infographic.cursor`, `infographic.laser`, `infographic.next`, and `infographic.previous`. [Shortcuts](../interact/shortcuts.md)
 
 ## Compose

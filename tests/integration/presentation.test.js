@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const { parseHTML, inspect } = require('../../offprint/tools/refresh-assets');
 const { library, page } = require('../support/offline-page');
 const { load } = require('../support/export-runtime');
-const { bounds, point, stagePage } = require('../support/stage-page');
+const { bounds, captureHandout, point, stagePage } = require('../support/stage-page');
 
 const fixture = new URL('../fixtures/presentation-pages/', 'file://' + __filename);
 const deckSource = fs.readFileSync(new URL('deck.html', fixture), 'utf8');
@@ -266,34 +266,6 @@ test('the isolated author frame applies one deck step per command alongside its 
   assert.equal(p.deck.chrome.hidden, true);
   assert.equal(p.document.getElementById('measurements').scrolled, true);
 });
-
-function captureHandout(p) {
-  const queryAll = p.document.querySelectorAll.bind(p.document);
-  p.document.querySelectorAll = selector => {
-    if (selector.includes('figure:has(')) return [];
-    if (selector.startsWith('style,link')) return queryAll('style,link[href]');
-    return queryAll(selector);
-  };
-  p.document.implementation.createHTMLDocument = () => {
-    const output = parseHTML('<!doctype html><title>Snapshot</title>');
-    function copy(node) {
-      if (node.nodeType !== 1) return output.createTextNode(node.textContent);
-      const el = output.createElement(node.localName);
-      for (const { name, value } of node.attributes) el.setAttribute(name, value);
-      const properties = new Map(node === p.stage ? p.style : []);
-      el.style = { removeProperty: name => properties.delete(name), getPropertyValue: name => properties.get(name) };
-      el.remove = () => el.parentNode.childNodes.splice(el.parentNode.childNodes.indexOf(el), 1);
-      el.append = (...nodes) => nodes.forEach(node => el.appendChild(node));
-      node.childNodes.forEach(child => el.appendChild(copy(child)));
-      return el;
-    }
-    output.importNode = copy;
-    output.body.replaceWith = body => output.documentElement.replaceChild(body, output.body);
-    return output;
-  };
-  p.load('page-snapshot');
-  return p.OP._pageSnapshot.capture(undefined, { interactive: true });
-}
 
 test('Reader capture linearizes a mounted deck while keeping authored widget visibility', async () => {
   const source = deckSource.replace('Every run used the same starting conditions.</p>',

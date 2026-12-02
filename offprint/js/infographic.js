@@ -11,7 +11,6 @@
   var doc = root.document;
   var html = doc.documentElement;
   var CANVAS = '[data-op-canvas]';
-  var PORTAL = '[data-op-portal]';
   var INACTIVE = 'data-op-canvas-inactive';
   var LEAVING = 'data-op-canvas-leaving';
   var INERT = 'data-op-canvas-inert';
@@ -50,96 +49,20 @@
   var touring = 0;
   var tourUI;
   var trackPosition;
+  // Interactive exports route history through the export shell instead of this frame's own history.
+  var exportRoute = boot.presentationRoute;
+  var exportFragment = '';
+  var routed = false;
 
   function markupIssue(target, message, correction = MARKUP) {
     boot.report('infographic-markup', 'infographic', target, message, correction, message);
-  }
-
-  function canvasProblem(el, name) {
-    var uses = Array.from(doc.querySelectorAll('[id]')).filter(function (other) { return other.id === el.id; }).length;
-    return el.tagName !== 'SECTION' ? 'The ' + name + ' canvas must be a section element.' :
-      !el.id || /[\t\n\f\r ]/.test(el.id) || uses !== 1 ? 'The ' + name + ' canvas needs a unique, nonempty ID without whitespace.' :
-      el.hasAttribute('hidden') || el.hasAttribute('inert') ? 'The ' + name + ' canvas must be available in the authored page.' : null;
-  }
-
-  // Broken root markup is reported to the console and leaves the page in its authored reading layout.
-  function rootCanvas(page) {
-    if (!page || page.tagName !== 'MAIN' || page.parentElement !== doc.body || doc.querySelectorAll('.op-page').length !== 1) {
-      markupIssue(page, 'An infographic needs one main.op-page directly inside body.');
-      return null;
-    }
-    var valid = true;
-    var canvases = [];
-    Array.from(page.childNodes).forEach(function (child) {
-      if (child.nodeType === 1 && child.hasAttribute('data-op-canvas')) canvases.push(child);
-      else if ((child.nodeType === 1 && !child.matches('script, style, template, noscript')) ||
-          (child.nodeType === 3 && child.textContent.trim())) {
-        markupIssue(child, 'Place infographic content inside the root canvas.');
-        valid = false;
-      }
-    });
-    if (canvases.length !== 1) {
-      markupIssue(canvases[1] || page, canvases.length ? 'An infographic has exactly one root canvas.' :
-        'An infographic needs a root section[data-op-canvas] inside main.op-page.');
-      return null;
-    }
-    var top = canvases[0];
-    var problem = canvasProblem(top, 'root');
-    if (problem) markupIssue(top, problem);
-    var slide = page.querySelector('[data-op-slide]');
-    if (slide) markupIssue(slide, 'Slides belong to presentation pages; arrange an infographic canvas with a grid.');
-    return valid && !problem ? top : null;
-  }
-
-  // Reads a canvas and, depth-first, the child canvases held by its portal tiles. A broken portal stays an ordinary
-  // tile, and its child canvas stays inline.
-  function readCanvas(el, parent, portal, claimed) {
-    var record = { canvas: el, parent: parent, portal: portal, depth: parent ? parent.depth + 1 : 0, cue: null,
-      tiles: new Map() };
-    records.set(el, record);
-    order.push(record);
-    claimed.add(el);
-    Array.from(el.querySelectorAll(PORTAL)).forEach(function (tile) {
-      if (tile.parentElement.closest(CANVAS) !== el) return;
-      if (tile.matches(CANVAS)) {
-        markupIssue(tile, 'A portal tile cannot be a canvas itself.', NESTING);
-        return;
-      }
-      var outer = tile.parentElement.closest(PORTAL);
-      if (outer && outer !== el && el.contains(outer)) {
-        markupIssue(tile, 'Portal tiles cannot nest; place the inner portal in the child canvas.', NESTING);
-        return;
-      }
-      var targets = Array.from(tile.querySelectorAll(CANVAS)).filter(function (child) {
-        return child.parentElement.closest(CANVAS + ', ' + PORTAL) === tile;
-      });
-      targets.forEach(function (child) { claimed.add(child); });
-      if (!targets.length) {
-        markupIssue(tile, 'A portal tile needs one child section[data-op-canvas] inside it.', NESTING);
-        return;
-      }
-      if (targets.length > 1) markupIssue(targets[1], 'A portal tile holds exactly one child canvas.', NESTING);
-      var problem = canvasProblem(targets[0], 'child');
-      if (problem) markupIssue(targets[0], problem, NESTING);
-      else readCanvas(targets[0], record, tile, claimed);
-    });
-    return record;
-  }
-
-  function titleOf(el) {
-    var ids = el.getAttribute('aria-labelledby');
-    if (ids) {
-      return ids.split(/\s+/).map(function (id) { return doc.getElementById(id)?.textContent.trim() || ''; })
-        .filter(Boolean).join(' ') || el.id;
-    }
-    return el.getAttribute('aria-label') || el.id;
   }
 
   function enterCue(record) {
     var cue = doc.createElement('a');
     cue.className = 'op-portal-enter';
     cue.setAttribute('href', '#' + encodeURIComponent(record.canvas.id));
-    cue.setAttribute('aria-label', 'Open ' + titleOf(record.canvas));
+    cue.setAttribute('aria-label', 'Open ' + OP._canvasTitle(record.canvas));
     cue.innerHTML = ICON_ENTER + '<span aria-hidden="true">Open</span>';
     record.portal.setAttribute(READY, '');
     record.portal.appendChild(cue);
@@ -148,6 +71,7 @@
       if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       var hit = event.target.closest?.(OP._stage.WIDGET);
       if ((hit && hit !== record.portal && record.portal.contains(hit)) || String(root.getSelection?.() || '')) return;
+      event.preventDefault();
       visit(record, record.canvas, record.canvas.id, true);
     });
   }
@@ -264,8 +188,18 @@
     if (focus || (previous && previous !== next && previous.canvas.contains(active))) focusTarget(target);
   }
 
+  function position() {
+    return { slide: shown.canvas.id, step: touring };
+  }
+
   // History stores the shown canvas and tour step; a new fragment pushes an entry, otherwise the entry is updated.
   function remember(fragment) {
+    if (exportRoute) {
+      var previous = exportFragment;
+      if (fragment) exportFragment = shown.canvas.id;
+      exportRoute(position(), exportFragment, previous, exportFragment === previous, true);
+      return;
+    }
     var state = Object.assign({}, root.history.state,
       { offprintInfographic: { canvas: shown.canvas.id, tour: touring || null } });
     if (!fragment) {
@@ -318,7 +252,7 @@
   }
 
   function go(href) {
-    if (!stage) return false;
+    if (!stage || exportRoute) return false;
     var url;
     try { url = new URL(href, root.location.href); } catch (error) { return false; }
     if (!url.hash || url.href.split('#')[0] !== root.location.href.split('#')[0]) return false;
@@ -334,6 +268,42 @@
     if (!link || link.hasAttribute('download')) return;
     var target = link.target || doc.querySelector('base[target]')?.target;
     if ((!target || target.toLowerCase() === '_self') && go(link.href)) event.preventDefault();
+  }
+
+  // The export shell shows a fragment with the position saved in its history entry. Without either, the first call
+  // keeps the replayed view and later ones return to the root canvas.
+  function showFromShell(fragment, saved, focus) {
+    if (!exportRoute || !stage) return false;
+    exportFragment = fragment;
+    var linked = fragment ? destination('#' + encodeURIComponent(fragment)) : null;
+    var stored = saved && typeof saved.slide === 'string' ? records.get(doc.getElementById(saved.slide)) : null;
+    var keep = !fragment && !saved && !routed;
+    var next = linked ? linked.record : !fragment && stored ? stored : keep ? shown : order[0];
+    var number = keep ? touring : saved?.slide === next.canvas.id ? savedTour({ tour: saved.step }, next) : 0;
+    if (number) setTour(number);
+    else leaveTour();
+    show(next, linked ? linked.target : next.canvas, focus, routed);
+    routed = true;
+    trackPosition?.('user');
+    exportRoute(position(), fragment, fragment, true, true);
+    return true;
+  }
+
+  function navigationKeys() {
+    var keys = OP.shortcuts.keys;
+    return [keys('infographic.previous'), keys('infographic.next'),
+      keys('infographic.cursor').concat(keys('infographic.laser'))];
+  }
+
+  // Shell arrow keys step a running tour; shell Escape exits it, else goes up one level.
+  function stepFromShell(direction) {
+    if (!exportRoute || !touring || (direction !== -1 && direction !== 1) || OP._stage.overlayOpen()) return false;
+    return runTour(touring + direction);
+  }
+
+  function escapeFromShell() {
+    if (!exportRoute || OP._stage.overlayOpen()) return false;
+    return endTour() || up();
   }
 
   function cellName(el) {
@@ -521,7 +491,7 @@
       var entry = doc.createElement('li');
       var last = index === chain.length - 1;
       var crumb = entry.appendChild(doc.createElement(last ? 'span' : 'a'));
-      crumb.textContent = titleOf(record.canvas);
+      crumb.textContent = OP._canvasTitle(record.canvas);
       if (last) crumb.setAttribute('aria-current', 'location');
       else crumb.setAttribute('href', '#' + encodeURIComponent(record.canvas.id));
       return entry;
@@ -560,15 +530,20 @@
 
   function prepare() {
     var page = doc.querySelector('.op-page');
-    var found = rootCanvas(page);
-    if (!found) return;
-    canvas = found;
-    stage = page;
-    var claimed = new Set();
-    readCanvas(canvas, null, null, claimed);
-    page.querySelectorAll(CANVAS).forEach(function (el) {
-      if (!claimed.has(el)) markupIssue(el, 'A nested canvas needs its own portal tile.', NESTING);
+    // Broken root markup is reported to the console and leaves the page in its authored reading layout; a broken
+    // portal stays an ordinary tile with its canvas inline.
+    var found = OP._infographicCanvases(doc, page, function (target, message, nested) {
+      markupIssue(target, message, nested ? NESTING : MARKUP);
     });
+    if (!found.length) return;
+    found.forEach(function (item) {
+      var record = { canvas: item.canvas, parent: item.parent && records.get(item.parent.canvas), portal: item.portal,
+        depth: item.depth, cue: null, tiles: new Map() };
+      records.set(item.canvas, record);
+      order.push(record);
+    });
+    canvas = found[0].canvas;
+    stage = page;
     OP._searchHeadingIds(doc, stage);
     // Child canvases move beside the root in depth-first order, so each one fills the stage when shown.
     order.forEach(function (record) {
@@ -602,7 +577,9 @@
     mountTour();
     ui.search();
     ui.theme();
-    if (!boot.replaying) ui.fullscreen(fit);
+    if (!exportRoute && !boot.replaying) ui.fullscreen(fit);
+    var exportButton = boot.mountExport(ui.tools, true);
+    if (exportButton && OP._tooltips) OP.util.hint(exportButton, 'Export');
     if (laser) ui.pointing(laser, { prefix: 'infographic', scope: ui.scope(function () { return true; }), fit: fit,
       active: function () { return true; }, subscribeMode: subscribeMode, subscribe: subscribe });
     if (OP._tooltips) OP.util.hint(trail.up, 'Up one level (Escape)');
@@ -617,9 +594,11 @@
       event.preventDefault();
       if (!endTour()) up();
     }, true);
-    doc.addEventListener('click', followLink);
-    root.addEventListener('hashchange', sync);
-    root.addEventListener('popstate', sync);
+    if (!exportRoute) {
+      doc.addEventListener('click', followLink);
+      root.addEventListener('hashchange', sync);
+      root.addEventListener('popstate', sync);
+    }
     trackPosition = OP._readerState?.watch('infographic', 'canvas', function () {
       return { canvas: shown.canvas.id, tour: touring || null };
     }, function (saved) {
@@ -635,7 +614,8 @@
   }
 
   var api = OP._infographic = {
-    prepare: prepare, mount: mount, go: go, up: up,
+    prepare: prepare, mount: mount, go: go, up: up, show: showFromShell,
+    navigationKeys: navigationKeys, stepFromShell: stepFromShell, leaveStage: escapeFromShell,
     get stage() { return stage; },
     get chrome() { return ui?.chrome; },
     get tools() { return ui?.tools; },

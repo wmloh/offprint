@@ -690,6 +690,10 @@
     if (surface) surface.prepare();
     else if (staged && boot.capturing) {
       var page = doc.querySelector('.op-page');
+      // Reader handouts place each infographic canvas after its parent, depth-first, as the live stage orders them.
+      if (config.mode === 'infographic') OP._infographicCanvases(doc, page).slice(1).forEach(function (item) {
+        page.appendChild(item.canvas);
+      });
       if (page) OP._searchHeadingIds(doc, page);
     }
     boot.setupComplete = true;

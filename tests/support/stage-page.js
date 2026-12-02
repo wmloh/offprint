@@ -251,4 +251,36 @@ function stagePage(source, url, shortcuts, { reading, modules = [], site, global
   };
 }
 
-module.exports = { bounds, point, stagePage };
+// Captures a mounted stage page for a Reader handout through page-snapshot.js, copying nodes into a parsed document.
+function captureHandout(p) {
+  const queryAll = p.document.querySelectorAll.bind(p.document);
+  p.document.querySelectorAll = selector => {
+    if (selector.includes('figure:has(')) return [];
+    if (selector.startsWith('style,link')) return queryAll('style,link[href]');
+    return queryAll(selector);
+  };
+  p.document.implementation.createHTMLDocument = () => {
+    const output = parseHTML('<!doctype html><title>Snapshot</title>');
+    const create = output.createElement.bind(output);
+    output.createElement = tag => Object.assign(create(tag), { append(...nodes) { nodes.forEach(node => this.appendChild(node)); } });
+    function copy(node) {
+      if (node.nodeType !== 1) return output.createTextNode(node.textContent);
+      const el = output.createElement(node.localName);
+      for (const { name, value } of node.attributes) el.setAttribute(name, value);
+      const properties = new Map(node === p.stage ? p.style : []);
+      el.style = { removeProperty: name => properties.delete(name), getPropertyValue: name => properties.get(name) };
+      el.remove = () => el.parentNode.childNodes.splice(el.parentNode.childNodes.indexOf(el), 1);
+      el.append = (...nodes) => nodes.forEach(node => el.appendChild(node));
+      el.replaceWith = other => el.parentNode.replaceChild(other, el);
+      node.childNodes.forEach(child => el.appendChild(copy(child)));
+      return el;
+    }
+    output.importNode = copy;
+    output.body.replaceWith = body => output.documentElement.replaceChild(body, output.body);
+    return output;
+  };
+  p.load('page-snapshot');
+  return p.OP._pageSnapshot.capture(undefined, { interactive: true });
+}
+
+module.exports = { bounds, captureHandout, point, stagePage };

@@ -2003,6 +2003,8 @@
 
   var LINE = 13;
   var PANEL_GAP = 24;
+  // A titled panel gets the same title room as the plot's own y title.
+  var PANEL_TITLE = 20;
 
   // Horizontal bars: categories run down the left, wrapped onto up to three lines, and values run across the plot.
   // Reference lines on y mark values across the plot and those on x mark categories.
@@ -2240,10 +2242,13 @@
     Object.keys(chartLayers).forEach(function (name) {
       var layer = chartLayers[name];
       var want = layer.panel?.(model, chart, kit);
-      if (want && want.height > 0) panels.push({ name: name, height: want.height, labels: want.labels || [] });
+      if (want && want.height > 0) {
+        panels.push({ name: name, height: want.height, labels: want.labels || [], label: want.label || '',
+          gap: PANEL_GAP + (want.label ? PANEL_TITLE : 0) });
+      }
       if (layer.leftInset) leftInset = Math.max(leftInset, layer.leftInset(chart));
     });
-    var below = panels.reduce(function (sum, p) { return sum + PANEL_GAP + p.height; }, 0);
+    var below = panels.reduce(function (sum, p) { return sum + p.gap + p.height; }, 0);
     var left = Math.max(leftInset, labelInset(yInfo.ticks.map(yFmt).concat(panels.flatMap(function (p) { return p.labels; }))));
     var y = (yLog ? log : linear)(yInfo.min, yInfo.max, height - bottom, top);
     var y2Fmt = y2Info ? tickFormat(y2Info) : null;
@@ -2296,7 +2301,7 @@
     var panelAt = {};
     var reach = height - bottom;
     panels.forEach(function (p) {
-      panelAt[p.name] = { top: reach + PANEL_GAP, bottom: reach + PANEL_GAP + p.height };
+      panelAt[p.name] = { top: reach + p.gap, bottom: reach + p.gap + p.height };
       reach = panelAt[p.name].bottom;
     });
     // A narrowed range clips line paths that run on to the readings just beyond each end.
@@ -2371,6 +2376,9 @@
     if (model.y.label) {
       svg('text', { x: 0, y: 12, class: 'op-chart-label' }, axisY).textContent = model.y.label;
     }
+    panels.forEach(function (p) {
+      if (p.label) svg('text', { x: 0, y: panelAt[p.name].top - (topInset(true) - 12), class: 'op-chart-label' }, frame).textContent = p.label;
+    });
 
     var refLines = svg('g', { class: 'op-chart-refs' }, frame);
     var marks = svg('g', { class: 'op-chart-marks' }, frame);

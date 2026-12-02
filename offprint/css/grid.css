@@ -179,7 +179,8 @@
   font-size: 0.8em;
 }
 
-.op-stat-spark-plot {
+/* Qualified to outrank the reading page's `.op-page svg { height: auto }`, which would scale the plot with its width. */
+.op-stat-spark > .op-stat-spark-plot {
   display: block;
   inline-size: 100%;
   block-size: var(--op-stat-spark-height, 2.4em);

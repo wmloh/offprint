@@ -1,5 +1,5 @@
-// Infographic pages: one root section[data-op-canvas] opened directly as a fitted 1920×1080 poster, with the shared
-// toolbar pill for fullscreen, Cursor and Laser, the navigation drawer, search, and theme. Portal tiles hold child
+// Infographic pages: one root section[data-op-canvas] opened directly as a fitted 1920×1080 poster, with a pill
+// for poster tools beside the regular page controls. Portal tiles hold child
 // canvases at any depth; entering one zooms from the tile into the child, with a breadcrumb trail, Escape to go up,
 // and a URL fragment per canvas. Top-level tiles glow on hover and focus, and one root tour glows tiles and enters or
 // leaves child canvases step by step.
@@ -25,17 +25,26 @@
   var TYPING = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [aria-expanded="true"]';
   var WIDTH = OP._stage.WIDTH;
   var HEIGHT = OP._stage.HEIGHT;
-  var ZOOM = { duration: 480, fade: 0.45, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
+  // Portal zoom on one timeline written for entering; leaving plays it backwards so the two mirror exactly. The
+  // outline expands with a critically damped spring until `land` while the tile's summary fades out between the
+  // `vanish` fractions; only then does the child sharpen, from `focus` to the end.
+  var ZOOM = { duration: 800, land: 0.65, lift: 0.3, vanish: [0.1, 0.55], focus: 0.6, fade: 0.25, blur: 24, ghost: 8, backdrop: 8,
+    easing: spring(7.5) };
+  var FLAT = '0 0 0 0 rgba(0, 0, 0, 0)';
+  var LIFT = '0 32px 96px -8px rgba(0, 0, 0, 0.35)';
   var LENS = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" ' +
     'stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.5"/>';
   var ICON_ENTER = LENS + '<path d="M5 7h4M7 5v4m3.5 1.5L14 14"/></svg>';
-  var ICON_UP = LENS + '<path d="M5 7h4m1.5 3.5L14 14"/></svg>';
+  var CHEVRON = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" ' +
+    'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg>';
   var ICON_EXIT = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" ' +
     'stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="m4.5 4.5 7 7m0-7-7 7"/></svg>';
   var MARKUP = 'Use one main.op-page directly inside body whose content is one section[data-op-canvas] with a unique ID.';
   var NESTING = 'Place each child section[data-op-canvas] with a unique ID inside its own data-op-portal tile.';
   var TOUR = 'Write data-op-tour on the root canvas as "[glow] tile…", "enter child-id", and "leave" clauses, "," within a ' +
     'step and ";" between steps.';
+  var FIT = 'Keep each canvas within its 1920×1080 frame: shorten text, shrink figures or stat tiles, or move detail ' +
+    'into a child canvas behind a data-op-portal tile.';
   var listeners = new Map();
   var records = new Map();
   var order = [];
@@ -54,6 +63,15 @@
   var exportFragment = '';
   var routed = false;
 
+  // 1 - (1 + kt)e^(-kt), normalised to end at 1: starts from rest and settles without overshoot.
+  function spring(k) {
+    if (!root.CSS?.supports?.('transition-timing-function', 'linear(0, 1)')) return 'cubic-bezier(0.32, 0.72, 0, 1)';
+    var end = 1 - (1 + k) * Math.exp(-k);
+    var points = [];
+    for (var i = 0; i <= 32; i++) points.push(Math.round((1 - (1 + k * i / 32) * Math.exp(-k * i / 32)) / end * 1e4) / 1e4);
+    return 'linear(' + points.join(', ') + ')';
+  }
+
   function markupIssue(target, message, correction = MARKUP) {
     boot.report('infographic-markup', 'infographic', target, message, correction, message);
   }
@@ -63,6 +81,8 @@
     cue.className = 'op-portal-enter';
     cue.setAttribute('href', '#' + encodeURIComponent(record.canvas.id));
     cue.setAttribute('aria-label', 'Open ' + OP._canvasTitle(record.canvas));
+    // Leaving a child canvas refocuses this cue, which must not open a cross-reference preview of the child.
+    cue.setAttribute('data-op-no-preview', '');
     cue.innerHTML = ICON_ENTER + '<span aria-hidden="true">Open</span>';
     record.portal.setAttribute(READY, '');
     record.portal.appendChild(cue);
@@ -133,11 +153,46 @@
       animation.cancel();
     });
     order.forEach(function (record) { record.canvas.removeAttribute(LEAVING); });
+    stage.querySelectorAll('.op-infographic-ghost, .op-infographic-frame').forEach(function (layer) { layer.remove(); });
     stage.removeAttribute(MOVING);
   }
 
-  // Entering grows the child canvas out of its portal's rectangle while the parent zooms in on that tile and fades;
-  // leaving runs the same zoom in reverse. Jumps across several levels zoom through the portal on the path.
+  // A static copy of an element with its computed styles inlined, so it renders the same outside its grid and canvas.
+  function paint(source, copy) {
+    var look = root.getComputedStyle(source);
+    var rules = [];
+    for (var i = 0; i < look.length; i++) rules.push(look[i] + ':' + look.getPropertyValue(look[i]));
+    copy.setAttribute('style', rules.concat('animation:none', 'transition:none').join(';'));
+    var originals = Array.from(source.children);
+    Array.from(copy.children).forEach(function (child, j) {
+      if (originals[j].matches(CANVAS + ', .op-portal-enter')) child.remove();
+      else paint(originals[j], child);
+    });
+  }
+
+  // The portal's summary above the child canvas, without its background or border, so only its content travels.
+  function ghostOf(portal, r) {
+    var ghost = doc.createElement('div');
+    var copy = portal.cloneNode(true);
+    paint(portal, copy);
+    [READY, TILE, GLOW, 'data-op-portal'].forEach(function (name) { copy.removeAttribute(name); });
+    copy.setAttribute('style', (copy.getAttribute('style') || '') + ';position:relative;inset:auto;margin:0;' +
+      'width:100%;height:100%;box-sizing:border-box;border-color:transparent;background:none;box-shadow:none;transform:none;translate:none;' +
+      'scale:none;rotate:none;opacity:1;filter:none');
+    ghost.className = 'op-infographic-ghost';
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.inert = true;
+    ghost.style.setProperty('width', px(r.w));
+    ghost.style.setProperty('height', px(r.h));
+    ghost.appendChild(copy);
+    return ghost;
+  }
+
+  // Entering expands the portal's outline to the full view: a window at the tile's rectangle uncovers the full-size,
+  // strongly blurred child while a frame carries the tile's border and a lift shadow, the tile's summary glides to the
+  // centre at its own aspect ratio and fades, and the parent pushes in on the tile, blurring and fading. Once the
+  // outline lands the child sharpens. Leaving plays the same timeline in reverse. Jumps across several levels zoom
+  // through the portal on the path.
   function zoom(previous, next) {
     var entering = above(previous, next);
     if (!entering && !above(next, previous)) return;
@@ -146,28 +201,52 @@
     var portal = childToward(entering ? next : previous, entering ? previous : next).portal;
     var r = rectIn(portal);
     if (!r.w || !r.h || !inner.animate || !outer.animate) return;
-    var s = Math.max(r.w / WIDTH, r.h / HEIGHT);
-    var tx = r.x + r.w / 2 - WIDTH * s / 2;
-    var ty = r.y + r.h / 2 - HEIGHT * s / 2;
-    var top = (r.y - ty) / s;
-    var left = (r.x - tx) / s;
-    var radius = parseFloat(root.getComputedStyle(portal).borderTopLeftRadius) || 0;
-    var small = { transform: 'translate(' + px(tx) + ', ' + px(ty) + ') scale(' + s + ')',
-      clipPath: 'inset(' + [top, WIDTH - left - r.w / s, HEIGHT - top - r.h / s, left].map(px).join(' ') +
-        ' round ' + px(radius / s) + ')' };
-    var full = { transform: 'none', clipPath: 'inset(0px 0px 0px 0px round 0px)' };
-    var p = 1 / s;
-    var near = { transform: 'translate(' + px(WIDTH / 2 - (r.x + r.w / 2) * p) + ', ' + px(HEIGHT / 2 - (r.y + r.h / 2) * p) +
-      ') scale(' + p + ')', opacity: 0 };
-    var far = { transform: 'none', opacity: 1 };
-    var timing = { duration: ZOOM.duration, easing: ZOOM.easing, fill: 'both' };
-    var fade = { duration: ZOOM.duration * ZOOM.fade, delay: entering ? 0 : ZOOM.duration * (1 - ZOOM.fade), fill: 'both' };
+    var look = root.getComputedStyle(portal);
+    var radius = parseFloat(look.borderTopLeftRadius) || 0;
+    var border = parseFloat(look.borderTopWidth) || 0;
+    var p = Math.min(WIDTH / r.w, HEIGHT / r.h);
+    var moving = { easing: ZOOM.easing };
+    var landed = { offset: ZOOM.land };
+    var sharp = 'blur(0px)';
+    var hazy = 'blur(' + ZOOM.ghost + 'px)';
+    var blurred = 'blur(' + ZOOM.blur + 'px)';
+    var keys = [
+      [inner, [Object.assign({ clipPath: 'inset(' + [r.y, WIDTH - r.x - r.w, HEIGHT - r.y - r.h, r.x].map(px).join(' ') +
+        ' round ' + px(radius) + ')' }, moving), Object.assign({ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, landed),
+      { clipPath: 'inset(0px 0px 0px 0px round 0px)' }]],
+      [inner, [{ filter: blurred }, { filter: blurred, offset: ZOOM.focus, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' },
+        { filter: sharp }]],
+      [inner, [{ opacity: 0 }, { opacity: 1, offset: ZOOM.fade }, { opacity: 1 }]],
+      [null, [Object.assign({ transform: 'translate(' + px(r.x) + ', ' + px(r.y) + ') scale(1)' }, moving),
+        Object.assign({ transform: 'translate(' + px((WIDTH - r.w * p) / 2) + ', ' + px((HEIGHT - r.h * p) / 2) + ') scale(' + p + ')' },
+          landed),
+        { transform: 'translate(' + px((WIDTH - r.w * p) / 2) + ', ' + px((HEIGHT - r.h * p) / 2) + ') scale(' + p + ')' }]],
+      [null, [{ opacity: 1, filter: sharp }, { opacity: 1, filter: sharp, offset: ZOOM.vanish[0] },
+        { opacity: 0, filter: hazy, offset: ZOOM.vanish[1] }, { opacity: 0, filter: hazy }]],
+      [null, [Object.assign({ left: px(r.x), top: px(r.y), width: px(r.w), height: px(r.h), borderRadius: px(radius),
+        borderWidth: px(border || 1), boxShadow: FLAT }, moving), { boxShadow: LIFT, offset: ZOOM.lift },
+      Object.assign({ left: '0px', top: '0px', width: px(WIDTH), height: px(HEIGHT), borderRadius: '0px', borderWidth: '0px',
+        boxShadow: FLAT }, landed), { left: '0px', top: '0px', width: px(WIDTH), height: px(HEIGHT), borderRadius: '0px',
+        borderWidth: '0px', boxShadow: FLAT }]],
+      [outer, [Object.assign({ transform: 'none', opacity: 1, filter: sharp }, moving),
+        Object.assign({ transform: 'translate(' + px(WIDTH / 2 - (r.x + r.w / 2) * p) + ', ' + px(HEIGHT / 2 - (r.y + r.h / 2) * p) +
+          ') scale(' + p + ')', opacity: 0, filter: 'blur(' + ZOOM.backdrop + 'px)' }, landed),
+        { transform: 'translate(' + px(WIDTH / 2 - (r.x + r.w / 2) * p) + ', ' + px(HEIGHT / 2 - (r.y + r.h / 2) * p) +
+          ') scale(' + p + ')', opacity: 0, filter: 'blur(' + ZOOM.backdrop + 'px)' }]]
+    ];
+    var ghost = ghostOf(portal, r);
+    var frame = doc.createElement('div');
+    frame.className = 'op-infographic-frame';
+    frame.setAttribute('aria-hidden', 'true');
+    if (border) frame.style.setProperty('--op-infographic-frame-color', look.borderTopColor);
+    stage.append(ghost, frame);
+    keys[3][0] = keys[4][0] = ghost;
+    keys[5][0] = frame;
     (entering ? outer : inner).setAttribute(LEAVING, '');
     stage.setAttribute(MOVING, '');
-    var main = inner.animate(entering ? [small, full] : [full, small], timing);
-    motion.push(main, inner.animate(entering ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], fade),
-      outer.animate(entering ? [far, near] : [near, far], timing));
-    main.onfinish = settleMotion;
+    var timing = { duration: ZOOM.duration, fill: 'both', direction: entering ? 'normal' : 'reverse' };
+    keys.forEach(function (pair) { motion.push(pair[0].animate(pair[1], timing)); });
+    motion[motion.length - 1].onfinish = settleMotion;
   }
 
   function show(next, target, focus, animate) {
@@ -325,6 +404,70 @@
     });
   }
 
+  // The furthest right and bottom edges reached by an element's laid-out descendants, without entering clipping or
+  // scrolling boxes (SVG included), whose contents are cut off on purpose.
+  function reach(el, edge) {
+    Array.from(el.children).forEach(function (child) {
+      var box = child.getBoundingClientRect();
+      if (!box.width && !box.height) return;
+      edge.right = Math.max(edge.right, box.right);
+      edge.bottom = Math.max(edge.bottom, box.bottom);
+      var style = root.getComputedStyle(child);
+      if (!/hidden|clip|auto|scroll/.test(style.overflowX + ' ' + style.overflowY)) reach(child, edge);
+    });
+    return edge;
+  }
+
+  // Content past a canvas's padded 1920×1080 frame is clipped or crowds the edge, so once fonts, images, and charts
+  // have settled every canvas is measured (hidden ones keep their layout) and each tile, or direct canvas child outside
+  // the tiles, that overruns the content area or its own cell is reported with the space it has.
+  function checkFit() {
+    if (motion.length) return root.setTimeout(checkFit, ZOOM.duration);
+    var factor = ui.scale || 1;
+    order.forEach(function (record) {
+      var el = record.canvas;
+      var styles = root.getComputedStyle(el);
+      var inset = ['Top', 'Right', 'Bottom', 'Left'].map(function (side) { return parseFloat(styles['padding' + side]) || 0; });
+      var area = { right: WIDTH - inset[1], bottom: HEIGHT - inset[2], w: WIDTH - inset[1] - inset[3], h: HEIGHT - inset[0] - inset[2] };
+      var origin = el.getBoundingClientRect();
+      var title = OP._canvasTitle(el);
+      var tiles = Array.from(el.querySelectorAll('[' + TILE + ']')).filter(function (tile) { return tile.closest(CANVAS) === el; });
+      var loose = Array.from(el.children).filter(function (child) {
+        return !child.matches('script, style, template') && !child.matches('[' + TILE + ']') &&
+          !tiles.some(function (tile) { return child.contains(tile); });
+      });
+      tiles.concat(loose).forEach(function (item) {
+        var box = item.getBoundingClientRect();
+        var edge = reach(item, { right: box.right, bottom: box.bottom });
+        var right = (edge.right - origin.left) / factor;
+        var bottom = (edge.bottom - origin.top) / factor;
+        var own = { right: (box.right - origin.left) / factor, bottom: (box.bottom - origin.top) / factor };
+        var canvasOver = Math.max(right - area.right, bottom - area.bottom);
+        var cellOver = item.hasAttribute(TILE) ? Math.max(right - own.right, bottom - own.bottom) : 0;
+        var over = Math.round(Math.max(canvasOver, cellOver));
+        if (over < 2) return;
+        var name = item.hasAttribute(TILE) ? 'tile "' + (cellName(item) || item.localName) + '"' : item.localName;
+        var size = Math.round(box.width / factor) + '×' + Math.round(box.height / factor) + 'px';
+        var message = 'Infographic canvas "' + title + '": ' + name + ' (' + size + ') runs ' + over + 'px past ' +
+          (canvasOver >= cellOver ? 'the ' + area.w + '×' + area.h + 'px content area.' : 'its cell.');
+        boot.report('infographic-overflow', 'infographic', item, message, FIT, message);
+      });
+    });
+  }
+
+  // Measures after the load event, web fonts, and two frames, so late images, fonts, and chart layout are counted.
+  function scheduleFitCheck() {
+    if (boot.replaying) return;
+    var run = function () {
+      var fonts = doc.fonts?.ready || Promise.resolve();
+      fonts.then(function () {
+        root.requestAnimationFrame(function () { root.requestAnimationFrame(checkFit); });
+      });
+    };
+    if (doc.readyState === 'complete') run();
+    else root.addEventListener('load', run, { once: true });
+  }
+
   function tourIssue(target, message, detail, correction = TOUR) {
     boot.report('infographic-tour', 'infographic', target, message, correction, detail);
   }
@@ -433,9 +576,10 @@
   function mountTour() {
     tour = readTour();
     if (!tour.length) return;
-    var control = OP._stage.button(ui.tools, 'Tour', function () {
+    var control = ui.tool('Tour', function () {
       if (!endTour()) runTour(1, true);
-    });
+    }, OP._icons.tour);
+    if (OP._tooltips) OP.util.hint(control, 'Tour');
     control.setAttribute('aria-pressed', 'false');
     control.setAttribute('aria-controls', 'op-infographic-tour');
     var entry = {
@@ -476,26 +620,36 @@
     var nav = doc.createElement('nav');
     nav.className = 'op-infographic-trail';
     nav.setAttribute('aria-label', 'Infographic levels');
-    var control = OP._stage.button(nav, 'Up one level', up, ICON_UP);
-    control.className = 'op-infographic-up';
     var list = nav.appendChild(doc.createElement('ol'));
+    list.className = 'op-section-list';
     doc.body.insertBefore(nav, ui.chrome);
-    return { nav: nav, up: control, list: list };
+    return { nav: nav, list: list };
   }
 
   function renderTrail() {
     var chain = [];
     for (var item = shown; item; item = item.parent) chain.unshift(item);
-    trail.up.hidden = !shown.parent;
-    trail.list.replaceChildren(...chain.map(function (record, index) {
+    trail.list.replaceChildren(...chain.map(function (record) {
       var entry = doc.createElement('li');
-      var last = index === chain.length - 1;
-      var crumb = entry.appendChild(doc.createElement(last ? 'span' : 'a'));
-      crumb.textContent = OP._canvasTitle(record.canvas);
-      if (last) crumb.setAttribute('aria-current', 'location');
-      else crumb.setAttribute('href', '#' + encodeURIComponent(record.canvas.id));
+      var current = record === shown;
+      var crumb = entry.appendChild(doc.createElement(current ? 'span' : 'a'));
+      crumb.className = 'op-section-link';
+      var marker = crumb.appendChild(doc.createElement('span'));
+      marker.className = 'op-infographic-chevron';
+      marker.innerHTML = CHEVRON;
+      var label = crumb.appendChild(doc.createElement('span'));
+      label.className = 'op-section-name';
+      label.textContent = OP._canvasTitle(record.canvas);
+      if (current) {
+        crumb.tabIndex = 0;
+        crumb.setAttribute('aria-current', 'location');
+      } else {
+        crumb.setAttribute('href', '#' + encodeURIComponent(record.canvas.id));
+        crumb.setAttribute('data-op-no-preview', '');
+      }
       return entry;
     }));
+    trail.list.scrollTop = trail.list.scrollHeight;
   }
 
   function fit() {
@@ -559,7 +713,7 @@
     });
     stage.classList.add('op-infographic-stage');
     html.classList.add('op-presentation', 'op-infographic');
-    ui = OP._stage.create({ stage: stage, feature: 'infographic', toolbar: 'infographic', id: 'op-infographic-toolbar',
+    ui = OP._stage.create({ stage: stage, feature: 'infographic', fixed: true, id: 'op-infographic-toolbar',
       label: 'Infographic controls' });
     trail = mountTrail();
     fit();
@@ -572,17 +726,17 @@
 
   function mount(laser) {
     if (!stage) return;
-    ui.toggle(false);
     order.forEach(markTiles);
     mountTour();
-    ui.search();
-    ui.theme();
+    if (!html.classList.contains('op-has-controls')) {
+      ui.search();
+      ui.theme();
+      var exportButton = boot.mountExport(ui.tools, true);
+      if (exportButton && OP._tooltips) OP.util.hint(exportButton, 'Export');
+    }
     if (!exportRoute && !boot.replaying) ui.fullscreen(fit);
-    var exportButton = boot.mountExport(ui.tools, true);
-    if (exportButton && OP._tooltips) OP.util.hint(exportButton, 'Export');
     if (laser) ui.pointing(laser, { prefix: 'infographic', scope: ui.scope(function () { return true; }), fit: fit,
       active: function () { return true; }, subscribeMode: subscribeMode, subscribe: subscribe });
-    if (OP._tooltips) OP.util.hint(trail.up, 'Up one level (Escape)');
     var resumed = savedTour(root.history.state?.offprintInfographic, shown);
     if (resumed) setTour(resumed);
     order.forEach(function (record) { if (record !== shown) closeWithin(record.canvas); });
@@ -590,6 +744,7 @@
     doc.addEventListener('keydown', function (event) {
       if (event.key !== 'Escape' || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
           event.defaultPrevented || (!touring && !shown.parent) || OP._stage.overlayOpen() ||
+          OP._controls?.isPeeking?.() ||
           event.target?.closest?.(TYPING)) return;
       event.preventDefault();
       if (!endTour()) up();
@@ -611,6 +766,7 @@
       show(record, record.canvas, false, false);
       return true;
     }, { order: 100 });
+    scheduleFitCheck();
   }
 
   var api = OP._infographic = {

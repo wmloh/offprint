@@ -464,6 +464,28 @@ test('Reader controls draw section lines, switch to a slide outline, and own dec
   assert.equal(fullscreen.hidden, true);
   assert.equal(p.document.fullscreenElement, null);
   assert.equal(progress.hidden, false);
+
+  chrome.deckPosition('page-1', 'poster', true, true);
+  assert.equal(p.html.hasAttribute('data-export-infographic'), true);
+  assert.equal(closed(), true);
+  assert.match(nav.getAttribute('aria-label'), /auto-hide/);
+  assert.equal(edge.hidden, false);
+  edge.dispatchEvent(new Event('pointerenter'));
+  assert.equal(closed(), false);
+  assert.equal(host.inert, false);
+  p.key('Escape');
+  assert.equal(closed(), true);
+  compact.matches = true;
+  compact.dispatchEvent(new Event('change'));
+  nav.click();
+  assert.equal(host.inert, true);
+  p.key('Escape', closer);
+  assert.equal(host.inert, false);
+  compact.matches = false;
+  compact.dispatchEvent(new Event('change'));
+  chrome.page('page-2', [null, null]);
+  assert.equal(p.html.hasAttribute('data-export-infographic'), false);
+  assert.match(nav.getAttribute('aria-label'), /shown/);
 });
 
 test('Shared focus blocks blur each element inside plain wrappers, never the title, and run from source text', () => {

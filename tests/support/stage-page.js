@@ -51,7 +51,8 @@ function stagePage(source, url, shortcuts, { reading, modules = [], site, global
     el.querySelectorAll = selector => selector.startsWith(':scope > ') ?
       el.children.filter(child => child.matches(selector.slice(9))) : queryAll(selector);
     const matches = el.matches.bind(el);
-    el.matches = selector => selector === ':hover' ? false : selector === ':focus-within' ? el.contains(document.activeElement) :
+    el.matches = selector => selector === ':hover' ? false : selector === ':focus-visible' ? el === document.activeElement :
+      selector === ':focus-within' ? el.contains(document.activeElement) :
       matches(selector.replace('dialog:modal', 'dialog[open]').replace(':popover-open', '[data-test-popover-open]').replace(':disabled', '[disabled]'));
     el.replaceWith = node => el.parentNode.replaceChild(node, el);
     el.remove = () => {
@@ -61,6 +62,15 @@ function stagePage(source, url, shortcuts, { reading, modules = [], site, global
     };
     el.removeChild = child => { child.remove(); return child; };
     el.before = node => el.parentNode.insertBefore(node, el);
+    el.cloneNode = deep => {
+      const copy = document.createElement(el.tagName.toLowerCase());
+      el.attributes.forEach(({ name, value }) => copy.setAttribute(name, value));
+      if (deep) el.childNodes.forEach(node => {
+        if (node.nodeType === 1) copy.appendChild(node.cloneNode(true));
+        else if (node.nodeType === 3) copy.appendChild(document.createTextNode(node.nodeValue));
+      });
+      return copy;
+    };
     el.append = (...nodes) => nodes.forEach(node => el.appendChild(node));
     el.replaceChildren = (...nodes) => { el.textContent = ''; el.append(...nodes); };
     if (el.matches('table')) el.createTHead = () => el.appendChild(document.createElement('thead'));
@@ -220,6 +230,7 @@ function stagePage(source, url, shortcuts, { reading, modules = [], site, global
       windowEvents.dispatchEvent(new Event('resize'));
     },
     scroll() { windowEvents.dispatchEvent(new Event('scroll')); },
+    fire(type, props) { windowEvents.dispatchEvent(Object.assign(new Event(type), props)); },
     mutate(target, attributeName) {
       mutations.forEach(observer => {
         const { options } = observer;

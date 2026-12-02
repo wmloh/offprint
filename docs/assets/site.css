@@ -200,3 +200,10 @@
 .op-infographic-stage .poster-card li + li { margin-block-start: 0.2em; }
 .op-infographic-stage .poster-source { color: var(--op-text-muted); font-size: 0.7em; }
 .op-infographic-stage h1.op-billboard-claim { font-size: var(--op-billboard-size, clamp(1.4em, 6.5cqi, 3.4em)); }
+
+/* Pitch demo: a two-line claim, compact stat tiles, and step cards with the Open cue beside their heading, so all three
+   rows fit the 968px-tall content area of a 1080p canvas. */
+.op-infographic-stage #pitch { --op-billboard-size: 2.2em; --op-stat-value-size: 2.4em; --op-stat-spark-height: 1.6em; }
+.op-infographic-stage .pitch-steps > .poster-card[data-op-portal-ready] { padding-block: 18px; font-size: 0.9em; }
+.op-infographic-stage .pitch-steps > .poster-card > p { margin-block-end: 0; }
+.op-infographic-stage .pitch-steps > .poster-card > .op-portal-enter { top: 16px; bottom: auto; }

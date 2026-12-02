@@ -157,6 +157,7 @@
     var shade = document.querySelector('#export-shade');
     var compact = matchMedia('(max-width: 860px), (any-hover: none)');
     var mode = 'shown';
+    var infographicMode = 'auto';
     var navOpen = false;
     var drawer = false;
     var peek = false;
@@ -184,6 +185,7 @@
     var lastRemote;
     var content;
     var deck = false;
+    var infographic = false;
     var deckFullscreen = false;
 
     function updateFullscreen() {
@@ -216,14 +218,18 @@
       }
     }
 
-    function setDeck(on) {
+    function setDeck(on, poster) {
+      poster = on && !!poster;
       fullscreen.hidden = !on;
       fullscreenStatus.hidden = true;
-      if (deck === on) return;
+      if (deck === on && infographic === poster) return;
       deck = on;
+      if (infographic !== poster) peek = false;
+      infographic = poster;
       if (on) updateFullscreen();
       drawer = false;
       html.toggleAttribute('data-export-deck', on);
+      html.toggleAttribute('data-export-infographic', poster);
       progress.hidden = on;
       rail.hidden = on || !railList.children.length;
       focusButton.hidden = on || !sections.length;
@@ -418,9 +424,14 @@
     var progressHint = document.getElementById('export-hint-progress');
     var hideTip = tips(document);
 
+    function drawerLayout() { return (deck && !infographic) || compact.matches; }
+
+    function currentNavMode() { return infographic ? infographicMode : mode; }
+
     function layout() {
-      var mobile = deck || compact.matches;
-      var shown = mobile ? drawer : mode === 'shown' || (mode === 'auto' && peek);
+      var mobile = drawerLayout();
+      var currentMode = currentNavMode();
+      var shown = mobile ? drawer : currentMode === 'shown' || (currentMode === 'auto' && peek);
       var modal = mobile && drawer;
       navOpen = shown;
       sidebar.hidden = false;
@@ -438,15 +449,15 @@
         for (var attr of ['role', 'aria-label', 'aria-modal']) sidebar.removeAttribute(attr);
       }
       separator.hidden = mobile || !shown;
-      edge.hidden = mobile || mode !== 'auto' || shown;
+      edge.hidden = mobile || currentMode !== 'auto' || shown;
       html.style.setProperty('--nav-slot', !mobile && shown ? 'var(--nav-width)' : '0px');
       navButton.setAttribute('aria-expanded', String(shown));
-      var navMode = mobile ? 'shown' : mode;
+      var navMode = mobile ? 'shown' : currentMode;
       if (navButton.getAttribute('data-op-nav-mode') !== navMode) {
         navButton.setAttribute('data-op-nav-mode', navMode);
         navButton.innerHTML = navIcons[navMode];
       }
-      navName(mobile ? 'Open navigation' : navLabels[mode]);
+      navName(mobile ? 'Open navigation' : navLabels[currentMode]);
       syncRail();
       if (lastRemote) updateRemote(lastRemote);
       schedule();
@@ -461,13 +472,15 @@
 
     function toggleNav() {
       hideTip?.();
-      if (deck || compact.matches) {
+      if (drawerLayout()) {
         drawer = true;
         layout();
         close.focus();
       } else {
         var returnFocus = sidebar.contains(document.activeElement) || document.activeElement === separator;
-        mode = { shown: 'hidden', hidden: 'auto', auto: 'shown' }[mode];
+        var next = { shown: 'hidden', hidden: 'auto', auto: 'shown' }[currentNavMode()];
+        if (infographic) infographicMode = next;
+        else mode = next;
         peek = false;
         layout();
         if (returnFocus && !navOpen) navButton.focus();
@@ -492,9 +505,10 @@
 
     edge.addEventListener('pointerenter', function () { peek = true; layout(); });
     navButton.addEventListener('keydown', function (event) {
-      if (event.key !== 'ArrowDown' || deck || compact.matches || mode === 'hidden') return;
+      var navMode = currentNavMode();
+      if (event.key !== 'ArrowDown' || drawerLayout() || navMode === 'hidden') return;
       event.preventDefault();
-      if (mode === 'auto') { peek = true; layout(); }
+      if (navMode === 'auto') { peek = true; layout(); }
       (toc.querySelector('[aria-current="page"]') || toc.querySelector('a'))?.focus();
     });
     for (var el of [sidebar, separator]) {
@@ -520,7 +534,7 @@
       setWidth(values[event.key]);
     });
     compact.addEventListener('change', function () {
-      if (deck) return;
+      if (deck && !infographic) return;
       var restore = sidebar.contains(document.activeElement) || document.activeElement === separator;
       var closeFocused = document.activeElement === close;
       drawer = peek = false;
@@ -923,8 +937,8 @@
           j: function () { jump(1); }, k: function () { jump(-1); } })[key]();
       },
       remoteZoom: setZoom,
-      deckPosition: function (page, slide, presenting) {
-        setDeck(presenting);
+      deckPosition: function (page, slide, presenting, infographicPage) {
+        setDeck(presenting, infographicPage);
         var hash = '#' + page + '/' + encodeURIComponent(slide);
         activateSection(sections.find(function (section) { return section.hash === hash; }));
       },
@@ -1302,7 +1316,7 @@
       if (replace) history.replaceState(state, '', hash);
       else history.pushState(state, '', hash);
       routedHash = location.hash;
-      chrome.deckPosition(page, position.slide, presenting);
+      chrome.deckPosition(page, position.slide, presenting, record.interactive.infographic);
     }
 
     function scroll(fragment, entered) {

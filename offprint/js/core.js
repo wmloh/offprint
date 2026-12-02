@@ -1392,6 +1392,9 @@
     next: PILL_SVG + '<path d="M3.5 8h9m-4-4 4 4-4 4"/></svg>',
     fullscreen: PILL_SVG + '<path d="M6 2H2v4m8-4h4v4M2 10v4h4m8-4v4h-4"/></svg>',
     exitFullscreen: PILL_SVG + '<path d="M2 6h4V2m8 4h-4V2M6 14v-4H2m8 4v-4h4"/></svg>',
+    cursor: PILL_SVG + '<path d="M4 2.5l8.5 6-3.9.7 2.2 4.1-1.5.8-2.2-4.2L4 12.6z" fill="currentColor" stroke="none"/></svg>',
+    laser: PILL_SVG + '<circle cx="8" cy="8" r="2.2" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="5.5"/></svg>',
+    tour: PILL_SVG + '<path d="M5 3l8 5-8 5z"/></svg>',
     toolbar: PILL_SVG + '<rect x="1.5" y="4.5" width="13" height="7" rx="3.5"/>' +
       '<path d="M5 8h.01M8 8h.01M11 8h.01"/></svg>',
     nav: PILL_SVG + '<rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M6 2.5v11M3.5 5.5h0.5M3.5 8h0.5"/></svg>',

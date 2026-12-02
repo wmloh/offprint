@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const { page } = require('../support/offline-page');
-const { captureHandout, stagePage } = require('../support/stage-page');
+const { bounds, captureHandout, stagePage } = require('../support/stage-page');
 const { parseHTML } = require('../../offprint/tools/refresh-assets');
 const { load: loadExport } = require('../support/export-runtime');
 
@@ -18,7 +18,7 @@ function infographic(source = posterSource, options = {}) {
 }
 
 function labels(p) {
-  return p.deck.chrome.querySelectorAll('.op-presentation-bar button')
+  return p.deck.chrome.querySelectorAll('.op-presentation-bar button, #op-infographic-toolbar button')
     .map(el => /theme/i.test(el.className) ? 'Theme' : el.getAttribute('aria-label') || el.textContent);
 }
 
@@ -84,23 +84,51 @@ test('an infographic opens straight into a fitted 1920×1080 canvas laid out as 
   assert.equal(note.getAttribute('data-op-grid-cell'), 'note');
 });
 
-test('the infographic toolbar pill offers fullscreen, cursor and laser, the navigation drawer, search, and theme', () => {
-  const entry = { title: manifest.OffPrintSite.pages[0].title, href: 'poster.html', pages: [] };
-  const p = infographic(posterSource, { modules: ['theme', 'nav'],
+test('infographics use the reading pill, auto-hide navigation, and a visible matching tools pill', () => {
+  const entry = { title: manifest.OffPrintSite.pages[0].title, href: new URL('poster.html', fixture).href, pages: [] };
+  const compact = Object.assign(new EventTarget(), { matches: false });
+  const p = infographic(posterSource, { modules: ['theme', 'nav', 'controls'], globals: { matchMedia: () => compact },
     site: { title: manifest.OffPrintSite.title, provided: true, pages: [entry], order: [entry] } });
-  const toggle = p.deck.chrome.querySelector('.op-presentation-toggle');
-  assert.equal(p.deck.chrome.querySelector('.op-presentation-bar').getAttribute('aria-label'), 'Infographic controls');
-  assert.equal(toggle.getAttribute('aria-label'), 'Show infographic toolbar');
-  assert.equal(toggle.querySelector('.op-presentation-count'), null);
-  assert.deepEqual(labels(p), ['Open navigation', 'Search', 'Theme', 'Fullscreen', 'Cursor', 'Laser']);
-  assert.ok(['Overview', 'Page view', 'Presenter', 'Rehearsal', 'Previous', 'Next']
-    .every(label => !labels(p).includes(label)));
-  toggle.click();
-  assert.equal(toggle.getAttribute('aria-expanded'), 'true');
-  assert.equal(toggle.getAttribute('aria-label'), 'Hide infographic toolbar');
+  const pill = p.document.querySelector('.op-controls-bar .op-controls');
+  const sidebar = p.document.querySelector('.op-sidebar');
+  const nav = pill.querySelector('.op-controls-nav');
+  const search = pill.querySelector('.op-controls-search');
+  assert.equal(pill.getAttribute('aria-label'), 'Page controls');
+  assert.ok(pill.querySelector('.op-theme-toggle'));
+  assert.ok(pill.hasAttribute('data-export-mounted'));
+  assert.equal(pill.querySelector('.op-controls-progress, .op-controls-focus'), null);
+  assert.equal(p.deck.tools.getAttribute('aria-label'), 'Infographic controls');
+  assert.ok(p.deck.tools.classList.contains('op-controls'));
+  assert.equal(p.deck.chrome.querySelector('.op-presentation-toggle'), null);
+  assert.deepEqual(labels(p), ['Fullscreen', 'Cursor', 'Laser']);
+  assert.ok(p.deck.tools.querySelectorAll('button').every(button => button.classList.contains('op-controls-btn')));
 
-  p.button('Search').click();
-  assert.equal(p.button('Search').searchOpened, true);
+  assert.equal(nav.getAttribute('data-op-nav-mode'), 'auto');
+  assert.equal(nav.getAttribute('aria-expanded'), 'false');
+  assert.equal(sidebar.inert, true);
+  p.fire('pointermove', { clientX: 2, pointerType: 'mouse' });
+  assert.equal(nav.getAttribute('aria-expanded'), 'true');
+  assert.equal(sidebar.inert, false);
+  assert.equal(sidebar.querySelector('[aria-current="location"]').href, '#poster');
+  p.fire('pointermove', { clientX: 500, pointerType: 'mouse' });
+  assert.equal(nav.getAttribute('aria-expanded'), 'false');
+  nav.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }), { key: 'ArrowDown' }));
+  assert.equal(p.document.activeElement, sidebar.querySelector('[aria-current="location"]'));
+  assert.equal(p.key('Escape'), true);
+  assert.equal(p.document.activeElement, nav);
+  assert.equal(nav.getAttribute('aria-expanded'), 'false');
+  nav.click();
+  assert.equal(nav.getAttribute('data-op-nav-mode'), 'shown');
+  assert.equal(nav.getAttribute('aria-expanded'), 'true');
+  compact.matches = true;
+  compact.dispatchEvent(new Event('change'));
+  nav.click();
+  assert.equal(p.html.classList.contains('op-nav-open'), true);
+  assert.equal(p.key('Escape'), true);
+  assert.equal(p.html.classList.contains('op-nav-open'), false);
+
+  search.click();
+  assert.equal(search.searchOpened, true);
   const laser = p.document.querySelector('.op-presentation-laser .op-zoomtools-layer');
   assert.equal(p.key('3', p.document.body), true);
   assert.equal(p.button('Laser').getAttribute('aria-pressed'), 'true');
@@ -109,7 +137,7 @@ test('the infographic toolbar pill offers fullscreen, cursor and laser, the navi
   assert.equal(p.button('Cursor').getAttribute('aria-pressed'), 'true');
   assert.equal(laser.classList.contains('is-laser-active'), false);
   assert.equal(p.key('3', p.document.querySelector('figure table')), true);
-  assert.equal(p.key('1', p.button('Search')), true);
+  assert.equal(p.key('1', search), true);
 
   p.html.clientWidth = 1280;
   p.html.clientHeight = 720;
@@ -150,14 +178,30 @@ test('broken infographic markup is reported only in the console and keeps the re
     [['infographic-markup', 'Slides belong to presentation pages; arrange an infographic canvas with a grid.']]);
 });
 
-test('an overfull canvas raises no rehearsal, overflow, or concision checks', () => {
-  const p = infographic(posterSource.replace('Measured once a minute', 'Measured once a minute '.repeat(200)));
-  const canvas = p.deck.canvas;
-  Object.assign(canvas, { clientWidth: 1920, scrollWidth: 2400, clientHeight: 1080, scrollHeight: 1600 });
-  p.resize(1920, 1080);
+test('settled canvases report content past the padded frame or past its own cell, with the space it has', async () => {
+  const getComputedStyle = () => ({ paddingTop: '56px', paddingRight: '72px', paddingBottom: '56px', paddingLeft: '72px',
+    overflowX: 'visible', overflowY: 'visible', borderLeftWidth: '1px', borderRightWidth: '1px', direction: 'ltr',
+    getPropertyValue: () => '' });
+  const p = infographic(posterSource, { globals: { getComputedStyle } });
+  const note = p.document.getElementById('method-note');
+  const value = p.document.querySelector('[data-op-cell="peak"] .op-stat-value');
+  // At the 0.625 fit scale a 100px-tall rect is 160 canvas px; the note ends 96px below the 1024px content edge, and
+  // the peak value spills 80px out of its tile.
+  note.getBoundingClientRect = () => bounds(0, 600, 400, 100);
+  value.getBoundingClientRect = () => bounds(0, 0, 400, 150);
   p.flush();
-  assert.deepEqual(p.diagnostics, []);
   assert.equal(p.deck.chrome.querySelector('.op-rehearsal-panel'), null);
+  assert.deepEqual(p.diagnostics, [], 'measured only once the page has loaded');
+  p.fire('load');
+  await Promise.resolve();
+  p.flush();
+  p.flush();
+  assert.deepEqual(p.diagnostics.map(d => [d.code, d.target, d.message]), [
+    ['infographic-overflow', p.document.querySelector('[data-op-cell="peak"]'),
+      'Infographic canvas "Response peaks after four minutes": tile "peak" (640×160px) runs 80px past its cell.'],
+    ['infographic-overflow', note,
+      'Infographic canvas "Response peaks after four minutes": tile "note" (640×160px) runs 96px past the 1776×968px content area.']]);
+  assert.match(p.diagnostics[0].correction, /child canvas behind a data-op-portal tile/);
 });
 
 test('deck stage chrome keeps its controls, labels, and counter on the shared stage helpers', () => {
@@ -213,11 +257,14 @@ test('portal tiles attach same-file child canvases at any depth, moved beside th
   assert.deepEqual(shownState(p), [['study', false, false], ['methods', true, true], ['protocol', true, true], ['results', true, true]]);
   assert.deepEqual(doc.querySelectorAll('.op-portal-enter').map(a => [a.getAttribute('href'), a.getAttribute('aria-label')]),
     [['#methods', 'Open How we measured'], ['#results', 'Open Detailed results'], ['#protocol', 'Open Protocol']]);
+  assert.ok(doc.querySelectorAll('.op-portal-enter').every(a => a.hasAttribute('data-op-no-preview')),
+    'refocused cues open no preview card');
   assert.ok(doc.getElementById('methods-tile').hasAttribute('data-op-portal-ready'));
   assert.equal(doc.getElementById('methods-tile').getAttribute('data-op-cell'), 'methods');
   assert.equal(doc.getElementById('methods').getAttribute('data-op-grid-context'), 'slide');
   assert.deepEqual(crumbs(p), ['Response peaks after four minutes']);
-  assert.equal(p.deck.trail.querySelector('.op-infographic-up').hidden, true);
+  assert.equal(p.deck.trail.querySelectorAll('.op-infographic-chevron').length, 1);
+  assert.equal(p.deck.trail.querySelector('a'), null);
   assert.equal(p.deck.isHidden(doc.getElementById('protocol-anim')), true);
   assert.equal(p.deck.anchorVisible(doc.getElementById('claim')), true);
   assert.equal(p.deck.scaleFor(doc.getElementById('protocol-anim')), 0.625);
@@ -249,7 +296,7 @@ test('nesting markup problems are console diagnostics and leave broken portals a
   [missing, duplicate, orphan, reused, nestedPortal].forEach(p => assert.equal(p.deck.stage, p.stage));
 });
 
-test('entering zooms a child out of its portal rectangle, and Escape or the up button zooms back out', () => {
+test('entering zooms a child out of its portal rectangle, and Escape or an ancestor chevron zooms back out', () => {
   const p = nested();
   const doc = p.document;
   const tile = doc.getElementById('methods-tile');
@@ -260,14 +307,33 @@ test('entering zooms a child out of its portal rectangle, and Escape or the up b
   assert.ok(p.stage.hasAttribute('data-op-canvas-moving'));
   assert.ok(doc.getElementById('study').hasAttribute('data-op-canvas-leaving'));
   // The harness tile is 400×100 screen pixels at scale 0.625: 640×160 canvas pixels at the top left.
-  assert.deepEqual(plain(p.animations.map(a => [a.el.id, a.frames])), [
-    ['methods', [{ transform: 'translate(0px, -100px) scale(0.3333333333333333)', clipPath: 'inset(300px 0px 300px 0px round 0px)' },
-      { transform: 'none', clipPath: 'inset(0px 0px 0px 0px round 0px)' }]],
-    ['methods', [{ opacity: 0 }, { opacity: 1 }]],
-    ['study', [{ transform: 'none', opacity: 1 }, { transform: 'translate(0px, 300px) scale(3)', opacity: 0 }]]
+  const frame = p.stage.querySelector('.op-infographic-frame');
+  const full = { clipPath: 'inset(0px 0px 0px 0px round 0px)' };
+  const centred = { transform: 'translate(0px, 300px) scale(3)' };
+  const flat = '0 0 0 0 rgba(0, 0, 0, 0)';
+  const whole = { left: '0px', top: '0px', width: '1920px', height: '1080px', borderRadius: '0px', borderWidth: '0px', boxShadow: flat };
+  const pushed = { transform: 'translate(0px, 300px) scale(3)', opacity: 0, filter: 'blur(8px)' };
+  assert.deepEqual(plain(p.animations.map(a => [a.el.id || a.el.className, a.frames.map(({ easing, ...key }) => key)])), [
+    ['methods', [{ clipPath: 'inset(0px 1280px 920px 0px round 0px)' }, { ...full, offset: 0.65 }, full]],
+    ['methods', [{ filter: 'blur(24px)' }, { filter: 'blur(24px)', offset: 0.6 }, { filter: 'blur(0px)' }]],
+    ['methods', [{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 1 }]],
+    ['op-infographic-ghost', [{ transform: 'translate(0px, 0px) scale(1)' }, { ...centred, offset: 0.65 }, centred]],
+    ['op-infographic-ghost', [{ opacity: 1, filter: 'blur(0px)' }, { opacity: 1, filter: 'blur(0px)', offset: 0.1 },
+      { opacity: 0, filter: 'blur(8px)', offset: 0.55 }, { opacity: 0, filter: 'blur(8px)' }]],
+    ['op-infographic-frame', [
+      { left: '0px', top: '0px', width: '640px', height: '160px', borderRadius: '0px', borderWidth: '1px', boxShadow: flat },
+      { boxShadow: '0 32px 96px -8px rgba(0, 0, 0, 0.35)', offset: 0.3 }, { ...whole, offset: 0.65 }, whole]],
+    ['study', [{ transform: 'none', opacity: 1, filter: 'blur(0px)' }, { ...pushed, offset: 0.65 }, pushed]]
   ]);
-  p.animations[0].onfinish();
+  assert.ok(p.animations.every(a => a.options.duration === 800 && a.options.direction === 'normal'),
+    'every layer shares one timeline, played forwards when entering');
+  const ghost = p.stage.querySelector('.op-infographic-ghost');
+  assert.equal(ghost.querySelector('[data-op-canvas], .op-portal-enter'), null, 'the travelling summary leaves out the child canvas and cue');
+  assert.equal(ghost.firstChild.hasAttribute('data-op-portal'), false);
+  p.animations.at(-1).onfinish();
   assert.ok(p.animations.every(a => a.cancelled));
+  assert.equal(frame.parentNode, null, 'the travelling outline is removed once the zoom settles');
+  assert.equal(ghost.parentNode, null);
   assert.equal(p.stage.hasAttribute('data-op-canvas-moving'), false);
   assert.equal(doc.getElementById('study').hasAttribute('data-op-canvas-leaving'), false);
   assert.deepEqual(crumbs(p), ['Response peaks after four minutes', 'How we measured']);
@@ -277,15 +343,20 @@ test('entering zooms a child out of its portal rectangle, and Escape or the up b
   p.click(doc.querySelector('a[href="#protocol"]'));
   assert.equal(p.deck.current.id, 'protocol');
   assert.deepEqual(crumbs(p), ['Response peaks after four minutes', 'How we measured', 'Protocol']);
+  assert.equal(p.deck.trail.querySelectorAll('.op-infographic-chevron').length, 3);
+  assert.deepEqual(p.deck.trail.querySelectorAll('a').map(link => link.getAttribute('href')), ['#study', '#methods']);
+  assert.equal(p.deck.trail.querySelector('[aria-current]').tabIndex, 0);
   assert.equal(p.key('Escape', doc.body), true);
   assert.equal(p.deck.current.id, 'methods');
   assert.equal(doc.activeElement, doc.querySelector('a[href="#protocol"]'));
-  assert.deepEqual([...p.animations.at(-1).frames].map(frame => frame.opacity), [0, 1]);
-  assert.equal(p.animations.at(-1).el.id, 'methods');
+  const leaving = p.animations.slice(-7);
+  assert.deepEqual(leaving.map(a => a.el.id || a.el.className), ['protocol', 'protocol', 'protocol', 'op-infographic-ghost',
+    'op-infographic-ghost', 'op-infographic-frame', 'methods']);
+  assert.ok(leaving.every(a => a.options.direction === 'reverse'), 'leaving plays the entering timeline backwards');
   assert.equal(p.key('Escape', doc.createElement('input')), false);
-  p.deck.trail.querySelector('.op-infographic-up').click();
+  p.click(p.deck.trail.querySelector('a[href="#study"]'));
   assert.equal(p.deck.current.id, 'study');
-  assert.equal(p.deck.trail.querySelector('.op-infographic-up').hidden, true);
+  assert.equal(p.deck.trail.querySelector('a'), null);
   assert.equal(p.key('Escape', doc.body), false);
 
   const count = p.animations.length;
@@ -297,7 +368,7 @@ test('entering zooms a child out of its portal rectangle, and Escape or the up b
   const inner = doc.querySelector('[data-op-cell="claim"]');
   inner.dispatchEvent(Object.assign(new Event('click'), { button: 0 }));
   assert.equal(p.deck.current.id, 'study');
-  assert.equal(p.animations.length, count + 6);
+  assert.equal(p.animations.length, count + 14);
 });
 
 test('each canvas has a URL fragment with history, and links into nested content enter its canvas', () => {
@@ -320,12 +391,12 @@ test('each canvas has a URL fragment with history, and links into nested content
   p.navigate(base);
   assert.equal(p.deck.current.id, 'study');
   assert.equal(p.animations.at(-1).el.id, 'study');
-  assert.equal(p.animations.length, before + 3);
+  assert.equal(p.animations.length, before + 7);
   p.navigate(base + '#results');
   assert.equal(p.deck.current.id, 'results');
   p.navigate(base + '#protocol');
   assert.equal(p.deck.current.id, 'protocol');
-  assert.equal(p.animations.length, before + 6, 'sibling jumps switch without a zoom');
+  assert.equal(p.animations.length, before + 14, 'sibling jumps switch without a zoom');
   p.changeHash('#missing');
   assert.equal(p.deck.current.id, 'study');
 
@@ -450,7 +521,7 @@ test('the tour steps across levels in both directions, glowing tiles in the canv
     record();
   }
   assert.deepEqual(seen, [['protocol', ''], ['methods', 'protocol'], ['methods', 'setup']]);
-  assert.deepEqual([...p.animations.at(-1).frames].map(frame => frame.opacity), [0, 1], 'leaving the protocol canvas zooms out');
+  assert.equal(p.animations.at(-1).options.direction, 'reverse', 'leaving the protocol canvas zooms out');
   assert.equal(pill.querySelector('.op-pill-count').textContent, 'Step 3 of 6');
   assert.equal(p.key('ArrowLeft', p.document.createElement('input')), false);
   assert.equal(p.key('ArrowLeft', p.document.body), true);

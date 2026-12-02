@@ -45,33 +45,46 @@
     if (container.matches('audio, video')) container.pause();
   }
 
-  // options: stage, feature, toolbar (accessible name stem, e.g. "presentation"), id, label, hidden.
+  // A fixed toolbar uses the reading control styles; decks use the expanding dock.
   function create(options) {
     var stage = options.stage;
     var feature = options.feature;
+    var fixed = options.fixed;
     var chrome = doc.createElement('div');
-    chrome.className = 'op-presentation-chrome';
+    chrome.className = fixed ? 'op-presentation-chrome op-infographic-chrome' : 'op-presentation-chrome';
     chrome.hidden = !!options.hidden;
-    var rail = chrome.appendChild(doc.createElement('div'));
-    rail.className = 'op-presentation-rail';
-    var dock = rail.appendChild(doc.createElement('div'));
-    dock.className = 'op-presentation-dock';
-    var reveal = dock.appendChild(doc.createElement('div'));
-    reveal.className = 'op-presentation-reveal';
     var bar = doc.createElement('div');
     bar.id = options.id;
-    bar.className = 'op-presentation-bar';
     bar.setAttribute('role', 'group');
     bar.setAttribute('aria-label', options.label);
-    var tools = doc.createElement('div');
-    tools.className = 'op-presentation-actions';
-    bar.appendChild(tools);
-    reveal.appendChild(bar);
+    var dock;
+    var tools = bar;
+    if (fixed) {
+      bar.className = 'op-controls';
+      chrome.appendChild(bar);
+    } else {
+      var rail = chrome.appendChild(doc.createElement('div'));
+      rail.className = 'op-presentation-rail';
+      dock = rail.appendChild(doc.createElement('div'));
+      dock.className = 'op-presentation-dock';
+      var reveal = dock.appendChild(doc.createElement('div'));
+      reveal.className = 'op-presentation-reveal';
+      bar.className = 'op-presentation-bar';
+      tools = bar.appendChild(doc.createElement('div'));
+      tools.className = 'op-presentation-actions';
+      reveal.appendChild(bar);
+    }
     doc.body.insertBefore(chrome, stage);
     var surface = null;
 
+    function tool(label, action, icon) {
+      var control = button(tools, label, action, icon);
+      if (fixed) control.classList.add('op-controls-btn');
+      return control;
+    }
+
     var ui = {
-      chrome: chrome, dock: dock, bar: bar, tools: tools, counter: null, scale: 1,
+      chrome: chrome, dock: dock, bar: bar, tools: tools, tool: tool, counter: null, scale: 1,
       width: WIDTH, height: HEIGHT,
 
       // Centres the canvas in the viewport, scaled to fit up to 1×, and keeps the laser surface over it.
@@ -93,7 +106,7 @@
       scope: function (active) {
         return function (event, target) {
           if (!active() || event.key === 'Tab' || overlayOpen()) return null;
-          if (chrome.contains(target)) {
+          if (chrome.contains(target) || (fixed && target?.closest?.('.op-controls-bar'))) {
             if (event.key === 'Enter' || event.key === ' ') return null;
           } else if (target?.closest?.(WIDGET) ||
               (stage !== target && !stage.contains(target) && target !== doc.body && target !== html)) {
@@ -140,7 +153,7 @@
 
       search: function () {
         if (!boot.enabled('search')) return;
-        var control = button(tools, 'Search', function (el) { OP._search.open(el); }, OP._search.icon);
+        var control = tool('Search', function (el) { OP._search.open(el); }, OP._search.icon);
         control.setAttribute('aria-haspopup', 'dialog');
         OP._shortcutHint(control, 'search.open', 'Search', !!OP._tooltips);
       },
@@ -159,7 +172,7 @@
         if (!doc.fullscreenEnabled || !html.requestFullscreen) return;
         var status = doc.createElement('span');
         status.setAttribute('role', 'status');
-        var control = button(tools, 'Fullscreen', async function () {
+        var control = tool('Fullscreen', async function () {
           status.textContent = '';
           try {
             if (doc.fullscreenElement) await doc.exitFullscreen();
@@ -206,7 +219,7 @@
         }
         [['cursor', 'Cursor', '1'], ['laser', 'Laser', '3']].forEach(function ([tool, label, key]) {
           var action = function () { choose(tool); };
-          var control = buttons[tool] = button(tools, label, action);
+          var control = buttons[tool] = ui.tool(label, action, fixed ? OP._icons[tool] : undefined);
           var id = hooks.prefix + '.' + tool;
           OP.shortcuts.register({ id: id, key: key, scope: hooks.scope, label: label, exactShift: true, run: action });
           OP._shortcutHint(control, id, label, !!OP._tooltips);

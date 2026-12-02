@@ -81,6 +81,24 @@
 
   .op-infographic-stage > [data-op-canvas-inactive]:not([data-op-canvas-leaving]) { visibility: hidden; }
   .op-infographic-stage[data-op-canvas-moving] > [data-op-canvas] { pointer-events: none; }
+
+  /* While a canvas is entered or left: the tile's summary stretched with the outline, and the outline itself. */
+  .op-infographic-stage > .op-infographic-ghost {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    transform-origin: 0 0;
+    pointer-events: none;
+  }
+
+  .op-infographic-stage > .op-infographic-frame {
+    position: absolute;
+    z-index: 1;
+    box-sizing: border-box;
+    border: 0 solid var(--op-infographic-frame-color, var(--op-border, rgba(0, 0, 0, 0.15)));
+    pointer-events: none;
+  }
   .op-infographic-stage > [data-op-canvas]:focus { outline: none; }
 
   .op-infographic-stage [data-op-portal-ready] {
@@ -105,8 +123,9 @@
     transition: background-color 0.2s, border-color 0.2s, color 0.2s;
   }
 
-  /* Tile emphasis on hover, keyboard focus, and tour steps: an accent gradient travelling around a ring just outside
-     the tile, over a faint outer halo. Portals also fill their enter cue. */
+  /* Tile emphasis on hover and tour steps only, so focus returned to a portal after leaving its canvas never keeps it
+     lit: an accent gradient travelling around a ring just outside the tile, over a faint outer halo. Portals also fill
+     their enter cue. */
   .op-infographic-stage [data-op-tile] { position: relative; }
 
   .op-infographic-stage [data-op-tile]::before,
@@ -142,16 +161,16 @@
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   }
 
-  .op-infographic-stage [data-op-tile]:is(:hover, :focus-visible, :has(:focus-visible), [data-op-tile-glow])::before,
-  .op-infographic-stage [data-op-tile]:is(:hover, :focus-visible, :has(:focus-visible), [data-op-tile-glow])::after {
+  .op-infographic-stage [data-op-tile]:is(:hover, [data-op-tile-glow])::before,
+  .op-infographic-stage [data-op-tile]:is(:hover, [data-op-tile-glow])::after {
     opacity: 1;
   }
 
-  .op-infographic-stage [data-op-tile]:is(:hover, :focus-visible, :has(:focus-visible), [data-op-tile-glow])::after {
+  .op-infographic-stage [data-op-tile]:is(:hover, [data-op-tile-glow])::after {
     animation: op-tile-glow var(--op-tile-glow-duration, 3.2s) linear infinite;
   }
 
-  .op-infographic-stage [data-op-portal-ready]:is(:hover, :has(:focus-visible), [data-op-tile-glow]) > .op-portal-enter,
+  .op-infographic-stage [data-op-portal-ready]:is(:hover, [data-op-tile-glow]) > .op-portal-enter,
   .op-infographic-stage .op-portal-enter:focus-visible {
     border-color: var(--op-infographic-accent);
     background: var(--op-infographic-accent);
@@ -160,79 +179,60 @@
 
   .op-infographic-stage .op-portal-enter svg { flex: none; }
 
-  /* The breadcrumb trail: a faint top-left pill matching the toolbar pill. */
-  html.op-infographic .op-infographic-trail {
-    position: fixed;
-    top: 12px;
-    left: 12px;
-    z-index: 30;
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    box-sizing: border-box;
-    max-inline-size: calc(100vw - 120px);
-    padding: 3px 10px 3px 3px;
-    border: 1px solid color-mix(in srgb, var(--op-border-strong, #c3c6cb) 60%, transparent);
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--op-bg, Canvas) 72%, transparent);
-    -webkit-backdrop-filter: blur(10px) saturate(1.4);
-    backdrop-filter: blur(10px) saturate(1.4);
-    box-shadow: 0 2px 8px rgb(0 0 0 / 0.05);
-    color: var(--op-text-muted, GrayText);
-    font: 13px/1.3 system-ui;
+  html.op-infographic { background: var(--op-bg, Canvas); }
+
+  .op-infographic .op-infographic-chrome {
+    inline-size: auto;
+    padding: var(--op-space-3, 12px);
   }
 
-  .op-infographic-trail:has(> .op-infographic-up[hidden]) { padding-inline-start: 10px; }
+  .op-infographic.op-nav-open .op-infographic-chrome { z-index: 30; }
+  .op-infographic-chrome > .op-controls { pointer-events: auto; }
+  .op-infographic-chrome > .op-controls:empty { display: none; }
 
-  .op-infographic-up {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    inline-size: 26px;
-    block-size: 26px;
-    padding: 0;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
+  .op-infographic-chrome [role="status"] {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    inline-size: max-content;
   }
 
-  .op-infographic-up[hidden] { display: none; }
-  .op-infographic-up:hover { background: var(--op-bg-hover, #e9eaed); color: var(--op-text, CanvasText); }
-
-  .op-infographic-trail ol {
-    display: flex;
-    align-items: center;
-    min-inline-size: 0;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .op-infographic-chrome [role="status"]:not(:empty) {
+    padding: 4px 8px;
+    border-radius: var(--op-radius);
+    background: var(--op-bg);
   }
 
-  .op-infographic-trail li {
-    display: flex;
-    align-items: center;
-    min-inline-size: 0;
+  @media (width > 860px) and (any-hover: hover) {
+    .op-infographic body > .op-sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 27;
+    }
+
+    .op-infographic .op-nav-resize { z-index: 28; }
   }
 
-  .op-infographic-trail li + li::before {
-    content: "/";
-    padding-inline: 6px;
-    opacity: 0.5;
+  @media (max-width: 480px) {
+    .op-infographic .op-controls-bar { align-items: start; flex-direction: column; }
   }
 
-  .op-infographic-trail :is(a, span) {
-    overflow: hidden;
-    max-inline-size: 24ch;
-    color: inherit;
-    text-decoration: none;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  html.op-infographic .op-infographic-trail { display: grid; }
+
+  .op-infographic-chevron {
+    display: grid;
+    place-items: center;
+    inline-size: 32px;
+    block-size: 32px;
+    color: var(--op-text-muted);
   }
 
-  /* The tour pill: the shared frosted step pill centred near the bottom edge while a tour runs. */
+  .op-section-link[aria-current] .op-infographic-chevron {
+    color: var(--op-blue);
+    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--op-blue) 55%, transparent));
+  }
+
+  /* The tour pill uses the shared step controls and stays centred at the bottom. */
   html.op-infographic .op-infographic-tour {
     position: fixed;
     bottom: 20px;
@@ -243,9 +243,6 @@
   }
 
   html.op-infographic .op-infographic-tour[hidden] { display: none; }
-
-  .op-infographic-trail a:hover { color: var(--op-text, CanvasText); text-decoration: underline; }
-  .op-infographic-trail [aria-current] { color: var(--op-text, CanvasText); font-weight: 600; }
 }
 
 /* Print and Reader handouts: every canvas in order, each after its parent and depth-first, as the stage holds them.

@@ -25,7 +25,7 @@ One fixed 1920×1080 poster per page: headline metrics, very short text, and liv
 
 - One `main.op-page` directly in `body` whose only content is one `section[data-op-canvas]` (the root canvas) with a page-unique ID without whitespace. Script, style, template, and noscript children are allowed beside it.
 - Broken markup → `infographic-markup` console diagnostic (also in `OffPrint.diagnostics.list()` and `op:diagnostic`) and the page keeps its reading layout: missing, duplicate, or non-section root canvas; missing or duplicate ID; `hidden` or `inert` root; other content in `main`. `data-op-slide` inside an infographic is reported but does not stop the canvas.
-- No diagnostics panel, rehearsal, overflow, word, or size checks: content past the canvas is clipped silently. Keep text short and check the canvas at 1920×1080 and in a smaller window.
+- Overflow → `infographic-overflow` console diagnostic, once per element, measured after `load`, web fonts, and two frames (every canvas, hidden ones included; skipped in exports): a top-level tile, or a direct canvas child outside the tiles, whose laid-out content reaches past the padded content area or past its own tile. Contents of clipping or scrolling boxes (SVG included) are not counted. The message gives the tile's size and the overrun in canvas pixels; content past the canvas is still clipped. No diagnostics panel, rehearsal, word, or minimum-size checks. [Size budget](#size-budget-1080p)
 
 ## Portals and nesting
 
@@ -40,8 +40,8 @@ One fixed 1920×1080 poster per page: headline metrics, very short text, and liv
 
 - Portal tile: any element with `data-op-portal` in a canvas (usually a grid cell) holding an authored summary (stat, mini chart, one-line claim) plus exactly one child `section[data-op-canvas]` with a page-unique ID. Any depth. Child canvases take the same markup, layout, and variables as the root.
 - On screen, child canvases move beside the root in depth-first order and fill the stage when shown; the tile gets an **Open** cue (link to `#child-id`, label `Open <child title>`) at its lower right and enters on any click outside its own widgets.
-- Enter: the child grows from the tile's rectangle while the parent zooms in on the tile and fades (480 ms). Leave: the reverse. Multi-level jumps zoom through the portal on the path; jumps between unrelated canvases switch without motion.
-- Breadcrumb trail, always visible top-left: an up button (below the root), then ancestor links, then the current canvas. Up one level: **Escape** (not while typing, in an open menu, or with an overlay open) or the up button; focus returns to the portal's cue.
+- Enter: the tile's outline (its border and corner radius, under a lift shadow) expands to the full view and uncovers the full-size, strongly blurred child. The tile's summary (a static copy with computed styles inlined, without background or border) glides to the centre and scales at its own aspect ratio while fading, and the parent pushes in on the tile, blurring and fading. Once the outline lands the child sharpens (800 ms in all; spring easing via `linear()` with a cubic-bezier fallback). The copy and outline are transient `.op-infographic-ghost` and `.op-infographic-frame` layers in the stage. Leave: the same timeline played in reverse. Multi-level jumps zoom through the portal on the path; jumps between unrelated canvases switch without motion.
+- A vertical breadcrumb rail on the left follows the subsection rail style with downward chevrons. Hover or focus anywhere in the rail to reveal every canvas name on the path. Ancestors link to their canvases and the current level is highlighted. **Escape** goes up one level while the canvas has no active overlay or editing control. Focus returns to the portal cue.
 - URL fragment per canvas; entering or leaving pushes history, so Back and Forward move between canvases. A fragment naming an element inside a child canvas (heading links, search results, the nav outline) opens that canvas; on load it opens without motion.
 - Canvas titles (trail, cue labels, `aria-label`): `aria-label`/`aria-labelledby`, else the canvas's first heading, else its ID.
 - Hidden canvases stay mounted and laid out but invisible and `inert`; leaving one pauses its animations, chart playback, and media and closes its enlarged figure and open popovers. Tooltips, popovers, reveals, and charts follow the shown canvas; deferred chart entrances play when their canvas opens.
@@ -55,10 +55,10 @@ One fixed 1920×1080 poster per page: headline metrics, very short text, and liv
          data-op-tour="claim; methods, results; enter methods, setup; leave, results">
 ```
 
-- Tiles: the top-level grid cells of each canvas (`data-op-grid-cell` or `data-op-cell` whose nearest canvas is that one and that sit in no other cell of it) get `data-op-tile`. A tile glows on hover, on keyboard focus inside it (`:focus-visible`), and when a tour step names it (`data-op-tile-glow`): an accent-to-purple gradient travelling around a ring just outside the tile over a faint outer halo; a glowing portal also fills its **Open** cue. Ignores reduced motion. Variables: `--op-tile-glow-offset` (12px), `-radius` (18px), `-width` (2px), `-duration` (3.2s), `-second` (`--op-purple`); accent from `--op-infographic-accent`. Uses `::before`/`::after` on tiles and sets them `position: relative`.
+- Tiles: the top-level grid cells of each canvas (`data-op-grid-cell` or `data-op-cell` whose nearest canvas is that one and that sit in no other cell of it) get `data-op-tile`. A tile glows only on hover and when a tour step names it (`data-op-tile-glow`), never from focus, so a portal refocused after leaving its canvas is not left lit: an accent-to-purple gradient travelling around a ring just outside the tile over a faint outer halo; a glowing portal also fills its **Open** cue, which carries `data-op-no-preview` so focus or hover never opens a preview card of the child. Ignores reduced motion. Variables: `--op-tile-glow-offset` (12px), `-radius` (18px), `-width` (2px), `-duration` (3.2s), `-second` (`--op-purple`); accent from `--op-infographic-accent`. Uses `::before`/`::after` on tiles and sets them `position: relative`.
 - Tour: `data-op-tour` on the root canvas only, one per page. `;` separates steps, `,` clauses. Clauses: `[glow] tile…` (default verb; cell names), `enter child-id` (a direct child canvas of the current one), `leave` (up one level). Steps run in order from the root; within a step, `enter`/`leave` move in order and tile names resolve in the canvas the step ends on. A step without glow clauses shows its canvas with nothing glowing. No show, hide, dim, focus, or zoom: the poster stays fully visible.
 - Diagnostics (`infographic-tour`; the clause is dropped, the step kept): `data-op-tour` off the root; empty step (except a trailing `;`); empty clause; a slide verb; `enter` without exactly one ID or naming a canvas that is not a direct child; `leave` with an argument or at the root; a glow clause without names; an unknown tile in the step's canvas; a tour with no steps (no Tour button).
-- **Tour** toolbar button (first after Navigation; `aria-pressed`) starts at step 1 from the root, or ends a running tour. A frosted pill centred at the bottom shows Previous, `Step n of N`, Next, and Exit; focus moves to Next. **Right**/**Left** step (`infographic.next`/`.previous`; not while a widget or overlay has focus); **Escape** or Exit ends the tour at the current level with nothing glowing, and the next Escape goes up a level. Entering a portal, the trail, Back to an entry without the step, links, and search end the tour.
+- The **Tour** button (`aria-pressed`) starts at step 1 from the root or ends a running tour. A frosted pill centred at the bottom shows Previous, `Step n of N`, Next, and Exit. Focus moves to Next. **Right** and **Left** step (`infographic.next` and `.previous`) when a widget or overlay has no focus. **Escape** or Exit ends the tour at the current level and clears its glow. The next Escape goes up a level. Entering a portal, the trail, Back to an entry without the step, links, and search end the tour.
 - History state `{offprintInfographic: {canvas, tour}}` (`tour` is the step or `null`): a step that changes canvas pushes its fragment; other steps and Exit update the current entry; Back/Forward and reload resume a saved step whose canvas matches. Interactive replay stores the same `{canvas, tour}`.
 - API: `OffPrint._infographic.tour.step` (0 when off), `.length`, `.go(n)`, `.exit()`.
 
@@ -73,10 +73,29 @@ One fixed 1920×1080 poster per page: headline metrics, very short text, and liv
 - Without script the canvas reads as an ordinary section with its grid stacked in map order and child canvases inline in their portal tiles. In print and Reader exports, child canvases follow their parent depth-first, separated by a rule, with final stat values; cues, glow, the trail, and the tour pill are screen only. Interactive exports keep the stage; canvas and tour step route through the export shell. [Export](../setup/export.md)
 - Shared order: `OffPrint._infographicCanvases(doc, main)` → `[{canvas, parent, portal, depth}]` depth-first; `OffPrint._canvasTitle(canvas)` → `aria-labelledby`, `aria-label`, first heading, or ID.
 
+## Size budget (1080p)
+
+Canvases are designed for a 1920×1080 screen and scale down to fit. Plan content in canvas pixels against these defaults (22px text, line height 1.6, inset 56px 72px, gap 32px):
+
+| Region | Size |
+| --- | --- |
+| Content area | 1776×968 |
+| Header rows (eyebrow, one-line 2.4em heading, one-line lead) | ≈ 180 tall with the gap, leaving ≈ 790 for the grid |
+| Equal columns: 2 · 3 · 4 | 872 · 571 · 420 wide |
+| `billboard` (1fr 2fr 1fr) | 428 · 856 · 428 |
+| `imrad` (1fr 1fr 1.5fr 1fr) | 373 · 373 · 560 · 373 |
+| `pitch` | `a`, `e` 1174; `b`, `d` 571; `c` 1776; rows `auto auto 1fr`, so the last row gets what the first two leave |
+| `bento` (4 × 3, no header) | 420 per column, 301 per row |
+
+- Text: one body line ≈ 35px tall; a 571px column holds ≈ 50 characters a line; the content height holds ≈ 27 body lines in total. Headline 2.4em ≈ 58px a line.
+- Blocks: stat tile ≈ 150 (value `--op-stat-value-size: 2.4em`) to 200 (default value up to 3.5em, with a 2.4em sparkline); billboard ≈ 260 with a two-line claim, ≈ 390 with three (`--op-billboard-size`); a card with a heading and two lines ≈ 150, plus ≈ 40 for a portal's **Open** cue at the bottom. Readable charts need ≈ 280 or more.
+- Sum each column's blocks and gaps against the 968 content height (or ≈ 790 under header rows); when it does not fit, shorten the claim, shrink stat values, or move detail into a child canvas.
+
 ## Toolbar
 
-- The faint top-right pill widens into the toolbar on hover, focus, or tap (click to pin or close): **Navigation** (site drawer, when the manifest has pages), **Tour** (when the page has one), **Search**, theme, **Fullscreen** (the export shell owns it in exports), **Export**, **Cursor** (`1`), **Laser** (`3`). No Overview, page view, presenter, or rehearsal.
-- Laser: press and drag to draw a fading trace; enlarged figures use their own tools. Remap `infographic.cursor`, `infographic.laser`, `infographic.next`, and `infographic.previous`. [Shortcuts](../interact/shortcuts.md)
+- The reading controls sit top-left with navigation, search, theme, and export according to the page features. The sidebar defaults to auto-hide, opens at the left edge, and shows the canvas outline. Arrow Down on the Navigation button peeks at the sidebar with a keyboard. Compact and touch layouts open a drawer from the same button.
+- The matching pill at top-right keeps **Tour** (when authored), **Fullscreen**, **Cursor** (`1`), and **Laser** (`3`) visible. The Interactive export shell supplies fullscreen with its page controls.
+- Press and drag with the laser to draw a fading trace. Enlarged figures use their own tools. Remap `infographic.cursor`, `infographic.laser`, `infographic.next`, and `infographic.previous`. [Shortcuts](../interact/shortcuts.md)
 
 ## Compose
 

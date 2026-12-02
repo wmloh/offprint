@@ -3,6 +3,9 @@
 @media screen {
   html.op-presentation {
     overflow: clip;
+  }
+
+  html.op-presentation:not(.op-infographic) {
     background-color: #252a34;
     background-image:
       radial-gradient(ellipse 70% 60% at 50% 45%, light-dark(#f1f5f9a0, #3a465880), transparent 70%),
@@ -35,7 +38,7 @@
     font: 28px/1.45 var(--op-font, system-ui);
   }
 
-  .op-presentation :is(.op-controls-bar, .op-nav-resize, body > .op-nav-toggle),
+  .op-presentation:not(.op-infographic) :is(.op-controls-bar, .op-nav-resize, body > .op-nav-toggle),
   .op-presentation.op-has-controls .op-section-rail,
   :is(.op-presentation-chrome, .op-presentation-laser)[hidden] { display: none; }
 

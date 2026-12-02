@@ -200,10 +200,14 @@ button.op-nav-label {
     display: none;
   }
 
-  .op-has-controls.op-nav-hidden .op-section-rail {
+  .op-has-controls.op-nav-hidden .op-section-rail { display: grid; }
+}
+
+@media screen {
+  :is(.op-section-rail, .op-infographic-trail) {
     --op-section-panel-width: min(320px, calc(100vw - 20px));
     --op-section-panel-padding: 4px;
-    display: grid;
+    box-sizing: border-box;
     /* The rail clips a full-width list so labels keep their line breaks. */
     grid-template-columns: calc(var(--op-section-panel-width) - 2 * (var(--op-section-panel-padding) + 1px));
     position: fixed;
@@ -221,7 +225,8 @@ button.op-nav-label {
     transition-timing-function: ease-in-out;
   }
 
-  .op-has-controls.op-nav-hidden .op-section-rail:is(:hover, :has(:focus-visible)) {
+  .op-section-rail:is(:hover, :has(:focus-visible)),
+  .op-infographic-trail:is(:hover, :focus-within) {
     width: var(--op-section-panel-width);
     border-color: var(--op-border-strong);
     background-color: color-mix(in srgb, var(--op-bg) 78%, transparent);
@@ -256,7 +261,7 @@ button.op-nav-label {
     text-decoration: none;
   }
 
-  .op-section-link:is(:hover, :focus-visible) {
+  a.op-section-link:is(:hover, :focus-visible) {
     background: var(--op-bg-hover);
   }
 

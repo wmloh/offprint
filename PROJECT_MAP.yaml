@@ -10,12 +10,12 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     sections.css: Cycled h2 section colours and uniform left-margin section lines in an unblurred overlay layer
     buttons.css: Shared soft tinted pill buttons with optional icons for author and module actions, and the frosted icon pill for step controls
     roles.css: Roles legend styles
-    nav.css: Sidebar tree with group dividers and section links, numbered subsection rail, resize handle, heading links, prev/next links, and drawer
+    nav.css: Sidebar tree, expanding subsection and infographic breadcrumb rails, resize handle, heading links, prev/next links, and drawer
     theme.css: Theme toggle button styles
     controls.css: Top-left frosted reading and page navigation pills, hover-aware focus-mode blur, hideable sidebar, and near-edge page scrollbar
-    stage.css: Shared fixed-stage chrome for decks and infographics, with the slate viewport, fitted 1920×1080 canvas, faint toolbar pill and bar, and laser surface
+    stage.css: Fitted 1920×1080 stage and laser surface, plus the presentation viewport and expanding toolbar
     presentation.css: Wide page-view canvases, slide surfaces, the title layout and shared layout and grid slide text, slide and step visibility, dim, focus, and zoom emphasis, Overview, bounded details, and rehearsal markers
-    infographic.css: Infographic canvas inset, accent background, headline, and canvas grid text sizes, hidden and zooming canvas states, portal tiles with enter cues, travelling gradient-edge tile glow with an outer halo, the breadcrumb trail, the tour pill, and print handout separators
+    infographic.css: Infographic canvas styling, portal zoom and tile glows, chevron breadcrumbs, fixed tools and tour pills, and print handout separators
     presenter.css: Presenter window bar, current and next slide snapshots, elapsed clock, and speaker notes
     laser.css: Shared laser overlay, hover ring, dot, and trace styling
     export-dialog.css: Responsive reader export dialog, folder pickers, page picker, preview, and saved-data section
@@ -79,11 +79,11 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     roles.js: Manifest role colours as CSS variables, role tips, and data-op-legend rendering with tooltips
     nav.js: Sidebar tree and h1 outlines, subsection progress rail, resizing, heading and prev/next links, and a subscribable drawer
     theme.js: Light and dark theme state, saved preferences, and mountable toggles
-    controls.js: Reading controls, floating previous and next page links, saved sidebar modes, and heading shortcuts
+    controls.js: Reading controls, floating previous and next page links, saved sidebar modes with infographic auto-hide, and heading shortcuts
     grid.js: Named-area grid maps and presets (including billboard, IMRaD, pitch, and bento posters) with track lists and fill order, source-order cell assignment, diagnostics, slide and canvas header rows, reading-page narrow collapse, stat tile checks, sparklines, before-and-after and progress bars, and count-ups replayed on canvas and slide entry
     presentation.js: Scrollable page view and presentation stage with shared slide nodes, presentation attribute diagnostics, scripted slide steps with page-view step pills, fragment and history routing, stage shortcuts, Overview, fullscreen, laser, rehearsal with grid cell bounds, and Presenter
-    stage.js: Shared stage helpers for decks and infographics, with viewport fit scaling, toolbar pill, stage shortcut scope, search and theme buttons, fullscreen, Cursor and Laser wiring, and pausing widgets that leave the stage
-    infographic.js: Infographic page mode opening one root canvas as a fitted poster with nested child canvases entered through portal tiles by zoom, a breadcrumb trail, Escape to go up, glowing top-level tiles, a guided tour across levels with a step pill, fragment, history, Interactive replay, and export-shell routing, markup and tour diagnostics, the toolbar pill, and the scaled-stage surface for other modules
+    stage.js: Shared stage helpers for viewport fit, fixed and expanding toolbars, stage shortcuts, fullscreen, Cursor and Laser, and widget pausing
+    infographic.js: Fitted poster with nested zoomable canvases, expanding chevron breadcrumbs, fixed tools and tour pills, tile glow, history and Interactive replay, and markup and overflow diagnostics
     presenter.js: Lazily loaded private presenter popup with scaled current and next snapshots, elapsed time, forwarded Previous and Next, and local Markdown notes by slide ID and step
     laser.js: Shared figure zoom and deck laser with pointer capture and fading traces
     math.js: KaTeX rendering of .op-math elements with manifest macros, inline errors, a re-render API, and $…$ text helpers

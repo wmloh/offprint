@@ -29,7 +29,8 @@
 
     <h2 id="what-it-is">What it is</h2>
     <p>Reading pages scroll, and presentations move through slides one at a time. An infographic is a third kind of page: one fixed 16:9 canvas, laid out for a 1920 × 1080 screen and scaled to fit any window. It suits a short pitch or a conference-style poster. The content on it stays live, so charts still respond to the pointer and tooltips still open.</p>
-    <p>The canvas is usually arranged with a grid: a headline across the top, a row of headline numbers, and a chart beside a short note. Keep every block brief. Anything that does not fit on the canvas is cut off at its edge.</p>
+    <p>The canvas is usually arranged with a grid: a headline across the top, a row of headline numbers, and a chart beside a short note. Keep every block brief. Anything that does not fit on the canvas is cut off at its edge, and OffPrint warns in the browser console, naming the block and how many pixels it runs over.</p>
+    <p>Plan for the 1920 × 1080 screen. Inside the default margins a canvas has 1776 × 968 pixels, which holds about 27 lines of body text from top to bottom. Three equal columns are about 570 pixels wide, roughly 50 characters a line. A row of headline numbers takes about 150 to 200 pixels, and a chart needs about 280 to stay readable. When the blocks in a column add up to more than the height, shorten the text or move the detail into a block you can zoom into.</p>
 
     <h2 id="poster-layouts">Poster layouts and blocks</h2>
     <p>Four ready-made layouts cover the common kinds of poster. Pick one by name and put the blocks inside in order of importance; the layout places them.</p>
@@ -53,7 +54,7 @@
 
     <h2 id="zoom-into-detail">Zoom into detail</h2>
     <p>A poster has little room, so the detail can live one level down. Any block on the canvas can become a portal: it shows a short summary, such as a number or a one-line claim, and holds a whole second canvas inside it. Clicking the block, or its <strong>Open</strong> button, zooms into that canvas as if the block grew to fill the screen. A child canvas can hold portals of its own, as deep as you need.</p>
-    <p>A trail of names in the top-left corner always shows where you are. Click a name to jump back up, or press <kbd>Escape</kbd> to go up one level. Each canvas has its own address, so the browser’s Back button works and a link can open a reader straight at a detail canvas.</p>
+    <p>The chevrons along the left edge trace your path from the main poster to the canvas you are viewing. Hover over the trail or tab into it to see all the names. Select an earlier level to jump to it, or press <kbd>Escape</kbd> to go up one level. Each canvas has its own address, so the browser’s Back button works and a link can open a reader straight at a detail canvas.</p>
     <p>To make one, mark the block as a portal and place the child canvas, with its own ID, inside it after the summary. Charts and other content on every level stay ready, so nothing reloads as readers move in and out.</p>
 
     <h2 id="glow-and-tour">Glowing blocks and the tour</h2>
@@ -62,7 +63,8 @@
     <p>To write a tour, list its steps on the main canvas, separated by semicolons. A step names the blocks to light up, and can say <code>enter</code> with a detail canvas’s ID to zoom in, or <code>leave</code> to zoom back out. If a step names something that does not exist, the developer console explains what to fix.</p>
 
     <h2 id="the-toolbar">The toolbar</h2>
-    <p>A faint pill sits in the top-right corner. Point at it, tab to it, or tap it to open the toolbar. From there you can start the tour, open the site navigation, search, switch the theme, go fullscreen, export a copy, and switch between the normal cursor and a laser pointer that leaves a fading trace. Press <kbd>1</kbd> for the cursor and <kbd>3</kbd> for the laser.</p>
+    <p>The reading controls in the top-left corner give you navigation, search, theme, and export. On desktop, move the pointer to the left edge to reveal the navigation panel. Use the navigation button to keep it open, or to open it on a touch screen.</p>
+    <p>The tools in the top-right corner start the tour, enter fullscreen, and switch between the regular cursor and a laser pointer that leaves a fading trace. Press <kbd>1</kbd> for the cursor and <kbd>3</kbd> for the laser.</p>
 
     <h2 id="for-every-reader">For every reader</h2>
     <p>With scripts off, when printed, or in a Reader export, the canvas becomes an ordinary section. Its blocks stack in reading order and each detail canvas follows its parent, so nothing is lost on a small screen or on paper. An Interactive export keeps the zooming poster and its tour. See <a href="../start/open-a-site.html#export-a-copy">Export a standalone copy</a>.</p>

@@ -39,6 +39,8 @@
     #export-page{box-sizing:border-box;margin-left:var(--nav-slot);height:100dvh;padding-top:var(--bar);
       transition:margin-left .25s ease}
     @media screen and ${deckOverlay}{:root:fullscreen[data-export-deck] #export-page{padding-top:0}}
+    [data-export-infographic] #export-page{margin-left:0;padding-top:0}
+    @media (max-width:480px){[data-export-infographic] #export-controls{align-items:start;flex-direction:column}}
     iframe{display:block;width:100%;height:100%;border:0}
     #export-page:has(#export-status:not([hidden])){display:grid;grid-template-rows:auto minmax(0,1fr)}
     #export-status{margin:0;padding:.45rem 1rem;background:var(--wash);font-size:.88rem}
@@ -518,7 +520,7 @@
         if (!linked.has(href)) records.push({ href: href });
       }
     }
-    for (var record of [...records, { text: tipCSS + (page.payload?.slides ? deckCSS : '') }]) {
+    for (var record of [...records, { text: tipCSS + (page.payload?.slides && !page.payload.infographic ? deckCSS : '') }]) {
       signal?.throwIfAborted();
       var reference = record.href ? await resources.stylesheet(record.href, page.base, report) :
         await resources.inlineStylesheet(record.text, page.base, report);
@@ -824,7 +826,8 @@
     live.payload = { url: page.url, base: base.href, siteURL: input.siteURL || page.url, entryURL: entry,
       profile: profile, site: input.site || null, combined: combined, features: plan.features,
       modules: modules, data: data, inlineData: inlineData, imports: imports,
-      identities: identities, state: page.snapshot.committed || null, ...(slides ? { slides: slides } : {}) };
+      identities: identities, state: page.snapshot.committed || null, ...(slides ? { slides: slides } : {}),
+      ...(plan.mode === 'infographic' ? { infographic: true } : {}) };
     return live;
   }
 

@@ -264,14 +264,14 @@
     });
   }
 
-  function renderPager(main, order, index) {
+  function renderPager(main, order, index, floatingOnly) {
     if (index < 0 || OffPrint._component.closestFlag(main, 'no-pager', 'navigation')) return [];
     var prev = order[index - 1];
     var next = order[index + 1];
     var links = [];
     if (prev) links.push({ page: prev, rel: 'prev', label: 'Previous' });
     if (next) links.push({ page: next, rel: 'next', label: 'Next' });
-    if (!links.length) return links;
+    if (!links.length || floatingOnly) return links;
     var pager = make('nav', 'op-pager');
     pager.setAttribute('aria-label', 'Previous and next pages');
     links.forEach(function (entry) {
@@ -343,18 +343,9 @@
     else if (r.bottom > b.bottom - pad) box.scrollTop += r.bottom - b.bottom + pad;
   }
 
-  function spy(headings, links, sidebar, main, deck) {
+  function spy(headings, links, sidebar, main, deck, infographic) {
     if (!headings.length) return;
-    var rail = renderRail(headings);
-    var sentinel = main.appendChild(make('div', 'op-outline-sentinel'));
-    sentinel.setAttribute('aria-hidden', 'true');
-    var section = null;
-    var sectionLinks = headings.map(function (h) {
-      if (h.level === 1) section = links[h.id] || null;
-      return section;
-    });
     var active = null;
-    var pending = false;
 
     function activate(link) {
       if (link === active) return;
@@ -369,6 +360,20 @@
         reveal(link, sidebar);
       }
     }
+
+    if (infographic) {
+      infographic.subscribe(function (canvas) { if (canvas) activate(links[canvas.id]); });
+      return;
+    }
+    var rail = renderRail(headings);
+    var sentinel = main.appendChild(make('div', 'op-outline-sentinel'));
+    sentinel.setAttribute('aria-hidden', 'true');
+    var section = null;
+    var sectionLinks = headings.map(function (h) {
+      if (h.level === 1) section = links[h.id] || null;
+      return section;
+    });
+    var pending = false;
 
     function update() {
       pending = false;
@@ -632,10 +637,15 @@
 
   OffPrint.register('nav', function (site) {
     var main = document.querySelector('.op-page') || document.querySelector('main') || document.body;
-    var deck = OffPrint._presentation?.stage ? OffPrint._presentation : null;
+    var infographic = OffPrint._infographic?.stage ? OffPrint._infographic : null;
+    var deck = !infographic && OffPrint._presentation?.stage ? OffPrint._presentation : null;
     var anchorHeadings = collectHeadings(main);
     anchorHeadings.forEach(function (h) { linkHeading(h.el); });
-    var sections = deck ? deck.slides.filter(function (slide) {
+    var sections = infographic ? infographic.canvases.filter(function (canvas) {
+      return !OffPrint._component.closestFlag(canvas, 'no-outline', 'navigation');
+    }).map(function (canvas) {
+      return { id: canvas.id, text: OffPrint._canvasTitle(canvas), el: canvas };
+    }) : deck ? deck.slides.filter(function (slide) {
       return !OffPrint._component.closestFlag(slide, 'no-outline', 'navigation');
     }).map(function (slide) {
       return { id: slide.id, text: OffPrint._slideHeading(slide)?.textContent.trim() || slide.id, el: slide, level: 1 };
@@ -678,8 +688,9 @@
     }
 
     OffPrint._navigation.drawer = drawer(sidebar, deck);
-    spy(deck ? sections : anchorHeadings.filter(function (h) { return h.level < 3; }), links, sidebar, main, deck);
-    OffPrint._navigation.pageLinks = renderPager(main, site.order, index);
+    spy(deck || infographic ? sections : anchorHeadings.filter(function (h) { return h.level < 3; }), links, sidebar,
+      main, deck, infographic);
+    OffPrint._navigation.pageLinks = renderPager(main, site.order, index, !!infographic);
     resizer(sidebar);
   });
 })(typeof window !== 'undefined' ? window : globalThis);

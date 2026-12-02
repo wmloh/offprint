@@ -15,8 +15,9 @@
   var appliedTheme;
   // Fixed-canvas page modes share the stage chrome and the laser; each loads its own script and styles on demand.
   var stageModes = {
-    presentation: { script: 'js/presentation.js', style: 'css/presentation.css', api: '_presentation' },
-    infographic: { script: 'js/infographic.js', style: 'css/infographic.css', api: '_infographic' }
+    presentation: { script: 'js/presentation.js', styles: ['css/presentation.css'], api: '_presentation' },
+    infographic: { script: 'js/infographic.js', styles: ['css/nav.css', 'css/controls.css', 'css/infographic.css'],
+      api: '_infographic' }
   };
   var stageScripts = ['js/stage.js'];
   var stageStyles = ['css/stage.css'];
@@ -416,7 +417,7 @@
 
   function modeFiles(mode) {
     var item = stageModes[mode];
-    return { styles: stageStyles.concat(item.style), scripts: stageScripts.concat(item.script) };
+    return { styles: stageStyles.concat(item.styles), scripts: stageScripts.concat(item.script) };
   }
 
   // Returns the mode's controller once the shared stage and the mode's own files load.

@@ -9,7 +9,10 @@
   }
 
   var DRAWER = '(max-width: 860px), (any-hover: none)';
-  var KEYS = { focus: 'offprint-focus', nav: 'offprint-nav', peek: 'offprint-nav-peek' };
+  var boot = OffPrint._boot;
+  var infographicMode = boot?.pageMode === 'infographic' && !boot.capturing;
+  var KEYS = { focus: 'offprint-focus', nav: infographicMode ? 'offprint-infographic-nav' : 'offprint-nav',
+    peek: 'offprint-nav-peek' };
   var NAV_MODES = { shown: 'hidden', hidden: 'auto', auto: 'shown' };
   var NAV_LABELS = {
     shown: 'Navigation shown. Select to hide',
@@ -77,12 +80,11 @@
     return hasOwn.call(NAV_MODES, value) ? value : 'shown';
   }
 
-  var boot = OffPrint._boot;
   var component = OffPrint._component;
   var initialFocus = component.option('controls', null, 'focus', false, function (value) {
     return typeof value === 'boolean';
   });
-  var initialNav = component.option('controls', null, 'navMode', 'shown', function (value) {
+  var initialNav = component.option('controls', null, 'navMode', infographicMode ? 'auto' : 'shown', function (value) {
     return typeof value === 'string' && hasOwn.call(NAV_MODES, value);
   });
   var focus = load(KEYS.focus);
@@ -236,6 +238,13 @@
     document.addEventListener('focusout', function () {
       if (state.peeking) Promise.resolve().then(update);
     });
+    if (infographicMode) button.addEventListener('keydown', function (event) {
+      if (event.key !== 'ArrowDown' || state.navMode !== 'auto' || drawerMode?.matches) return;
+      event.preventDefault();
+      peek(true);
+      (sidebar.querySelector('[aria-current="location"]') || sidebar.querySelector('[aria-current="page"]') ||
+        sidebar.querySelector('a[href]') || sidebar).focus();
+    });
     OffPrint.shortcuts.register({
       id: 'controls.close-peek', key: 'Escape', label: 'Close auto-hide navigation',
       scope: function () { return state.peeking && sidebar; },
@@ -303,24 +312,27 @@
   function render() {
     var main = document.querySelector('.op-page') || document.querySelector('main') || document.body;
     var sidebar = document.querySelector('.op-sidebar');
-    var deck = OffPrint._presentation?.stage ? OffPrint._presentation : null;
-    var headings = deck ? deck.slides : OffPrint._all('h2, h3', main).filter(function (h) { return !h.closest('.op-sidebar'); });
+    var infographic = !!OffPrint._infographic?.stage;
+    var deck = !infographic && OffPrint._presentation?.stage ? OffPrint._presentation : null;
+    var headings = infographic ? [] : deck ? deck.slides : OffPrint._all('h2, h3', main).filter(function (h) {
+      return !h.closest('.op-sidebar');
+    });
     var drawerMode = root.matchMedia ? root.matchMedia(DRAWER) : null;
     var theme = OffPrint._theme;
     var pill = make('div', 'op-controls');
-    var progressRing = ring();
+    var progressRing = infographic ? null : ring();
     var actions = {};
     var navButton = null;
     var focusButton = null;
     var navHint;
     var focusHint;
-    var sections = focusElements(main);
+    var sections = infographic ? null : focusElements(main);
     var lastJump = null;
     var pending = false;
 
     pill.setAttribute('role', 'group');
     pill.setAttribute('aria-label', 'Page controls');
-    pill.appendChild(progressRing.el);
+    if (progressRing) pill.appendChild(progressRing.el);
 
     function drawer() {
       return drawerMode && drawerMode.matches && OffPrint._navigation && OffPrint._navigation.drawer ? OffPrint._navigation.drawer : null;
@@ -367,10 +379,12 @@
       watchAutoNav(sidebar, navButton, drawerMode, syncNav);
     }
 
-    focusButton = pill.appendChild(iconButton('focus'));
-    focusHint = controlHint(focusButton, 'controls.focus');
-    actions.focus = function () { setFocus(!state.focus); };
-    focusButton.addEventListener('click', actions.focus);
+    if (!infographic) {
+      focusButton = pill.appendChild(iconButton('focus'));
+      focusHint = controlHint(focusButton, 'controls.focus');
+      actions.focus = function () { setFocus(!state.focus); };
+      focusButton.addEventListener('click', actions.focus);
+    }
 
     if (OffPrint._search && typeof OffPrint._search.open === 'function') {
       var searchButton = pill.appendChild(make('button', 'op-controls-btn op-controls-search'));
@@ -435,9 +449,11 @@
     deck?.subscribeMode(syncNav);
     syncNav();
     syncFocus();
-    update();
-    root.addEventListener('scroll', schedule, { passive: true });
-    root.addEventListener('resize', schedule);
+    if (progressRing) {
+      update();
+      root.addEventListener('scroll', schedule, { passive: true });
+      root.addEventListener('resize', schedule);
+    }
     // Saved states apply without animating; transitions start after the first frames.
     root.requestAnimationFrame(function () {
       root.requestAnimationFrame(function () { html.classList.remove('op-controls-init'); });
@@ -450,6 +466,7 @@
     leavesPage: leavesPage,
     nearScrollbar: nearScrollbar,
     progress: progress,
+    isPeeking: function () { return state.peeking; },
     state: function () { return { focus: state.focus, nav: navShown() }; },
     snapshot: function () { return Object.freeze({ focus: state.focus, nav: navShown(), navMode: state.navMode }); },
     setFocus: setFocus,

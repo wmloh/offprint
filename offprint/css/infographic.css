@@ -31,11 +31,8 @@
     overflow: clip;
     isolation: isolate;
     transform-origin: 0 0;
-    background: var(--op-infographic-background,
-      linear-gradient(90deg, var(--op-infographic-accent), color-mix(in srgb, var(--op-infographic-accent) 30%, transparent) 22%, transparent 48%)
-        top left / 100% 6px no-repeat,
-      radial-gradient(ellipse 50% 60% at 100% 100%, color-mix(in srgb, var(--op-infographic-accent) 10%, transparent), transparent 72%),
-      var(--op-bg, white));
+    /* The child covers the parent within the expanding clip during a portal zoom. */
+    background: var(--op-infographic-background, var(--op-bg, Canvas));
   }
 
   .op-infographic-stage [data-op-canvas] > .op-eyebrow {

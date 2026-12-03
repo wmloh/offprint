@@ -64,9 +64,9 @@ One fixed 1920×1080 poster per page: headline metrics, very short text, and liv
 
 ## Canvas
 
-- Opens straight into the canvas (no page view): centred and scaled to fit the viewport up to 1×, over the slate stage background. Reading controls, the sidebar, and section lines are hidden; the outline is empty.
+- Opens directly into a canvas centred and scaled to fit the viewport up to 1×. The canvas and surrounding viewport use the regular page background.
 - Inset `--op-infographic-padding` (default `56px 72px`), base text `--op-infographic-font-size` (default `22px`). First `h1`/`h2` of the canvas 2.4em; direct `.op-eyebrow` accent label; chart text 16px; small figure captions.
-- Background: theme surface with a top accent edge and a faint lower-right glow. Set on `.op-infographic-stage` or the canvas: `--op-infographic-accent` (default `--op-blue`) or `--op-infographic-background` (replaces it). Screen only.
+- Set `--op-infographic-background` on the stage or canvas for a custom canvas background on screen. `--op-infographic-accent` defaults to `--op-blue` and colours tile glows, portal cues, and poster blocks that use the accent.
 - Layout: a `data-op-grid` map or `data-op-grid-preset` on the canvas or a nested element. Canvas grids behave as slide grids: leading eyebrow, headings, and lead become header rows, rows default to `minmax(0, 1fr)`, cells fill their area, charts without `height` fill their cell, `data-op-grid-narrow` → `grid-narrow`. Gap 32px. Poster presets `billboard`, `imrad`, `pitch`, `bento`; a leading `header.op-banner` takes the header row (heading 2.4em). [Grids and stat tiles](grid.md)
 - Count-ups and sparkline draws in stat tiles replay on page open and each time their canvas is shown; other canvases keep final values.
 - Widgets stay live. Tooltips, popovers, figure zoom, reveals, and charts map pointers through the canvas scale.

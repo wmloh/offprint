@@ -101,6 +101,7 @@ Canvases are designed for a 1920×1080 screen and scale down to fit. Plan conten
 
 - One main claim in the headline or a `.op-billboard`; three to five stat tiles; one or two charts with units and a fallback table; a one-line method or source note.
 - Archetypes: research poster → `header.op-banner` + `billboard` (finding centre, methods and results columns) or `imrad`; product one-pager → `pitch`; dashboard → `bento`. Tile cell names (preset letters included) are tour keys.
+- Templates: [`infographic.html`](../../templates/infographic.html) (annotated billboard-centred poster with method and evidence portals and a tour) and [`infographic-patterns.html`](../../templates/infographic-patterns.html) (IMRaD, pitch, bento, KPI strip, process, compare canvases). [Page templates](../setup/templates.md)
 - Tour: one glow per idea, in reading order; enter a child only when its detail is the next point, and `leave` before returning to root tiles.
 - Custom fixed styles: scope to `.op-infographic-stage` inside `@media screen`; keep the reading layout for no-script, print, and Reader.
 

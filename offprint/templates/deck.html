@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Triage form pilot review · Template deck</title>
+  <!--
+  ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  PRESENTATION TEMPLATE: an assertion–evidence decision deck
+  ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  Use for: talks, reviews, and decision meetings where a presenter controls the pace.
+  Pattern catalogue: deck-patterns.html (more slide types). Rules: ../docs/setup/templates.md
+
+  COPYING
+  - Copy into <site>/pages/<group>/, fix the library paths, add the site manifest script, and register the page
+    in site.js like any other page (see ../docs/AUTHORING.md). Data is FICTIONAL; replace every word and number.
+  - Opens in page view (each slide at its final state). Present (stage), Present from here, and Esc to return.
+
+  THE SHAPE
+  Title (the answer) → the decision asked for → headline numbers → evidence slides, one claim each → how it works →
+  options → the ask → backup slides. The audience should be able to leave after slide 3 knowing the answer.
+
+  HIERARCHY RULES USED HERE
+  - Assertion–evidence: every headline is a full-sentence CLAIM (≤ 2 lines, ≈ 12 words), and the body is the
+    EVIDENCE for it: a chart, numbers, or a picture, not bullet paragraphs (Alley: sentence headlines improved
+    recall of main points). Topic headlines like "Results" are not allowed.
+  - Glance test: a viewer should get each slide's point in about 3 seconds (Duarte). One idea per slide.
+  - Builds on most slides (Mayer: segmenting and signaling): reveal evidence in the order you speak it, dim
+    what you have covered, focus or zoom the one thing you are talking about. Each Next = one new idea.
+  - Every slide must also read correctly at REST: page view, print, and Reader exports show all groups at once,
+    so never rely on a step to hide a wrong or misleading state.
+  - Colour: one accent per slide. Highlight the series or tile that carries the claim; keep context gray.
+    Pictograms (inline SVG, currentColor) help recall on title, process, and option slides.
+  - Text: no more than ~30 words of body text per slide. Detail goes to backup slides or a detail region.
+
+  STEP GRAMMAR (data-op-slide-steps on the slide)
+  "a; b, dim a; focus b; zoom c; show all"  ";" separates steps, "," clauses in one step.
+  Verbs: show (default), hide, dim, focus, zoom. Keys come from data-op-slide-group (or data-op-cell names).
+  Groups first named by "show" start hidden. show/hide/dim persist; focus and zoom last one step.
+  Wrap a widget AND its controls in one group. Name keys after content ("before", "chart"), not position.
+
+  PER-SLIDE ACCENT (optional, needs your site.css; no inline styles in pages)
+    section[data-op-slide]#title { --op-slide-accent: var(--op-green); }
+  ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  -->
+  <link rel="stylesheet" href="../offprint.css">
+  <script type="application/json" data-op-page>
+    {"mode": "presentation", "features": {"chart": true, "chart-annotations": true, "chart-intervals": true, "zoom-tools": true}}
+  </script>
+  <script src="../offprint.js"></script>
+</head>
+<body>
+  <main class="op-page">
+
+    <!-- ┌─ SLIDE: TITLE = THE ANSWER ───────────────────────────────────────────────────────────────────────────┐
+         LAYOUT     data-op-slide-layout="title": vertically centred, large headline (16ch max), 48ch lead.
+         HIERARCHY  Pictogram (memorability) → eyebrow (context) → headline claim → lead (what you will ask for).
+         STEPS      The ask appears on the first Next, so the opening is just the claim while you introduce it.
+         RULE       Write the title as the conclusion, not the topic: "cut resolution time by a third", not
+                    "Triage pilot results".
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <section id="title" data-op-slide data-op-slide-layout="title" data-op-slide-steps="ask">
+      <svg data-op-color="blue" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 11l2 2 4-4M9 17h6"/>
+      </svg>
+      <p class="op-eyebrow">Support operations · Pilot review</p>
+      <h1>A three-question triage form cut resolution time by a third</h1>
+      <p data-op-slide-group="ask">Today we ask to roll it out to every support queue, starting with billing in December.</p>
+    </section>
+
+    <!-- ┌─ SLIDE: THE DECISION ─────────────────────────────────────────────────────────────────────────────────┐
+         JOB        Tell the audience what they are being asked to decide before showing evidence, so they know
+                    what to look for in every later slide.
+         LAYOUT     split preset (a a b): the wide card holds the question; the narrow card the constraints.
+         STEPS      decision → context → focus decision (lift it back while you pause for questions).
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <section id="decision" data-op-slide data-op-grid-preset="split" data-op-slide-steps="decision; context; focus decision">
+      <h2>We need one decision: should every queue use the form?</h2>
+      <div class="op-content-card" data-op-slide-group="decision">
+        <p class="op-eyebrow">Decision for this meeting</p>
+        <p><strong>Roll the triage form out to all four queues by January?</strong></p>
+        <p>The next slides show what changed in the pilot, what it costs, and the one category where it helped least.</p>
+      </div>
+      <aside class="op-content-card" data-op-slide-group="context">
+        <p class="op-eyebrow">Known so far</p>
+        <ul>
+          <li>One team, 11 agents</li>
+          <li>8 weeks, 1,240 tickets</li>
+          <li>No other changes</li>
+        </ul>
+      </aside>
+    </section>
+
+    <!-- ┌─ SLIDE: HEADLINE NUMBERS ─────────────────────────────────────────────────────────────────────────────┐
+         JOB        Answer "how much?" in three numbers, then show where it came from.
+         LAYOUT     metrics preset (a b c / d d d / e e f): three tiles, a one-line lead, a wide chart, and a narrow
+                    takeaway. Charts without a height fill their cell.
+         STEPS      baseline pair → change (count-up replays on entry) → chart → takeaway while the tiles dim.
+         RULES      Tiles share units with the chart. The change tile carries the only colour (tone="good").
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <section id="numbers" data-op-slide data-op-grid-preset="metrics"
+             data-op-slide-steps="before after; change; chart; takeaway, dim before after change">
+      <h2>Tickets were solved 8 hours faster after the form launched</h2>
+      <div class="op-stat" data-op-slide-group="before">
+        <p class="op-stat-label">Before</p>
+        <p class="op-stat-value">26<span class="op-stat-unit">h</span></p>
+        <p class="op-stat-context">Median, weeks 1–4</p>
+      </div>
+      <div class="op-stat" data-op-slide-group="after">
+        <p class="op-stat-label">After</p>
+        <p class="op-stat-value">18<span class="op-stat-unit">h</span></p>
+        <p class="op-stat-context">Median, weeks 5–8</p>
+      </div>
+      <div class="op-stat" data-op-slide-group="change">
+        <p class="op-stat-label">Change</p>
+        <p class="op-stat-value" data-op-count>31<span class="op-stat-unit">% faster</span></p>
+        <p class="op-stat-delta" data-op-trend="down" data-op-tone="good">8 hours off the median</p>
+      </div>
+      <p>Median resolution time per week, 620 tickets on each side of the launch.</p>
+      <figure id="numbers-figure" data-op-slide-group="chart">
+        <div id="numbers-chart" data-op-chart="bar">
+          <script type="application/json">
+            {
+              "title": "Median resolution time by pilot week",
+              "x": "Pilot week",
+              "y": {"label": "Median resolution time (hours)", "min": 0, "max": 30, "unit": " h"},
+              "series": [{"name": "Median resolution time", "color": "blue",
+                "data": [["1", 26], ["2", 25], ["3", 27], ["4", 26], ["5", 19], ["6", 18], ["7", 17.5], ["8", 18]]}]
+            }
+          </script>
+          <table>
+            <thead><tr><th scope="col">Pilot week</th><th scope="col">Median (h)</th></tr></thead>
+            <tbody><tr><td>1</td><td>26</td></tr><tr><td>2</td><td>25</td></tr><tr><td>3</td><td>27</td></tr><tr><td>4</td><td>26</td></tr>
+              <tr><td>5</td><td>19</td></tr><tr><td>6</td><td>18</td></tr><tr><td>7</td><td>17.5</td></tr><tr><td>8</td><td>18</td></tr></tbody>
+          </table>
+        </div>
+        <figcaption>Fictional weekly medians. The form launched at the start of week 5.</figcaption>
+      </figure>
+      <p data-op-slide-group="takeaway"><strong>Takeaway:</strong> the step at week 5 lines up with the launch.</p>
+    </section>
+
+    <!-- ┌─ SLIDE: ONE CLAIM, ONE CHART (assertion–evidence core slide) ─────────────────────────────────────────┐
+         JOB        Prove the timing claim with one chart and say what to notice.
+         LAYOUT     split preset: chart wide, a "what to notice" card narrow.
+         STEPS      chart → notice card → zoom chart (spotlight while you point; Laser key 3 helps here).
+         CHART      Annotations put the event and its effect on the chart itself. The reference line shows the
+                    service target so "good" is visible without a legend.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <section id="timing" data-op-slide data-op-grid-preset="split" data-op-slide-steps="chart; notice; zoom chart">
+      <h2>The drop came in the launch week, not gradually</h2>
+      <figure id="timing-figure" data-op-slide-group="chart">
+        <div id="timing-chart" data-op-chart="line">
+          <script type="application/json">
+            {
+              "title": "Median resolution time by week",
+              "x": {"label": "Pilot week", "min": 1, "max": 8},
+              "y": {"label": "Median resolution time (hours)", "min": 0, "max": 30, "unit": " h"},
+              "referenceLines": [{"axis": "y", "value": 20, "label": "Target, 20 h"}],
+              "annotations": [
+                {"type": "marker", "x": 4.5, "text": "Form launched"},
+                {"type": "note", "x": 5, "y": 19, "text": "−7 h in one week"}
+              ],
+              "series": [{"name": "Median resolution time", "color": "blue",
+                "data": [[1, 26], [2, 25], [3, 27], [4, 26], [5, 19], [6, 18], [7, 17.5], [8, 18]]}]
+            }
+          </script>
+          <table>
+            <thead><tr><th scope="col">Pilot week</th><th scope="col">Median (h)</th></tr></thead>
+            <tbody><tr><td>1</td><td>26</td></tr><tr><td>2</td><td>25</td></tr><tr><td>3</td><td>27</td></tr><tr><td>4</td><td>26</td></tr>
+              <tr><td>5</td><td>19</td></tr><tr><td>6</td><td>18</td></tr><tr><td>7</td><td>17.5</td></tr><tr><td>8</td><td>18</td></tr></tbody>
+          </table>
+        </div>
+        <figcaption>Fictional data.</figcaption>
+      </figure>
+      <div class="op-content-card" data-op-slide-group="notice">
+        <p class="op-eyebrow">What to notice</p>
+        <p>A gradual slope would suggest the team was just getting faster. A <strong>single step</strong> at the launch points to the form.</p>
+      </div>
+    </section>
+
+    <!-- ┌─ SLIDE: WHERE IT HELD (uncertainty shown) ────────────────────────────────────────────────────────────┐
+         JOB        Show the effect by category with its uncertainty, and flag the weak spot honestly.
+         CHART      Interval plot: gray = before (context), blue = after (claim). Horizontal for readable labels.
+         STEPS      chart → why card → focus why. The weak category is named in the headline, so the audience is
+                    not surprised by it later.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <section id="categories" data-op-slide data-op-grid-preset="split" data-op-slide-steps="chart; why; focus why">
+      <h2>Every category got faster; hardware gained least</h2>
+      <figure id="categories-figure" data-op-slide-group="chart">
+        <div id="categories-chart" data-op-chart="interval" data-op-orientation="horizontal">
+          <script type="application/json">
+            {
+              "title": "Median resolution time by category, before and after",
+              "sort": "none",
+              "x": "Ticket category",
+              "y": {"label": "Median resolution time (hours)", "min": 0, "max": 50, "unit": " h"},
+              "series": [
+                {"name": "Before", "color": "gray", "data": [
+                  {"x": "Billing", "y": 30, "interval": {"lower": 27, "upper": 33}},
+                  {"x": "Software", "y": 24, "interval": {"lower": 22, "upper": 26.5}},
+                  {"x": "Hardware", "y": 41, "interval": {"lower": 36, "upper": 47}},
+                  {"x": "Access", "y": 12, "interval": {"lower": 10.5, "upper": 13.6}}]},
+                {"name": "After", "color": "blue", "data": [
+                  {"x": "Billing", "y": 21, "interval": {"lower": 19, "upper": 23.5}},
+                  {"x": "Software", "y": 15, "interval": {"lower": 13.5, "upper": 16.8}},
+                  {"x": "Hardware", "y": 33, "interval": {"lower": 28, "upper": 38}},
+                  {"x": "Access", "y": 8, "interval": {"lower": 7.1, "upper": 9}}]}
+              ]
+            }
+          </script>
+          <table>
+            <thead><tr><th scope="col">Category</th><th scope="col">Before (h)</th><th scope="col">After (h)</th></tr></thead>
+            <tbody><tr><th scope="row">Billing</th><td>30</td><td>21</td></tr><tr><th scope="row">Software</th><td>24</td><td>15</td></tr>
+              <tr><th scope="row">Hardware</th><td>41</td><td>33</td></tr><tr><th scope="row">Access</th><td>12</td><td>8</td></tr></tbody>
+          </table>
+        </div>
+        <figcaption>Medians with 95% intervals. Fictional data.</figcaption>
+      </figure>
+      <div class="op-content-card" data-op-slide-group="why">
+        <p class="op-eyebrow">Why hardware lags</p>
+        <p>The form routes hardware tickets faster, but <strong>waiting for parts</strong> still takes most of their time.</p>
+      </div>
+    </section>
+
+    <!-- ┌─ SLIDE: HOW IT WORKS (walk-through build) ────────────────────────────────────────────────────────────┐
+         JOB        Make the mechanism memorable in three steps.
+         LAYOUT     thirds grid on a nested element; each card = pictogram + step name + one line.
+         STEPS      The classic walk-through: show each step and dim the previous one, then "show all" so the
+                    whole process is visible again before you move on. "show all" also clears every dim.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <section id="mechanism" data-op-slide
+             data-op-slide-steps="category; urgency, dim category; route, dim urgency; show all">
+      <h2>The form asks three questions before an agent reads the ticket</h2>
+      <div data-op-grid-preset="thirds">
+        <article class="op-content-card" data-op-slide-group="category">
+          <svg data-op-color="blue" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h10M4 18h6"/>
+          </svg>
+          <h3>1 · Category</h3>
+          <p>Billing, software, hardware, or access.</p>
+        </article>
+        <article class="op-content-card" data-op-slide-group="urgency">
+          <svg data-op-color="blue" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+          </svg>
+          <h3>2 · Urgency</h3>
+          <p>Can the customer work at all?</p>
+        </article>
+        <article class="op-content-card" data-op-slide-group="route">
+          <svg data-op-color="blue" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12h12M12 6l6 6-6 6"/>
+          </svg>
+          <h3>3 · Route</h3>
+          <p>The ticket lands in the right queue with an owner.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ┌─ SLIDE: QUALITY CHECK (answer the objection) ─────────────────────────────────────────────────────────┐
+         JOB        Rule out the obvious worry ("faster but sloppier?") with paired before/after bars.
+         LAYOUT     columns preset of two stat tiles; bars share one zero-based scale per tile (data-op-max).
+         STEPS      One tile per Next, so each number gets its own sentence from the presenter.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <section id="quality" data-op-slide data-op-grid-preset="columns" data-op-slide-steps="reopen; satisfaction">
+      <h2>Quality held: fewer tickets came back and scores rose</h2>
+      <div class="op-stat" data-op-slide-group="reopen">
+        <p class="op-stat-label">Reopened within 7 days</p>
+        <p class="op-stat-value">6.1<span class="op-stat-unit">%</span></p>
+        <div class="op-stat-pair" data-op-max="10">
+          <p data-op-value="9.4"><span>Before</span> <span>9.4%</span></p>
+          <p data-op-value="6.1"><span>After</span> <span>6.1%</span></p>
+        </div>
+        <p class="op-stat-delta" data-op-trend="down" data-op-tone="good">3.3 points fewer</p>
+      </div>
+      <div class="op-stat" data-op-slide-group="satisfaction">
+        <p class="op-stat-label">Satisfaction (1–5)</p>
+        <p class="op-stat-value">4.2</p>
+        <div class="op-stat-pair" data-op-max="5">
+          <p data-op-value="3.8"><span>Before</span> <span>3.8</span></p>
+          <p data-op-value="4.2"><span>After</span> <span>4.2</span></p>
+        </div>
+        <p class="op-stat-delta" data-op-trend="up" data-op-tone="good">Up 0.4</p>
+      </div>
+    </section>
+
+    <!-- ┌─ SLIDE: OPTIONS (compare in turn, then recommend) ────────────────────────────────────────────────────┐
+         JOB        Present the realistic choices and make the recommendation visibly different.
+         STEPS      option A → option B while A dims → focus B. The recommendation's eyebrow carries the only accent.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <section id="options" data-op-slide data-op-grid-preset="columns"
+             data-op-slide-steps="option-a; option-b, dim option-a; focus option-b">
+      <h2>Rolling out queue by queue costs less and keeps a check</h2>
+      <article class="op-content-card" data-op-slide-group="option-a">
+        <p class="op-eyebrow">Option A</p>
+        <h3>Every queue in December</h3>
+        <ul>
+          <li>Full gain one month sooner</li>
+          <li>All 40 agents trained at once</li>
+          <li>No second check of the result</li>
+        </ul>
+      </article>
+      <article class="op-content-card" data-op-slide-group="option-b">
+        <p class="op-eyebrow" data-op-color="green">Option B · Recommended</p>
+        <h3>Billing first, then the rest</h3>
+        <ul>
+          <li>Confirms the result on a second team</li>
+          <li>Training spread over two months</li>
+          <li>All queues by January if billing improves</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- ┌─ SLIDE: THE ASK (closing title) ──────────────────────────────────────────────────────────────────────┐
+         JOB        End on the decision, not on "Questions?". Leave this slide up during discussion.
+         STEPS      The criterion appears second, so you can state the ask first and the safeguard after.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <section id="ask" data-op-slide data-op-slide-layout="title" data-op-slide-steps="criterion">
+      <p class="op-eyebrow">The ask</p>
+      <h2>Approve the billing pilot for December</h2>
+      <p>If billing tickets resolve at least 20% faster, the form goes to every queue in January.</p>
+      <p data-op-slide-group="criterion">We will report the billing result at the January review.</p>
+    </section>
+
+    <!-- ┌─ SLIDE: BACKUP (static, dense detail allowed) ────────────────────────────────────────────────────────┐
+         JOB        Answer method questions without cluttering the main slides. Jump here from Overview.
+         LAYOUT     A labelled data-op-slide-detail region scrolls on its own and takes keyboard focus.
+         STEPS      None: backup slides are reference material, not narrative.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <section id="backup-method" data-op-slide data-op-grid-preset="columns">
+      <p class="op-eyebrow">Backup</p>
+      <h2>Method: same team, four weeks before and after</h2>
+      <dl class="op-fields">
+        <dt>Team</dt><dd>11 agents, staffing unchanged</dd>
+        <dt>Tickets</dt><dd>620 before, 620 after; spam and duplicates removed</dd>
+        <dt>Measure</dt><dd>Weekly median resolution time; bootstrap 95% intervals</dd>
+        <dt>Quality</dt><dd>Reopened within 7 days; survey score 1–5</dd>
+      </dl>
+      <div data-op-slide-detail role="region" aria-label="Limits of the pilot">
+        <h3>Limits</h3>
+        <ul>
+          <li><strong>One team.</strong> Other queues have a different ticket mix.</li>
+          <li><strong>Eight weeks.</strong> No seasonal peak was covered.</li>
+          <li><strong>No control group.</strong> The single step at launch makes the form the likeliest cause, but does not prove it.</li>
+          <li><strong>Survey response.</strong> 38% of customers answered; scores may favour satisfied customers.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

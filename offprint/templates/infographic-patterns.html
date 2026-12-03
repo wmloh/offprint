@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Infographic patterns · Template infographic</title>
+  <!--
+  ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  INFOGRAPHIC PATTERN CATALOGUE: poster archetypes and canvas types
+  ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  A page holds ONE root canvas, so this catalogue is itself an infographic: the root is a gallery of portal cards,
+  and each portal zooms into one archetype canvas. To use an archetype as your ROOT, copy its child
+  section[data-op-canvas] into main.op-page of infographic.html in place of the root, keep the data-op-tour on
+  the root only, and rename the ids. To use it as a CHILD, copy it inside a portal tile as here.
+
+  Every archetype comment notes:
+    USE WHEN   the story shape it fits
+    LAYOUT     preset or map, fill order, and approximate cell sizes at 1080p
+    TOUR       a good glow order for that archetype
+  Shared rules (one claim per canvas, ≤ 6 tiles, word budgets, size budget, one accent) are in the header comment
+  of infographic.html and in ../docs/setup/templates.md. Data is FICTIONAL (the help-desk pilot again).
+
+  ARCHETYPE CHOOSER
+    Billboard (infographic.html)  one finding matters most              conference poster, executive summary
+    IMRaD                         readers expect a paper's order        academic poster for a methods audience
+    Pitch                         you are selling a product or a change  one-pager, project proposal
+    Bento                         several measures matter equally        status board, monthly metrics
+    KPI strip                     a few numbers and the trend behind them results summary, quarterly review
+    Process                       how something works is the point       explainer, onboarding poster
+    Compare                       a choice between two states            before/after, option A vs B
+  ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  -->
+  <link rel="stylesheet" href="../offprint.css">
+  <script type="application/json" data-op-page>
+    {"mode": "infographic", "features": {"chart": true, "zoom-tools": true}}
+  </script>
+  <script src="../offprint.js"></script>
+</head>
+<body>
+  <main class="op-page">
+    <!-- ROOT GALLERY. Six portal cards in a 3 × 2 map (each ≈ 570 × 380). A gallery root is itself a useful
+         pattern for a "poster of posters": a project overview whose tiles open sub-projects. -->
+    <section data-op-canvas id="gallery" aria-label="Infographic patterns"
+      data-op-grid="imrad pitch bento / kpi process compare"
+      data-op-tour="imrad pitch bento; kpi process compare; enter process, step-2; enter routing, rules; leave, leave, compare">
+      <p class="op-eyebrow">Template catalogue</p>
+      <h1>Pick the poster layout that matches your story</h1>
+      <p>Open a card to see the layout. Escape or the trail at the left returns here.</p>
+
+      <!-- ═══ IMRaD ═══════════════════════════════════════════════════════════════════════════════════════════
+           USE WHEN   The audience expects a paper's order (methods reviewers, academic sessions).
+           LAYOUT     imrad preset: four columns 1fr 1fr 1.5fr 1fr (≈ 373 · 373 · 560 · 373 wide). Fill order:
+                      introduction, methods, results (widest, for the chart), discussion.
+           HIERARCHY  The headline still states the result, so the poster is not "read left to right to find out".
+           TOUR       results; intro; methods; discussion (lead with the result, then justify it).
+      ═══════════════════════════════════════════════════════════════════════════════════════════════════════════ -->
+      <article class="op-content-card" data-op-cell="imrad" data-op-portal>
+        <h2>IMRaD</h2>
+        <p>Four columns in a paper’s order, results widest.</p>
+        <section data-op-canvas id="imrad" data-op-grid-preset="imrad">
+          <p class="op-eyebrow">IMRaD archetype</p>
+          <h2>A triage form cut resolution time by a third</h2>
+          <div class="op-content-card">
+            <h3>Question</h3>
+            <p>Does sorting tickets on arrival speed up resolution without hurting quality?</p>
+          </div>
+          <div class="op-content-card">
+            <h3>Method</h3>
+            <ul><li>One team, 11 agents</li><li>4 weeks before, 4 after</li><li>1,240 tickets</li></ul>
+          </div>
+          <figure>
+            <div id="imrad-chart" data-op-chart="bar">
+              <script type="application/json">
+                {"title": "Median resolution time", "x": "Period", "y": {"label": "Hours", "min": 0, "max": 30, "unit": " h"},
+                 "series": [{"name": "Median", "color": "blue", "data": [["Before", 26], ["After", 18]]}]}
+              </script>
+              <table><thead><tr><th scope="col">Period</th><th scope="col">Median (h)</th></tr></thead>
+                <tbody><tr><td>Before</td><td>26</td></tr><tr><td>After</td><td>18</td></tr></tbody></table>
+            </div>
+            <figcaption>Results: 8 hours faster. Sample data.</figcaption>
+          </figure>
+          <div class="op-content-card">
+            <h3>Discussion</h3>
+            <p>A single step at launch points to the form. A second team should confirm it.</p>
+          </div>
+        </section>
+      </article>
+
+      <!-- ═══ PITCH ═══════════════════════════════════════════════════════════════════════════════════════════
+           USE WHEN   Proposing a product, tool, or change: claim, proof in numbers, how it works, call to action.
+           LAYOUT     pitch preset "a a b / c c c / d e e", rows auto auto 1fr. Fill order (children 1–5):
+                      hero claim a (≈ 1174 wide), metric strip c (full width), how it works d (≈ 571), proof e
+                      (≈ 1174), call to action b (≈ 571). No header rows: the hero holds the h2.
+           HIERARCHY  Hero claim largest; metric strip second; the proof chart is the strongest visual.
+           BUDGET     Rows 1 and 2 take what they need; row 3 gets the rest (≈ 450). Keep the hero to 2 lines.
+           TOUR       a; c; d; e; b (the preset letters are the cell names).
+      ═══════════════════════════════════════════════════════════════════════════════════════════════════════════ -->
+      <article class="op-content-card" data-op-cell="pitch" data-op-portal>
+        <h2>Pitch</h2>
+        <p>Claim, numbers, how it works, proof, and the ask.</p>
+        <section data-op-canvas id="pitch" data-op-grid-preset="pitch">
+          <div class="op-billboard">
+            <p class="op-eyebrow">Pitch archetype</p>
+            <h2 class="op-billboard-claim">Answer customers <strong>a third faster</strong> with three questions on arrival.</h2>
+          </div>
+          <div>
+            <div data-op-grid-preset="thirds">
+              <div class="op-stat"><p class="op-stat-label">Faster</p><p class="op-stat-value" data-op-count>31<span class="op-stat-unit">%</span></p></div>
+              <div class="op-stat"><p class="op-stat-label">Fewer reopened</p><p class="op-stat-value">3.3<span class="op-stat-unit">pts</span></p></div>
+              <div class="op-stat"><p class="op-stat-label">Training</p><p class="op-stat-value">½<span class="op-stat-unit">day</span></p></div>
+            </div>
+          </div>
+          <div class="op-content-card">
+            <h3>How it works</h3>
+            <ol><li><strong>Category</strong></li><li><strong>Urgency</strong></li><li><strong>Route</strong></li></ol>
+          </div>
+          <figure>
+            <div id="pitch-chart" data-op-chart="line">
+              <script type="application/json">
+                {"title": "Median resolution time by week", "x": {"label": "Week", "min": 1, "max": 8},
+                 "y": {"label": "Hours", "min": 0, "max": 30, "unit": " h"},
+                 "series": [{"name": "Median", "color": "blue", "data": [[1, 26], [2, 25], [3, 27], [4, 26], [5, 19], [6, 18], [7, 17.5], [8, 18]]}]}
+              </script>
+              <table><thead><tr><th scope="col">Week</th><th scope="col">Median (h)</th></tr></thead>
+                <tbody><tr><td>1</td><td>26</td></tr><tr><td>4</td><td>26</td></tr><tr><td>5</td><td>19</td></tr><tr><td>8</td><td>18</td></tr></tbody></table>
+            </div>
+            <figcaption>Proof: one pilot team, sample data.</figcaption>
+          </figure>
+          <div class="op-content-card">
+            <p class="op-eyebrow" data-op-color="green">Next step</p>
+            <p><strong>Pilot it in billing this December.</strong></p>
+          </div>
+        </section>
+      </article>
+
+      <!-- ═══ BENTO ═══════════════════════════════════════════════════════════════════════════════════════════
+           USE WHEN   A status board: several measures matter at once and none tells the whole story.
+           LAYOUT     bento preset "a a b c / a a d d / e f d d" (≈ 420 per column; rows ≈ 260 under a header).
+                      Fill order a, b, c, d, e, f: put the most important measure in a (top-left, largest).
+           HIERARCHY  Big tiles = trends (charts or lists); small tiles = single numbers with context.
+           TOUR       a; b c; d; e f.
+      ═══════════════════════════════════════════════════════════════════════════════════════════════════════════ -->
+      <article class="op-content-card" data-op-cell="bento" data-op-portal>
+        <h2>Bento</h2>
+        <p>A status board of two big tiles and four small ones.</p>
+        <section data-op-canvas id="bento" data-op-grid-preset="bento">
+          <p class="op-eyebrow">Bento archetype</p>
+          <h2>Week 8: on target, one risk open</h2>
+          <figure>
+            <div id="bento-chart" data-op-chart="line">
+              <script type="application/json">
+                {"title": "Median resolution time", "x": {"label": "Week", "min": 1, "max": 8},
+                 "y": {"label": "Hours", "min": 0, "max": 30, "unit": " h"},
+                 "referenceLines": [{"axis": "y", "value": 20, "label": "Target"}],
+                 "series": [{"name": "Median", "color": "blue", "data": [[1, 26], [2, 25], [3, 27], [4, 26], [5, 19], [6, 18], [7, 17.5], [8, 18]]}]}
+              </script>
+              <table><thead><tr><th scope="col">Week</th><th scope="col">Median (h)</th></tr></thead>
+                <tbody><tr><td>1</td><td>26</td></tr><tr><td>4</td><td>26</td></tr><tr><td>5</td><td>19</td></tr><tr><td>8</td><td>18</td></tr></tbody></table>
+            </div>
+          </figure>
+          <div class="op-stat"><p class="op-stat-label">Tickets this week</p><p class="op-stat-value">155</p></div>
+          <div class="op-stat"><p class="op-stat-label">Reopened</p><p class="op-stat-value">5.9<span class="op-stat-unit">%</span></p>
+            <p class="op-stat-delta" data-op-trend="down" data-op-tone="good">Under 8% limit</p></div>
+          <div class="op-content-card">
+            <p class="op-eyebrow" data-op-color="red">Open risk</p>
+            <p><strong>Hardware parts delays</strong> keep that queue above target.</p>
+            <p>Owner: logistics lead.</p>
+          </div>
+          <div class="op-stat"><p class="op-stat-label">Form completion</p><p class="op-stat-value">96<span class="op-stat-unit">%</span></p>
+            <p class="op-stat-progress" data-op-value="96" data-op-target="100"><span>Toward 100%</span> <span>96 / 100</span></p></div>
+          <div class="op-stat"><p class="op-stat-label">Satisfaction</p><p class="op-stat-value">4.2</p><p class="op-stat-context">Out of 5</p></div>
+        </section>
+      </article>
+
+      <!-- ═══ KPI STRIP ═══════════════════════════════════════════════════════════════════════════════════════
+           USE WHEN   A results summary: a few headline numbers and the one trend that explains them.
+           LAYOUT     Map "k1 k2 k3 note / chart chart chart note", rows auto 1fr: four columns ≈ 420 wide; the
+                      chart gets ≈ 1290 × 560; the note column runs the full height.
+           HIERARCHY  Numbers first (top row), the chart explains them, the note says what to do.
+           TOUR       k1 k2 k3; chart; note.
+      ═══════════════════════════════════════════════════════════════════════════════════════════════════════════ -->
+      <article class="op-content-card" data-op-cell="kpi" data-op-portal>
+        <h2>KPI strip</h2>
+        <p>Three numbers above the trend that explains them.</p>
+        <section data-op-canvas id="kpi" data-op-grid="k1 k2 k3 note / chart chart chart note" data-op-grid-rows="auto 1fr">
+          <p class="op-eyebrow">KPI strip archetype</p>
+          <h2>Resolution time fell by a third and stayed down</h2>
+          <div class="op-stat" data-op-cell="k1"><p class="op-stat-label">Median now</p><p class="op-stat-value" data-op-count>18<span class="op-stat-unit">h</span></p>
+            <p class="op-stat-delta" data-op-trend="down" data-op-tone="good">From 26 h</p></div>
+          <div class="op-stat" data-op-cell="k2"><p class="op-stat-label">Reopened</p><p class="op-stat-value">6.1<span class="op-stat-unit">%</span></p>
+            <p class="op-stat-delta" data-op-trend="down" data-op-tone="good">From 9.4%</p></div>
+          <div class="op-stat" data-op-cell="k3"><p class="op-stat-label">Satisfaction</p><p class="op-stat-value">4.2</p>
+            <p class="op-stat-delta" data-op-trend="up" data-op-tone="good">From 3.8</p></div>
+          <figure data-op-cell="chart">
+            <div id="kpi-chart" data-op-chart="line">
+              <script type="application/json">
+                {"title": "Median resolution time by week", "x": {"label": "Pilot week", "min": 1, "max": 8},
+                 "y": {"label": "Median resolution time (hours)", "min": 0, "max": 30, "unit": " h"},
+                 "series": [{"name": "Median", "color": "blue", "data": [[1, 26], [2, 25], [3, 27], [4, 26], [5, 19], [6, 18], [7, 17.5], [8, 18]]}]}
+              </script>
+              <table><thead><tr><th scope="col">Week</th><th scope="col">Median (h)</th></tr></thead>
+                <tbody><tr><td>1</td><td>26</td></tr><tr><td>4</td><td>26</td></tr><tr><td>5</td><td>19</td></tr><tr><td>8</td><td>18</td></tr></tbody></table>
+            </div>
+            <figcaption>The form launched at week 5. Sample data.</figcaption>
+          </figure>
+          <div class="op-content-card" data-op-cell="note">
+            <p class="op-eyebrow">What to do</p>
+            <p><strong>Pilot the form in billing</strong> before rolling it out everywhere.</p>
+            <p>Hardware will stay slow until parts delays are fixed.</p>
+          </div>
+        </section>
+      </article>
+
+      <!-- ═══ PROCESS (with a third level) ════════════════════════════════════════════════════════════════════
+           USE WHEN   How something works is the message: an explainer or onboarding poster.
+           LAYOUT     thirds preset of numbered cards with pictograms (≈ 571 wide each). One step is itself a
+                      portal into a detail canvas: depth can go as many levels as the story needs, but more than
+                      three levels loses the reader. Each child canvas still needs its own claim headline.
+           TOUR       step-1; step-2; enter routing, rules; why; leave, step-3.
+      ═══════════════════════════════════════════════════════════════════════════════════════════════════════════ -->
+      <article class="op-content-card" data-op-cell="process" data-op-portal>
+        <h2>Process</h2>
+        <p>Numbered steps, with depth behind any one of them.</p>
+        <section data-op-canvas id="process" data-op-grid="step-1 step-2 step-3">
+          <p class="op-eyebrow">Process archetype</p>
+          <h2>Three questions route a ticket before anyone reads it</h2>
+          <div class="op-content-card" data-op-cell="step-1">
+            <svg data-op-color="blue" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h6"/></svg>
+            <h3>1 · Category</h3>
+            <p>Billing, software, hardware, or access.</p>
+          </div>
+          <article class="op-content-card" data-op-cell="step-2" data-op-portal>
+            <svg data-op-color="blue" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <h3>2 · Urgency</h3>
+            <p>Can the customer work at all?</p>
+            <section data-op-canvas id="routing" data-op-grid="rules why" data-op-grid-cols="1.4fr 1fr">
+              <p class="op-eyebrow">Process · Step 2</p>
+              <h2>Only “cannot work at all” counts as urgent</h2>
+              <div class="op-content-card" data-op-cell="rules">
+                <h3>Urgency rules</h3>
+                <ol>
+                  <li><strong>Urgent:</strong> the customer cannot work at all</li>
+                  <li><strong>High:</strong> a workaround exists but costs time</li>
+                  <li><strong>Normal:</strong> everything else</li>
+                </ol>
+              </div>
+              <div class="op-content-card" data-op-cell="why">
+                <h3>Why so strict</h3>
+                <p>Before the form, 41% of tickets were marked urgent, so the label meant nothing.</p>
+              </div>
+            </section>
+          </article>
+          <div class="op-content-card" data-op-cell="step-3">
+            <svg data-op-color="blue" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h12M12 6l6 6-6 6"/></svg>
+            <h3>3 · Route</h3>
+            <p>The ticket lands in its queue with an owner.</p>
+          </div>
+        </section>
+      </article>
+
+      <!-- ═══ COMPARE ═════════════════════════════════════════════════════════════════════════════════════════
+           USE WHEN   The story is a choice between two states: before/after, option A/B, us/them.
+           LAYOUT     Map "before after / verdict verdict", rows 1fr auto. Both sides use the same tile structure
+                      and scales, so the eye compares like with like; the verdict spans the bottom.
+           HIERARCHY  The winning side carries the accent pictogram; the other side stays gray.
+           TOUR       before; after; verdict.
+      ═══════════════════════════════════════════════════════════════════════════════════════════════════════════ -->
+      <article class="op-content-card" data-op-cell="compare" data-op-portal>
+        <h2>Compare</h2>
+        <p>Two states side by side on the same scales.</p>
+        <section data-op-canvas id="compare" data-op-grid="before after / verdict verdict" data-op-grid-rows="1fr auto">
+          <p class="op-eyebrow">Compare archetype</p>
+          <h2>After the form, tickets moved in one step instead of three</h2>
+          <div class="op-content-card" data-op-cell="before">
+            <svg data-op-color="gray" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4M10 12h4M17 12h4"/><circle cx="8.5" cy="12" r="1"/><circle cx="15.5" cy="12" r="1"/></svg>
+            <h3>Before</h3>
+            <div class="op-stat">
+              <p class="op-stat-label">Median resolution</p>
+              <p class="op-stat-value">26<span class="op-stat-unit">h</span></p>
+              <p class="op-stat-context">Shared inbox, then team lead, then queue</p>
+            </div>
+          </div>
+          <div class="op-content-card" data-op-cell="after">
+            <svg data-op-color="blue" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h12M12 6l6 6-6 6"/></svg>
+            <h3>After</h3>
+            <div class="op-stat">
+              <p class="op-stat-label">Median resolution</p>
+              <p class="op-stat-value">18<span class="op-stat-unit">h</span></p>
+              <p class="op-stat-context">The form routes straight to the queue</p>
+            </div>
+          </div>
+          <p data-op-cell="verdict"><strong>Verdict:</strong> removing two hand-offs saved about 8 hours per ticket. Sample data.</p>
+        </section>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

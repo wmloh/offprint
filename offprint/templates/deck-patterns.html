@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slide patterns · Template deck</title>
+  <!--
+  ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  PRESENTATION PATTERN CATALOGUE: slide types to swap into deck.html
+  ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  Each <section data-op-slide> below is one copyable slide type. Copy the slide WITH its comment, give it a new
+  page-unique id, and replace the words and numbers (all FICTIONAL, continuing the help-desk pilot).
+  Every comment notes:
+    JOB      the moment in a talk it serves
+    LAYOUT   preset or map, and why
+    STEPS    the build and what each Next says
+    AVOID    common misuses
+  Shared rules (headline = claim, one idea per slide, build in speaking order, readable at rest) are in the
+  header comment of deck.html and in ../docs/setup/templates.md.
+
+  LAYOUT CHEAT SHEET (data-op-grid-preset on the slide; leading eyebrow, heading, and one lead p become header rows)
+    columns  a b              two equal things side by side
+    thirds   a b c            three peers (steps, options, takeaways)
+    split    a a b            evidence wide + commentary narrow
+    metrics  a b c / d d d / e e f   three numbers, a line, chart + takeaway
+    figure   a                one figure fills the slide
+    billboard b a c           one big claim in the centre, support either side (fill order: a, b, c)
+    bento    a a b c / a a d d / e f d d   dashboard mosaic, two big tiles and four small
+    Or write your own map: data-op-grid="chart chart notes" and data-op-cell on each child.
+  ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  -->
+  <link rel="stylesheet" href="../offprint.css">
+  <script type="application/json" data-op-page>
+    {"mode": "presentation", "features": {"chart": true, "zoom-tools": true}}
+  </script>
+  <script src="../offprint.js"></script>
+</head>
+<body>
+  <main class="op-page">
+
+    <!-- ┌─ AGENDA (staggered list) ─────────────────────────────────────────────────────────────────────────────┐
+         JOB      Show the route of the talk in claims, not topics, so the agenda doubles as a summary.
+         STEPS    data-op-slide-reveal="stagger" on the group: its items appear one after another on ONE Next.
+                  Use stagger when items are parallel and short; use separate groups when you speak to each one.
+         AVOID    More than 5 items; "Introduction" and "Questions" as agenda items.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <section id="pattern-agenda" data-op-slide data-op-slide-steps="route">
+      <h2>Three things to decide in twenty minutes</h2>
+      <ol data-op-slide-group="route" data-op-slide-reveal="stagger">
+        <li><strong>Did it work?</strong> Resolution time fell by a third.</li>
+        <li><strong>Did anything get worse?</strong> No: fewer reopened tickets.</li>
+        <li><strong>How do we roll it out?</strong> Billing first, then every queue.</li>
+      </ol>
+    </section>
+
+    <!-- ┌─ SECTION DIVIDER ─────────────────────────────────────────────────────────────────────────────────────┐
+         JOB      Mark a change of part in a long talk and restate where the argument is.
+         LAYOUT   title layout; the eyebrow names the part, the heading states the part's claim.
+         STEPS    None. Dividers are a pause, not content. Give them a per-slide accent in site.css if parts
+                  have colours (section[data-op-slide]#id { --op-slide-accent: var(--op-purple); }).
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <section id="pattern-divider" data-op-slide data-op-slide-layout="title">
+      <p class="op-eyebrow">Part 2 of 3</p>
+      <h2>Quality did not drop</h2>
+      <p>Two checks: reopened tickets and customer scores.</p>
+    </section>
+
+    <!-- ┌─ ONE BIG NUMBER ──────────────────────────────────────────────────────────────────────────────────────┐
+         JOB      Land a single number the audience should remember. The headline says what it means.
+         LAYOUT   Custom map "number why" with a 3:2 column split; the stat value scales with its cell width.
+         STEPS    number (count-up replays every time the slide is shown in stage view) → why.
+         AVOID    Two big numbers on this slide: use the metrics or columns preset instead.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <section id="pattern-big-number" data-op-slide data-op-grid="number why" data-op-grid-cols="3fr 2fr"
+             data-op-slide-steps="number; why">
+      <h2>One in three tickets now closes the same day</h2>
+      <div class="op-stat" data-op-cell="number">
+        <p class="op-stat-label">Closed within 8 hours</p>
+        <p class="op-stat-value" data-op-count>34<span class="op-stat-unit">%</span></p>
+        <p class="op-stat-delta" data-op-trend="up" data-op-tone="good">Up from 19% before the form</p>
+        <div class="op-stat-spark" data-op-values="18 20 19 19 31 33 35 34">Weekly share closed the same day, 18 rising to 34%</div>
+      </div>
+      <div class="op-content-card" data-op-cell="why">
+        <p class="op-eyebrow">Why it matters</p>
+        <p>Same-day answers were the top request in last year’s customer survey.</p>
+      </div>
+    </section>
+
+    <!-- ┌─ PROMPT, THEN ANSWER ─────────────────────────────────────────────────────────────────────────────────┐
+         JOB      Ask the audience a question, let them look at the evidence, then reveal the answer.
+         LAYOUT   Custom map; the notes cell holds both cards. "hide prompt, answer" in one step swaps them.
+                  Hidden groups keep their space, so the answer appears below the faded prompt. To overlap them,
+                  stack both cards in one CSS grid area in site.css (scoped to .op-presentation-stage).
+         STEPS    (rest: chart + prompt) → hide prompt, show answer → focus chart.
+         AT REST  Page view and Reader show BOTH cards: write the prompt so it still reads well beside the answer.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <section id="pattern-prompt" data-op-slide data-op-grid="chart chart notes"
+             data-op-slide-steps="hide prompt, answer; focus chart">
+      <h2>Ask first: is a 3-point drop in reopened tickets real?</h2>
+      <figure data-op-cell="chart" id="pattern-prompt-figure">
+        <div id="pattern-prompt-chart" data-op-chart="line">
+          <script type="application/json">
+            {
+              "title": "Share of tickets reopened within 7 days, by week",
+              "x": {"label": "Pilot week", "min": 1, "max": 8},
+              "y": {"label": "Reopened (%)", "min": 0, "max": 12, "unit": "%"},
+              "series": [{"name": "Reopened", "color": "blue",
+                "data": [[1, 9.8], [2, 9.1], [3, 9.6], [4, 9.2], [5, 6.4], [6, 5.9], [7, 6.2], [8, 5.9]]}]
+            }
+          </script>
+          <table>
+            <thead><tr><th scope="col">Pilot week</th><th scope="col">Reopened (%)</th></tr></thead>
+            <tbody><tr><td>1</td><td>9.8</td></tr><tr><td>2</td><td>9.1</td></tr><tr><td>3</td><td>9.6</td></tr><tr><td>4</td><td>9.2</td></tr>
+              <tr><td>5</td><td>6.4</td></tr><tr><td>6</td><td>5.9</td></tr><tr><td>7</td><td>6.2</td></tr><tr><td>8</td><td>5.9</td></tr></tbody>
+          </table>
+        </div>
+        <figcaption>Fictional data.</figcaption>
+      </figure>
+      <div data-op-cell="notes">
+        <div class="op-content-card" data-op-slide-group="prompt">
+          <p class="op-eyebrow">Your turn</p>
+          <p><strong>Look at weeks 1–4 against 5–8. Noise, or a change?</strong></p>
+        </div>
+        <div class="op-content-card" data-op-slide-group="answer">
+          <p class="op-eyebrow">Answer</p>
+          <p>A change: <strong>every</strong> week after launch is lower than <strong>every</strong> week before it.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ┌─ COMPARE IN TURN (small multiples) ───────────────────────────────────────────────────────────────────┐
+         JOB      Compare two views of the same measure, one at a time, then together.
+         LAYOUT   columns preset; BOTH charts use the same y range so bar heights compare honestly.
+         STEPS    focus left → focus right → (rest: both). Focus lifts one panel and dims its neighbours for one
+                  step only, so the slide returns to the side-by-side view on its own.
+         AVOID    Different axes on panels the audience will compare.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <section id="pattern-compare" data-op-slide data-op-grid-preset="columns" data-op-slide-steps="focus billing; focus hardware">
+      <h2>Billing improved by 30%, hardware by only 20%</h2>
+      <figure data-op-slide-group="billing" id="pattern-billing">
+        <div id="pattern-billing-chart" data-op-chart="bar">
+          <script type="application/json">
+            {"title": "Billing", "x": "Period", "y": {"label": "Median resolution time (hours)", "min": 0, "max": 50, "unit": " h"},
+             "series": [{"name": "Billing", "color": "blue", "data": [["Before", 30], ["After", 21]]}]}
+          </script>
+          <table><thead><tr><th scope="col">Period</th><th scope="col">Billing (h)</th></tr></thead>
+            <tbody><tr><td>Before</td><td>30</td></tr><tr><td>After</td><td>21</td></tr></tbody></table>
+        </div>
+        <figcaption>Billing tickets</figcaption>
+      </figure>
+      <figure data-op-slide-group="hardware" id="pattern-hardware">
+        <div id="pattern-hardware-chart" data-op-chart="bar">
+          <script type="application/json">
+            {"title": "Hardware", "x": "Period", "y": {"label": "Median resolution time (hours)", "min": 0, "max": 50, "unit": " h"},
+             "series": [{"name": "Hardware", "color": "orange", "data": [["Before", 41], ["After", 33]]}]}
+          </script>
+          <table><thead><tr><th scope="col">Period</th><th scope="col">Hardware (h)</th></tr></thead>
+            <tbody><tr><td>Before</td><td>41</td></tr><tr><td>After</td><td>33</td></tr></tbody></table>
+        </div>
+        <figcaption>Hardware tickets</figcaption>
+      </figure>
+    </section>
+
+    <!-- ┌─ SPOTLIGHT A TABLE ROW OF EVIDENCE ───────────────────────────────────────────────────────────────────┐
+         JOB      Show a small table as context, then enlarge it while you walk through it.
+         LAYOUT   Custom map "table note" (2fr 1fr). Keep tables to ≤ 5 rows and ≤ 4 columns on a slide.
+         STEPS    zoom table: cell names are step targets too, so no extra group is needed. The block scales to
+                  ≈ 80% of the canvas over a scrim and stays live.
+         AVOID    Zooming something that is already full-size; zooming text paragraphs.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <section id="pattern-table" data-op-slide data-op-grid="table note" data-op-grid-cols="2fr 1fr" data-op-slide-steps="zoom table">
+      <h2>Software tickets gained the most of any category</h2>
+      <table data-op-cell="table" id="pattern-table-data">
+        <thead><tr><th>Category</th><th>Before</th><th>After</th><th>Change</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Software</th><td>24 h</td><td>15 h</td><td><strong>−38%</strong></td></tr>
+          <tr><th scope="row">Access</th><td>12 h</td><td>8 h</td><td>−33%</td></tr>
+          <tr><th scope="row">Billing</th><td>30 h</td><td>21 h</td><td>−30%</td></tr>
+          <tr><th scope="row">Hardware</th><td>41 h</td><td>33 h</td><td>−20%</td></tr>
+        </tbody>
+      </table>
+      <p data-op-cell="note">Sorted by change. <strong>Bold</strong> marks the row the headline is about.</p>
+    </section>
+
+    <!-- ┌─ PICTURE AS EVIDENCE (diagram slide) ─────────────────────────────────────────────────────────────────┐
+         JOB      When the claim is about structure or flow, the evidence is a diagram, not a chart.
+         LAYOUT   figure preset. Inline SVG scales to fit the cell; paint with currentColor and data-op-color so
+                  it follows the theme. For interactive diagrams use the pipeline, timeline, or tree features.
+         STEPS    zoom figure for the detail you are pointing at. Use the laser (key 3) for finer pointing.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <section id="pattern-diagram" data-op-slide data-op-grid-preset="figure" data-op-slide-steps="zoom flow">
+      <h2>The form removes the hand-off that used to add a day</h2>
+      <figure data-op-slide-group="flow" id="pattern-flow">
+        <svg viewBox="0 0 900 220" role="img" aria-label="Before: ticket to inbox to lead to queue. After: ticket to form to queue.">
+          <g fill="none" stroke="currentColor" stroke-width="2" data-op-color="gray">
+            <rect x="10" y="20" width="160" height="60" rx="12"/><rect x="250" y="20" width="160" height="60" rx="12"/>
+            <rect x="490" y="20" width="160" height="60" rx="12"/><rect x="730" y="20" width="160" height="60" rx="12"/>
+            <path d="M170 50h80M410 50h80M650 50h80"/>
+          </g>
+          <g fill="none" stroke="currentColor" stroke-width="3" data-op-color="blue">
+            <rect x="10" y="140" width="160" height="60" rx="12"/><rect x="370" y="140" width="160" height="60" rx="12"/>
+            <rect x="730" y="140" width="160" height="60" rx="12"/><path d="M170 170h200M530 170h200"/>
+          </g>
+          <g fill="currentColor" font-size="22" text-anchor="middle">
+            <text x="90" y="57">Ticket</text><text x="330" y="57">Shared inbox</text><text x="570" y="57">Team lead</text><text x="810" y="57">Queue</text>
+            <text x="90" y="177">Ticket</text><text x="450" y="177">Triage form</text><text x="810" y="177">Queue</text>
+          </g>
+        </svg>
+        <figcaption>Top: before, two hand-offs. Bottom: after, the form routes directly.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ┌─ BILLBOARD CLAIM ─────────────────────────────────────────────────────────────────────────────────────┐
+         JOB      The one slide people should photograph: a plain-language finding, large, with support beside it.
+         LAYOUT   billboard preset; the FIRST child fills the wide centre. .op-billboard scales its claim with
+                  the cell; strong or mark inside the claim takes the accent.
+         STEPS    claim → support on both sides together.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <section id="pattern-billboard" data-op-slide data-op-grid-preset="billboard" data-op-slide-steps="claim; support">
+      <h2>If you remember one thing</h2>
+      <div class="op-billboard" data-op-slide-group="claim">
+        <p class="op-billboard-claim">Three questions on arrival made tickets <strong>a third faster</strong>.</p>
+        <p class="op-billboard-note">One team, eight weeks, fictional data</p>
+      </div>
+      <div class="op-content-card" data-op-slide-group="support">
+        <p class="op-eyebrow">Before</p>
+        <p>26 h median</p>
+      </div>
+      <div class="op-content-card" data-op-slide-group="support">
+        <p class="op-eyebrow">After</p>
+        <p>18 h median</p>
+      </div>
+    </section>
+
+    <!-- ┌─ DASHBOARD SLIDE (bento) ─────────────────────────────────────────────────────────────────────────────┐
+         JOB      A status review where several measures matter at once.
+         LAYOUT   bento preset: two big tiles (chart, list) and four small stat tiles. Put the most important
+                  measure in the first (top-left, largest) tile. Every tile still needs label and context.
+         STEPS    chart → the four numbers together (one group key on all four) → focus the risks card.
+         AVOID    Using a dashboard slide to make an argument: it shows status; one claim still goes in the headline.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <section id="pattern-dashboard" data-op-slide data-op-grid-preset="bento" data-op-slide-steps="trend; numbers; focus risks">
+      <h2>Week 8 status: on target, one risk open</h2>
+      <figure data-op-slide-group="trend" id="pattern-dashboard-trend">
+        <div id="pattern-dashboard-chart" data-op-chart="line">
+          <script type="application/json">
+            {"title": "Median resolution time", "x": {"label": "Week", "min": 1, "max": 8},
+             "y": {"label": "Hours", "min": 0, "max": 30, "unit": " h"},
+             "referenceLines": [{"axis": "y", "value": 20, "label": "Target"}],
+             "series": [{"name": "Median", "color": "blue", "data": [[1, 26], [2, 25], [3, 27], [4, 26], [5, 19], [6, 18], [7, 17.5], [8, 18]]}]}
+          </script>
+          <table><thead><tr><th scope="col">Week</th><th scope="col">Median (h)</th></tr></thead>
+            <tbody><tr><td>1</td><td>26</td></tr><tr><td>4</td><td>26</td></tr><tr><td>5</td><td>19</td></tr><tr><td>8</td><td>18</td></tr></tbody></table>
+        </div>
+      </figure>
+      <div class="op-stat" data-op-slide-group="numbers">
+        <p class="op-stat-label">Tickets</p><p class="op-stat-value">155</p><p class="op-stat-context">This week</p>
+      </div>
+      <div class="op-stat" data-op-slide-group="numbers">
+        <p class="op-stat-label">Reopened</p><p class="op-stat-value">5.9<span class="op-stat-unit">%</span></p>
+        <p class="op-stat-delta" data-op-trend="down" data-op-tone="good">Below 8% limit</p>
+      </div>
+      <div class="op-content-card" data-op-slide-group="risks">
+        <p class="op-eyebrow" data-op-color="red">Open risk</p>
+        <p><strong>Hardware parts delays</strong> keep that queue above target.</p>
+        <p>Owner: logistics lead. Review on 15 December.</p>
+      </div>
+      <div class="op-stat" data-op-slide-group="numbers">
+        <p class="op-stat-label">Form completion</p>
+        <p class="op-stat-value">96<span class="op-stat-unit">%</span></p>
+        <p class="op-stat-progress" data-op-value="96" data-op-target="100"><span>Toward 100%</span> <span>96 / 100</span></p>
+      </div>
+      <div class="op-stat" data-op-slide-group="numbers">
+        <p class="op-stat-label">Satisfaction</p><p class="op-stat-value">4.2</p><p class="op-stat-context">Out of 5</p>
+      </div>
+    </section>
+
+    <!-- ┌─ VOICE OF THE USER (quote) ───────────────────────────────────────────────────────────────────────────┐
+         JOB      Put a human face on a number. Use after the data, never instead of it.
+         LAYOUT   title layout; a pictogram replaces a stock photo (use a real photo only if it is evidence).
+         STEPS    source appears after the quote, so the words land first.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <section id="pattern-quote" data-op-slide data-op-slide-layout="title" data-op-slide-steps="source">
+      <svg data-op-color="purple" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>
+      </svg>
+      <h2>“I got an answer before I finished my coffee.”</h2>
+      <p data-op-slide-group="source">Customer survey comment, week 6 (fictional)</p>
+    </section>
+
+    <!-- ┌─ RECAP (three takeaways with pictograms) ─────────────────────────────────────────────────────────────┐
+         JOB      Close a section or the talk with the three things to remember, in the order presented.
+         LAYOUT   thirds on a nested element so the heading stays above. Same pictogram style as earlier slides,
+                  so each takeaway is recognised from its first appearance.
+         STEPS    Stagger the three cards with one group per card, then show all for the discussion.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <section id="pattern-recap" data-op-slide data-op-slide-steps="fast; quality, dim fast; plan, dim quality; show all">
+      <h2>Faster, no worse, and ready for a second team</h2>
+      <div data-op-grid-preset="thirds">
+        <article class="op-content-card" data-op-slide-group="fast">
+          <svg data-op-color="blue" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <h3>A third faster</h3><p>26 → 18 hours median</p>
+        </article>
+        <article class="op-content-card" data-op-slide-group="quality">
+          <svg data-op-color="green" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+          <h3>Quality held</h3><p>Fewer reopened, higher scores</p>
+        </article>
+        <article class="op-content-card" data-op-slide-group="plan">
+          <svg data-op-color="purple" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h12M12 6l6 6-6 6"/></svg>
+          <h3>Billing next</h3><p>All queues by January</p>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

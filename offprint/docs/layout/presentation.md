@@ -85,4 +85,4 @@ Add the deck to the site manifest like any other page. Set its mode in `script[t
 section[data-op-slide]#summary { --op-slide-accent: var(--op-green); --op-slide-glow: 30%; }
 ```
 
-Copyable example: [Starter deck](../../../docs/pages/recipes/starter-deck.html) (title layout, metrics grid with stat tiles, columns, focus and zoom steps, live chart, fallback table); copy it and fix the head paths. [Slide:ology docs demo](../../../docs/pages/hierarchy/slideology.html) (every grid preset, a custom map, five live charts, stat tiles, and each step verb) · [Offline search index](../tools/search-index.md)
+Copyable templates: [`deck.html`](../../templates/deck.html) (annotated assertion–evidence deck: title, metrics, split, interval, walk-through, options, ask, and backup slides with builds) and [`deck-patterns.html`](../../templates/deck-patterns.html) (more slide types); copy and fix the head paths. [Page templates](../setup/templates.md) [Slide:ology docs demo](../../../docs/pages/hierarchy/slideology.html) (every grid preset, a custom map, five live charts, stat tiles, and each step verb) · [Offline search index](../tools/search-index.md)

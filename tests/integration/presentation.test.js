@@ -948,12 +948,6 @@ test('the docs decks mount their layouts, grids, steps, and live charts without 
   const read = path => fs.readFileSync(new URL('../../docs/pages/' + path, 'file://' + __filename), 'utf8');
   const layouts = slide => slide.getAttribute('data-op-slide-layout') || slide.getAttribute('data-op-grid-preset') ||
     slide.getAttribute('data-op-grid') || slide.querySelector('[data-op-grid-preset]')?.getAttribute('data-op-grid-preset') || null;
-  const starter = presentation(read('recipes/starter-deck.html'), '', undefined, { modules: ['grid', 'chart'] });
-  assert.deepEqual(starter.diagnostics, []);
-  assert.deepEqual([...starter.deck.slides].map(layouts), ['title', 'metrics', 'columns', 'title']);
-  assert.ok(starter.OP._chart.get(starter.document.querySelector('#load-time-chart')));
-  assert.equal(starter.document.querySelectorAll('.op-stat').length, 3);
-
   const demo = presentation(read('hierarchy/slideology.html'), '', undefined, { modules: ['grid', 'chart', 'chart-intervals'] });
   assert.deepEqual(demo.diagnostics, []);
   const claim = demo.document.querySelector('#claim-first.op-content-card');
@@ -967,9 +961,7 @@ test('the docs decks mount their layouts, grids, steps, and live charts without 
   const verbs = new Set(demo.deck.slides.flatMap(slide => (slide.getAttribute('data-op-slide-steps') || '').split(/[;,]/)
     .map(clause => clause.trim().split(/\s+/)[0]).filter(word => ['hide', 'dim', 'focus', 'zoom'].includes(word))));
   assert.deepEqual([...verbs].sort(), ['dim', 'focus', 'hide', 'zoom']);
-  for (const deck of [starter, demo]) {
-    deck.document.querySelectorAll('[data-op-grid-ready]').forEach(grid => assert.equal(grid.getAttribute('data-op-grid-context'), 'slide'));
-  }
+  demo.document.querySelectorAll('[data-op-grid-ready]').forEach(grid => assert.equal(grid.getAttribute('data-op-grid-context'), 'slide'));
   const css = fs.readFileSync(new URL('css/presentation.css', library), 'utf8');
   assert.ok(css.indexOf('[data-op-slide-layout="title"]') < css.indexOf('@media print'));
   assert.doesNotMatch(css, /data-op-slide-layout="(figure|columns)"/);

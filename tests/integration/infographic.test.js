@@ -741,13 +741,12 @@ test('Interactive packaging outlines infographic canvases depth-first and reject
 });
 
 
-test('the docs infographic demos and starter mount their canvases, grids, charts, and tours without diagnostics', () => {
+test('the docs infographic demos mount their canvases, grids, charts, and tours without diagnostics', () => {
   const docsPage = path => new URL('../../docs/pages/' + path, 'file://' + __filename);
   const mount = path => nested(fs.readFileSync(docsPage(path), 'utf8'), { url: docsPage(path).href, modules: ['grid', 'chart'] });
   const pages = {
     'hierarchy/research-poster.html': [['poster', 'methods', 'analysis', 'results'], 12, 3, 3],
-    'hierarchy/offprint-pitch.html': [['pitch', 'write', 'explain', 'share'], 8, 2, 3],
-    'recipes/starter-infographic.html': [['overview', 'details'], 4, 1, 0]
+    'hierarchy/offprint-pitch.html': [['pitch', 'write', 'explain', 'share'], 8, 2, 3]
   };
   for (const [path, [canvases, steps, charts, portalCards]] of Object.entries(pages)) {
     const p = mount(path);

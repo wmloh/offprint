@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reading page patterns · Template</title>
+  <!--
+  ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  READING PAGE PATTERN CATALOGUE: section types to swap into reading.html
+  ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  Each h2 below is one self-contained pattern. Copy the block between its ┌─ and └─ comments, with the comment,
+  into your page and replace the words and numbers. Every block notes:
+    JOB        the reader question it answers
+    HIERARCHY  what is read first, second, third (signal ladder: loud > strong > medium > quiet)
+    FEATURES   what to enable in the page JSON or site manifest
+    AVOID      common misuses
+  Data is FICTIONAL and continues the help-desk pilot used in reading.html.
+  The last two sections are reference tables (chart choice and a pre-publish checklist), not patterns to copy.
+  Paths: see reading.html for copying into a site. Rules: ../docs/setup/templates.md
+  ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  -->
+  <link rel="stylesheet" href="../offprint.css">
+  <script type="application/json" data-op-page>
+    {
+      "features": {"grid": true, "chart": true, "chart-intervals": true, "results": true, "data": true,
+        "parameters": true, "peek-bubbles": true},
+      "options": {
+        "roles": {
+          "colors": {"finding": "green", "caution": "red", "try": "purple"},
+          "tips": {
+            "finding": "A result or recommendation this page supports.",
+            "caution": "Something that limits how far a result applies.",
+            "try": "Something to do on this page."
+          }
+        },
+        "tags": {"glossary": {"Measure": "A quantity this page tracks."}},
+        "tooltips": {"terms": {
+          "resolution time": {"text": "Hours from a ticket being opened to it being marked solved.", "tags": ["Measure"]}
+        }},
+        "chart": {"instances": {"pattern-explore-chart": {
+          "mapping": {
+            "x": {"field": "category", "label": "Ticket category"},
+            "series": [{"key": "median", "field": "median", "label": "Median resolution time",
+              "interval": {"lower": "lo", "upper": "hi", "label": "95% interval", "count": "tickets"}}]
+          },
+          "filter": {"scope": "pattern-explore", "fields": {"period": "period"}}
+        }}},
+        "results": {"instances": {"pattern-explore-table": {
+          "filter": {"scope": "pattern-explore", "fields": {"period": "period"}}
+        }}}
+      },
+      "parameterScopes": {
+        "pattern-explore": {
+          "period": {"type": "select", "choices": [
+            {"value": "Before", "label": "Before the form"}, {"value": "After", "label": "After the form"}],
+            "default": "After"}
+        }
+      }
+    }
+  </script>
+  <script src="../offprint.js"></script>
+</head>
+<body>
+  <nav class="op-sidebar" aria-label="Site navigation"><div data-op-nav></div></nav>
+
+  <main class="op-page">
+    <header>
+      <p class="op-eyebrow">Template catalogue</p>
+      <h1>Reading page patterns</h1>
+      <p>Copyable section types for reports, guides, and results pages. Each section below is one pattern; its HTML comment explains when to use it and why it is built that way.</p>
+    </header>
+
+    <!-- ┌─ PATTERN: GUIDE HEADER ───────────────────────────────────────────────────────────────────────────────┐
+         JOB        For tutorials and how-to pages: tell the reader what they will be able to do and what it costs.
+         HIERARCHY  Eyebrow (where this sits) → h1 (task as a verb phrase) → lead (outcome) → fields (needs, time).
+         VS REPORT  A report header leads with a result and stat tiles (see reading.html). A guide has no result
+                    yet, so it leads with the outcome and prerequisites instead. Do not add stat tiles here.
+         AVOID      A "Welcome to…" lead; a lead that repeats the title.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <h2 id="guide-header">Guide header</h2>
+    <p>Use this header shape when the page teaches a task rather than reporting a result.</p>
+    <div class="op-content-card">
+      <p class="op-eyebrow">Support handbook · Step 2 of 4</p>
+      <p><strong>Triage a new ticket in under a minute</strong></p>
+      <p>By the end you can sort any incoming ticket into the right queue and urgency on the first read.</p>
+      <dl class="op-fields">
+        <dt>You need</dt><dd>Access to the ticket queue and the triage form</dd>
+        <dt>Time</dt><dd>About 10 minutes</dd>
+        <dt>You will</dt><dd>Choose a category, set an urgency, and route the ticket</dd>
+      </dl>
+    </div>
+    <!-- In a real page this is the <header> with an h1, not a card. The card only frames the example here. -->
+
+    <!-- ┌─ PATTERN: KEY NUMBERS + EVIDENCE BLOCK ───────────────────────────────────────────────────────────────┐
+         JOB        A dashboard-like summary inside a reading page: numbers, then the chart that explains them.
+         HIERARCHY  Stat tiles (strong) → chart (strong, larger) → takeaway (bold lead word, medium).
+         LAYOUT     A named-area map (data-op-grid) with an explicit narrow map: on phones the tiles pair up and
+                    the chart spans the full width. Area names are also stable hooks for later edits.
+         FEATURES   grid, chart.
+         AVOID      More than 5 tiles; tiles without context (every value needs a label and a comparison).
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <h2 id="key-numbers">Key numbers with evidence</h2>
+    <p>Median <span data-op-term>resolution time</span> fell <strong>8 hours</strong> once the form was in use.</p>
+    <div data-op-grid="before after change / chart chart takeaway" data-op-grid-cols="1fr 1fr 1fr"
+         data-op-grid-narrow="before after / change change / chart chart / takeaway takeaway">
+      <div class="op-stat" data-op-cell="before">
+        <p class="op-stat-label">Before</p>
+        <p class="op-stat-value">26<span class="op-stat-unit">h</span></p>
+        <p class="op-stat-context">Median, weeks 1–4</p>
+      </div>
+      <div class="op-stat" data-op-cell="after">
+        <p class="op-stat-label">After</p>
+        <p class="op-stat-value">18<span class="op-stat-unit">h</span></p>
+        <p class="op-stat-context">Median, weeks 5–8</p>
+      </div>
+      <div class="op-stat" data-op-cell="change">
+        <p class="op-stat-label">Change</p>
+        <p class="op-stat-value">−31<span class="op-stat-unit">%</span></p>
+        <p class="op-stat-delta" data-op-trend="down" data-op-tone="good">8 hours faster</p>
+      </div>
+      <figure data-op-cell="chart" id="pattern-weekly">
+        <div id="pattern-weekly-chart" data-op-chart="bar">
+          <script type="application/json">
+            {
+              "title": "Median resolution time by pilot week",
+              "x": "Pilot week",
+              "y": {"label": "Median resolution time (hours)", "min": 0, "max": 30, "unit": " h"},
+              "series": [{"name": "Median resolution time", "color": "blue",
+                "data": [["1", 26], ["2", 25], ["3", 27], ["4", 26], ["5", 19], ["6", 18], ["7", 17.5], ["8", 18]]}]
+            }
+          </script>
+          <table>
+            <thead><tr><th scope="col">Pilot week</th><th scope="col">Median (h)</th></tr></thead>
+            <tbody><tr><td>1</td><td>26</td></tr><tr><td>2</td><td>25</td></tr><tr><td>3</td><td>27</td></tr><tr><td>4</td><td>26</td></tr>
+              <tr><td>5</td><td>19</td></tr><tr><td>6</td><td>18</td></tr><tr><td>7</td><td>17.5</td></tr><tr><td>8</td><td>18</td></tr></tbody>
+          </table>
+        </div>
+        <figcaption>Bars start at zero, so the drop is shown at its true size. Fictional data.</figcaption>
+      </figure>
+      <p data-op-cell="takeaway"><strong>Takeaway:</strong> the change happened in a single week, when the form launched.</p>
+    </div>
+
+    <!-- ┌─ PATTERN: COMPARE OPTIONS (cards with pictograms) ───────────────────────────────────────────────────┐
+         JOB        Lay out two or three options side by side and make the recommendation unmistakable.
+         HIERARCHY  Pictogram + eyebrow (recognition, memorability) → option name (bold) → 2–3 facts → the
+                    recommended card's eyebrow carries the finding role (the only colour in the block).
+         MEMORABILITY  Simple inline SVG pictograms help readers recall which option is which (Borkin et al.:
+                    recognisable objects aid recall). Rules: one pictogram per card, the same stroke style for all
+                    of them, stroke="currentColor" so they follow the theme, and aria-hidden because the text
+                    beside them carries the meaning. data-op-color on the svg sets its colour.
+         LAYOUT     columns preset (2 options) or thirds (3). Cards (.op-content-card) group each option's facts.
+         AVOID      Colouring every card; pros/cons tables longer than 3 rows (use a concept table instead).
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <h2 id="compare-options">Compare options</h2>
+    <p>We recommend <strong>option B</strong>: it keeps most of the speed gain at a fraction of the training cost.</p>
+    <div data-op-grid-preset="columns">
+      <article class="op-content-card">
+        <svg data-op-color="gray" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>
+        </svg>
+        <p class="op-eyebrow">Option A</p>
+        <p><strong>Full form for every ticket</strong></p>
+        <ul>
+          <li>Largest gain: 8 hours faster</li>
+          <li>Two days of training per agent</li>
+        </ul>
+      </article>
+      <article class="op-content-card">
+        <svg data-op-color="green" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+        </svg>
+        <p class="op-eyebrow" data-op-role="finding">Option B · Recommended</p>
+        <p><strong>Short form, three questions</strong></p>
+        <ul>
+          <li>About 7 hours faster (estimate)</li>
+          <li>Half a day of training per agent</li>
+        </ul>
+      </article>
+    </div>
+
+    <!-- ┌─ PATTERN: PROCESS WALKTHROUGH ────────────────────────────────────────────────────────────────────────┐
+         JOB        Explain a sequence a reader will follow or must understand.
+         HIERARCHY  Numbered list (styled counter badges) → bold step name at the start of each item → one
+                    sentence of detail. Readers scan the bold names; the numbers show order.
+         UPGRADES   Interactive: a stepper (worked examples) or figure steps when each step changes a picture;
+                    a pipeline diagram when steps branch or merge. Add them only when the picture changes.
+         AVOID      Paragraphs that hide the steps; more than 7 steps without grouping.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <h2 id="process">Process walkthrough</h2>
+    <p>Triage takes <strong>three decisions</strong>, always in the same order.</p>
+    <ol>
+      <li><strong>Category.</strong> Pick the queue from the customer’s first sentence, not the subject line.</li>
+      <li><strong>Urgency.</strong> Mark it urgent only when a customer cannot work at all.</li>
+      <li><strong>Route.</strong> Send it to the queue; the form fills in the owner automatically.</li>
+    </ol>
+
+    <!-- ┌─ PATTERN: LAYERED DETAIL (quiet rung) ────────────────────────────────────────────────────────────────┐
+         JOB        Keep the main text short while depth stays one gesture away.
+         CHOOSE     Tooltip term (data-op-term): a definition, a few words, reused across the site (manifest).
+                    Sidenote (.op-note): a side remark of one or two sentences tied to one spot.
+                    Peek bubble (details): an optional explanation of a paragraph or more.
+                    Callout: only when missing it causes harm (loud; see below).
+         AVOID      Parentheticals longer than a few words; nesting one layer inside another.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <h2 id="layered-detail">Layered detail</h2>
+    <p>The pilot measured <span data-op-term>resolution time</span> as a weekly median.<span class="op-note">Weekly medians smooth out single slow days, such as a holiday.</span></p>
+    <details>
+      <summary>How the 95% intervals were computed</summary>
+      <p>For each category and period we resampled tickets with replacement 2,000 times and took the median each time. The interval spans the middle 95% of those medians.</p>
+    </details>
+
+    <!-- ┌─ PATTERN: ONE WARNING ────────────────────────────────────────────────────────────────────────────────┐
+         JOB        Make sure one thing is not missed.
+         RULES      One callout per section at most. Title = the instruction or conclusion; body = the reason.
+                    Use the caution role so the colour means the same thing on every page. Place it after the
+                    figure it qualifies, never beside it. With reveals on, callouts slide in as they reach the
+                    middle of the screen; add data-op-no-reveal to keep one still.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <h2 id="warning">One warning</h2>
+    <p>Use a callout only for something that changes what the reader does.</p>
+    <div class="op-callout" data-op-role="caution">
+      <span class="op-callout-title">Do not compare across teams yet</span>
+      Only one team ran the pilot, and its ticket mix differs from the others.
+    </div>
+
+    <!-- ┌─ PATTERN: LINKED EXPLORATION (martini-glass stem) ────────────────────────────────────────────────────┐
+         JOB        Let readers ask their own question of the data after the guided story.
+         HIERARCHY  Control (medium, labelled with a legend) → chart (strong) → Try-it prompt (purple, one per
+                    section) → table of exact values (strong, one step away).
+         DATA       One named source feeds both views, so they can never disagree. Inline the CSV when it is small
+                    (≤ ~100 rows); otherwise put it in assets/data/ with a generated wrapper (AUTHORING.md, Data).
+                    Field names are a contract with the page: renaming a column breaks the views.
+         FEATURES   data, parameters (filters), chart, chart-intervals, results. Options live in the page JSON
+                    above under options.chart.instances, options.results.instances, and parameterScopes.
+         AVOID      Exploration before the reader knows what to look for; more than two controls per view.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <h2 id="explore">Linked exploration</h2>
+    <p>Switch periods to see <strong>which categories moved most</strong>.</p>
+    <script type="text/csv" data-op-source="pattern-categories">
+      category,period,median,lo,hi,tickets
+      Billing,Before,30,27,33,170
+      Software,Before,24,22,26.5,205
+      Hardware,Before,41,36,47,90
+      Access,Before,12,10.5,13.6,155
+      Billing,After,21,19,23.5,170
+      Software,After,15,13.5,16.8,205
+      Hardware,After,33,28,38,90
+      Access,After,8,7.1,9,155
+    </script>
+    <figure id="pattern-explore">
+      <fieldset data-op-parameter-scope="pattern-explore" data-op-choice="period">
+        <legend>Period</legend>
+        <label><input type="radio" name="period" value="Before"> Before the form</label>
+        <label><input type="radio" name="period" value="After" checked> After the form</label>
+      </fieldset>
+      <div id="pattern-explore-chart" data-op-chart="interval" data-op-orientation="horizontal" data-op-source="pattern-categories"
+           data-op-y-label="Median resolution time (hours)">
+        <table>
+          <thead><tr><th scope="col">Category</th><th scope="col">After: median (h)</th></tr></thead>
+          <tbody><tr><th scope="row">Hardware</th><td>33 (28–38)</td></tr><tr><th scope="row">Billing</th><td>21 (19–23.5)</td></tr>
+            <tr><th scope="row">Software</th><td>15 (13.5–16.8)</td></tr><tr><th scope="row">Access</th><td>8 (7.1–9)</td></tr></tbody>
+        </table>
+      </div>
+      <figcaption>Median resolution time with 95% intervals, ranked slowest first. Fictional data.</figcaption>
+    </figure>
+    <p class="op-eyebrow" data-op-role="try">Try it</p>
+    <p>Switch <strong>Period</strong> and watch the dots move; the table below follows the same choice.</p>
+    <table id="pattern-explore-table" data-op-results data-op-source="pattern-categories" data-op-filters>
+      <caption>Exact values for the selected period</caption>
+      <thead><tr>
+        <th scope="col" data-op-field="category">Category</th>
+        <th scope="col" data-op-field="period" data-op-no-filter>Period</th>
+        <th scope="col" data-op-field="median" data-op-best="min">Median (h)</th>
+        <th scope="col" data-op-field="tickets" data-op-no-filter>Tickets</th>
+      </tr></thead>
+      <tbody>
+        <tr><td>Billing</td><td>After</td><td>21</td><td>170</td></tr><tr><td>Software</td><td>After</td><td>15</td><td>205</td></tr>
+        <tr><td>Hardware</td><td>After</td><td>33</td><td>90</td></tr><tr><td>Access</td><td>After</td><td>8</td><td>155</td></tr>
+      </tbody>
+    </table>
+
+    <!-- ┌─ PATTERN: ALTERNATIVE ORDER (IMRaD) ──────────────────────────────────────────────────────────────────┐
+         Use only when readers expect a paper's order (a methods review, a thesis chapter). Even then, keep a
+         one-sentence result in the header lead so scanners still get the answer first.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <h2 id="imrad">Alternative order for papers</h2>
+    <p>When readers expect a paper’s order, keep the answer in the header lead and use these sections:</p>
+    <ol>
+      <li><strong>Question</strong>: why the study was run, in two or three sentences.</li>
+      <li><strong>Method</strong>: labelled fields first, depth in peek bubbles.</li>
+      <li><strong>Results</strong>: one h2 or h3 per claim, each with its figure, as in reading.html.</li>
+      <li><strong>Discussion</strong>: limits, alternatives considered, and the next step.</li>
+    </ol>
+
+    <!-- ═══ REFERENCE: choose the chart by the question ═══════════════════════════════════════════════════════
+         Pick the chart from the reader's question, not from what looks impressive. Each feature named in the
+         right-hand column must be enabled in the page JSON or manifest.
+    ═══════════════════════════════════════════════════════════════════════════════════════════════════════════ -->
+    <h2 id="chart-choice">Choose a chart by question</h2>
+    <p>Start from the question the reader asks; the chart follows from it.</p>
+    <table id="tbl-chart-choice">
+      <thead><tr><th>Reader’s question</th><th>Chart</th><th>Feature</th></tr></thead>
+      <tbody>
+        <tr><td>How did it change over time?</td><td>Line, with annotations for events</td><td>chart, chart-annotations</td></tr>
+        <tr><td>Which is bigger?</td><td>Bars from zero; horizontal for long labels</td><td>chart</td></tr>
+        <tr><td>Is the difference real?</td><td>Dots with intervals</td><td>chart-intervals</td></tr>
+        <tr><td>What share of the whole?</td><td>Stacked or percent bars; a pie only for 2–5 parts</td><td>chart</td></tr>
+        <tr><td>How are values spread?</td><td>Histogram</td><td>chart-histogram</td></tr>
+        <tr><td>Do two measures move together?</td><td>Scatter, with a supplied fit if you have one</td><td>chart, chart-fits</td></tr>
+        <tr><td>Same chart for many groups?</td><td>Small multiples on a shared scale</td><td>chart-facets</td></tr>
+        <tr><td>Where does it flow?</td><td>Sankey</td><td>chart-sankey</td></tr>
+        <tr><td>What overlaps?</td><td>Venn for 2–3 sets</td><td>chart-venn</td></tr>
+        <tr><td>How do two measures compare across a grid?</td><td>Heatmap or categorical grid</td><td>chart-heatmap, chart-grid</td></tr>
+        <tr><td>When does each task happen?</td><td>Gantt or timeline</td><td>gantt, timeline</td></tr>
+      </tbody>
+    </table>
+
+    <!-- ═══ REFERENCE: pre-publish hierarchy checklist ═════════════════════════════════════════════════════════ -->
+    <h2 id="checklist">Hierarchy checklist</h2>
+    <p>Run these checks before sharing a page.</p>
+    <ul>
+      <li><strong>Answer first:</strong> the header alone tells a reader the result and what to do.</li>
+      <li><strong>Headings scan:</strong> reading only h2s and their first sentences gives the whole argument.</li>
+      <li><strong>One figure per claim:</strong> each figure has a caption that says what to notice.</li>
+      <li><strong>Loud budget:</strong> at most one callout per section, none beside a chart, colours only from roles.</li>
+      <li><strong>Squint test:</strong> in focus mode (F), the title, numbers, headings, and charts still show.</li>
+      <li><strong>Both themes and narrow:</strong> switch theme and narrow the window; nothing is lost.</li>
+      <li><strong>Exports:</strong> the Reader export still reads well with every step and bubble flattened.</li>
+    </ul>
+  </main>
+</body>
+</html>

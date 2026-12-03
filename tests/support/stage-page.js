@@ -15,7 +15,7 @@ function point(layer, type, clientX, clientY, props = {}) {
 
 // Mounts a deck or infographic page in a parsed DOM with the browser surface the stage modules use.
 function stagePage(source, url, shortcuts, { reading, modules = [], site, globals, presentationRoute, presentationSlides,
-  readerState = !!presentationRoute, mode = 'presentation' } = {}) {
+  readerState = !!presentationRoute, mode = 'presentation', pageConfig } = {}) {
   const document = parseHTML(source);
   document.compatMode = 'CSS1Compat';
   const location = new URL(url);
@@ -83,6 +83,11 @@ function stagePage(source, url, shortcuts, { reading, modules = [], site, global
       type: { get: () => el.getAttribute('type'), set: value => el.setAttribute('type', value) },
       valueAsNumber: { get: () => Number(el.value) }
     });
+    // Authored radios and checkboxes report their value attribute, as in browsers.
+    if (el.tagName === 'INPUT' && el.value === undefined && el.hasAttribute('value')) {
+      let value = el.getAttribute('value');
+      Object.defineProperty(el, 'value', { configurable: true, get: () => value, set: next => { value = String(next); } });
+    }
     el.toggleAttribute = (name, on) => on ? el.setAttribute(name, '') : el.removeAttribute(name);
     el.focus = () => {
       if (el.closest('[inert]') || document.activeElement === el) return;
@@ -145,7 +150,13 @@ function stagePage(source, url, shortcuts, { reading, modules = [], site, global
     enabled: id => id === 'search' || modules.includes(id) || (id === 'callouts' && modules.includes('reveal')),
     report: (code, feature, target, message, correction) => diagnostics.push({ code, target, message, correction }),
     mountExport: chrome => { chrome.setAttribute('data-export-mounted', ''); },
-    after: (_, fn) => after.push(fn), canInitialize: () => true, optionLayers: () => [], merge: Object.assign,
+    after: (_, fn) => after.push(fn), canInitialize: () => true, merge: Object.assign,
+    // pageConfig mirrors the entry's option layers for one page JSON object; without it no options apply.
+    optionLayers: (feature, id) => {
+      if (!pageConfig) return [];
+      const layer = pageConfig.options?.[feature] || {};
+      return id ? [layer, layer.instances?.[id] || {}] : [layer];
+    },
     moduleFailed: (_, error) => { throw error; }
   };
   const context = vm.createContext({ document, location, URL, console, CustomEvent, TextEncoder, AbortController,
@@ -186,7 +197,8 @@ function stagePage(source, url, shortcuts, { reading, modules = [], site, global
   const load = file => vm.runInContext(fs.readFileSync(new URL('js/' + file + '.js', library), 'utf8'), context);
   load('core');
   const OP = context.OffPrint;
-  OP._site = { ...site, options: { shortcuts } };
+  OP._site = { ...site, ...(pageConfig && { parameterScopes: pageConfig.parameterScopes, selectionGroups: pageConfig.selectionGroups }),
+    options: { shortcuts } };
   OP.sequence.get = host => playback.get(host);
   OP._search = { icon: '<svg aria-hidden="true"></svg>', open: el => { el.searchOpened = true; } };
   if (!reading || modules.includes('zoomtools')) load('laser');

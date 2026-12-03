@@ -40,6 +40,8 @@ A project keeps one shared library copy in `showcase/offprint/` and one or more 
 
 ## Page skeleton
 
+Start a new page from the matching annotated template in `templates/` (reading, deck, or infographic skeleton, plus a pattern catalogue per mode), which applies the hierarchy rules below. [Page templates](setup/templates.md)
+
 ```html
 <!doctype html>
 <html lang="en">
@@ -110,6 +112,7 @@ Take the first rung that works. Moving down a rung requires that every rung abov
 - When a diagram, chart, or example makes a long explanation easier to grasp, lead with it and state the takeaway briefly. Keep essential context and caveats visible beside the visual. Put optional depth in [peek bubbles](reading/peek-bubbles.md) or [sidenotes](reading/sidenotes.md).
 - Use an interactive view when readers benefit from comparing cases, exploring data, or working through a process. Use a static visual when the point is visible at a glance. Give readers enough context to know what to look for or try.
 - Use motion to explain a change, show a sequence, or provide feedback after an action. Keep nearby elements quiet so the motion is easy to follow.
+- Mode specifics (answer-first reading pages, claim headlines and builds on slides, billboard-centred posters with portals) are in [Page templates](setup/templates.md#per-mode).
 
 ## Data
 

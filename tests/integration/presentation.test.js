@@ -956,6 +956,9 @@ test('the docs decks mount their layouts, grids, steps, and live charts without 
 
   const demo = presentation(read('hierarchy/slideology.html'), '', undefined, { modules: ['grid', 'chart', 'chart-intervals'] });
   assert.deepEqual(demo.diagnostics, []);
+  const claim = demo.document.querySelector('#claim-first.op-content-card');
+  assert.ok(claim?.hasAttribute('data-op-grid-cell'), 'the recommendation card mounts as a grid cell');
+  assert.equal(claim.getAttribute('data-op-slide-group'), 'claim');
   assert.deepEqual([...demo.deck.slides].map(layouts),
     ['title', 'split', 'columns', 'metrics', 'columns', 'range range notes', 'figure', null, 'thirds']);
   const charts = demo.document.querySelectorAll('[data-op-chart]');

@@ -636,7 +636,8 @@ test('print and Reader handouts place every canvas depth-first after its parent 
   assert.deepEqual(main.children.map(el => el.id), ['study'], 'reading the order leaves the authored page alone');
 
   const source = tourSource.replace('<p data-op-cell="claim" id="claim">One peak across three runs.</p>',
-    '<div data-op-cell="claim" class="op-stat"><p class="op-stat-value" id="peak" data-op-count>4<span class="op-stat-unit">min</span></p></div>');
+    '<div data-op-cell="claim" class="op-stat"><p class="op-stat-value" id="peak" data-op-count>4<span class="op-stat-unit">min</span></p></div>')
+    .replace('<article data-op-cell="methods"', '<article class="op-content-card" data-op-cell="methods"');
   const p = nested(source, { modules: ['grid'], readerState: true, globals: { performance: { now: () => 0 } } });
   p.button('Tour').click();
   p.key('ArrowRight');
@@ -655,6 +656,7 @@ test('print and Reader handouts place every canvas depth-first after its parent 
   assert.equal(handout.querySelector('[data-op-canvas-inactive], [data-op-canvas-inert], [inert], [data-op-tile], ' +
     '[data-op-tile-glow], [data-op-portal-ready]'), null);
   assert.equal(snapshot.body.querySelector('.op-portal-enter, .op-infographic-trail, .op-presentation-chrome, #op-infographic-tour'), null);
+  assert.equal(handout.querySelector('#methods-tile.op-content-card h2').textContent, 'Methods');
   assert.equal(handout.querySelector('#peak').textContent, '4min');
   assert.equal(snapshot.body.querySelector('#results-menu').textContent, 'Run list');
   assert.ok(p.stage.querySelector('[data-op-canvas-inactive]'), 'capture leaves the live stage untouched');
@@ -743,15 +745,17 @@ test('the docs infographic demos and starter mount their canvases, grids, charts
   const docsPage = path => new URL('../../docs/pages/' + path, 'file://' + __filename);
   const mount = path => nested(fs.readFileSync(docsPage(path), 'utf8'), { url: docsPage(path).href, modules: ['grid', 'chart'] });
   const pages = {
-    'hierarchy/research-poster.html': [['poster', 'methods', 'analysis', 'results'], 12, 3],
-    'hierarchy/offprint-pitch.html': [['pitch', 'write', 'explain', 'share'], 8, 2],
-    'recipes/starter-infographic.html': [['overview', 'details'], 4, 1]
+    'hierarchy/research-poster.html': [['poster', 'methods', 'analysis', 'results'], 12, 3, 3],
+    'hierarchy/offprint-pitch.html': [['pitch', 'write', 'explain', 'share'], 8, 2, 3],
+    'recipes/starter-infographic.html': [['overview', 'details'], 4, 1, 0]
   };
-  for (const [path, [canvases, steps, charts]] of Object.entries(pages)) {
+  for (const [path, [canvases, steps, charts, portalCards]] of Object.entries(pages)) {
     const p = mount(path);
     assert.deepEqual(p.diagnostics.map(item => item.code + ': ' + item.message), [], path);
     assert.deepEqual(ids(p), canvases, path);
     assert.equal(p.deck.tour.length, steps, path);
+    assert.equal(p.document.querySelectorAll('.op-content-card[data-op-portal-ready][data-op-grid-cell] > .op-portal-enter').length,
+      portalCards, path);
     const hosts = p.document.querySelectorAll('[data-op-chart]');
     assert.equal(hosts.length, charts, path);
     hosts.forEach(host => assert.ok(p.OP._chart.get(host), path + ' ' + host.id));

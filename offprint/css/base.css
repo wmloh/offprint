@@ -139,6 +139,20 @@ body:has(> .op-sidebar) {
   margin-block: 1.1em;
 }
 
+/* Neutral grouping that also works in handouts and with scripts off. */
+.op-content-card {
+  max-inline-size: 100%;
+  padding: var(--op-card-padding);
+  border: 1px solid var(--op-card-border);
+  border-radius: var(--op-card-radius);
+  background: var(--op-card-surface);
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+}
+
+.op-content-card > :first-child { margin-block-start: 0; }
+.op-content-card > :last-child { margin-block-end: 0; }
+
 /* List defaults have zero specificity so any module class rule (chips, trees, menus) overrides them. */
 :where(.op-page :is(ul, ol)) {
   margin: 0.5em 0;

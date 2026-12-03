@@ -53,6 +53,16 @@
 
   :is(.op-presentation-stage, .op-infographic-stage) [data-op-grid-context="slide"] > [data-op-grid-cell] > * { flex: none; }
 
+  :is(.op-presentation-stage, .op-infographic-stage) [data-op-grid-context="slide"] > [data-op-grid-cell].op-content-card,
+  :is(.op-presentation-stage, .op-infographic-stage) [data-op-grid-context="slide"] > [data-op-grid-cell] > .op-content-card {
+    min-block-size: 0;
+    max-block-size: 100%;
+  }
+
+  :is(.op-presentation-stage, .op-infographic-stage) [data-op-grid-context="slide"] > [data-op-grid-cell] > .op-content-card {
+    flex-shrink: 1;
+  }
+
   :is(.op-presentation-stage, .op-infographic-stage) [data-op-grid-context="slide"] > [data-op-grid-cell] > :is(figure, .op-chart),
   :is(.op-presentation-stage, .op-infographic-stage) [data-op-grid-context="slide"] > [data-op-grid-cell] > figure > .op-chart {
     display: flex;

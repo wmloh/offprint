@@ -1,4 +1,4 @@
-# Grids, stat tiles, banners, and billboards
+# Grids, content cards, stat tiles, banners, and billboards
 
 Enable `"grid": true` in site or page `features` for reading pages; presentation and infographic pages enable it automatically unless `features` names `grid`. Works on reading pages, slides, and infographic canvases (which follow the slide rules below). Without script, in print, and in Reader handouts, children stack in map reading order.
 
@@ -49,6 +49,19 @@ Enable `"grid": true` in site or page `features` for reading pages; presentation
 - `data-op-grid-narrow` on a slide grid → `grid-narrow` and is ignored: slides keep their fixed canvas.
 - Slides with a grid: a direct `.op-eyebrow` of the slide uses the accent label, chart text is 18px, figure captions shrink, and the first heading of a direct `article` shrinks to a column label.
 - `data-op-cell` names on slides double as step keys. Rehearsal reports content outside its cell.
+
+## Content card
+
+```html
+<article class="op-content-card" data-op-cell="methods">
+  <h3>Methods</h3>
+  <p>Three timed runs per setting.</p>
+</article>
+```
+
+- `.op-content-card` groups ordinary content with a neutral surface and border. Base CSS only; works outside grids and with scripts off. Interactive [card selectors](../interact/card-panels.md) use `.op-card-panel`.
+- Use `data-op-cell` in an area map; omit it outside a grid or in a preset. On 1080p slides and canvases, keep the contents within the cell's space. Use `data-op-portal` with a nested canvas to make a portal card; its generated Open link takes space below the summary. [Infographic pages](infographic.md)
+- Tokens: `--op-card-surface` and `--op-card-border` follow the theme; `--op-card-radius` and `--op-card-padding` control shape and spacing. Cards avoid breaks when they fit on a printed page, including Reader handouts.
 
 ## Stat tile
 

@@ -56,7 +56,7 @@
 
   .op-infographic-stage [data-op-grid-context="slide"] { --op-grid-gap: 32px; }
 
-  .op-infographic-stage [data-op-grid-context="slide"] > article > :is(h2, h3, h4):first-child {
+  .op-infographic-stage [data-op-grid-context="slide"] > :is(article, .op-content-card) > :is(h2, h3, h4):first-child {
     margin: 0 0 0.35em;
     font-size: 1.1em;
   }
@@ -118,6 +118,19 @@
     font: 600 15px/1 var(--op-font, system-ui);
     text-decoration: none;
     transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  }
+
+  /* A content card reserves space for its cue even when a figure fills the tile. */
+  .op-infographic-stage .op-content-card[data-op-portal-ready] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .op-infographic-stage .op-content-card[data-op-portal-ready] > .op-portal-enter {
+    position: static;
+    flex: none;
+    align-self: flex-end;
+    margin-block-start: var(--op-space-2);
   }
 
   /* Tile emphasis on hover and tour steps only, so focus returned to a portal after leaving its canvas never keeps it

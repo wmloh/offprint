@@ -98,6 +98,12 @@
   --op-grid-gap: var(--op-space-5);
   --op-grid-collapse: 36rem;
 
+  /* Neutral content cards share the light and dark surface and border colours. */
+  --op-card-surface: var(--op-bg-subtle);
+  --op-card-border: var(--op-border-strong);
+  --op-card-radius: calc(2 * var(--op-radius-lg));
+  --op-card-padding: var(--op-space-5);
+
   /* Page sections: space before top-level headings, and the h2 colour cycle with its left-margin line.
      The cycle lists named colours in order; sections.js reads it, and the no-script bars use the default order. */
   --op-space-h2: 56px;

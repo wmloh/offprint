@@ -54,7 +54,6 @@
   }
 
   .slideology.op-presentation-stage .slideology-callout,
-  .slideology.op-presentation-stage .slideology-card,
   .slideology.op-presentation-stage .slideology-panel {
     box-sizing: border-box;
     padding: var(--op-space-6);
@@ -67,20 +66,13 @@
     border-inline-start: var(--op-space-2) solid var(--op-blue);
   }
 
-  .slideology.op-presentation-stage :is(.slideology-callout, .slideology-card) .op-eyebrow {
+  .slideology.op-presentation-stage [data-op-slide-group] > .op-eyebrow {
     margin: 0 0 var(--op-space-3);
     color: var(--op-text-label);
     --op-eyebrow-size: calc(1.375 * var(--op-font-size));
   }
 
-  .slideology.op-presentation-stage :is(.slideology-callout, .slideology-card) > :last-child { margin-block-end: 0; }
-
-  .slideology.op-presentation-stage .slideology-card ul {
-    padding-inline-start: var(--op-space-6);
-    margin: 0;
-  }
-
-  .slideology.op-presentation-stage .slideology-card li { margin-block: var(--op-space-2); }
+  .slideology.op-presentation-stage .slideology-callout > :last-child { margin-block-end: 0; }
 
   .slideology.op-presentation-stage .slideology-question,
   .slideology.op-presentation-stage .slideology-claim {
@@ -90,7 +82,7 @@
     line-height: 1.1;
   }
 
-  .slideology.op-presentation-stage .slideology-card h3 {
+  .slideology.op-presentation-stage #hierarchy > [data-op-slide-group] > h3 {
     margin: 0 0 var(--op-space-5);
     color: var(--op-text-label);
     font-size: calc(1.5 * var(--op-font-size));
@@ -125,7 +117,7 @@
   }
 
   /* The compared cards hug their text, so zooming the recommendation enlarges words rather than an empty panel. */
-  .slideology.op-presentation-stage #hierarchy > .slideology-card { align-self: start; }
+  .slideology.op-presentation-stage #hierarchy > [data-op-slide-group] { align-self: start; }
 
   .slideology.op-presentation-stage .slideology-stat-key {
     border-color: var(--op-blue);
@@ -184,26 +176,23 @@
   }
 }
 
-/* Infographic demos: tinted cards for poster tiles; portal cards leave room for their Open cue. */
-.op-infographic-stage .poster-card {
-  box-sizing: border-box;
-  padding: 22px 26px;
-  border: 1px solid var(--op-border-strong);
-  border-radius: 16px;
-  background: var(--op-bg-subtle);
-}
-
-.op-infographic-stage .poster-card[data-op-portal-ready] { padding-block-end: 60px; }
-.op-infographic-stage .poster-card > :is(h2, h3):first-child { margin-block: 0 0.35em; font-size: 1.1em; }
-.op-infographic-stage .poster-card > :last-child { margin-block-end: 0; }
-.op-infographic-stage .poster-card :is(ul, ol) { margin-block: 0.3em 0; padding-inline-start: 1.2em; }
-.op-infographic-stage .poster-card li + li { margin-block-start: 0.2em; }
 .op-infographic-stage .poster-source { color: var(--op-text-muted); font-size: 0.7em; }
 .op-infographic-stage h1.op-billboard-claim { font-size: var(--op-billboard-size, clamp(1.4em, 6.5cqi, 3.4em)); }
 
 /* Pitch demo: a two-line claim, compact stat tiles, and step cards with the Open cue beside their heading, so all three
    rows fit the 968px-tall content area of a 1080p canvas. */
 .op-infographic-stage #pitch { --op-billboard-size: 2.2em; --op-stat-value-size: 2.4em; --op-stat-spark-height: 1.6em; }
-.op-infographic-stage .pitch-steps > .poster-card[data-op-portal-ready] { padding-block: 18px; font-size: 0.9em; }
-.op-infographic-stage .pitch-steps > .poster-card > p { margin-block-end: 0; }
-.op-infographic-stage .pitch-steps > .poster-card > .op-portal-enter { top: 16px; bottom: auto; }
+.op-infographic-stage #pitch > .pitch-steps > [data-op-portal-ready] {
+  --op-card-padding: var(--op-space-4) var(--op-space-5);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  column-gap: var(--op-space-3);
+  font-size: 0.9em;
+}
+.op-infographic-stage #pitch > .pitch-steps > [data-op-portal-ready] > p { grid-column: 1 / -1; margin-block-end: 0; }
+.op-infographic-stage #pitch > .pitch-steps > [data-op-portal-ready] > .op-portal-enter {
+  grid-area: 1 / 2;
+  align-self: start;
+  margin-block-start: 0;
+}

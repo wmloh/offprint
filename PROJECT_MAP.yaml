@@ -3,9 +3,9 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
   offprint.css: Optional static reading-profile styles
   site.template.js: Starter JSON site manifest to copy beside pages
   css/: Design tokens, base typography, and per-module styles
-    tokens.css: Notion-style named colours, chart series colours, neutrals, link and cross-reference colours, per-mode heading and emphasis colours, spacing, radii, fonts, reading-column and figure-cap widths, grid gap and collapse width, section spacing and colour cycle, and eyebrow and field-label text roles via light-dark()
+    tokens.css: Notion-style named colours, chart series colours, neutrals, content card tokens, link and cross-reference colours, per-mode heading and emphasis colours, spacing, radii, fonts, reading-column and figure-cap widths, grid gap and collapse width, section spacing and colour cycle, and eyebrow and field-label text roles via light-dark()
     grid.css: Named-area grids with narrow and print stacking, slide and infographic canvas header rows and fill-height cells, op-stat tiles with value, unit, label, delta, context, sparklines, before-and-after and progress bars, and title banner and billboard blocks
-    base.css: Centered reading column, typography, section heading spacing, links, figure and table width limits, concept tables, table hover, list markers, scrollbars, data-op-color accents, and reveal-step fades
+    base.css: Centered reading column, typography, neutral content cards, section heading spacing, links, figure and table width limits, concept tables, table hover, list markers, scrollbars, data-op-color accents, and reveal-step fades
     text.css: Muted small-caps eyebrows and aligned labelled-field lists for visual hierarchy
     sections.css: Cycled h2 section colours and uniform left-margin section lines in an unblurred overlay layer
     buttons.css: Shared soft tinted pill buttons with optional icons for author and module actions, and the frosted icon pill for step controls
@@ -147,7 +147,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     LIB_MAP.tsv: Index of agent references by component, description, and relative path
     AUTHORING.md: Agent author conventions, recommended project layout, custom-code ladder, export rules, and pre-ship checklist
     layout/presentation.md: Page and stage views, slide markup, title and grid layouts, groups and steps, controls, presenter view and notes, and standalone exports
-    layout/grid.md: Named-area grid maps, presets and poster presets, narrow collapse, slide grids, stat tiles and their visuals, and title banner and billboard blocks
+    layout/grid.md: Named-area grid maps, presets and poster presets, narrow collapse, slide grids, content cards, stat tiles and their visuals, and title banner and billboard blocks
     layout/infographic.md: Infographic root canvas markup, markup diagnostics, portals and nested canvases, tile glow and tour syntax, fitted canvas, canvas grids, and toolbar
     interact/step-contract.md: Shared step markup, selection binding, controller, and event
     interact/shortcuts.md: Shortcut scopes, defaults, conflict diagnostics, and manifest remapping

@@ -7,18 +7,18 @@ const { stagePage } = require('../support/stage-page');
 const folder = new URL('../../offprint/templates/', 'file://' + __filename);
 // Results tables need table.tHead, which the parsed test DOM lacks; results have their own suites.
 const templates = {
-  'reading.html': { reading: true, modules: ['grid', 'chart', 'chart-annotations', 'chart-intervals', 'reveal', 'bubble'], charts: 2 },
-  'reading-patterns.html': { reading: true, modules: ['grid', 'chart', 'chart-intervals', 'choices', 'dropdowns', 'data', 'params', 'bubble', 'detail', 'steps'],
+  'reading.html': { reading: true, modules: ['grid', 'chart', 'chart-annotations', 'chart-intervals', 'reveal'], charts: 2 },
+  'reading-patterns.html': { reading: true, modules: ['grid', 'chart', 'chart-intervals', 'choices', 'dropdowns', 'data', 'params', 'bubble', 'detail', 'steps', 'diagram', 'timeline'],
     charts: 2 },
   'deck.html': { mode: 'presentation', modules: ['grid', 'chart', 'chart-annotations', 'chart-intervals'], charts: 3, slides: 10 },
-  'deck-patterns.html': { mode: 'presentation', modules: ['grid', 'chart'], charts: 4, slides: 11 },
+  'deck-patterns.html': { mode: 'presentation', modules: ['grid', 'chart', 'detail', 'diagram', 'pipeline'], charts: 4, slides: 11 },
   'infographic.html': { mode: 'infographic', modules: ['grid', 'chart', 'chart-annotations', 'chart-intervals'], charts: 3,
     canvases: ['poster', 'method', 'evidence'], tour: 10 },
   'infographic-patterns.html': { mode: 'infographic', modules: ['grid', 'chart'], charts: 4,
     canvases: ['gallery', 'imrad', 'pitch', 'bento', 'kpi', 'process', 'routing', 'compare'], tour: 5 }
 };
 
-test('page templates mount without diagnostics, keep chart fallbacks, and use no inline styles', () => {
+test('page templates mount without diagnostics, keep chart and diagram fallbacks, and use no inline styles', () => {
   assert.deepEqual(fs.readdirSync(folder).filter(name => name.endsWith('.html')).sort(), Object.keys(templates).sort());
   for (const [name, { modules, charts, slides, canvases, tour, ...options }] of Object.entries(templates)) {
     const url = new URL(name, folder);
@@ -34,11 +34,21 @@ test('page templates mount without diagnostics, keep chart fallbacks, and use no
       assert.ok(host.querySelector('table'), name + ' ' + host.id + ' keeps a fallback table');
     });
     if (name === 'reading-patterns.html') {
+      assert.equal(pageConfig.features.timeline, true);
+      const timeline = p.document.getElementById('pattern-pilot-timeline');
+      assert.ok(timeline.classList.contains('op-timeline-ready'));
+      assert.equal(timeline.querySelectorAll('.op-timeline-events > li').length, 3);
       const after = p.document.querySelector('[data-op-detail="pilot-after"]');
       assert.equal(after.getAttribute('aria-selected'), 'false');
       after.click();
       assert.equal(after.getAttribute('aria-selected'), 'true');
       assert.equal(p.document.getElementById('pilot-after').inert, false);
+    }
+    if (name === 'deck-patterns.html') {
+      assert.equal(pageConfig.features.pipeline, true);
+      const pipeline = p.document.getElementById('pattern-flow');
+      assert.ok(pipeline.classList.contains('op-pipeline-ready'));
+      assert.equal(pipeline.querySelectorAll('.op-pipe-blocks .op-pipe-link').length, 5);
     }
     if (slides) assert.equal(p.deck.slides.length, slides, name);
     if (canvases) {

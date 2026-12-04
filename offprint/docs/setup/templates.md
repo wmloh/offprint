@@ -4,10 +4,10 @@ Copyable, comment-heavy pages in [`templates/`](../../templates/) that show how 
 
 | File | Mode | Contents |
 | --- | --- | --- |
-| `reading.html` | reading | Results report: answer-first header (lead claim, fields, stat tiles), claim-led evidence sections (annotated line, interval split view, stat pairs), method with peek bubbles, explorable results table, limits and next steps |
-| `reading-patterns.html` | reading | Guide header, key numbers + chart map, compare options, process list, interactive card panel with coloured tags, inline hover definitions and layered detail, one warning, linked exploration, IMRaD order, chart-by-question table, checklist |
+| `reading.html` | reading | Results report: answer-first header (lead claim, fields, stat tiles), claim-led evidence sections (annotated line, interval split view, stat pairs), visible method, explorable results table, limits and next steps |
+| `reading-patterns.html` | reading | Guide header, key numbers + chart map, compare options, process list, timeline, interactive card panel, brief inline help and peek bubble, warning, linked exploration, IMRaD order, chart and diagram chooser, checklist |
 | `deck.html` | presentation | Assertion–evidence decision deck: title claim, decision, metrics, claim + chart + zoom, interval split, walk-through build, quality pairs, options, the ask, backup detail region |
-| `deck-patterns.html` | presentation | Agenda stagger, divider, one big number, prompt → answer, compare in turn, spotlight table, diagram evidence, billboard claim, bento status, quote, recap |
+| `deck-patterns.html` | presentation | Agenda stagger, divider, one big number, prompt → answer, compare in turn, spotlight table, pipeline evidence, billboard claim, bento status, quote, recap |
 | `infographic.html` | infographic | Billboard-centred poster: banner, central finding, stat tiles, method and evidence portals into child canvases, 10-step tour |
 | `infographic-patterns.html` | infographic | Gallery root of portal cards into IMRaD, pitch, bento, KPI strip, process (three levels), and compare canvases |
 
@@ -23,7 +23,8 @@ Copyable, comment-heavy pages in [`templates/`](../../templates/) that show how 
 - Decide the one thing readers must notice first; give it the strongest signal and keep neighbours quiet. Signal ladder: loud (callouts, tags, shading, accents) rarely; strong (headings, charts, tables, tiles) a few per view; medium (eyebrows, fields, bold, links) freely; quiet (text, notes, bubbles, tooltips) everywhere else.
 - Colour carries meaning: site roles or one accent per slide/canvas; claim series in accent, context gray. Same measure → same scale and units across views; bars from zero; fallback tables kept.
 - Numbers need context: label, unit, comparison or target, change in words (Few). 3–5 stat tiles per view.
-- Overview first, details on demand (Shneiderman): peek bubbles, sidenotes, tooltips, detail regions, portals.
+- Keep essential context visible and avoid disclosures by default. Reserve peek bubbles for brief optional asides. Use sections, backup slides, or child canvases for longer supporting material. [Content conventions](../AUTHORING.md#content-conventions)
+- Copy and adapt the shipped chart or diagram that answers the reader’s question. Use the timeline for events on an axis and the pipeline for connected stages. [Chart and diagram chooser](../../templates/reading-patterns.html#chart-choice) · [Chart and diagram conventions](../AUTHORING.md#charts-and-diagrams)
 - Run the squint test (focus mode) or glance test (3 s per slide, Duarte); check both themes, Reader export, and the 1080p budget.
 
 ## Per mode

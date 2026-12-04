@@ -15,8 +15,10 @@
     FEATURES   what to enable in the page JSON or site manifest
     AVOID      common misuses
   Data is FICTIONAL and continues the help-desk pilot used in reading.html.
-  The last two sections are reference tables (chart choice and a pre-publish checklist), not patterns to copy.
+  The last two sections are references for choosing visuals and checking a page before publishing.
   Paths: see reading.html for copying into a site. Rules: ../docs/setup/templates.md
+  Copy and adapt the closest OffPrint chart or diagram. Find its options in ../docs/LIB_MAP.tsv and use the
+  chooser below for timelines, pipelines, and other built-ins. Keep the authored table or list fallback.
   Copy the layered-detail and card-panel patterns below for inline hover definitions, coloured tags, and
   selectable details. Copy their options.tags and options.roles entries too; move shared settings to site.js.
   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -25,7 +27,7 @@
   <script type="application/json" data-op-page>
     {
       "features": {"grid": true, "chart": true, "chart-intervals": true, "results": true, "data": true,
-        "parameters": true, "peek-bubbles": true, "cards": true},
+        "parameters": true, "peek-bubbles": true, "cards": true, "timeline": true},
       "options": {
         "roles": {
           "colors": {"finding": "green", "caution": "red", "try": "purple", "baseline": "blue"},
@@ -200,6 +202,25 @@
       <li><strong>Route.</strong> Send it to the queue; the form fills in the owner automatically.</li>
     </ol>
 
+    <!-- ┌─ PATTERN: TIMELINE ────────────────────────────────────────────────────────────────────────────────────┐
+         JOB        Show when events happened and how long periods lasted.
+         FEATURES   Enable timeline. Copy the figure, then adapt its points, spans, and lanes. Keep the list
+                    text readable as a fallback. See ../docs/diagram/timelines.md for dates and detail panes.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <h2 id="timeline">Pilot timeline</h2>
+    <p>The form launched at the start of week 5, after four weeks of baseline measurement.</p>
+    <figure class="op-timeline" id="pattern-pilot-timeline">
+      <ol class="op-timeline-events">
+        <li data-op-key="baseline" data-op-lane="Measurement" data-op-start="1" data-op-end="5"
+            data-op-label="Baseline">Weeks 1–4 · Baseline measurement</li>
+        <li data-op-key="launch" data-op-lane="Milestone" data-op-start="5"
+            data-op-label="Form launch">Week 5 · Form launched</li>
+        <li data-op-key="follow-up" data-op-lane="Measurement" data-op-start="5" data-op-end="9"
+            data-op-label="Follow-up">Weeks 5–8 · Follow-up measurement</li>
+      </ol>
+      <figcaption>The axis marks the start of each week. Measurement ended before week 9.</figcaption>
+    </figure>
+
     <!-- ┌─ PATTERN: CARD PANEL ──────────────────────────────────────────────────────────────────────────────────┐
          JOB        Let readers browse options, cases, or steps with more detail than fits in the labels.
          FEATURES   Enable cards. Pair each data-op-detail with a unique id in .op-step-details.
@@ -227,20 +248,22 @@
     </div>
 
     <!-- ┌─ PATTERN: LAYERED DETAIL (quiet rung) ────────────────────────────────────────────────────────────────┐
-         JOB        Keep the main text short while depth stays one gesture away.
+         JOB        Keep definitions and brief optional asides close to the text they support.
          CHOOSE     Put a hover/focus definition on the first unfamiliar use. Use data-op-term and a manifest
                     definition for recurring terms, or data-op-tip and a registered data-op-tip-tags label
                     for a short definition written here.
                     Sidenote (.op-note): a side remark of one or two sentences tied to one spot.
-                    Peek bubble (details): an optional explanation of a paragraph or more.
+                    Peek bubble (details): a rare optional aside of one or two short sentences that fit
+                    without internal scrolling. Keep longer material under a visible heading or link to it.
                     Callout: only when missing it causes harm (loud; see below).
-         AVOID      Parentheticals longer than a few words; nesting one layer inside another.
+         DEFAULT    Keep content visible. Avoid disclosures for methods, evidence, and caveats.
     └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
     <h2 id="layered-detail">Layered detail</h2>
     <p>The pilot measured <span data-op-term>resolution time</span> as a weekly <span data-op-tip="The middle value when the times are sorted." data-op-tip-tags="Measure">median</span>.<span class="op-note">Weekly medians smooth out single slow days, such as a holiday.</span></p>
+    <p>For each category and period, we resampled tickets with replacement 2,000 times. The interval spans the middle 95% of the resampled medians.</p>
     <details>
-      <summary>How the 95% intervals were computed</summary>
-      <p>For each category and period we resampled tickets with replacement 2,000 times and took the median each time. The interval spans the middle 95% of those medians.</p>
+      <summary>Why repeat the resampling?</summary>
+      <p>Repeated draws make the estimated interval less sensitive to an individual resample.</p>
     </details>
 
     <!-- ┌─ PATTERN: ONE WARNING ────────────────────────────────────────────────────────────────────────────────┐
@@ -321,19 +344,19 @@
     <p>When readers expect a paper’s order, keep the answer in the header lead and use these sections:</p>
     <ol>
       <li><strong>Question</strong>: why the study was run, in two or three sentences.</li>
-      <li><strong>Method</strong>: labelled fields first, depth in peek bubbles.</li>
+      <li><strong>Method</strong>: labelled fields for short facts, visible subsections for the explanation.</li>
       <li><strong>Results</strong>: one h2 or h3 per claim, each with its figure, as in reading.html.</li>
       <li><strong>Discussion</strong>: limits, alternatives considered, and the next step.</li>
     </ol>
 
-    <!-- ═══ REFERENCE: choose the chart by the question ═══════════════════════════════════════════════════════
-         Pick the chart from the reader's question, not from what looks impressive. Each feature named in the
-         right-hand column must be enabled in the page JSON or manifest.
+    <!-- ═══ REFERENCE: choose the chart or diagram by the question ══════════════════════════════════════════════
+         Copy the closest OffPrint example and adapt its data, options, and markup. Find the full references
+         in ../docs/LIB_MAP.tsv. Enable the listed features in the page JSON or manifest.
     ═══════════════════════════════════════════════════════════════════════════════════════════════════════════ -->
-    <h2 id="chart-choice">Choose a chart by question</h2>
-    <p>Start from the question the reader asks; the chart follows from it.</p>
+    <h2 id="chart-choice">Choose a chart or diagram by question</h2>
+    <p>Start with a built-in OffPrint component and adapt it to the reader’s question.</p>
     <table id="tbl-chart-choice">
-      <thead><tr><th>Reader’s question</th><th>Chart</th><th>Feature</th></tr></thead>
+      <thead><tr><th>Reader’s question</th><th>Chart or diagram</th><th>Feature</th></tr></thead>
       <tbody>
         <tr><td>How did it change over time?</td><td>Line, with annotations for events</td><td>chart, chart-annotations</td></tr>
         <tr><td>Which is bigger?</td><td>Bars from zero; horizontal for long labels</td><td>chart</td></tr>
@@ -342,10 +365,12 @@
         <tr><td>How are values spread?</td><td>Histogram</td><td>chart-histogram</td></tr>
         <tr><td>Do two measures move together?</td><td>Scatter, with a supplied fit if you have one</td><td>chart, chart-fits</td></tr>
         <tr><td>Same chart for many groups?</td><td>Small multiples on a shared scale</td><td>chart-facets</td></tr>
-        <tr><td>Where does it flow?</td><td>Sankey</td><td>chart-sankey</td></tr>
+        <tr><td>How much flows along each route?</td><td>Sankey</td><td>chart-sankey</td></tr>
         <tr><td>What overlaps?</td><td>Venn for 2–3 sets</td><td>chart-venn</td></tr>
         <tr><td>How do two measures compare across a grid?</td><td>Heatmap or categorical grid</td><td>chart-heatmap, chart-grid</td></tr>
-        <tr><td>When does each task happen?</td><td>Gantt or timeline</td><td>gantt, timeline</td></tr>
+        <tr><td>When did events or phases occur?</td><td><a href="#timeline">Timeline</a></td><td><a href="../docs/diagram/timelines.md">timeline</a></td></tr>
+        <tr><td>Which tasks depend on others?</td><td>Gantt</td><td><a href="../docs/diagram/gantt.md">gantt</a></td></tr>
+        <tr><td>How do stages connect, branch, or merge?</td><td><a href="deck-patterns.html#pattern-diagram">Pipeline</a></td><td><a href="../docs/diagram/pipelines.md">pipeline</a></td></tr>
       </tbody>
     </table>
 
@@ -358,7 +383,8 @@
       <li><strong>One figure per claim:</strong> each figure has a caption that says what to notice.</li>
       <li><strong>Inline help:</strong> hover or focus the first unfamiliar term to check its definition.</li>
       <li><strong>Tags:</strong> check that distinct meanings have distinct colours and each tag has a tip.</li>
-      <li><strong>Details:</strong> check whether cases, options, or steps would be easier to browse in a card panel.</li>
+      <li><strong>Visible content.</strong> Methods, evidence, and caveats are visible. Any peek bubble holds only a brief optional aside.</li>
+      <li><strong>Built-in visuals.</strong> Charts and diagrams use OffPrint components wherever they fit.</li>
       <li><strong>Loud budget:</strong> at most one callout per section, none beside a chart, colours only from roles.</li>
       <li><strong>Squint test:</strong> in focus mode (F), the title, numbers, headings, and charts still show.</li>
       <li><strong>Both themes and narrow:</strong> switch theme and narrow the window; nothing is lost.</li>

@@ -82,6 +82,13 @@ Start a new page from the matching annotated template in `templates/` (reading, 
 - Keep the default `reading` profile and turn on only the features in use. Enable a feature in the manifest if several pages use it, or in page JSON if only one does. Use `profile: "none"` only for a documented reason.
 - Enable dependencies explicitly when the reference names them, for example `data` with named-source charts or `parameters` for scoped filters. Never disable a feature that another enabled feature needs. [Include order](setup/include-order.md)
 
+### Charts and diagrams
+
+- Choose the shipped OffPrint chart or diagram that best answers the reader’s question, including for static evidence. Find its reference in [LIB_MAP.tsv](LIB_MAP.tsv) and adapt the example. [Chart and diagram chooser](../templates/reading-patterns.html#chart-choice)
+- Use [timeline](diagram/timelines.md) for dated or numeric events and spans. Adapt event labels, lanes, and keyed details. Use [Gantt](diagram/gantt.md) for task schedules with dependencies or progress, and a [line chart](data/charts.md) for measured values over time.
+- Use [pipeline](diagram/pipelines.md) for connected stages, branches, and merges. Adapt the block fields, direction, routing, and edge labels. Use a [Sankey](data/chart-sankey.md) when the width of each flow should encode a quantity.
+- Use documented options, mappings, tokens, and add-ons to close gaps. Keep the built-in component and its authored fallback when adapting the visual. Custom SVG, canvas, HTML/CSS, and third-party renderers must not duplicate a shipped chart or diagram. Follow the ladder below for a genuine capability gap.
+
 ## Custom code ladder
 
 Take the first rung that works. Moving down a rung requires that every rung above it has failed.
@@ -109,7 +116,7 @@ Take the first rung that works. Moving down a rung requires that every rung abov
 - Start with OffPrint’s reading styles. Decide what readers should notice first, then give that content the strongest emphasis. Use short, descriptive headings and lead each section with its main point so readers can scan for what they need.
 - Let heading size show the structure. Use bold for key words or action labels, and keep secondary labels subdued but readable. Keep labels and captions close to what they describe, give related items a consistent look, and leave more space between topics than within them.
 - Keep section backgrounds neutral so accent colours can draw attention to specific content. Let OffPrint’s headings and section lines mark section boundaries. Reserve tinted backgrounds for small elements such as callouts and tags.
-- When a diagram, chart, or example makes a long explanation easier to grasp, lead with it and state the takeaway briefly. Keep essential context and caveats visible beside the visual. Put optional depth in [peek bubbles](reading/peek-bubbles.md) or [sidenotes](reading/sidenotes.md).
+- When a diagram, chart, or example makes a long explanation easier to grasp, lead with it and state the takeaway briefly. Keep essential context and caveats visible beside the visual.
 - Prefer [card panels](interact/card-panels.md) for options, cases, or steps with details readers can explore in any order. Enable `cards`, give each card a short label, and pair its `data-op-detail` with a unique detail ID. Keep the main takeaway visible above the panel. [Working pattern](../templates/reading-patterns.html#card-panel)
 - Use an interactive view when readers benefit from comparing cases, exploring data, or working through a process. Use a static visual when the point is visible at a glance. Give readers enough context to know what to look for or try.
 - Use motion to explain a change, show a sequence, or provide feedback after an action. Keep nearby elements quiet so the motion is easy to follow.
@@ -148,7 +155,9 @@ if __name__ == '__main__':
 - Add an inline hover/focus tooltip where readers first encounter an unfamiliar acronym, metric, or technical term. Wrap just the term. For a local definition, use `<span data-op-tip="Short definition." data-op-tip-tags="Measure">term</span>` and register `Measure` in `options.tags.glossary`. For recurring terms, define them once in the manifest under `options.tooltips.terms` with a `tags` array and mark their uses with `data-op-term`. Use `OffPrint.util.hint(el, text)` for custom icon buttons. [Tooltips](reading/tooltips.md)
 - Give each tag meaning a consistent colour. Set `data-op-role` with a role from `options.roles.colors`, or use a named palette colour such as `data-op-color="blue"` for a local case. Use distinct colours for distinct meanings and keep the labels explicit. Every `.op-tag` needs a tooltip and a class assigned by its registered label or `data-op-tag-class`. Give glossary tag entries a `color` or `role` in `options.tags.glossary`. [Tags](reading/tags.md)
 - References and citations: give figures, tables, and equations IDs and captions, and link with reference markup instead of typing "Figure 3". Cite manifest keys. [Cross-references](reading/references.md) · [Citations](reading/citations.md)
-- Give an explicit `id` to any heading that another page links to. Formulas use `.op-math` with shared macros. Side remarks use sidenotes, and optional depth uses peek bubbles or callouts, not long parentheticals.
+- Give an explicit `id` to any heading that another page links to. Formulas use `.op-math` with shared macros.
+- Keep content visible by default. Avoid collapsible disclosures (`<details>` and accordions) for ordinary prose, methods, evidence, and caveats. Use headings and short paragraphs on the page, or link to a dedicated section or page for longer supplementary material. Use [sidenotes](reading/sidenotes.md) for brief side remarks.
+- Use [peek bubbles](reading/peek-bubbles.md) sparingly for a single optional aside. Aim for one or two short sentences that fit without internal scrolling. Put longer explanations, tables, figures, and multi-step instructions in visible sections or on a linked page.
 - Quizzes: one stack per file, stable quiz and question `id`s, consistent `group:value` tags (they drive the score-by-tag views), at most 8 shown questions per quiz (`draw` for banks), and a short no-script `<p>` that does not reveal answers. [Quizzes](interact/quiz.md)
 - Interactive views: give hosts stable IDs and keys. Use one selection group or parameter scope per linked concept, and name each after the concept, not the widget.
 
@@ -169,9 +178,15 @@ Every page must work in both **Reader** and **Interactive** standalone export. [
 
 - Native `title` tooltips, untagged tips (red underline), unclassified tags (dashed outline), and a row of neutral tags for distinct meanings.
 - Literal hex, rgb, or px values in page markup or `site.css`, `<style>` blocks, and inline colour styles.
-- Hand-built tabs, accordions, modals, tooltips, charts, sortable tables, quizzes, or scroll animations.
+- Hand-built tabs, accordions, modals, tooltips, charts, diagrams, sortable tables, quizzes, or scroll animations.
 - `fetch`, ES modules, CDN links, `file://`, absolute or drive paths, and wrong-case paths.
 - Edits inside `offprint/`. Use of `OffPrint._*` internals. Hand-edited `generated/` files.
 - Shared options duplicated in page JSON, and data duplicated across pages.
 - `profile: "none"` or blanket feature enabling without a reason.
 - Content that is empty or broken without script.
+
+## Pre-ship checklist
+
+- Main text, methods, evidence, and caveats are visible on the page. Each peek bubble is brief and optional.
+- Charts and diagrams use the closest shipped component and retain their readable fallback.
+- Check both themes, the narrow layout, and both standalone export modes.

@@ -20,6 +20,9 @@
   For unfamiliar terms and status labels, copy the inline hover definitions and varied tag colours from
   reading-patterns.html#layered-detail and #card-panel. Use that card panel on a backup slide when several
   options or cases need selectable detail.
+  Keep the claim and evidence visible. Use backup slides for longer detail and avoid disclosures by default.
+  Copy and adapt OffPrint charts and diagrams. See ../docs/LIB_MAP.tsv or reading-patterns.html#chart-choice
+  for the closest component, including timeline for events and the pipeline pattern below for connected stages.
 
   LAYOUT CHEAT SHEET (data-op-grid-preset on the slide; leading eyebrow, heading, and one lead p become header rows)
     columns  a b              two equal things side by side
@@ -34,7 +37,7 @@
   -->
   <link rel="stylesheet" href="../offprint.css">
   <script type="application/json" data-op-page>
-    {"mode": "presentation", "features": {"chart": true, "zoom-tools": true}}
+    {"mode": "presentation", "features": {"chart": true, "pipeline": true, "zoom-tools": true}}
   </script>
   <script src="../offprint.js"></script>
 </head>
@@ -185,31 +188,39 @@
       <p data-op-cell="note">Sorted by change. <strong>Bold</strong> marks the row the headline is about.</p>
     </section>
 
-    <!-- ┌─ PICTURE AS EVIDENCE (diagram slide) ─────────────────────────────────────────────────────────────────┐
-         JOB      When the claim is about structure or flow, the evidence is a diagram, not a chart.
-         LAYOUT   figure preset. Inline SVG scales to fit the cell; paint with currentColor and data-op-color so
-                  it follows the theme. For interactive diagrams use the pipeline, timeline, or tree features.
-         STEPS    zoom figure for the detail you are pointing at. Use the laser (key 3) for finer pointing.
+    <!-- ┌─ PIPELINE AS EVIDENCE ────────────────────────────────────────────────────────────────────────────────┐
+         JOB      Show how stages connect, branch, or merge.
+         FEATURES Enable pipeline. Adapt its blocks, links, direction, and routing. Keep labelled links for the
+                  list fallback. See ../docs/diagram/pipelines.md for edge labels, junctions, and keyed details.
+         LAYOUT   Figure preset gives the pipeline the full slide width.
+         STEPS    Zoom the pipeline when discussing the routes. Use Laser (key 3) to point out each hand-off.
     └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
     <section id="pattern-diagram" data-op-slide data-op-grid-preset="figure" data-op-slide-steps="zoom flow">
-      <h2>The form removes the hand-off that used to add a day</h2>
-      <figure data-op-slide-group="flow" id="pattern-flow">
-        <svg viewBox="0 0 900 220" role="img" aria-label="Before: ticket to inbox to lead to queue. After: ticket to form to queue.">
-          <g fill="none" stroke="currentColor" stroke-width="2" data-op-color="gray">
-            <rect x="10" y="20" width="160" height="60" rx="12"/><rect x="250" y="20" width="160" height="60" rx="12"/>
-            <rect x="490" y="20" width="160" height="60" rx="12"/><rect x="730" y="20" width="160" height="60" rx="12"/>
-            <path d="M170 50h80M410 50h80M650 50h80"/>
-          </g>
-          <g fill="none" stroke="currentColor" stroke-width="3" data-op-color="blue">
-            <rect x="10" y="140" width="160" height="60" rx="12"/><rect x="370" y="140" width="160" height="60" rx="12"/>
-            <rect x="730" y="140" width="160" height="60" rx="12"/><path d="M170 170h200M530 170h200"/>
-          </g>
-          <g fill="currentColor" font-size="22" text-anchor="middle">
-            <text x="90" y="57">Ticket</text><text x="330" y="57">Shared inbox</text><text x="570" y="57">Team lead</text><text x="810" y="57">Queue</text>
-            <text x="90" y="177">Ticket</text><text x="450" y="177">Triage form</text><text x="810" y="177">Queue</text>
-          </g>
-        </svg>
-        <figcaption>Top: before, two hand-offs. Bottom: after, the form routes directly.</figcaption>
+      <h2>The form routes tickets directly to the queue</h2>
+      <figure class="op-pipeline" data-op-slide-group="flow" id="pattern-flow">
+        <ol class="op-pipe-blocks">
+          <li class="op-pipe-block" id="flow-ticket">
+            <p class="op-pipe-headline">Ticket</p>
+            <p class="op-pipe-links">Leads to the <a class="op-pipe-link" href="#flow-inbox">shared inbox</a> or
+              the <a class="op-pipe-link" href="#flow-form" data-op-color="blue">triage form</a></p>
+          </li>
+          <li class="op-pipe-block" id="flow-inbox">
+            <p class="op-pipe-eyebrow">Before</p>
+            <p class="op-pipe-headline">Shared inbox</p>
+            <p class="op-pipe-links">Leads to the <a class="op-pipe-link" href="#flow-lead">team lead</a></p>
+          </li>
+          <li class="op-pipe-block" id="flow-lead">
+            <p class="op-pipe-headline">Team lead</p>
+            <p class="op-pipe-links">Leads to the <a class="op-pipe-link" href="#flow-queue">queue</a></p>
+          </li>
+          <li class="op-pipe-block" id="flow-form" data-op-color="blue">
+            <p class="op-pipe-eyebrow">After</p>
+            <p class="op-pipe-headline">Triage form</p>
+            <p class="op-pipe-links">Leads to the <a class="op-pipe-link" href="#flow-queue" data-op-color="blue">queue</a></p>
+          </li>
+          <li class="op-pipe-block" id="flow-queue"><p class="op-pipe-headline">Queue</p></li>
+        </ol>
+        <figcaption>The triage form bypasses the shared inbox and team lead.</figcaption>
       </figure>
     </section>
 

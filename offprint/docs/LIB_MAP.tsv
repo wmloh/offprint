@@ -19,7 +19,7 @@ Text roles	Introduce blocks with eyebrows and align labels with values	layout/te
 Buttons	Style actions as tinted pills and step controls as a frosted pill	layout/buttons.md
 Tags	Mark phrases with class shapes and required tooltips	reading/tags.md
 Callouts	Emphasize blocks with icons and scroll-triggered slides	reading/callouts.md
-Peek bubbles	Expand native disclosures into reading-gutter panels	reading/peek-bubbles.md
+Peek bubbles	Show brief optional reading asides in expanding panels	reading/peek-bubbles.md
 TeX math	Render TeX formulas offline with shared macros	reading/math.md
 Tooltips	Explain terms with inline tips and hold-to-expand cards	reading/tooltips.md
 Glossary	Collect definitions, filter by tag, and link to term uses	reading/glossary.md

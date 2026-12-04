@@ -16,11 +16,15 @@
     <script src="../../assets/site.js" data-op-site></script> before the page JSON (see ../docs/AUTHORING.md).
   - Move "options" used by more than one page (roles, glossary tags, terms) from the page JSON into site.js.
   - All numbers are FICTIONAL sample data about a help-desk pilot. Replace every word and number; keep the shape.
+  - Copy and adapt an OffPrint chart or diagram from ../docs/LIB_MAP.tsv. Start with the chooser in
+    reading-patterns.html#chart-choice. Use timeline for events on an axis and pipeline for connected stages.
 
   INLINE HELP AND DETAILS
   - Add hover/focus definitions where unfamiliar terms first appear. Use data-op-term for shared definitions,
     or data-op-tip with data-op-tip-tags naming a registered glossary label for a local definition.
   - Give tags distinct colours by meaning with data-op-role or data-op-color. Register their classes and tips.
+  - Keep content visible by default. Avoid disclosures for methods, evidence, and caveats. A peek bubble is
+    a rare optional aside of one or two short sentences. Give longer material a heading or a linked page.
   - Prefer card panels for browsable cases, options, or steps with details. Enable cards and copy the working
     pattern with coloured tags from reading-patterns.html#card-panel.
 
@@ -30,7 +34,7 @@
   2. Evidence walk, author-driven. One h2 per claim, ordered by importance. Each section opens with its claim
      sentence, then one figure that proves it, then a caption that says what to notice (NN/g layer-cake scanning:
      readers skim headings and first lines).
-  3. Method, after the evidence, so it explains numbers readers have already seen. Depth folds into peek bubbles.
+  3. Method, after the evidence, so it explains numbers readers have already seen. Use visible prose and fields.
   4. Explore, reader-driven. Filters and exact values come last (Segel and Heer "martini glass": guide first,
      then free exploration; Shneiderman: overview first, details on demand).
   5. Limits and next steps. Honest scope, then one concrete action.
@@ -42,7 +46,7 @@
     colour keeps one meaning on every page.
   - Strong: charts and tables lead their sections; the caption carries "what to notice", not a nearby callout.
   - Medium: eyebrows, labelled fields, bold key words, cross-reference links.
-  - Quiet: body text, sidenotes, tooltips, peek bubbles. Most of the page stays quiet so the loud parts lead.
+  - Quiet: body text, sidenotes, tooltips. Most of the page stays quiet so the loud parts lead.
   - Squint test: blur the page (focus mode, F). Title, numbers, headings, and charts should survive.
   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
   -->
@@ -52,7 +56,7 @@
   <script type="application/json" data-op-page>
     {
       "features": {"grid": true, "chart-annotations": true, "chart-intervals": true, "results": true,
-        "peek-bubbles": true, "split-views": true, "reveals": true},
+        "split-views": true, "reveals": true},
       "options": {
         "roles": {
           "colors": {"finding": "green", "caution": "red", "try": "purple"},
@@ -252,11 +256,10 @@
       </div>
     </div>
 
-    <!-- ┌─ 3. METHOD: after the evidence, depth folded away ───────────────────────────────────────────────────┐
-         JOB        Let a sceptical reader check how the numbers were produced, without slowing everyone else.
-         HIERARCHY  Claim sentence → labelled fields (scannable) → peek bubbles for optional depth (quiet until
-                    scrolled to or chosen).
-         RULES      Use fields for short recurring facts; use a table to compare items; never a long paragraph.
+    <!-- ┌─ 3. METHOD: explain the evidence ────────────────────────────────────────────────────────────────────┐
+         JOB        Let readers check how the numbers were produced.
+         HIERARCHY  Claim sentence → labelled fields for scannable facts → brief prose for rationale and context.
+         RULES      Keep the method visible. Give a longer explanation its own heading or a linked methods page.
     └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
     <h2 id="method">How we measured</h2>
     <p>We compared the same team’s tickets over four weeks before and four weeks after the form went live.</p>
@@ -266,14 +269,8 @@
       <dt>Measure</dt><dd>Median <span data-op-term>resolution time</span> per week; 95% intervals by <span data-op-tip="Repeatedly resampling tickets to estimate uncertainty." data-op-tip-tags="Method">bootstrap</span></dd>
       <dt>Quality</dt><dd><span data-op-term>Reopen rate</span> within 7 days; post-ticket survey (1–5)</dd>
     </dl>
-    <details>
-      <summary>Why medians instead of averages?</summary>
-      <p>A few tickets wait weeks for parts or for a customer reply. Those outliers pull an average up and make it jump from week to week. The median is the time within which half of all tickets were solved, so it reflects a typical ticket.</p>
-    </details>
-    <details>
-      <summary>What else changed during the pilot?</summary>
-      <p>Nothing planned: no new staff, tools, or ticket categories. Ticket volume was within 5% of the previous quarter in every week.</p>
-    </details>
+    <p>We used the median because a few tickets waited weeks for parts or a customer reply. The median shows how long it took to resolve half the tickets.</p>
+    <p>There were no planned changes to tools or ticket categories. Weekly ticket volume stayed within 5% of the previous quarter’s level.</p>
 
     <!-- ┌─ 4. EXPLORE: the reader drives ──────────────────────────────────────────────────────────────────────┐
          JOB        Give exact values to readers who want to check, sort, or filter.

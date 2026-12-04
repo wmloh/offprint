@@ -135,10 +135,10 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     glossary.js: Default reading-profile glossary for data-op-glossary blocks, merging manifest definitions and indexed tips with filters, variants, and use links
     sections.js: Continuous left-margin section lines coloured by manifest page groups and semantic roles, kept clear of the numbered rail and focus blur
   templates/: Annotated copyable page templates applying visual-hierarchy rules, one skeleton and one pattern catalogue per page mode
-    reading.html: Answer-first results report with stat row, claim-led evidence sections, method with peek bubbles, explorable table, and next steps
-    reading-patterns.html: Reading section patterns plus chart-by-question table and hierarchy checklist
+    reading.html: Answer-first results report with stat row, claim-led evidence sections, visible method, explorable table, and next steps
+    reading-patterns.html: Reading section patterns, timeline, chart and diagram chooser, and hierarchy checklist
     deck.html: Assertion-evidence decision deck with builds on most slides, metrics, charts, walk-through, options, ask, and backup slide
-    deck-patterns.html: Slide types from agenda and big number to prompt-answer, spotlight, billboard, bento, quote, and recap
+    deck-patterns.html: Slide types including agenda, big number, prompt-answer, pipeline, billboard, bento, and recap
     infographic.html: Billboard-centred poster with banner, stat tiles, method and evidence portals, and a tour
     infographic-patterns.html: Gallery root of portal cards into IMRaD, pitch, bento, KPI strip, process, and compare canvases
   tools/: Offline asset checker page, plus a terminal Node CLI and Python launcher for search index and data wrapper refresh
@@ -152,7 +152,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
   vendor/js-yaml/: Pinned js-yaml 4.1.0 minified script and MIT license
   docs/: Agent-facing setup and site structure, layout, reading, interaction, diagram, data, and offline tool references
     LIB_MAP.tsv: Index of agent references by component, description, and relative path
-    AUTHORING.md: Agent author conventions, recommended project layout, custom-code ladder, export rules, and pre-ship checklist
+    AUTHORING.md: Agent author conventions for project layout, visible content, chart and diagram reuse, custom code, and export
     layout/presentation.md: Page and stage views, slide markup, title and grid layouts, groups and steps, controls, presenter view and notes, and standalone exports
     layout/grid.md: Named-area grid maps, presets and poster presets, narrow collapse, slide grids, content cards, stat tiles and their visuals, and title banner and billboard blocks
     layout/infographic.md: Infographic root canvas markup, markup diagnostics, portals and nested canvases, tile glow and tour syntax, fitted canvas, canvas grids, and toolbar

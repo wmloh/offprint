@@ -8,18 +8,46 @@
   <script src="../../assets/site.js" data-op-site></script>
   <script type="application/json" data-op-page>
     {
+      "sources": {
+        "Coverage measures": {
+          "fields": {
+            "part": {
+              "categories": [
+                {"value": "included", "label": "Included"},
+                {"value": "remaining", "label": "Still to cover"}
+              ]
+            },
+            "scope": {
+              "categories": [
+                {"value": "opening", "label": "Setup and Layout"},
+                {"value": "reading", "label": "Through Reading"},
+                {"value": "full", "label": "All groups"}
+              ]
+            },
+            "count": {"label": "Reference count"},
+            "share": {"label": "Share of all references", "unit": "%"}
+          }
+        },
+        "Coverage plans": {
+          "recordKey": "scope",
+          "fields": {
+            "scope": {
+              "categories": [
+                {"value": "opening", "label": "Setup and Layout"},
+                {"value": "reading", "label": "Through Reading"},
+                {"value": "full", "label": "All groups"}
+              ]
+            },
+            "groups": {"label": "Groups included"},
+            "total": {"label": "References covered"}
+          }
+        }
+      },
       "parameterScopes": {
         "report-filter": {
           "groups": {
             "type": "multiselect",
-            "choices": [
-              {"value": "setup", "label": "Setup"},
-              {"value": "layout", "label": "Layout"},
-              {"value": "reading", "label": "Reading"},
-              {"value": "interact", "label": "Interaction"},
-              {"value": "data", "label": "Data"}
-            ],
-            "default": ["setup", "layout", "reading", "interact", "data"]
+            "choices": {"source": "Reference counts", "field": "group"}
           }
         }
       },
@@ -27,10 +55,7 @@
         "chart": {
           "instances": {
             "report-chart": {
-              "mapping": {
-                "x": "group",
-                "series": [{"key": "count", "field": "references", "label": "References"}]
-              },
+              "mapping": {"x": "group", "series": ["references"]},
               "filter": {"scope": "report-filter", "fields": {"groups": "group"}}
             }
           }
@@ -46,18 +71,9 @@
               "mapping": {
                 "row": "part",
                 "column": "scope",
-                "rows": [
-                  {"key": "included", "label": "Included"},
-                  {"key": "remaining", "label": "Still to cover"}
-                ],
-                "columns": [
-                  {"key": "opening", "label": "Setup and Layout"},
-                  {"key": "reading", "label": "Through Reading"},
-                  {"key": "full", "label": "All groups"}
-                ],
                 "measures": [
-                  {"key": "count", "field": "count", "label": "Reference count", "range": [0, 54]},
-                  {"key": "share", "field": "share", "label": "Share of all references", "unit": "%", "range": [0, 100]}
+                  {"field": "count", "range": [0, 54]},
+                  {"field": "share", "range": [0, 100]}
                 ]
               }
             }
@@ -67,12 +83,10 @@
           "instances": {
             "report-scenarios": {
               "mapping": {
-                "recordKey": "scope",
                 "baselineKey": "opening",
                 "variantKeys": ["reading", "full"],
-                "labels": {"opening": "Setup and Layout", "reading": "Through Reading", "full": "All groups"},
-                "conditions": [{"field": "groups", "label": "Groups included"}],
-                "outcomes": [{"field": "total", "label": "References covered"}]
+                "conditions": ["groups"],
+                "outcomes": ["total"]
               }
             }
           }
@@ -107,7 +121,7 @@
         <label><input type="checkbox" value="interact" checked> Interaction</label>
         <label><input type="checkbox" value="data" checked> Data</label>
       </fieldset>
-      <div id="report-chart" data-op-chart="bar" data-op-source="Reference counts" data-op-y-label="References">
+      <div id="report-chart" data-op-chart="bar" data-op-source="Reference counts">
         <table>
           <thead><tr><th scope="col">Group</th><th scope="col">References</th></tr></thead>
           <tbody>

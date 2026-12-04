@@ -26,6 +26,26 @@
   <link rel="stylesheet" href="../offprint.css">
   <script type="application/json" data-op-page>
     {
+      "sources": {
+        "pattern-categories": {
+          "fields": {
+            "category": {"label": "Ticket category"},
+            "period": {
+              "label": "Period",
+              "categories": [
+                {"value": "Before", "label": "Before the form"},
+                {"value": "After", "label": "After the form"}
+              ]
+            },
+            "median": {
+              "label": "Median resolution time",
+              "unit": "h",
+              "interval": {"lower": "lo", "upper": "hi", "label": "95% interval", "count": "tickets"}
+            },
+            "tickets": {"label": "Tickets"}
+          }
+        }
+      },
       "options": {
         "roles": {
           "colors": {"finding": "green", "caution": "red", "try": "purple", "baseline": "blue"},
@@ -43,23 +63,25 @@
         "tooltips": {"terms": {
           "resolution time": {"text": "Hours from a ticket being opened to it being marked solved.", "tags": ["Measure"]}
         }},
-        "chart": {"instances": {"pattern-explore-chart": {
-          "mapping": {
-            "x": {"field": "category", "label": "Ticket category"},
-            "series": [{"key": "median", "field": "median", "label": "Median resolution time",
-              "interval": {"lower": "lo", "upper": "hi", "label": "95% interval", "count": "tickets"}}]
-          },
-          "filter": {"scope": "pattern-explore", "fields": {"period": "period"}}
-        }}},
+        "chart": {
+          "instances": {
+            "pattern-explore-chart": {
+              "mapping": {"x": "category", "series": ["median"]},
+              "filter": {"scope": "pattern-explore", "fields": {"period": "period"}}
+            }
+          }
+        },
         "results": {"instances": {"pattern-explore-table": {
           "filter": {"scope": "pattern-explore", "fields": {"period": "period"}}
         }}}
       },
       "parameterScopes": {
         "pattern-explore": {
-          "period": {"type": "select", "choices": [
-            {"value": "Before", "label": "Before the form"}, {"value": "After", "label": "After the form"}],
-            "default": "After"}
+          "period": {
+            "type": "select",
+            "choices": {"source": "pattern-categories", "field": "period"},
+            "default": "After"
+          }
         }
       }
     }
@@ -303,8 +325,7 @@
         <label><input type="radio" name="period" value="Before"> Before the form</label>
         <label><input type="radio" name="period" value="After" checked> After the form</label>
       </fieldset>
-      <div id="pattern-explore-chart" data-op-chart="interval" data-op-orientation="horizontal" data-op-source="pattern-categories"
-           data-op-y-label="Median resolution time (hours)">
+      <div id="pattern-explore-chart" data-op-chart="interval" data-op-orientation="horizontal" data-op-source="pattern-categories">
         <table>
           <thead><tr><th scope="col">Category</th><th scope="col">After: median (h)</th></tr></thead>
           <tbody><tr><th scope="row">Hardware</th><td>33 (28–38)</td></tr><tr><th scope="row">Billing</th><td>21 (19–23.5)</td></tr>

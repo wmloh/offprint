@@ -57,6 +57,10 @@
 
     <p>Sources can come from CSV or TSV (a table stored as text, split by commas or tabs), JSON, YAML, or XML (text that can hold lists and nested fields), Markdown (formatted notes), or values supplied directly to the page. In automatic mode, Markdown appears formatted and rows with matching fields appear as a table. Nested values appear as text unless the author asks for a tree.</p>
 
+    <h3 id="shared-fields">Describe a field once</h3>
+    <p>Put a field's label, unit, precision, and interval bounds in the <code>sources</code> section of your site manifest or page settings. When a chart or results table names that field, it can use the same description. A view can still set a label of its own.</p>
+    <p>Declare categories to give them a display order and readable names. The <strong>Groups to show</strong> control in <a href="../recipes/report-results.html#build-it-up">Report results</a> takes its choices from the Reference counts source. A control can also use the distinct values it finds when the page opens.</p>
+
     <h3 id="formats">Other formats</h3>
     <p>The same views read every format. Here a <span data-op-tip="Tab-separated values: a table stored as text, with tabs between the columns." data-op-tip-tags="Data and charts">TSV</span> list appears as a table, an <span data-op-tip="Extensible Markup Language: text that nests named elements inside each other, each with optional attributes." data-op-tip-tags="Data and charts">XML</span> file opens as a tree, and Markdown notes appear formatted.</p>
     <script type="text/tab-separated-values" data-op-source="Offline tools">

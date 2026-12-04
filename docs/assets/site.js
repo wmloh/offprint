@@ -675,6 +675,22 @@ window.OffPrintSite = {
       }
     }
   },
+  "sources": {
+    "Reference counts": {"fields": {
+      "group": {"label": "Group", "categories": [
+        {"value": "setup", "label": "Setup"}, {"value": "layout", "label": "Layout"},
+        {"value": "reading", "label": "Reading"}, {"value": "interact", "label": "Interaction"},
+        {"value": "data", "label": "Data"}
+      ]},
+      "references": {"label": "References"}
+    }},
+    "Module sizes": {"recordKey": "file", "fields": {
+      "file": {"label": "Module file"},
+      "kind": {"label": "Kind", "categories": [{"value": "script", "label": "Scripts"}, {"value": "style", "label": "Stylesheets"}]},
+      "bytes": {"label": "File size", "unit": "bytes"},
+      "lines": {"label": "Lines"}
+    }}
+  },
   "assets": {
     "data": {
       "Reference counts": {"source": "assets/data/feature-groups.csv", "output": "assets/generated/reference-counts.js"},

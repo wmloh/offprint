@@ -40,7 +40,7 @@ Enable `"chart-sankey": true` in site or page `features`. Use `data-op-chart="sa
 
 ## Named sources
 
-- Enable `data`. Set `data-op-source` and configure `options.chart.instances.<id>.mapping` with `{source, target, value, pointKey?, role?, color?}` field names. Each row contributes one link. Use the inline JSON to supply node labels, order, columns, or colours. Without explicit node records, endpoint values become the labels.
+- Set `data-op-source` and configure `options.chart.instances.<id>.mapping` with `{source, target, value, pointKey?, role?, color?}` field names. Each row contributes one link. The value field supplies [formatting defaults](data-blocks.md#source-declarations), and `pointKey` defaults to `recordKey`. Use inline JSON to supply node labels, order, columns, or colours. When you omit node records, endpoint values become the labels.
 - `transformOutput: "spec"` can provide a full spec including `type: "sankey"`. Invalid source updates keep the last valid chart.
 
 [SVG charts](charts.md) · [Named data](data-blocks.md) · [Source](../../js/chart-sankey.js)

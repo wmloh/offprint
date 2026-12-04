@@ -71,7 +71,7 @@ Start a new page from the matching annotated template in `templates/` (reading, 
 
 ## Configuration
 
-- Manifest-first: anything used by two or more pages goes in `site.js`. That includes shared feature overrides, `options.roles`, `options.tags`, `options.tooltips.terms`, `options.citations.entries`, `options.math.macros`, `options.shortcuts`, `selectionGroups`, `parameterScopes`, and `assets`. [Manifest](setup/manifest.md)
+- Put settings used by two or more pages in `site.js`, including shared feature overrides, `options.roles`, `options.tags`, `options.tooltips.terms`, `options.citations.entries`, `options.math.macros`, `options.shortcuts`, `selectionGroups`, `parameterScopes`, `sources`, and `assets`. [Manifest](setup/manifest.md)
 - Page JSON holds page-specific feature overrides and options. Add `"mode": "presentation"` there for a fixed-canvas deck, or `"mode": "infographic"` for a one-canvas poster, in a mixed site. [Presentation pages](layout/presentation.md) · [Infographic pages](layout/infographic.md)
 - Decks: arrange slides with `data-op-slide-layout="title"` or a grid preset or map, name step targets with `data-op-slide-group`, and order them in `data-op-slide-steps`. Use grids and `.op-stat` tiles on reading pages too instead of custom layout CSS. [Grids and stat tiles](layout/grid.md)
 - The manifest is strict JSON inside one `window.OffPrintSite = {…};` assignment: no comments, trailing commas, or expressions.
@@ -135,6 +135,7 @@ Take the first rung that works. Moving down a rung requires that every rung abov
 
 - Use a direct fallback table as the source for tabular chart readings. Put chart options in adjacent direct JSON, with no `series` or `data`. Use `data-op-key` on series headers and keyed readings, `data-op-marked` on the first cell of a marked category, and `data-op-value` for raw readings or gaps under formatted text. Date-only x cells on time axes mean midnight UTC. Keep rich point data such as interval bounds in JSON and resolve any diagnostic that identifies a differing fallback cell. [SVG charts](data/charts.md)
 - Static data is fixed once written. Dynamic data is produced by an external process. Pages never load raw files directly, because `file://` blocks fetches. Pages load only the wrappers in `generated/`. [Data wrappers](tools/file-wrapper.md) · [Named sources](data/data-blocks.md)
+- Put reusable keys, labels, units, digits, interval fields, and category order under `sources`. Name fields in each view's mapping and write an override only when the view needs a different value. Derive choice parameters with `choices: {source, field}`. Keep visible headers and controls in static fallbacks. [Source declarations](data/data-blocks.md#source-declarations)
 - The pipeline overwrites the same file names in `assets/data/` each run. Field names, types, and keys are a contract with the pages, so treat renames as breaking changes. Changing values is fine.
 - Every site ships its own `refresh-assets.py` at its root (no arguments, or `--check`). Set `LIBRARY` to the site's relative path to `offprint/`. [Terminal refresh](tools/refresh-assets.md)
 

@@ -936,23 +936,26 @@
   }
 
   // Cell records set values; item records place keyed items. Rows and columns not listed in the spec follow first appearance.
-  function mapRecords(records, fields, mapping, spec) {
+  function mapRecords(records, fields, mapping, spec, kit, source) {
     var out = Object.assign({}, spec);
     var listed = function (name, field) {
       if (out[name] != null) return;
-      var seen = [];
+      var seen = new Set();
       records.forEach(function (record) {
         var v = text(record[field]);
-        if (v !== null && seen.indexOf(v) < 0) seen.push(v);
+        if (v !== null) seen.add(v);
       });
-      out[name] = seen;
+      var ordered = (OffPrint._dataSource.categories(source, field) || []).filter(function (choice) {
+        return seen.delete(choice.value);
+      }).map(function (choice) { return { key: choice.value, label: choice.label }; });
+      out[name] = ordered.concat(Array.from(seen));
     };
     listed('rows', mapping.row);
     listed('columns', mapping.column);
-    if (out.x == null) out.x = mapping.column;
-    if (out.y == null) out.y = mapping.row;
+    out.x = kit.mappedAxis(out.x, source, mapping.column);
+    out.y = kit.mappedAxis(out.y, source, mapping.row);
     if (mapping.value !== undefined) {
-      if (out.value == null) out.value = mapping.value;
+      out.value = kit.mappedAxis(out.value, source, mapping.value);
       out.cells = records.map(function (record) {
         return { row: record[mapping.row], column: record[mapping.column], value: record[mapping.value],
           key: mapping.pointKey && record[mapping.pointKey] != null ? String(record[mapping.pointKey]) : undefined };

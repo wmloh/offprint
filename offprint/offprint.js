@@ -59,7 +59,7 @@
       needs: ['base'], css: ['editable-text'], script: 'editable-text', api: '_editableText' },
     tree: { view: 'tree', needs: ['base'], css: ['tree'], script: 'tree', api: '_tree' },
     markdown: { view: 'markdown', needs: ['base'], css: ['markdown'], script: 'markdown', api: '_markdown' },
-    data: { markup: '[data-op-source], [data-op-target-source]',
+    data: { markup: '[data-op-source], [data-op-target-source]', scope: 'sources',
       vendor: ['vendor/js-yaml/js-yaml.min.js', 'jsyaml'], script: 'data', api: 'data' },
     'data-view': { markup: '[data-op-data-view]:not([data-op-dropzone])', needs: ['base', 'data'], css: ['data'] },
     chart: { markup: '[data-op-chart]', needs: ['base', 'choices'], css: ['chart'], script: 'chart', api: '_chart' },
@@ -286,6 +286,19 @@
     }
   }
 
+  function parameterSources(scopes) {
+    var names = new Set();
+    Object.values(scopes).forEach(function (scope) {
+      if (!object(scope)) return;
+      Object.values(scope).forEach(function (parameter) {
+        if (!['select', 'multiselect'].includes(parameter?.type) || !object(parameter.choices)) return;
+        var name = parameter.choices.source;
+        if (typeof name === 'string' && name.trim()) names.add(name.trim());
+      });
+    });
+    return names;
+  }
+
   function detectFeatures(source, site, page, options) {
     var detected = new Map();
     function detect(id, target) {
@@ -302,6 +315,7 @@
       else if (item.option?.(options, site)) detect(id, 'options.' + id);
     });
     var scopes = merge(site.parameterScopes, page.parameterScopes);
+    if (parameterSources(scopes).size) detect('data', 'parameterScopes');
     if (Object.values(scopes).some(function (scope) {
       return object(scope) && Object.values(scope).some(function (parameter) { return parameter?.selectionGroup; });
     })) detect('selection', 'parameterScopes');
@@ -730,6 +744,7 @@
     normalized.options = options;
     normalized.selectionGroups = merge(site.selectionGroups, config.page.selectionGroups);
     normalized.parameterScopes = merge(site.parameterScopes, config.page.parameterScopes);
+    normalized.sources = merge(site.sources, config.page.sources);
     return freeze(normalized);
   }
 
@@ -768,6 +783,7 @@
     },
     loadExport: loadExport,
     exportPlan: exportPlan,
+    parameterSources: function (site, page) { return parameterSources(merge(site?.parameterScopes, page.parameterScopes)); },
     mountExport: mountExport,
     report: report,
     merge: merge,
@@ -801,9 +817,9 @@
     boot.themeDefault = config.enabled.has('theme') ? themeMode(config) : undefined;
     var readerState = new URL('js/reader-state.js', library).href;
     if (await load(readerState, false) && OP._readerState) {
-      OP._readerState.prepare(doc, pageURL, OP._site.provided ? siteURL : pageURL, [
-        config.page, config.options, config.site.selectionGroups, config.site.parameterScopes, config.site.assets
-      ]);
+      var revisions = [config.page, config.options, config.site.selectionGroups, config.site.parameterScopes, config.site.assets];
+      if (object(config.site.sources) && Object.keys(config.site.sources).length) revisions.push(config.site.sources);
+      OP._readerState.prepare(doc, pageURL, OP._site.provided ? siteURL : pageURL, revisions);
     } else assetFailure('reader-state', readerState);
     for (var id of Object.keys(catalog)) {
       if (!config.enabled.has(id)) continue;
@@ -826,9 +842,11 @@
       }
       try { boot.readData(); } catch (error) { boot.moduleFailed('data', error); }
     }
+    boot.prepareParameters?.();
     boot.prepareSelection();
     setupClosed = true;
     setup.splice(0).forEach(function (callback) { run('setup', callback); });
+    boot.prepareParameters?.(true);
     if (surface) surface.prepare();
     else if (staged && boot.capturing) {
       var page = doc.querySelector('.op-page');

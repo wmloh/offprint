@@ -8,14 +8,54 @@
   <script src="../../assets/site.js" data-op-site></script>
   <script type="application/json" data-op-page>
     {
+      "sources": {
+        "Seedling heights": {
+          "fields": {
+            "condition": {"label": "Light condition"},
+            "harvest": {"label": "Harvest"},
+            "height": {
+              "label": "Mean shoot height",
+              "unit": "cm",
+              "digits": 1,
+              "interval": {"lower": "lo", "upper": "hi", "label": "95% interval", "count": "n"}
+            },
+            "n": {"label": "Seedlings"}
+          }
+        },
+        "Seedling comparison": {
+          "recordKey": "condition_key",
+          "fields": {
+            "condition_key": {
+              "categories": [
+                {"value": "control", "label": "Control"},
+                {"value": "red", "label": "Red-enriched"},
+                {"value": "blue", "label": "Blue-enriched"},
+                {"value": "short", "label": "Short day"}
+              ]
+            },
+            "spectrum": {"label": "Light spectrum"},
+            "photoperiod": {"label": "Light each day", "unit": "hours"},
+            "height": {
+              "label": "Shoot height on day 21",
+              "unit": "cm",
+              "digits": 1,
+              "interval": {"lower": "lo", "upper": "hi", "label": "95% interval", "count": "n"}
+            },
+            "delta": {
+              "interval": {
+                "lower": "delta_lo",
+                "upper": "delta_hi",
+                "label": "95% interval, paired by sowing batch"
+              }
+            }
+          }
+        }
+      },
       "parameterScopes": {
         "seedling-view": {
           "harvest": {
             "type": "select",
-            "choices": [
-              {"value": "Day 14", "label": "Day 14"},
-              {"value": "Day 21", "label": "Day 21"}
-            ],
+            "choices": {"source": "Seedling heights", "field": "harvest"},
             "default": "Day 21"
           }
         }
@@ -24,15 +64,7 @@
         "chart": {
           "instances": {
             "seedling-chart": {
-              "mapping": {
-                "x": {"field": "condition", "label": "Light condition"},
-                "series": [{
-                  "key": "height",
-                  "field": "height",
-                  "label": "Mean shoot height",
-                  "interval": {"lower": "lo", "upper": "hi", "label": "95% interval", "count": "n"}
-                }]
-              },
+              "mapping": {"x": "condition", "series": ["height"]},
               "filter": {"scope": "seedling-view", "fields": {"harvest": "harvest"}}
             }
           }
@@ -41,12 +73,7 @@
           "instances": {
             "seedling-table": {
               "mapping": {
-                "columns": [
-                  {"field": "condition", "label": "Light condition"},
-                  {"field": "harvest", "label": "Harvest"},
-                  {"field": "height", "label": "Shoot height (cm)", "interval": {"lower": "lo", "upper": "hi", "label": "95% interval", "count": "n"}},
-                  {"field": "n", "label": "Seedlings"}
-                ]
+                "columns": ["condition", "harvest", {"field": "height", "label": "Shoot height"}, "n"]
               }
             }
           }
@@ -55,25 +82,15 @@
           "instances": {
             "seedling-scenarios": {
               "mapping": {
-                "recordKey": "condition_key",
                 "baselineKey": "control",
                 "variantKeys": ["red", "blue", "short"],
-                "labels": {"control": "Control", "red": "Red-enriched", "blue": "Blue-enriched", "short": "Short day"},
-                "conditions": [
-                  {"field": "spectrum", "label": "Light spectrum"},
-                  {"field": "photoperiod", "label": "Light each day", "unit": "hours"}
-                ],
-                "outcomes": [{
-                  "field": "height",
-                  "label": "Shoot height on day 21",
-                  "unit": "cm",
-                  "interval": {"lower": "lo", "upper": "hi", "label": "95% interval", "count": "n"},
-                  "pairedDifference": {
-                    "field": "delta",
-                    "baselineKeyField": "against",
-                    "interval": {"lower": "delta_lo", "upper": "delta_hi", "label": "95% interval, paired by sowing batch"}
+                "conditions": ["spectrum", "photoperiod"],
+                "outcomes": [
+                  {
+                    "field": "height",
+                    "pairedDifference": {"field": "delta", "baselineKeyField": "against"}
                   }
-                }]
+                ]
               }
             }
           }
@@ -132,7 +149,7 @@
         <label><input type="radio" name="harvest" value="Day 14"> Day 14</label>
         <label><input type="radio" name="harvest" value="Day 21" checked> Day 21</label>
       </fieldset>
-      <div id="seedling-chart" data-op-chart="interval" data-op-orientation="horizontal" data-op-source="Seedling heights" data-op-y-label="Shoot height (cm)">
+      <div id="seedling-chart" data-op-chart="interval" data-op-orientation="horizontal" data-op-source="Seedling heights">
         <table>
           <thead><tr><th scope="col">Light condition</th><th scope="col">Day 21 shoot height (cm)</th></tr></thead>
           <tbody>

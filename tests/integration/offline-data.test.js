@@ -2,6 +2,62 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { descendants, element, page } = require('../support/offline-page');
 
+test('source declarations merge per field and report mismatches while setup choices stay fixed', async () => {
+  const p = page({
+    site: { profile: 'none', sources: { runs: { recordKey: 'id', fields: {
+      kind: { label: 'Run kind', categories: ['obsolete'] },
+      score: { label: 'Score', unit: 'ms', interval: { lower: 'lo', upper: 'hi' } },
+      missing: { label: 'Missing' }
+    } } } },
+    config: {
+      sources: { runs: { fields: {
+        kind: { categories: [{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta' }] },
+        score: { label: 'Adjusted score', digits: 2, interval: { count: 'n' } }
+      } } },
+      parameterScopes: { runs: {
+        kind: { type: 'select', choices: { source: 'runs', field: 'kind' } },
+        ranks: { type: 'multiselect', choices: { source: 'runs', field: 'rank' } },
+        labels: { type: 'select', choices: ['Same as value', 'Another value'] }
+      } }
+    }
+  });
+  p.OP.setup(OP => OP.data.define('runs', { type: 'csv', text: 'id,kind,score,lo,n,rank\n1,b,1,0,5,3\n2,b,2,1,5,1\n3,c,3,2,5,3' }));
+  await p.start();
+  const source = p.OP.data.source('runs');
+  const configured = p.OP._site.sources.runs;
+  assert.equal(configured.recordKey, 'id');
+  assert.equal(configured.fields.kind.label, 'Run kind');
+  assert.deepEqual(JSON.parse(JSON.stringify(configured.fields.score)), {
+    label: 'Adjusted score', unit: 'ms', digits: 2, interval: { lower: 'lo', upper: 'hi', count: 'n' }
+  });
+  const scope = p.OP._parameters.scope('runs');
+  assert.equal(scope.snapshot().kind, 'a');
+  assert.deepEqual([...scope.snapshot().ranks], ['3', '1']);
+  assert.equal(scope.snapshot().labels, 'Same as value');
+  const filter = p.OP._dataSource.filter({ filter: { scope: 'runs', fields: { ranks: 'rank' } } });
+  assert.deepEqual(Array.from(filter.rows(source.snapshot().value, null, { ranks: ['1'] }), row => row.id), [2]);
+  const messages = p.OP.diagnostics.list().map(item => item.message).join('\n');
+  assert.match(messages, /"missing" is missing/);
+  assert.match(messages, /"hi" is missing/);
+  assert.match(messages, /"kind" has declared categories that do not match.*\["c"\].*\["a"\]/);
+  assert.equal(source.update({ type: 'csv', text: 'id,kind,score,lo,hi,n,rank,missing\n4,a,1,0,2,5,7,0' }), true);
+  assert.deepEqual([...scope.snapshot().ranks], ['3', '1']);
+});
+
+test('a parameter can load a wrapped source with no view or source declaration', async () => {
+  const p = page({
+    site: { profile: 'none', assets: { data: { 'Reference counts': { output: 'docs/assets/generated/reference-counts.js' } } } },
+    config: { parameterScopes: { page: {
+      group: { type: 'select', choices: { source: 'Reference counts', field: 'group' } }
+    } } }
+  });
+  let initial;
+  p.OP.setup(op => { initial = op._parameters.scope().snapshot().group; });
+  await p.start();
+  assert.equal(initial, 'setup');
+  assert.deepEqual(Array.from(p.OP.diagnostics.list()), []);
+});
+
 test('only current source and view attributes register and render data', async () => {
   const p = page({ config: { profile: 'none', features: { 'data-view': true, dropzone: true } } });
   const oldSource = element('script');
@@ -71,8 +127,8 @@ const matrixMapping = {
   ]
 };
 
-function matrixPage({ enabled = true, fail, options, attributes, input } = {}) {
-  const p = page({ fail, config: { profile: 'none', features: { matrix: enabled },
+function matrixPage({ enabled = true, fail, options, attributes, input, sources } = {}) {
+  const p = page({ fail, config: { profile: 'none', features: { matrix: enabled }, sources,
     options: { matrix: { instances: { confusion: { mapping: matrixMapping, ...options } } } } } });
   const table = p.body.appendChild(element('table'));
   table.id = 'confusion';
@@ -105,6 +161,24 @@ function chooseMeasure(p, key) {
   radios.forEach((input) => { input.checked = input.value === key; });
   radios.find((input) => input.value === key).dispatchEvent(new Event('change'));
 }
+
+test('matrix measures inherit field precision, intervals and ordered category labels', async () => {
+  const p = matrixPage({
+    sources: { outcomes: { fields: {
+      actual: { categories: [{ value: 'B', label: 'Type B' }, 'A'] },
+      prediction: { categories: ['A'] },
+      score: { label: 'Score', unit: '%', digits: 1, interval: { lower: 'lo', upper: 'hi' } }
+    } } },
+    options: { mapping: { row: 'actual', column: 'prediction', measures: ['score'] } },
+    input: { type: 'csv', text: 'actual,prediction,score,lo,hi\nA,A,4,2.5,5\nB,A,7,6,8' }
+  });
+  await p.start();
+  assert.equal(p.OP._matrix.get('confusion').snapshot().key, 'score');
+  const rows = p.table.lastChild.children;
+  assert.deepEqual(rows.map(row => row.firstChild.textContent), ['Type B', 'A']);
+  assert.match(rows[0].lastChild.textContent, /7\.0%.*\[6\.0%, 8\.0%\]/);
+  assert.deepEqual(Array.from(p.OP.diagnostics.list()), []);
+});
 
 test('offline matrices pivot by declared keys and use one scale per measure chip', async () => {
   const p = matrixPage();

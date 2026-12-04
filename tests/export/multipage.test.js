@@ -102,7 +102,7 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
   let nestedDeck = false;
   let malformedDeck = false;
   const deckConfig = { mode: 'presentation', profile: 'none' };
-  const exportPlan = page().OP._boot.exportPlan;
+  const { exportPlan, parameterSources } = page().OP._boot;
   function wrapSlides(body, handout) {
     const stage = element('main');
     stage.className = 'op-page';
@@ -227,7 +227,8 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
       return doc;
     }
   });
-  runtime._boot.exportPlan = (site, config, profile, combined, source) => config.mode === 'presentation'
+  runtime._boot.parameterSources = parameterSources;
+  runtime._boot.exportPlan = (site, config, profile, combined, source) => config.mode === 'presentation' || site.parameterScopes
     ? exportPlan(site, config, profile, combined, source) : ({
     features: ['base', 'tabs', 'data'], styles: ['css/tabs.css'],
     scripts: ['offprint.js', 'js/core.js', 'js/reader-state.js', 'js/tabs.js']
@@ -571,6 +572,16 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
   assert.equal(stale.importChoices[0].available, false);
   assert.doesNotMatch(await stale.blob.text(), /private full record/);
   t.diagnostic(`Consent preview: ${choice.bytes} import bytes, ${fallback.bytes} export bytes without inclusion, ${accepted.bytes} with inclusion.`);
+
+  const configured = JSON.parse((await files[3].text()).replace(/^window\.OffPrintSite = /, '').replace(/;$/, ''));
+  configured.parameterScopes = { page: { run: { type: 'select', choices: { source: 'alias', field: 'name' } } } };
+  const sourceOnly = files.slice();
+  sourceOnly[3] = file('project/assets/site.js', 'window.OffPrintSite = ' + JSON.stringify(configured) + ';');
+  const withChoice = await runtime._exportPackage.prepare(sourceOnly);
+  const choiceExport = await withChoice.build([selected[0]], { mode: 'interactive' });
+  const choicePayload = readBundle(await choiceExport.blob.text()).pages[0].interactive;
+  assert.ok(choicePayload.features.includes('parameters'));
+  assert.deepEqual(choicePayload.data.map(([name]) => name), ['runs', 'alias']);
 
   staleImport = false;
   nestedDeck = true;

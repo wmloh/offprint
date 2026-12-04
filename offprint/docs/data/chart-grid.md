@@ -50,6 +50,6 @@ Enable `"chart-grid": true` in site or page `features` (loads [SVG charts](chart
 
 ## Named source
 
-- Instance `mapping`: `{row, column, value, pointKey?}` (cell records) or `{row, column, item, label?, fromRow?, fromColumn?, text?}` (item records). Unlisted `rows`/`columns` follow first appearance; unset `x`/`y`/`value` titles default to field names. Combine cells and items with `transformOutput: "spec"`.
+- Instance `mapping` takes `{row, column, value, pointKey?}` (cell records) or `{row, column, item, label?, fromRow?, fromColumn?, text?}` (item records). With no explicit `rows` or `columns`, declare [source categories](data-blocks.md#source-declarations) for order and labels, then any unlisted values follow in source order. Axis titles and value formatting take field defaults. Cell keys use `pointKey` or the source's `recordKey`. Combine cells and items with `transformOutput: "spec"`.
 
 [Charts](charts.md) · [Source](../../js/chart-grid.js)

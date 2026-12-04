@@ -198,8 +198,11 @@
         initial = def.min;
       }
     } else if (type === 'select' || type === 'multiselect') {
-      if (!Array.isArray(raw.choices) || !raw.choices.length) return null;
-      def.choices = Array.from(raw.choices, function (choice) {
+      def.sourceChoice = record(raw.choices);
+      var choices = def.sourceChoice ? OffPrint._dataSource?.choices(raw.choices) : raw.choices;
+      if (!Array.isArray(choices) || !choices.length) return null;
+      def.choices = Array.from(choices, function (choice) {
+        if (typeof choice === 'string') return { value: choice, label: choice };
         return record(choice) && typeof choice.value === 'string' && typeof choice.label === 'string'
           ? { value: choice.value, label: choice.label } : null;
       });
@@ -235,6 +238,7 @@
       })) return null;
       return {
         snapshot: function () { return current; },
+        sourceChoice: function (key) { return definitions[key].sourceChoice; },
         bind: function (prepare) { views.push({ keys: keys, prepare: prepare }); }
       };
     };
@@ -600,7 +604,10 @@
     for (var key of Object.keys(raw)) {
       var def = definition(raw[key]);
       if (!NAME_RE.test(key) || !def) {
-        parameterIssue(null, 'Invalid parameter definition "' + key + '" in scope "' + name + '".');
+        var reference = choiceSource(raw[key]);
+        var detail = reference ? ' Check source ' + JSON.stringify(reference.source) + ' and field ' + JSON.stringify(reference.field) +
+          ' for available choices, and use their string values for defaults.' : '';
+        parameterIssue(null, 'Invalid parameter definition "' + key + '" in scope "' + name + '".' + detail);
         return null;
       }
       definitions[key] = def;
@@ -657,12 +664,28 @@
     scopes.forEach(function (scope) { scope.groupDomains(); });
   });
 
+  function choiceSource(parameter) {
+    return ['select', 'multiselect'].includes(parameter?.type) && record(parameter.choices) ? parameter.choices : null;
+  }
+
+  var pending = new Map();
   var configured = OffPrint._site || {};
   if (configured.parameterScopes !== undefined) {
     if (record(configured.parameterScopes)) {
-      Object.keys(configured.parameterScopes).forEach(function (name) { define(name, configured.parameterScopes[name]); });
+      Object.entries(configured.parameterScopes).forEach(function ([name, scope]) {
+        var references = record(scope) ? Object.values(scope).map(choiceSource).filter(Boolean) : [];
+        if (references.length) pending.set(name, { scope: scope, references: references });
+        else define(name, scope);
+      });
     } else parameterIssue(null, 'Parameter scopes must be an object keyed by scope name.');
   }
+  boot.prepareParameters = function (final) {
+    pending.forEach(function (entry, name) {
+      if (!final && entry.references.some(function (ref) { return !OffPrint.data?.source(ref.source); })) return;
+      pending.delete(name);
+      define(name, entry.scope);
+    });
+  };
   boot.after('parameters', finishScopes);
 
   OffPrint.register('params', function () {

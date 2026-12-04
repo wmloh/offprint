@@ -171,6 +171,10 @@ test('a rectangle brush dims records outside it in every panel by key and report
 
 test('named-source facets map each panel’s records and redraw on new records', () => {
   const env = setup(['data.js']);
+  env.OffPrint._site = { sources: { sales: { fields: {
+    web: { label: 'Web sales', unit: 'USD' },
+    region: { categories: [{ value: 'South', label: 'Southern region' }, 'North'] }
+  } } } };
   env.OffPrint.data.define('sales', { type: 'json', text: JSON.stringify([
     { week: 1, web: 4, region: 'North' }, { week: 2, web: 6, region: 'North' },
     { week: 1, web: 12, region: 'South' }, { week: 2, web: 18, region: 'South' }]) });
@@ -179,13 +183,14 @@ test('named-source facets map each panel’s records and redraw on new records',
   host.setAttribute('data-op-source', 'sales');
   const script = env.document.createElement('script');
   script.setAttribute('type', 'application/json');
-  script.text = JSON.stringify({ type: 'bar', facet: { field: 'region', order: ['South'] } });
+  script.text = JSON.stringify({ type: 'bar', facet: { field: 'region' } });
   host.appendChild(script);
   env.document.body.appendChild(host);
-  const api = env.lib.mount(host, { mapping: { x: 'week', series: [{ key: 'web', field: 'web', label: 'Web' }] } });
+  const api = env.lib.mount(host, { mapping: { x: 'week', series: ['web'] } });
   assert.deepEqual(plain(api.panels().map((p) => [env.chart.get(p).spec().categories, env.chart.get(p).model().y.max])),
     [[['1', '2'], 20], [['1', '2'], 20]]);
-  assert.deepEqual(plain(host.all().filter((el) => el.classList.contains('op-facets-title')).map((el) => el.textContent)), ['South', 'North']);
+  assert.equal(env.chart.get(api.panels()[0]).model().y.unit, ' USD');
+  assert.deepEqual(plain(host.all().filter((el) => el.classList.contains('op-facets-title')).map((el) => el.textContent)), ['Southern region', 'North']);
   assert.equal(api.update([{ week: 1, web: 40, region: 'East' }]), true);
   assert.equal(api.panels().length, 1);
   assert.equal(env.warnings.length, 0);

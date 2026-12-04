@@ -94,7 +94,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     tabs.js: Accessible keyed tab panels with keyboard navigation and selection groups
     anim.js: Declarative and programmatic SVG timelines with keyed steps, playback, scrubbing, and Reader endpoints
     choices.js: Shared builder for every single or multiple choice: authored or generated fieldset chips or a searchable combobox, keyboard support, and a press ripple
-    params.js: Named parameter scopes with fieldset choice groups, presets, text bindings, show-when conditions, selection-group choices, links that let other features reject updates, atomic updates, Reset, and subscriptions
+    params.js: Named parameter scopes with source-derived choices, fieldset controls, presets, bindings, visibility, selection links, and atomic updates
     reveal.js: Two-way callout slides, data-op-reveal entrances that replay around the viewport centre (or once), and split panes
     steps.js: Standalone HTML cards and figure steps with hover selection, keyboard and tap support, keyed selection, inert details, optional numbering, tag slots, and label-and-tag filtering, both usable as detail-pane sources
     detail.js: Shared detail panes keyed to card panels, figure steps, pipelines, or selection groups, plus inert-detail and scrollbar helpers
@@ -128,7 +128,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     stepper.js: Ordered worked examples with a Reset, Previous, and Next step pill, keyed selection groups, and linked step views
     scenarios.js: Keyed scenario comparisons with a variant chooser and shared step pill, fixed baselines, shared chart scales by unit, and supplied outcome intervals and baseline-paired differences
     quiz.js: JSON quiz stacks from inline or named sources with single, multi, fill-in, and drag matching types plus registered custom types, a non-blocking stopwatch, hints with penalties, per-question or end feedback, shuffling and bank draws, a results card with chart views, and a questions-only Reader sheet
-    data.js: Transactional named CSV, TSV, JSON, YAML, XML, and Markdown sources with record transforms, scoped chart and results filters, and raw views
+    data.js: Transactional named sources with shared field declarations, record transforms, scoped chart and results filters, and raw views
     markdown.js: Safe Markdown renderer for data views with GFM tables, task lists, and filtered link targets
     tree.js: Collapsible, keyboard-navigable tree view of nested data with expand-all, collapse-all, and capped child lists
     dropzone.js: Local file pickers and dropzones for a standalone view, local override, or explicit shared source replacement and Reset

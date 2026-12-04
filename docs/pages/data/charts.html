@@ -44,10 +44,7 @@
         "module-filter": {
           "kinds": {
             "type": "multiselect",
-            "choices": [
-              {"value": "script", "label": "Scripts"},
-              {"value": "style", "label": "Stylesheets"}
-            ]
+            "choices": {"source": "Module sizes", "field": "kind"}
           }
         }
       },
@@ -58,14 +55,7 @@
               "mapping": {
                 "x": "bytes",
                 "value": "lines",
-                "group": {
-                  "field": "kind",
-                  "series": [
-                    {"key": "script", "label": "Scripts"},
-                    {"key": "style", "label": "Stylesheets"}
-                  ]
-                },
-                "pointKey": "file"
+                "group": {"field": "kind"}
               },
               "filter": {"scope": "module-filter", "fields": {"kinds": "kind"}}
             }
@@ -230,7 +220,7 @@
 
     <figure>
       <div id="module-scatter" data-op-chart="scatter" data-op-source="Module sizes"
-        data-op-x-type="log" data-op-x-label="File size (bytes, log scale)" data-op-y-label="Lines"
+        data-op-x-type="log" data-op-x-label="File size (bytes, log scale)"
         data-op-selection-group="module-point">
         <table>
         <thead><tr><th scope="col">Module file</th><th scope="col">Kind</th><th scope="col">Bytes</th><th scope="col">Lines</th></tr></thead>

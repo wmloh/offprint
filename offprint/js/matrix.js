@@ -35,20 +35,29 @@
       }
     });
     return { key: key, label: label, field: item.field, range: range && range.slice(),
-      unit: item.unit, normalization: item.normalization };
+      unit: item.unit, digits: item.digits, interval: item.interval, normalization: item.normalization };
   }
 
-  function prepare(records, mapping, parsed, caps, maxCells) {
+  function prepare(records, mapping, parsed, caps, maxCells, source) {
     if (!Array.isArray(records) || records.length > caps.maxRows) {
       throw new Error('Supply matrix records within the ' + caps.maxRows + '-row limit.');
     }
     if (!mapping || !data.key(mapping.row) || !data.key(mapping.column)) {
       throw new Error('Matrix mapping needs exact row and column field names.');
     }
-    var rows = descriptors(mapping.rows, 'rows');
-    var columns = descriptors(mapping.columns, 'columns');
+    function axis(items, field, name) {
+      if (items === undefined) items = data.categories(source, field)?.map(function (category) {
+        return { key: category.value, label: category.label };
+      });
+      return descriptors(items, name);
+    }
+    var rows = axis(mapping.rows, mapping.row, 'rows');
+    var columns = axis(mapping.columns, mapping.column, 'columns');
     if (rows.length * columns.length > maxCells) throw new Error('Matrix exceeds the ' + maxCells + '-cell limit.');
-    var measures = descriptors(mapping.measures, 'measures', measure);
+    var measures = descriptors(Array.isArray(mapping.measures) ? mapping.measures.map(function (item) {
+      var field = data.field(source, item);
+      return field && { ...field, label: field.label ?? field.field };
+    }) : mapping.measures, 'measures', measure);
     var fields = [mapping.row, mapping.column].concat(measures.map(function (item) { return item.field; }));
     data.fields(records, fields, true);
     if (data.isGrid(parsed) && fields.some(function (field) { return !parsed.columns.includes(field); })) {
@@ -59,9 +68,12 @@
     var columnIndices = new Map(columns.map(function (item, i) { return [item.key, i]; }));
     var cells = new Map();
     var extents = measures.map(function () { return [Infinity, -Infinity]; });
+    var intervals = measures.map(function (item) {
+      return data.interval(records, item.interval, parsed, 'Matrix measure ' + JSON.stringify(item.key));
+    });
     records.forEach(function (record, i) {
-      var row = data.key(record[mapping.row]);
-      var column = data.key(record[mapping.column]);
+      var row = data.key(data.choiceValue(record[mapping.row]));
+      var column = data.key(data.choiceValue(record[mapping.column]));
       var location = 'Matrix record ' + (i + 1);
       if (!rowIndices.has(row) || !columnIndices.has(column)) {
         throw new Error(location + ' needs declared row and column keys. Check ' +
@@ -73,13 +85,14 @@
       }
       cells.set(index, measures.map(function (item, j) {
         var value = record[item.field];
-        if (value === null) return null;
+        var interval = intervals[j](record);
+        if (value === null && !interval) return null;
         if (!Number.isFinite(value)) {
           throw new Error(location + ' field ' + JSON.stringify(item.field) + ' needs a finite number or null.');
         }
         extents[j][0] = Math.min(extents[j][0], value);
         extents[j][1] = Math.max(extents[j][1], value);
-        return value;
+        return { value: value, interval: interval };
       }));
     });
     return { rows: rows, columns: columns, measures: measures, cells: cells, extents: extents };
@@ -96,10 +109,6 @@
     var cell = make('th', null, label);
     cell.setAttribute('scope', scope);
     row.appendChild(cell);
-  }
-
-  function format(value, unit) {
-    return String(value) + (unit ? (unit === '%' ? '%' : ' ' + unit) : '');
   }
 
   function strength(value, lower, upper) {
@@ -123,6 +132,7 @@
       return null;
     }
     var options = data.options('matrix', table, instance);
+    var source = data.declaration(table.getAttribute('data-op-source').trim());
     var caps = OffPrint._dataSource.limits(table, options);
     var positiveInteger = function (value) { return Number.isSafeInteger(value) && value > 0; };
     var maxCells = component.option('matrix', table, 'maxCells', 5000, positiveInteger, instance);
@@ -146,14 +156,15 @@
 
     function draw() {
       var item = model.measures[selected];
+      var format = function (value) { return data.numberText(value, item.digits) + data.unitSuffix(item.unit); };
       var [min, max] = model.extents[selected];
       var hasValues = min !== Infinity;
       var [lower, upper] = item.range || [min, max];
       var scaled = hasValues && lower !== upper;
       if (picker) picker.show(item.key);
       ramp.hidden = !scaled;
-      var scaleText = hasValues ? (scaled ? format(lower, item.unit) + ' to ' + format(upper, item.unit) :
-        'All values equal ' + format(lower, item.unit)) : 'No values supplied';
+      var scaleText = hasValues ? (scaled ? format(lower) + ' to ' + format(upper) :
+        'All values equal ' + format(lower)) : 'No values supplied';
       if (item.normalization) scaleText = item.normalization + ' · ' + scaleText;
       summary.textContent = picker ? scaleText : item.label + ' · ' + scaleText;
 
@@ -163,9 +174,11 @@
         header(line, row.label, 'row');
         model.columns.forEach(function (_, j) {
           var values = model.cells.get(i * model.columns.length + j);
-          var value = values ? values[selected] : null;
+          var entry = values?.[selected];
+          var value = entry?.value ?? null;
           var cell = make('td', value === null ? 'op-matrix-missing' : 'op-matrix-value',
-            value === null ? 'Missing' : format(value, item.unit));
+            value === null ? 'Missing' : format(value));
+          if (entry?.interval) cell.appendChild(make('span', 'op-matrix-interval', OffPrint._interval.text(entry.interval, format)));
           if (scaled && value !== null) {
             cell.style.setProperty('--op-matrix-strength', strength(value, lower, upper));
           }
@@ -201,7 +214,7 @@
       prepare: function (records) {
         var input = data.input({ type: 'value', value: records }, null, 0);
         if (input.bytes > caps.maxBytes) throw new Error('Matrix records exceed the table’s size limit.');
-        return prepare(input.snapshot.value, options.mapping, null, caps, maxCells);
+        return prepare(input.snapshot.value, options.mapping, null, caps, maxCells, source);
       },
       render: function (next, origin) {
         if (!next && !model) return;
@@ -250,8 +263,8 @@
     controller.api.select = function (key) { return choose(key, 'api'); };
     matrices.set(table, controller.api);
     data.binding('matrix', table, options, function (records, mapping, input, spec) {
-      if (spec) return prepare(records && records.records, records && records.mapping, null, caps, maxCells);
-      return prepare(records, mapping, records === input.snapshot.value ? input.parsed : null, caps, maxCells);
+      if (spec) return prepare(records && records.records, records && records.mapping, null, caps, maxCells, source);
+      return prepare(records, mapping, records === input.snapshot.value ? input.parsed : null, caps, maxCells, source);
     }).mount(controller);
     return controller.api;
   }

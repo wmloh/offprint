@@ -3990,11 +3990,29 @@
     });
   }
 
-  function mappedSpec(value, mapping, base, maxRows, parsed, truncate, filter, values) {
+  function mappedAxis(axis, fields) {
+    var defaults = {};
+    if (fields.length === 1 && fields[0].label !== undefined) defaults.label = fields[0].label;
+    ['unit', 'digits'].forEach(function (key) {
+      var value = fields[0]?.[key];
+      var valid = key === 'unit' ? typeof value === 'string' : Number.isInteger(value) && value >= 0 && value <= 20;
+      if (valid && fields.every(function (field) { return field[key] === value; })) {
+        defaults[key] = key === 'unit' ? OffPrint._dataSource.unitSuffix(value) : value;
+      }
+    });
+    return Object.assign(defaults, typeof axis === 'string' ? { label: axis } : axis);
+  }
+
+  function mappedSpec(value, mapping, base, maxRows, parsed, truncate, filter, values, source) {
     var data = OffPrint._dataSource;
+    source = source || {};
     // Add-on types with their own record shape name the fields they read and build the spec from the records.
     var custom = typeof base.type === 'string' && Object.hasOwn(addons, base.type) ? addons[base.type] : null;
     if (custom && custom.mapFields) {
+      if (mapping && (source.recordKey !== undefined || mapping.pointKey === null)) {
+        mapping = { pointKey: source.recordKey, ...mapping };
+        if (mapping.pointKey == null) delete mapping.pointKey;
+      }
       var wanted = data.fields(value, custom.mapFields(mapping));
       if (OffPrint._dataSource.isGrid(parsed)) {
         var absent = wanted.find(function (key) { return !parsed.columns.includes(key); });
@@ -4004,7 +4022,7 @@
       var picked = filter ? filter.rows(value, parsed, values) : value;
       var built = Object.assign({}, base);
       delete built.data;
-      return { spec: custom.mapRecords(picked, wanted, mapping, built, kit), rows: picked.length, filterSeries: null };
+      return { spec: custom.mapRecords(picked, wanted, mapping, built, kit, source), rows: picked.length, filterSeries: null };
     }
     var grouped = mapping && mapping.group !== undefined;
     if (grouped) {
@@ -4017,12 +4035,22 @@
     } else if (!mapping || !Array.isArray(mapping.series) || !mapping.series.length) {
       throw new Error('Chart mapping needs an x field and either column series or a value and group field.');
     }
+    var xField = data.field(source, mapping.x);
+    var valueField = grouped ? data.field(source, mapping.value) : null;
+    if (valueField && Object.hasOwn(mapping, 'interval')) valueField = data.field(source, { ...valueField, interval: mapping.interval });
+    var series = grouped ? [] : mapping.series.map(function (item) { return data.field(source, item); });
+    var group = grouped ? { ...mapping.group } : null;
+    if (group && group.series === undefined) group.series = data.categories(source, group.field)?.map(function (choice) {
+      return { key: choice.value, label: choice.label };
+    });
+    mapping = grouped ? { pointKey: source.recordKey, ...mapping, group: group } :
+      { pointKey: source.recordKey, ...mapping, series: series };
+    if (mapping.pointKey === null) delete mapping.pointKey;
     if (base.type === 'pie' && mapping.series.length !== 1) {
       throw new Error('Pie chart mapping needs one label field and one value column.');
     }
-    var x = typeof mapping.x === 'string' ? mapping.x : mapping.x && mapping.x.field;
-    var fields = grouped ? [x, mapping.value, mapping.group.field] :
-      [x].concat(mapping.series.map(function (s) { return s && s.field; }));
+    var fields = grouped ? [xField?.field, valueField?.field, group.field] :
+      [xField?.field].concat(series.map(function (s) { return s?.field; }));
     if (mapping.pointKey !== undefined) fields.push(mapping.pointKey);
     var keys = data.fields(value, fields, grouped);
     if (OffPrint._dataSource.isGrid(parsed)) {
@@ -4031,10 +4059,30 @@
     }
     if (value.length > maxRows && (grouped || !truncate || filter)) throw new Error('The chart exceeds its ' + maxRows + '-row limit.');
     var rows = filter ? filter.rows(value, parsed, values) : value.slice(0, maxRows);
-    var axis = Object.assign({}, typeof base.x === 'string' ? { label: base.x } : base.x);
-    axis.label = mapping.x && mapping.x.label !== undefined ? mapping.x.label : axis.label ?? keys[0];
+    var axis = mappedAxis(base.x, [xField]);
+    if (typeof mapping.x === 'object' && mapping.x?.label !== undefined) axis.label = mapping.x.label;
+    axis.label ??= keys[0];
     var spec = Object.assign({}, base, { x: axis });
+    var yFields = grouped ? [valueField] : series.filter(function (item) { return item.axis !== 'y2'; });
+    spec.y = mappedAxis(base.y, yFields);
+    var rightFields = series.filter(function (item) { return item.axis === 'y2'; });
+    if (rightFields.length) spec.y2 = mappedAxis(base.y2, rightFields);
     delete spec.data;
+
+    var categoryLabels = new Map();
+    var axisKind = axisType(axis);
+    if (!grouped && !Array.isArray(base.categories) && axisKind !== 'time' && axisKind !== 'log') {
+      var declared = data.categories(source, keys[0]);
+      if (declared) {
+        var observed = new Set(rows.map(function (record) { return data.choiceValue(record[keys[0]]); }));
+        var uniqueLabels = new Set(declared.map(function (choice) { return choice.label; })).size === declared.length;
+        declared.forEach(function (choice) { categoryLabels.set(choice.value, uniqueLabels ? choice.label : choice.value); });
+        if (spec.type !== 'pie') spec.categories = declared.filter(function (choice) {
+          return observed.has(choice.value);
+        }).map(function (choice) { return categoryLabels.get(choice.value); });
+      }
+    }
+    function xValue(value) { return categoryLabels.get(data.choiceValue(value)) ?? value; }
 
     if (spec.type === 'pie') {
       var label = mapping.series[0].label ?? keys[1];
@@ -4042,17 +4090,22 @@
       function sliceKey(record) {
         return data.key(record[mapping.pointKey === undefined ? keys[0] : keys[2]]);
       }
+      var sliceOrder = new Map(Array.from(categoryLabels.keys(), function (key, i) { return [key, i]; }));
+      if (sliceOrder.size) rows.sort(function (a, b) {
+        return (sliceOrder.get(data.choiceValue(a[keys[0]])) ?? sliceOrder.size) -
+          (sliceOrder.get(data.choiceValue(b[keys[0]])) ?? sliceOrder.size);
+      });
       spec.data = rows.map(function (record) {
         var key = sliceKey(record);
         if (mapping.pointKey !== undefined && !key) throw new Error('Mapped pie slices need nonempty point keys.');
-        return { label: record[keys[0]], value: record[keys[1]], key: key };
+        return { label: xValue(record[keys[0]]), value: record[keys[1]], key: key };
       });
       return { spec: spec, rows: rows.length, filterSeries: filter ? value.map(sliceKey).filter(Boolean) : null };
     }
 
     function readInterval(descriptor, field, at) {
       var interval = data.interval(value, descriptor, parsed, at);
-      if (descriptor !== undefined) value.forEach(function (record, i) {
+      if (descriptor != null) value.forEach(function (record, i) {
         var supplied = interval(record);
         if (!supplied) return;
         if (!isNum(toNumber(record[field]))) {
@@ -4066,7 +4119,7 @@
     }
 
     if (grouped) {
-      var interval = readInterval(mapping.interval, keys[1], 'Grouped chart value ' + JSON.stringify(keys[1]));
+      var interval = readInterval(valueField.interval, keys[1], 'Grouped chart value ' + JSON.stringify(keys[1]));
       spec.series = groupedSeries(rows, mapping, spec, keys, interval);
       layerRecords(rows, mapping, spec);
       groupedSpecs.add(spec);
@@ -4091,7 +4144,7 @@
               (toNumber(y) === null && !(spec.gaps === 'break' && (y === null || y === '')))) {
             throw new Error('Mapped chart coordinates must be valid for their axes.');
           }
-          return { x: x, y: y, key: pointKey, interval: interval(record) };
+          return { x: xValue(x), y: y, key: pointKey, interval: interval(record) };
         })
       };
     });
@@ -4133,6 +4186,7 @@
       return null;
     }
     var options = data.options('chart', host, instance);
+    var source = data.declaration(host.getAttribute('data-op-source').trim());
     var filter;
     try { filter = data.filter(options); }
     catch (error) { OffPrint._dataViews.issue('chart', host, error.message); return null; }
@@ -4141,7 +4195,7 @@
     var base = markup.spec;
     function mapped(value, dataset, maxRows, truncate, values) {
       var result = mappedSpec(value, options.mapping, base, maxRows,
-        value === dataset.snapshot.value ? dataset.parsed : null, truncate, filter, values);
+        value === dataset.snapshot.value ? dataset.parsed : null, truncate, filter, values, source);
       var prepared = preparedChart(host, result.spec);
       if (filter) {
         prepared.model.filterSeries = result.filterSeries || prepared.model.series.map(function (series) { return series.key; });
@@ -4162,7 +4216,7 @@
         var maxRows = Math.min(cap, caps.maxRows);
         if (!filter) {
           var result = mappedSpec(value, options.mapping, base, maxRows,
-            value === dataset.snapshot.value ? dataset.parsed : null, true);
+            value === dataset.snapshot.value ? dataset.parsed : null, true, null, undefined, source);
           return { spec: result.spec, total: value.length, rows: result.rows };
         }
         if (value !== dataset.snapshot.value && data.size(JSON.stringify(value)) > caps.maxBytes) {
@@ -4267,8 +4321,8 @@
     return labelInset(info.ticks.map(valueTickFormat(model, info)));
   };
   // Named-source records mapped to a chart spec as a mounted named chart would map them.
-  chart._mapRecords = function (records, mapping, base, maxRows) {
-    return mappedSpec(records, mapping, base, maxRows || Infinity, null, false).spec;
+  chart._mapRecords = function (records, mapping, base, maxRows, source) {
+    return mappedSpec(records, mapping, base, maxRows || Infinity, null, false, null, undefined, source).spec;
   };
   chart.paint = paint;
   chart.describe = describe;
@@ -4316,6 +4370,10 @@
     svg: svg, html: html, paint: paint, legendKey: key, tagKey: tagKey, barPath: barPath, whisker: whisker,
     ticks: ticks, logTicks: logTicks, timeTicks: timeTicks, tickFormat: tickFormat, logTickFormat: logTickFormat,
     format: format, toNumber: toNumber, isNum: isNum, extent: extent, intervalReadout: intervalReadout, row: row,
+    mappedAxis: function (axis, source, field) {
+      var descriptor = OffPrint._dataSource.field(source, field);
+      return mappedAxis(axis, [{ ...descriptor, label: descriptor.label ?? field }]);
+    },
     markId: markId, addMark: addMark, scale: OffPrint.chart.scale, COLORS: COLORS, CHAR: CHAR, inspect: inspectSpot, hide: hide,
     markBounds: markBounds, wrapLabel: wrapLabel, colorScale: colorScale, toTime: toTime, redraw: redraw, hint: function (el, text) { if (OffPrint.util) OffPrint.util.hint(el, text); }
   };

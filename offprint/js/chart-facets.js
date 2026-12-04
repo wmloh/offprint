@@ -157,19 +157,19 @@
   }
 
   // Named-source records split by field before mapping, or mapped once and split by series.
-  function mappedPanels(records, mapping, spec, facet, maxRows) {
+  function mappedPanels(records, mapping, spec, facet, maxRows, source) {
     var base = baseOf(spec);
     delete base.series;
     delete base.data;
     if (facet.series) {
-      var whole = chart._mapRecords(records, mapping, base, maxRows);
+      var whole = chart._mapRecords(records, mapping, base, maxRows, source);
       return splitSpec(Object.assign({}, whole, { facet: spec.facet }), facet);
     }
     var values = records.map(function (record, i) { return fieldValue(record, facet.field, 'record ' + (i + 1)); });
     var keys = panelOrder(values.filter(function (v, i) { return values.indexOf(v) === i; }), facet);
     var panels = keys.map(function (key) {
       var rows = records.filter(function (_, i) { return values[i] === key; });
-      return { key: key, title: facet.labels[key] || key, spec: chart._mapRecords(rows, mapping, base, maxRows) };
+      return { key: key, title: facet.labels[key] || key, spec: chart._mapRecords(rows, mapping, base, maxRows, source) };
     });
     // Grouped mappings make series from the groups present; every panel lists all of them in one order.
     var union = [];
@@ -254,9 +254,14 @@
     });
   }
 
-  function panelLayout(spec, records, options, caps) {
+  function panelLayout(spec, records, options, caps, source) {
     var facet = facetOptions(spec);
-    var panels = records ? mappedPanels(records, options.mapping, spec, facet, caps.maxRows) : splitSpec(spec, facet);
+    var categories = source && facet.field ? OffPrint._dataSource.categories(source, facet.field) : undefined;
+    if (categories) {
+      if (spec.facet.order === undefined) facet.order = categories.map(function (choice) { return choice.value; });
+      facet.labels = { ...Object.fromEntries(categories.map(function (choice) { return [choice.value, choice.label]; })), ...facet.labels };
+    }
+    var panels = records ? mappedPanels(records, options.mapping, spec, facet, caps.maxRows, source) : splitSpec(spec, facet);
     if (!panels.length) throw new Error('Facets found no panels to draw.');
     shareScales(panels, facet);
     var model = chart.specModel(panels[0].spec);
@@ -292,16 +297,22 @@
       digits: f.digits, log: log, fixed: [f.min, f.max] };
   }
 
-  function matrixLayout(spec, records) {
+  function matrixLayout(spec, records, source) {
     if (!Array.isArray(spec.fields)) throw new Error('A scatter-plot matrix needs a fields array.');
     if (spec.fields.length < MIN_FIELDS || spec.fields.length > MAX_FIELDS) {
       throw new Error('A scatter-plot matrix plots ' + MIN_FIELDS + ' to ' + MAX_FIELDS + ' fields; it has ' + spec.fields.length + '.');
     }
-    var fields = spec.fields.map(matrixField);
+    var data = OffPrint._dataSource;
+    var fields = spec.fields.map(function (entry, i) {
+      var field = matrixField(source ? data.field(source, entry) : entry, i);
+      if (source && (typeof entry === 'string' || entry.unit === undefined)) field.unit = data.unitSuffix(field.unit);
+      return field;
+    });
     if (new Set(fields.map(function (f) { return f.field; })).size !== fields.length) throw new Error('Matrix fields must be distinct.');
     if (!Array.isArray(records) || !records.length) throw new Error('A scatter-plot matrix needs a nonempty array of records.');
-    var keyField = spec.key === undefined ? null : text(spec.key);
-    if (spec.key !== undefined && !keyField) throw new Error('Matrix key must name a record field.');
+    var key = spec.key === undefined ? source?.recordKey : spec.key;
+    var keyField = key == null ? null : text(key);
+    if (key != null && !keyField) throw new Error('Matrix key must name a record field.');
     var group = typeof spec.group === 'string' ? { field: spec.group } : spec.group;
     if (group !== undefined && (!plain(group) || !text(group.field) || (group.series !== undefined && !Array.isArray(group.series)))) {
       throw new Error('Matrix group needs a field and optional series descriptors.');
@@ -326,7 +337,8 @@
       if (!groupKey) throw new Error('Matrix record ' + (i + 1) + ' needs a group in field ' + JSON.stringify(group.field) + '.');
       return { key: key, values: values, group: groupKey, label: labelField && scalar(record[labelField]) ? String(record[labelField]) : '' };
     });
-    var descriptors = group && group.series || [];
+    var declared = group && source && group.series === undefined ? data.categories(source, group.field) : undefined;
+    var descriptors = declared ? declared.map(function (choice) { return { key: choice.value, label: choice.label }; }) : group?.series || [];
     var order = descriptors.map(function (d) { return String(d && d.key); });
     rows.forEach(function (r) { if (order.indexOf(r.group) < 0) order.push(r.group); });
     var series = order.filter(function (key) { return rows.some(function (r) { return r.group === key; }); }).map(function (key, index) {
@@ -895,6 +907,7 @@
       return null;
     }
     var options = named ? data.options('chart-facets', host, instance) : {};
+    var source = named ? data.declaration(host.getAttribute('data-op-source').trim()) : undefined;
     var caps = named ? data.limits(host, options) : { maxRows: Infinity };
     var group = OffPrint._data(host, 'selection-group', null);
     var state = {
@@ -908,8 +921,8 @@
     // Spec facets take a new spec on update; named facets take records.
     function prepare(input, records) {
       if (!plain(input)) throw new Error('Supply a facet spec object.');
-      var layout = mode === 'matrix' ? matrixLayout(input, records === undefined ? input.data : records) :
-        panelLayout(input, records, options, caps);
+      var layout = mode === 'matrix' ? matrixLayout(input, records === undefined ? input.data : records, source) :
+        panelLayout(input, records, options, caps, source);
       layout.spec = input;
       return layout;
     }

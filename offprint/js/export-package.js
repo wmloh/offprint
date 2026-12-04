@@ -721,7 +721,6 @@
   async function interactivePage(input, page, folder, signal, consent, preview) {
     var source = new root.DOMParser().parseFromString(input.html, 'text/html');
     var consumers = datasetConsumers(source);
-    var imports = pageImports(page, consumers, consent, preview);
     var entry = OP._boot.entryURL;
     var settings = Array.from(source.querySelectorAll('script[src]')).find(function (script) {
       return /(?:^|\/)offprint\.js(?:[?#]|$)/.test(script.getAttribute('src'));
@@ -743,6 +742,11 @@
       return record.href && fileKey(address(record.href, base)) === fileKey(address('offprint.css', entry));
     });
     var plan = OP._boot.exportPlan(input.site || {}, config, profile, combined, source);
+    if (plan.features.includes('parameters')) OP._boot.parameterSources(input.site, config).forEach(function (name) {
+      if (!consumers.has(name)) consumers.set(name, new Set());
+      consumers.get(name).add('Parameter choices');
+    });
+    var imports = pageImports(page, consumers, consent, preview);
     var staged = ['presentation', 'infographic'].includes(plan.mode);
     var deck = staged ? source.querySelector('.op-page') : null;
     var slides = staged ? stageSections(plan.mode, source, deck) : undefined;

@@ -4,13 +4,14 @@ const { descendants, page } = require('../support/offline-page');
 
 test('Sankey charts mount named sources and preserve the fallback when flows contain a cycle', async () => {
   const config = { profile: 'none', features: { 'chart-sankey': true, data: true },
+    sources: { Routes: { recordKey: 'ID', fields: { Items: { label: 'Item count', unit: 'packages' } } } },
     options: { chart: { instances: { routes: { mapping: { source: 'From', target: 'To', value: 'Items' } } } } } };
   const warnings = [];
   const p = page({ config, globals: { console: { warn: message => warnings.push(message) } } });
   const source = p.body.appendChild(p.document.createElement('script'));
   source.setAttribute('data-op-source', 'Routes');
   source.setAttribute('type', 'text/csv');
-  source.textContent = 'From,To,Items\nCollection,Sorting,80\nSorting,Reuse,25\nSorting,Recycling,55';
+  source.textContent = 'From,To,Items,ID\nCollection,Sorting,80,received\nSorting,Reuse,25,reused\nSorting,Recycling,55,recycled';
   function mount(id, spec, from) {
     const host = p.body.appendChild(p.document.createElement('div'));
     host.id = id;
@@ -34,6 +35,7 @@ test('Sankey charts mount named sources and preserve the fallback when flows con
   const chart = p.OP._chart.get(routes.host);
   assert.ok(chart);
   assert.equal(chart.model().sankey.nodes[1].value, 80);
+  assert.equal(chart.model().sankey.links[0].key, 'received');
   const find = cls => descendants(routes.host).find(node => node.className === cls || node.getAttribute('class') === cls);
   const svg = descendants(routes.host).find(node => node.localName === 'svg');
   svg.getBoundingClientRect = () => ({ width: 400, left: 0, top: 0 });
@@ -42,7 +44,7 @@ test('Sankey charts mount named sources and preserve the fallback when flows con
   const plot = find('op-chart-plot');
   plot.closest = selector => selector === '[data-op-sankey-index]' ? ribbon : null;
   plot.dispatchEvent(Object.assign(new Event('pointermove'), { clientX: 100, clientY: 100 }));
-  assert.match(find('op-chart-tip').textContent, /Collection → Sorting80Items/);
+  assert.match(find('op-chart-tip').textContent, /Collection → Sorting80 packagesItem count/);
   assert.equal(p.OP._chart.get(invalid.host), null);
   assert.equal(invalid.fallback.parentNode, invalid.host);
   assert.equal(invalid.host.classList.contains('op-chart'), false);

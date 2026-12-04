@@ -752,11 +752,11 @@
     return [mapping.x, mapping.y, mapping.z].concat(mapping.pointKey !== undefined ? [mapping.pointKey] : []);
   }
 
-  function mapRecords(records, fields, mapping, spec) {
+  function mapRecords(records, fields, mapping, spec, kit, source) {
     var out = Object.assign({}, spec);
-    if (out.x == null) out.x = fields[0];
-    if (out.y == null) out.y = fields[1];
-    if (out.value == null) out.value = fields[2];
+    out.x = kit.mappedAxis(out.x, source, fields[0]);
+    out.y = kit.mappedAxis(out.y, source, fields[1]);
+    out.value = kit.mappedAxis(out.value, source, fields[2]);
     out.data = records.map(function (record) {
       return { x: record[fields[0]], y: record[fields[1]], z: record[fields[2]],
         key: fields[3] === undefined ? undefined : record[fields[3]] == null ? null : String(record[fields[3]]) };

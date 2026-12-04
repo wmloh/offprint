@@ -40,11 +40,13 @@
       if (cells.length !== columns.length || cells.some(function (cell) { return cell.colSpan !== 1 || cell.rowSpan !== 1; })) return null;
 
       var measure = { name: text(cells[0]), unit: text(cells[1]), values: cells.slice(2).map(text), cells: cells };
+      var raw = cells.slice(2).map(function (cell) { return cell.getAttribute('data-op-value') ?? text(cell); });
       if (!measure.name || measure.values.includes('')) return null;
       if (row.hasAttribute('data-op-condition')) {
+        measure.raw = raw;
         conditions.push(measure);
       } else {
-        measure.numbers = measure.values.map(function (value) {
+        measure.numbers = raw.map(function (value) {
           return value.endsWith('%') ? null : OffPrint._chart.toNumber(value);
         });
         if (!measure.numbers.every(Number.isFinite)) return null;
@@ -65,7 +67,7 @@
 
     var variants = names.slice(1).map(function (name, i) {
       var index = i + 1;
-      var changed = conditions.filter(function (condition) { return condition.values[index] !== condition.values[0]; });
+      var changed = conditions.filter(function (condition) { return condition.raw[index] !== condition.raw[0]; });
       return { key: keys[index], name: name, index: index, changes: changed,
         detail: sequence.detail(columns[index + 2]) };
     });
@@ -177,6 +179,8 @@
           y: {
             label: group.unit || 'Value',
             unit: group.unit === '%' ? '%' : group.unit && ' ' + group.unit,
+            digits: group.outcomes.every(function (outcome) { return outcome.digits === group.outcomes[0].digits; }) ?
+              group.outcomes[0].digits : undefined,
             min: group.min,
             max: group.min === group.max ? 1 : group.max
           },
@@ -220,9 +224,10 @@
       var row = model.rows[mapping.conditions.length + i];
       var entry = groups.get(row.cells[0]);
       var outcome = entry.outcome;
+      outcome.digits = field.digits;
       var at = 'Scenario outcome ' + JSON.stringify(field.field);
       var interval = data.interval(records, field.interval, parsed, at);
-      var format = function (value) { return withUnit(outcome, String(value)); };
+      var format = function (value) { return withUnit(outcome, data.numberText(value, field.digits)); };
       outcome.intervals = selected.map(function (record, index) {
         var bounds = interval(record);
         if (!bounds) return;
@@ -258,20 +263,29 @@
     });
   }
 
-  function mapTable(records, mapping, mode, parsed, authored) {
+  function mapTable(records, mapping, mode, parsed, authored, source) {
     var data = OffPrint._dataSource;
     if (!data || !mapping || !Array.isArray(mapping.variantKeys) || !mapping.variantKeys.length ||
         !Array.isArray(mapping.conditions) || !Array.isArray(mapping.outcomes) || !mapping.outcomes.length ||
         !Object.hasOwn(MODES, mode)) throw new Error(EXPLANATION);
+    function field(item) {
+      var mapped = data.field(source, item);
+      if (!mapped?.pairedDifference) return mapped;
+      return { ...mapped, pairedDifference: data.field(source, mapped.pairedDifference) };
+    }
+    mapping = { recordKey: source.recordKey, ...mapping, conditions: mapping.conditions.map(field), outcomes: mapping.outcomes.map(field) };
     var features = mapping.conditions.concat(mapping.outcomes);
     var fields = data.fields(records, [mapping.recordKey].concat(features.map(function (field) { return field && field.field; })));
     var byKey = new Map();
     records.forEach(function (record) {
-      var key = data.key(record[fields[0]]);
+      var key = data.key(data.choiceValue(record[fields[0]]));
       if (!key || byKey.has(key)) throw new Error('Scenario records need unique nonempty keys.');
       byKey.set(key, record);
     });
     var keys = [mapping.baselineKey].concat(mapping.variantKeys).map(data.key);
+    var categories = new Map(data.categories(source, mapping.recordKey)?.map(function (choice) {
+      return [choice.value, choice.label];
+    }));
     if (new Set(keys).size !== keys.length || keys.some(function (key) { return !byKey.has(key); })) {
       throw new Error('Every baseline and variant key must identify a distinct record.');
     }
@@ -283,7 +297,7 @@
     keys.forEach(function (key) {
       var match = authored.find(function (cell) { return items.key(OffPrint._data(cell, 'key')) === key; });
       var label = mapping.labels && Object.hasOwn(mapping.labels, key) ? mapping.labels[key] :
-        match && sequence.label(match, match) || key;
+        categories.get(key) ?? (match && sequence.label(match, match) || key);
       if (typeof label !== 'string' || !label.trim()) throw new Error('Use a nonempty scenario label.');
       var cell = element('th', header);
       element('span', cell, label).setAttribute('data-op-step-label', '');
@@ -304,7 +318,9 @@
       element('td', row, field.unit);
       keys.forEach(function (key) {
         var value = byKey.get(key)[fields[i + 1]];
-        element('td', row, value === null ? '' : String(value));
+        var display = value === null ? '' : data.numberText(value, field.digits);
+        var cell = element('td', row, display);
+        if (value !== null && display !== String(value)) cell.setAttribute('data-op-value', String(value));
       });
     });
     var model = read(table);
@@ -321,6 +337,7 @@
     var named = table.getAttribute('data-op-source') !== null;
     if (named && !data) { runtime.issue('scenarios', table, 'Enable data to use a named scenario source.'); return null; }
     var options = data ? data.options('scenarios', table, instance) : instance || {};
+    var source = named ? data.declaration(table.getAttribute('data-op-source').trim()) : {};
     var mode = table.getAttribute('data-op-scenarios') || options.mode || '';
     var caps = data ? OffPrint._dataSource.limits(table, options) : null;
     var original = { model: read(table), sections: [table.tHead].concat(Array.from(table.tBodies)).filter(Boolean) };
@@ -335,7 +352,7 @@
     var replacing = false;
     function prepare(records, mapping, kind, parsed) {
       if (!Array.isArray(records) || records.length > caps.maxRows) throw new Error('Scenarios need records within the row limit.');
-      var result = mapTable(records, mapping, kind, parsed, authored);
+      var result = mapTable(records, mapping, kind, parsed, authored, source);
       if (!result.model) throw new Error(EXPLANATION);
       result.sections = [result.table.tHead].concat(Array.from(result.table.tBodies));
       return result;

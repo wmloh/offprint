@@ -404,6 +404,103 @@
     return typeof value === 'string' && value.trim() || null;
   }
 
+  function declaration(name) {
+    var declarations = OffPrint._site?.sources;
+    return declarations && Object.hasOwn(declarations, name) && isPlain(declarations[name]) ? declarations[name] : {};
+  }
+
+  function fieldDeclaration(source, field) {
+    var fields = source.fields;
+    return isPlain(fields) && hasOwn.call(fields, field) && isPlain(fields[field]) ? fields[field] : {};
+  }
+
+  function fieldMapping(source, mapping) {
+    var spec = typeof mapping === 'string' ? { field: mapping } : mapping;
+    if (!isPlain(spec) || !keyOf(spec.field)) return spec;
+    var field = fieldDeclaration(source, spec.field);
+    var resolved = Object.assign({ key: spec.field, label: field.label, unit: field.unit, digits: field.digits,
+      interval: field.interval }, spec);
+    if (isPlain(field.interval) && isPlain(spec.interval)) resolved.interval = { ...field.interval, ...spec.interval };
+    return resolved;
+  }
+
+  function choiceValue(value) {
+    if (typeof value === 'string' && value.trim()) return value;
+    if (typeof value === 'boolean' || Number.isFinite(value)) return String(value);
+    return null;
+  }
+
+  function categories(source, field) {
+    var items = fieldDeclaration(source, field).categories;
+    if (!Array.isArray(items) || !items.length) return undefined;
+    var choices = new Map();
+    for (var item of items) {
+      var value = choiceValue(isPlain(item) ? item.value : item);
+      var label = isPlain(item) ? item.label : value;
+      if (value === null || !keyOf(label) || choices.has(value)) return undefined;
+      choices.set(value, { value: value, label: label });
+    }
+    return Array.from(choices.values());
+  }
+
+  function hasField(input, field) {
+    var records = input.snapshot.value;
+    return (isGrid(input.parsed) ? input.parsed.columns.includes(field) : Array.isArray(records) && records.length > 0) &&
+      records.every(function (record) { return isPlain(record) && hasOwn.call(record, field); });
+  }
+
+  function distinctValues(records, field) {
+    return new Set(records.map(function (record) { return choiceValue(record[field]); }).filter(function (value) {
+      return value !== null;
+    }));
+  }
+
+  function checkDeclaration(name, input) {
+    var spec = declaration(name);
+    var fields = isPlain(spec.fields) ? spec.fields : {};
+    var required = new Set(Object.keys(fields));
+    if (keyOf(spec.recordKey)) required.add(spec.recordKey);
+    Object.values(fields).forEach(function (field) {
+      var interval = field?.interval;
+      [interval?.lower, interval?.upper, interval?.count].filter(keyOf).forEach(function (key) { required.add(key); });
+    });
+    required.forEach(function (field) {
+      var location = 'Source ' + JSON.stringify(name) + ' field ' + JSON.stringify(field);
+      if (!hasField(input, field)) {
+        runtime.issue('data', name, location + ' is missing from the source records.');
+        return;
+      }
+      if (fields[field]?.categories === undefined) return;
+      var declared = categories(spec, field);
+      var actual = distinctValues(input.snapshot.value, field);
+      var keys = new Set(declared?.map(function (choice) { return choice.value; }));
+      var missing = Array.from(actual).filter(function (value) { return !keys.has(value); });
+      var unused = Array.from(keys).filter(function (value) { return !actual.has(value); });
+      if (!declared || missing.length || unused.length) runtime.issue('data', name,
+        location + ' has declared categories that do not match its values.' + (declared ?
+          ' Undeclared values: ' + JSON.stringify(missing) + '. Unused categories: ' + JSON.stringify(unused) + '.' :
+          ' Supply distinct category values with nonempty labels.'));
+    });
+  }
+
+  function sourceChoices(reference) {
+    var name = keyOf(reference.source);
+    var field = reference.field;
+    var input = sources.get(name)?.current();
+    if (!name || !keyOf(field) || !input || !hasField(input, field)) return undefined;
+    return categories(declaration(name), field) || Array.from(distinctValues(input.snapshot.value, field), function (value) {
+      return { value: value, label: value };
+    });
+  }
+
+  function numberText(value, digits) {
+    return Number.isFinite(value) && Number.isInteger(digits) && digits >= 0 && digits <= 20 ? value.toFixed(digits) : String(value);
+  }
+
+  function unitSuffix(unit) {
+    return unit ? (unit === '%' || /^\s/.test(unit) ? unit : ' ' + unit) : '';
+  }
+
   function copyValue(value, ancestors) {
     if (value === null || typeof value === 'string' || typeof value === 'boolean' || Number.isFinite(value)) return value;
     var proto = value && typeof value === 'object' ? Object.getPrototypeOf(value) : undefined;
@@ -463,6 +560,7 @@
       return null;
     }
     invalidSources.delete(name);
+    checkDeclaration(name, original);
     var current = original;
     var bindings = [];
     var api = { snapshot: function () { return current.snapshot; } };
@@ -478,6 +576,7 @@
       if (before.type === after.type && (after.type === 'value' ?
         equalValue(before.value, after.value) : before.text === after.text)) return;
       var prepared = bindings.map(function (binding) { return binding.prepare(next, restoring); });
+      checkDeclaration(name, next);
       current = next;
       var notifications = bindings.map(function (binding, i) { return binding.view.stage(prepared[i], 'source'); });
       return function (origin) {
@@ -564,7 +663,7 @@
   }
 
   function mappedInterval(records, descriptor, parsed, at) {
-    if (descriptor === undefined) return function () {};
+    if (descriptor == null) return function () {};
     if (!isPlain(descriptor)) throw DataError(at + ' needs an interval mapping with lower and upper field names.');
     var fields = [descriptor.lower, descriptor.upper];
     if (descriptor.count !== undefined) fields.push(descriptor.count);
@@ -644,7 +743,9 @@
           return fixed.every(function ([field, value]) { return record[field] === value; }) &&
             fields.every(function ([key, field]) {
               var choice = values[key];
-              return Array.isArray(choice) ? choice.includes(record[field]) : record[field] === choice;
+              var value = record[field];
+              if (scope.sourceChoice(key)) value = choiceValue(value);
+              return Array.isArray(choice) ? choice.includes(value) : value === choice;
             });
         });
       }
@@ -1093,6 +1194,8 @@
     authoredRevision: function (name) { return sources.get(keyOf(name))?.authoredRevision() ?? null; },
     binding: binding, options: optionsFor, fields: mappedFields, key: keyOf, input: readInput,
     columns: tableMapping, interval: mappedInterval, transform: transformValue, filter: recordFilter,
+    declaration: declaration, field: fieldMapping, categories: categories, choiceValue: choiceValue, choices: sourceChoices,
+    numberText: numberText, unitSuffix: unitSuffix,
     defaults: defaults, limits: limits, type: type, types: TYPES.slice(), names: NAMES, isGrid: isGrid,
     size: size, formatSize: formatSize,
     sniff: sniff, parseSize: parseSize, dedent: dedent, view: view,

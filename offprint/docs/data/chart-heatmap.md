@@ -19,7 +19,7 @@ Enable `"chart-heatmap": true` in site or page `features` (loads [SVG charts](ch
 - Table markup uses the row-axis name and column labels in the header, then a label and values per row. Use `data-op-key` on a value cell to key it and `data-op-value` to override formatted text (empty = missing). Put scale, contours, and axis options in direct JSON and omit `z` and `data` to use the table. With explicit matrix or record input, a differing table cell reports its row and column. The table serves as the no-script fallback; the Table button builds the current grid table.
 - Labels: nonempty text or finite numbers, unique per axis. Values: finite numbers or numeric text (`"1,200"`). Keys: nonempty unique strings; default `cell:<row>:<column>`.
 - Cap: 5000 cells (rows × columns, missing included). Larger grids fail validation; invalid updates keep the last chart.
-- Named source: instance `mapping: {x, y, z, pointKey?}` field names (CSV fields must exist). Record filters and dropzone replacement apply. Unset `x`, `y`, `value` labels default to the field names. `transformOutput: "spec"` can supply a full heatmap spec.
+- Named sources use `mapping: {x, y, z, pointKey?}` with field names. Axis labels and value formatting take [declared field defaults](data-blocks.md#source-declarations), and `pointKey` defaults to `recordKey`. Record filters and dropzone replacement apply. `transformOutput: "spec"` can supply a full heatmap spec.
 
 ## Axes and colour scale
 

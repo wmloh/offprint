@@ -55,7 +55,8 @@ See [Dot and interval plots](chart-intervals.md) for ranked categories with whis
 
 ## Named source
 
-- Set `data-op-source="name"` on a chart host and enable `data`. Put `mapping` under `options.chart.instances[id]`. Use `{x, series: [{key, field, label?, role?, color?}], pointKey?}`. `x` is a field or `{field, label?}`. Fields match exact column names. `pointKey` names the record field for keyed selection.
+- Set `data-op-source="name"` on a chart host. In `options.chart.instances[id].mapping`, use `{x: "step", series: ["loss"]}` or field objects with overrides such as `{field: "loss", key: "test", label: "Test loss", role: "finding"}`. Field names match the source. Series keys default to their field names. `pointKey` defaults to the [source's `recordKey`](data-blocks.md#source-declarations). Set `pointKey: null` to omit inherited keys.
+- Value axes inherit a single field's label and the unit and digits shared by their mapped series. Explicit axis options take precedence. Categorical x uses its declared order and labels when the spec leaves `categories` unset. For grouped line or scatter charts, a declared group field supplies series order and labels when `group.series` is omitted.
 - For a mapped pie chart, use `x` for the slice label field and supply exactly one descriptor in `series` for the slice value field. Optional `pointKey` supplies stable slice keys. A full-spec transform can also supply a pie spec directly.
 - For grouped line or scatter observations, use `{x, value, group: {field, series?}, pointKey?}`. Each `group.field` value is a string series key. Optional `group.series: [{key, label?, role?, color?}]` orders and styles present groups. Other present groups follow in key order. The adapter sorts by normalized x within each series, preserves irregular sampling, and rejects duplicate x within a series. Use a record filter to select one metric and split before grouping. Grouped local file input uses the same mapping and rejects oversized input.
 - Add instance `filter: {scope, fields, where?}` to bind a named source to [scoped record filters](data-blocks.md#record-filters), or use `filter: {where}` for fixed predicates. A local record upload follows the filter. Reset uses the latest source and scope values.
@@ -64,7 +65,7 @@ See [Dot and interval plots](chart-intervals.md) for ranked categories with whis
 
 ## Supplied uncertainty
 
-- Point objects accept `interval: {lower, upper, label?, count?}`. Bounds are finite, ordered, in y units, and positive on log y. Count is a nonnegative integer when supplied. For named sources, set `interval: {lower, upper, label?, count?}` on each column-series descriptor or on the grouped mapping. Lower, upper, and count identify exact source fields and must supply numbers. Two null bounds omit the interval. A null count omits the count.
+- Point objects accept `interval: {lower, upper, label?, count?}`. Bounds are finite, ordered, in y units, and positive on log y. Count is a nonnegative integer when supplied. Named charts inherit the mapped value field's interval. A column series or grouped mapping can set its own `interval`, including `null` to omit bounds on a stacked or combo chart. Lower, upper, and count name exact source fields. Two null bounds omit the interval. A null count omits the count.
 - Bounds contribute to automatic y scales. Lines draw bands across contiguous bounded samples and whiskers for isolated intervals. Bars and scatter draw whiskers. Exact readings and table rows include supplied bounds, label, and count. Gaps, brush, and playback constrain the displayed geometry. Invalid updates preserve the last accepted chart.
 
 ## Shared x position

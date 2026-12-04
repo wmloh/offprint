@@ -475,7 +475,7 @@
     return FIELDS.filter(field).map(function (key) { return mapping[key]; });
   }
 
-  function mapRecords(records, fields, mapping, spec) {
+  function mapRecords(records, fields, mapping, spec, kit, source) {
     if (records.length > MAX_LINKS) throw new Error('A Sankey can show at most ' + MAX_LINKS + ' links.');
     var columns = Object.fromEntries(FIELDS.filter(function (key) { return mapping[key] !== undefined; })
       .map(function (key, i) { return [key, fields[i]]; }));
@@ -485,7 +485,7 @@
         color: columns.color ? name(record[columns.color]) : undefined,
         role: columns.role ? name(record[columns.role]) : undefined };
     });
-    return Object.assign({}, spec, { links: links, value: spec.value ?? spec.y ?? columns.value });
+    return Object.assign({}, spec, { links: links, value: kit.mappedAxis(spec.value ?? spec.y, source, columns.value) });
   }
 
   OffPrint.chart.addon('chart-sankey', {

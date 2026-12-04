@@ -46,6 +46,7 @@ Enable `"chart-facets": true` in site or page `features` (loads [SVG charts](cha
 ## Named source
 
 - `data-op-source="name"`, records under the source. Panels: instance options `options["chart-facets"].instances[id]` with chart `mapping` ([named source](charts.md#named-source)); `facet.field` splits records before mapping (grouped mappings list the union of groups in every panel), `facet.series` maps once and splits. `transform` applies; full-spec transforms are rejected. Matrix: records are read directly with `fields`; no mapping.
+- Named panels inherit [source field defaults](data-blocks.md#source-declarations) and take panel order and titles from the split field's categories. Explicit `facet.order` and `facet.labels` override those defaults. Named scatter-plot matrices use the declared record key, field labels, units, digits, and group categories when omitted from the spec.
 - Source replacement and `api.update(records)` (named) or `api.update(spec)` (inline) redraw; same panel keys tween in place, otherwise the grid rebuilds. Hidden series and the brush survive when still valid.
 
 ## API and export

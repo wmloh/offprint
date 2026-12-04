@@ -288,8 +288,10 @@
     leaving.set(key, animation);
   }
 
+  var keyedResults = new WeakSet();
+
   function captureRowMotion(table) {
-    if (!table.hasAttribute('data-op-row-key') || !table.isConnected || !table.animate ||
+    if ((!table.hasAttribute('data-op-row-key') && !keyedResults.has(table)) || !table.isConnected || !table.animate ||
         OffPrint._boot?.capturing || OffPrint._readerState?.applying?.() || root.matchMedia?.('print').matches ||
         OffPrint._presentation?.isHidden(table)) return;
     var scale = OffPrint._presentation?.scaleFor(table) || 1;
@@ -398,7 +400,7 @@
       rows.forEach(function (tr) { if (numeric && tr.cells[c]) tr.cells[c].classList.add('op-num'); });
       return {
         th: th, name: name, label: th.textContent.trim(), explicit: th.hasAttribute('data-op-field'),
-        keys: keys, values: values, numeric: numeric,
+        keys: keys, values: values, numeric: numeric, labels: settings.labels?.[c],
         kind: numeric ? 'number' : time ? 'time' : 'text', dateOnly: time && typeTexts.every(function (k) { var p = timeParts(k); return !p || p.date; }),
         zoned: time && typeTexts.some(function (k) { var p = timeParts(k); return p && p.zone; }),
         best: bestDir, rule: rule, heatOn: heatOn, heatDir: heatDir, range: range, cellTint: cellTint,
@@ -751,9 +753,9 @@
       if (first) first.focus({ preventScroll: true });
     }
 
-    // Distinct values in sorted order with their counts; unticking one hides its rows.
+    // Unticking a value hides its rows. Categories lead, then remaining values sort as usual.
     function valueList(el, col) {
-      var seen = {};
+      var seen = Object.create(null);
       var firsts = [];
       col.keys.forEach(function (k, r) {
         if (Object.prototype.hasOwnProperty.call(seen, k)) seen[k]++;
@@ -763,6 +765,8 @@
         }
       });
       var order = sortOrder(firsts.map(function (r) { return col.values[r]; }), 'asc', col.kind !== 'text').map(function (i) { return col.keys[firsts[i]]; });
+      if (col.labels?.size) order = Array.from(col.labels.keys()).filter(function (key) { return Object.hasOwn(seen, key); })
+        .concat(order.filter(function (key) { return !col.labels.has(key); }));
       var excluded = (filters[col.name] && filters[col.name].excluded) || [];
       var tools = make('div', 'op-filter-tools');
       var update = function (shown) {
@@ -786,7 +790,7 @@
         options: order.map(function (key) {
           return {
             value: key,
-            label: key || '(blank)',
+            label: col.labels?.get(key) ?? (key || '(blank)'),
             note: seen[key],
             mark: key ? null : function (chip) { chip.classList.add('op-filter-blank'); }
           };
@@ -900,6 +904,7 @@
       runtime.issue('results', table, 'Enable data to use a named results source.');
       return null;
     }
+    var declaration = named ? data.declaration(table.getAttribute('data-op-source').trim()) : {};
     var filter;
     if (named) {
       try { filter = data.filter(options); }
@@ -913,7 +918,7 @@
     var template = authoredHead ? table.tHead.cloneNode(true) : document.createElement('thead');
     if (!template.rows.length) template.insertRow();
     var caps = data ? OffPrint._dataSource.limits(table, options) : { maxBytes: 1024 * 1024, maxRows: 5000 };
-    var keyField = OffPrint._data(table, 'row-key', null)?.trim();
+    var authoredKeyField = OffPrint._data(table, 'row-key', null)?.trim();
 
     function prepare(records, mapping, parsed, values) {
       if (!Array.isArray(records) || records.some(function (record) {
@@ -929,23 +934,36 @@
       var columns = originals.map(function (cell) {
         return { field: key(cell), strict: cell.hasAttribute('data-op-field') };
       });
+      var keyField = authoredKeyField ?? (mapping && Object.hasOwn(mapping, 'recordKey') ? mapping.recordKey : declaration.recordKey);
       if (mapping !== undefined) {
         if (!data) throw new Error('Enable data to use an explicit results mapping.');
-        columns = data.columns(records, mapping, null, parsed).map(function (col, i) {
-          return Object.assign({ strict: true, interval: data.interval(records, mapping.columns[i].interval,
-            parsed, 'Results column ' + JSON.stringify(col.field)) }, col);
+        var mapped = Array.isArray(mapping?.columns) ? mapping.columns.map(function (column) {
+          return data.field(declaration, column);
+        }) : null;
+        columns = data.columns(records, { columns: mapped }, null, parsed).map(function (col, i) {
+          return Object.assign({}, mapped[i], col, { strict: true });
         });
         row.textContent = '';
-        columns.forEach(function (col) {
-          var cell = originals.find(function (th) { return key(th) === col.field; }) || document.createElement('th');
-          if (col.label !== undefined || !cell.textContent.trim()) cell.textContent = col.label ?? col.field;
+      } else if (data) {
+        data.columns(records, undefined, template, parsed);
+        columns = columns.map(function (column) { return data.field(declaration, column); });
+      }
+      columns.forEach(function (col, i) {
+        var cell = mapping === undefined ? originals[i] :
+          originals.find(function (th) { return key(th) === col.field; }) || document.createElement('th');
+        if (col.label !== undefined || col.unit || !cell.textContent.trim()) {
+          cell.textContent = (col.label ?? (cell.textContent.trim() || col.field)) + (col.unit ? ' (' + col.unit + ')' : '');
+        }
+        if (mapping !== undefined) {
           cell.setAttribute('data-op-field', col.field);
           cell.setAttribute('scope', 'col');
           row.appendChild(cell);
-        });
-      } else if (data) {
-        data.columns(records, undefined, template, parsed);
-      }
+        }
+        col.readInterval = data?.interval(records, col.interval, parsed, 'Results column ' + JSON.stringify(col.field));
+        col.labels = new Map(data?.categories(declaration, col.field)?.map(function (choice) {
+          return [choice.value, choice.label];
+        }));
+      });
       var cells = new Map();
       records.forEach(function (record) {
         cells.set(record, columns.map(function (col) {
@@ -960,11 +978,12 @@
             throw new Error('Results field "' + col.field + '" must contain a scalar value.');
           }
           var text = value == null ? '' : String(value);
-          var interval = col.interval && col.interval(record);
+          var interval = col.readInterval?.(record);
           if (interval && !Number.isFinite(parseCell(text))) {
             throw new Error('Results column ' + JSON.stringify(col.field) + ' needs a finite estimate to supply an interval.');
           }
-          return { text: text, interval: interval };
+          var display = value == null ? '' : col.labels.get(text) ?? data?.numberText(value, col.digits) ?? text;
+          return { text: text, display: display, interval: interval, digits: col.digits };
         }));
       });
       var rows = filter ? filter.rows(records, parsed, values) : records;
@@ -975,15 +994,18 @@
         if (identity) row.setAttribute('data-op-results-key', identity);
         cells.get(record).forEach(function (entry) {
           var cell = row.insertCell();
-          cell.textContent = entry.text;
+          cell.textContent = entry.display;
+          if (entry.interval || entry.display !== entry.text) cell.setAttribute('data-op-value', entry.text);
           if (entry.interval) {
-            cell.setAttribute('data-op-value', entry.text);
-            cell.appendChild(make('span', 'op-results-interval', OffPrint._interval.text(entry.interval, String)));
+            cell.appendChild(make('span', 'op-results-interval', OffPrint._interval.text(entry.interval, function (value) {
+              return data.numberText(value, entry.digits);
+            })));
           }
         });
       });
       var noMatches = Boolean(filter && !rows.length);
-      return { head: head, body: body, noMatches: noMatches, referenceTexts: noMatches ?
+      return { head: head, body: body, labels: columns.map(function (col) { return col.labels; }),
+        keyed: Boolean(keyField), noMatches: noMatches, referenceTexts: noMatches ?
         columns.map(function (_, c) { return records.map(function (record) { return cells.get(record)[c].text; }); }) : null };
     }
 
@@ -1053,6 +1075,8 @@
         CONTROLLERS.delete(table);
         BARS.delete(table);
         if (current) current.sections.forEach(function (section) { section.remove(); });
+        if (prepared.keyed) keyedResults.add(table);
+        else keyedResults.delete(table);
         if (prepared === original) {
           current = original;
           original.sections.forEach(function (section) { table.appendChild(section); });
@@ -1070,7 +1094,7 @@
           table.classList.remove('op-results');
           var interaction = enhance(table, {
             sort: previous && previous.sort(), filters: active && active.snapshot(), onFilter: onFilter,
-            referenceTexts: prepared.referenceTexts, noMatches: prepared.noMatches
+            referenceTexts: prepared.referenceTexts, noMatches: prepared.noMatches, labels: prepared.labels
           });
           if (prepared.noMatches && interaction && !interaction.filter) {
             var empty = table.createTBody();

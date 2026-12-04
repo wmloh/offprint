@@ -8,6 +8,48 @@
   <script src="../../assets/site.js" data-op-site></script>
   <script type="application/json" data-op-page>
     {
+      "sources": {
+        "Size categories": {
+          "fields": {
+            "kind": {
+              "categories": [
+                {"value": "script", "label": "Scripts"},
+                {"value": "style", "label": "Stylesheets"}
+              ]
+            },
+            "bucket": {
+              "categories": [
+                {"value": "small", "label": "Under 10,000 bytes"},
+                {"value": "large", "label": "10,000 bytes or more"}
+              ]
+            },
+            "count": {"label": "File count"},
+            "share": {"label": "Share of file kind", "unit": "%"}
+          }
+        },
+        "Example reading times": {
+          "recordKey": "version",
+          "fields": {
+            "version": {
+              "categories": [
+                {"value": "baseline", "label": "Full contents"},
+                {"value": "short", "label": "Short contents"},
+                {"value": "compact", "label": "Short contents with outline off"}
+              ]
+            },
+            "contents": {"label": "Table of contents"},
+            "outline": {"label": "Outline"},
+            "time": {
+              "label": "Time to find a section",
+              "unit": "seconds",
+              "interval": {"lower": "lo", "upper": "hi", "label": "Example bounds"}
+            },
+            "delta": {
+              "interval": {"lower": "delta_lo", "upper": "delta_hi", "label": "Example paired bounds"}
+            }
+          }
+        }
+      },
       "options": {
         "matrix": {
           "instances": {
@@ -15,21 +57,10 @@
               "mapping": {
                 "row": "kind",
                 "column": "bucket",
-                "rows": [
-                  {"key": "script", "label": "Scripts"},
-                  {"key": "style", "label": "Stylesheets"}
-                ],
-                "columns": [
-                  {"key": "small", "label": "Under 10,000 bytes"},
-                  {"key": "large", "label": "10,000 bytes or more"}
-                ],
                 "measures": [
-                  {"key": "count", "field": "count", "label": "File count"},
+                  "count",
                   {
-                    "key": "share",
                     "field": "share",
-                    "label": "Share of file kind",
-                    "unit": "%",
                     "range": [0, 100],
                     "normalization": "Percentage of files in that row"
                   }
@@ -42,33 +73,13 @@
           "instances": {
             "reading-scenario": {
               "mapping": {
-                "recordKey": "version",
                 "baselineKey": "baseline",
                 "variantKeys": ["short", "compact"],
-                "labels": {
-                  "baseline": "Full contents",
-                  "short": "Short contents",
-                  "compact": "Short contents with outline off"
-                },
-                "conditions": [
-                  {"field": "contents", "label": "Table of contents"},
-                  {"field": "outline", "label": "Outline"}
-                ],
+                "conditions": ["contents", "outline"],
                 "outcomes": [
                   {
                     "field": "time",
-                    "label": "Time to find a section",
-                    "unit": "seconds",
-                    "interval": {"lower": "lo", "upper": "hi", "label": "Example bounds"},
-                    "pairedDifference": {
-                      "field": "delta",
-                      "baselineKeyField": "against",
-                      "interval": {
-                        "lower": "delta_lo",
-                        "upper": "delta_hi",
-                        "label": "Example paired bounds"
-                      }
-                    }
+                    "pairedDifference": {"field": "delta", "baselineKeyField": "against"}
                   }
                 ]
               }

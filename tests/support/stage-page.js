@@ -205,7 +205,9 @@ function stagePage(source, url, shortcuts, { reading, modules = [], site, global
   load('core');
   const OP = context.OffPrint;
   OP._page = location.href;
-  OP._site = { ...site, ...(pageConfig && { parameterScopes: pageConfig.parameterScopes, selectionGroups: pageConfig.selectionGroups }),
+  OP._site = { ...site, ...(pageConfig && {
+    parameterScopes: pageConfig.parameterScopes, selectionGroups: pageConfig.selectionGroups, sources: pageConfig.sources
+  }),
     options: { shortcuts } };
   OP.sequence.get = host => playback.get(host);
   OP._search = { icon: '<svg aria-hidden="true"></svg>', open: el => { el.searchOpened = true; } };
@@ -226,6 +228,7 @@ function stagePage(source, url, shortcuts, { reading, modules = [], site, global
   }
   modules.forEach(load);
   boot.readData?.();
+  boot.prepareParameters?.(true);
   deck?.prepare();
   boot.initialize();
   after.forEach(callback => callback());

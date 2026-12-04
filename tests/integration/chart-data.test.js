@@ -2,6 +2,50 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { Node, setup, choose, chosen, brush } = require('../support/mounted-chart');
 
+test('charts, results and scenarios use named field defaults with local overrides', () => {
+  const hosts = {};
+  const { OffPrint: op } = setup({ modules: ['data', 'results', 'scenarios'], enhance(op, document, boot) {
+    op._site.sources = { trials: { recordKey: 'id', fields: {
+      id: { label: 'Trial', categories: [{ value: 'b', label: 'Variant' }, { value: 'a', label: 'Baseline' }] },
+      method: { label: 'Method' }, score: { label: 'Score', unit: 'ms', digits: 1,
+        interval: { lower: 'lo', upper: 'hi', label: 'Bounds' } }
+    } } };
+    op.data.define('trials', { type: 'csv', text: 'id,method,score,lo,hi\na,CPU,4,3,5\nb,GPU,6,5,8' });
+    const mappings = {
+      chart: { x: 'id', series: ['score'] },
+      results: { columns: ['id', { field: 'score', label: 'Measured score', digits: 2, interval: null }] },
+      scenarios: { baselineKey: 'a', variantKeys: ['b'], labels: { b: 'Candidate' }, conditions: ['method'], outcomes: ['score'] }
+    };
+    boot.optionLayers = feature => [{ mapping: mappings[feature] }];
+    for (const [id, tag, mode] of [['chart', 'div', 'bar'], ['results', 'table', ''], ['scenarios', 'table', '']]) {
+      const host = document.createElement(tag);
+      host.id = id;
+      host.setAttribute('data-op-' + id, mode);
+      host.setAttribute('data-op-source', 'trials');
+      hosts[id] = document.body.appendChild(host);
+    }
+  } });
+  const chart = op._chart.get('chart').model();
+  assert.equal(chart.x.label, 'Trial');
+  assert.equal(chart.y.unit, ' ms');
+  assert.equal(chart.y.digits, 1);
+  assert.deepEqual([...chart.categories], ['Variant', 'Baseline']);
+  assert.equal(chart.series[0].key, 'score');
+  assert.equal(chart.series[0].name, 'Score');
+  const baseline = chart.series[0].points.find(point => point.x === 'Baseline');
+  assert.equal(baseline.key, 'a');
+  assert.equal(baseline.interval.lower, 3);
+
+  const [first] = hosts.results.tBodies[0].rows;
+  assert.equal(first.getAttribute('data-op-results-key'), 'a');
+  assert.equal(first.cells[0].textContent, 'Baseline');
+  assert.equal(first.cells[1].textContent, '4.00');
+  assert.equal(first.cells[1].getAttribute('data-op-value'), '4');
+  assert.match(hosts.results.tHead.rows[0].cells[1].textContent, /Measured score \(ms\)/);
+  assert.match(hosts.scenarios.tHead.rows[0].textContent, /BaselineCandidate/);
+  assert.match(hosts.scenarios.tBodies[0].rows[1].cells[3].textContent, /6\.0.*Bounds \[5\.0 ms, 8\.0 ms\]/);
+});
+
 test('mapped intervals retain numeric results behavior and paired differences retain their baseline identity', () => {
   const bounds = { lower: 'lo', upper: 'hi', count: 'n', label: 'Outcome bounds' };
   const paired = { field: 'delta', baselineKeyField: 'reference', interval: { lower: 'dlo', upper: 'dhi', label: 'Paired bounds' } };

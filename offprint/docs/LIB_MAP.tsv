@@ -41,7 +41,7 @@ Split views	Arrange responsive panes with staggered reveals	interact/split-views
 Figure zoom	Enlarge a live figure in a full-screen dialog	interact/figure-zoom.md
 Zoom tools	Magnify, point, draw, erase, and measure in the zoom dialog	interact/zoom-tools.md
 Choice groups	Choose one or more options with chips or a combobox	interact/choices.md
-Parameters	Define scoped values and link controls, presets, visibility, charts, and selections	interact/parameters.md
+Parameters	Define scoped values and source-derived choices linked to controls, plots, and selections	interact/parameters.md
 Linked selection	Synchronize keyed controls, charts, and passive views	interact/linked-highlighting.md
 Step sequences	Control steps, synchronize keyed sequences, and reveal items by step	interact/step-contract.md
 Worked-example steppers	Step through worked examples and their linked views	interact/worked-examples.md
@@ -67,7 +67,7 @@ Guided chart playback	Play chart checkpoints or step through keyed chart states	
 Concept tables	Compare text and concepts in semantic tables	data/concept-tables.md
 Results tables	Sort, shade, classify, and filter results	data/results-tables.md
 Evaluation matrices	Pivot named records into a matrix of interchangeable measures	data/matrix.md
-Named sources and data views	Share CSV, TSV, JSON, YAML, XML, Markdown, or typed values across mapped views and transforms	data/data-blocks.md
+Named sources and data views	Share records, field declarations, and ordered categories across views and parameter choices	data/data-blocks.md
 Data trees	Explore nested records and lists in collapsible branches	data/data-trees.md
 File dropzones	Open local files in a new view or replace data in one view or a shared source	data/dropzones.md
 Search index	Check and export the offline page and glossary index	tools/search-index.md

@@ -27,10 +27,34 @@ Enable `data` for the registry, `data-view` for raw views, and each consuming fe
 - XML reads one well-formed document as `{rootTag: value}`. An element without attributes or child elements becomes its text, typed like an unquoted CSV cell, or `null` when empty. Otherwise it becomes an object with `"@name"` attributes, child elements by tag (repeated tags become arrays), and any `"#text"`. Only the predefined entities and character references are read; DOCTYPE declarations are rejected.
 - Markdown keeps its text as the value. Auto views render it with the `markdown` feature: headings (as heading-role lines outside the page outline), paragraphs, lists and task lists, quotes, rules, fenced code, GFM tables, emphasis, code spans, links, and images. Raw HTML stays text. Links keep relative, `http(s)`, or `mailto` targets and resolve against the page; titles become [control hints](../reading/tooltips.md). Use `code` to show the source text.
 
+## Source declarations
+
+Use top-level `sources` in the site manifest or page JSON. Names match `data-op-source`. Site and page entries merge recursively by source and field, with page values taking precedence and arrays replacing earlier arrays. The declaration describes a registered source. Its records still come from an inline block, a wrapper, or `OffPrint.data.define`.
+
+```json
+{
+  "sources": {
+    "runs": {
+      "recordKey": "run",
+      "fields": {
+        "split": {"label": "Data split", "categories": ["Train", {"value": "test", "label": "Test"}]},
+        "latency_ms": {"label": "Latency", "unit": "ms", "digits": 1,
+          "interval": {"lower": "lo_ms", "upper": "hi_ms", "count": "n", "label": "95% interval"}}
+      }
+    }
+  }
+}
+```
+
+- `recordKey` names the identity field. Each entry under `fields` can supply `label`, `unit`, `digits` (0–20 decimal places), `interval` (exact bound and optional count fields), and ordered `categories` (strings or `{value, label}` entries). Use the raw record value as `value`. Category keys are compared as strings. Nulls and blank strings do not form categories.
+- Named chart series, results columns, matrix measures, and scenario fields accept a field name or `{field, ...}`. Explicit view values override defaults. Use `interval: null` to omit inherited bounds. Raw views show the source values directly.
+- OffPrint reports missing declared fields, including key and interval fields, and category lists with undeclared values or unused entries. The diagnostic leaves the source available. View mappings still validate their own inputs.
+- A parameter can use `choices: {source, field}`. See [Parameters](../interact/parameters.md).
+
 ## Record filters
 
 - Named chart and results instances accept `filter: {scope: "evaluation", fields: {runs: "run"}, where: {split: "test"}}`. Keys under `fields` name `select` or `multiselect` parameters and their values name exact record fields. `where` matches fixed typed scalars and can stand alone. Enable `parameters` for scope bindings.
-- Comparisons are type-exact. Choices within one multiselect combine with OR. Different fields and fixed predicates combine with AND. Empty choices match zero rows. Filters apply to record transforms before view mapping. Full-spec transforms handle any filtering themselves.
+- Comparisons are type-exact for fixed predicates and explicit choice lists. A source-derived choice compares to the string form of the record field. Choices within one multiselect combine with OR. Different fields and fixed predicates combine with AND. Empty choices match zero rows. Filters apply to record transforms before view mapping. Full-spec transforms handle any filtering themselves.
 - Source and local record replacements are validated against the current scope. Scope updates prepare all bound views before committing the controls and views together. An incompatible update preserves the old state. Reset of the scope restores defaults, while Reset of a local override restores the latest shared data under the current filters.
 
 ## Raw rendering

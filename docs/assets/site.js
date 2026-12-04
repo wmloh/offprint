@@ -40,6 +40,10 @@ window.OffPrintSite = {
           "path": "../pages/hierarchy/signal-ladder.html"
         },
         {
+          "title": "Infographic tiles on a reading page",
+          "path": "../pages/hierarchy/reading-tiles.html"
+        },
+        {
           "title": "Slide:ology demo",
           "path": "../pages/hierarchy/slideology.html"
         },

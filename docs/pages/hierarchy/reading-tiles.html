@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Infographic tiles on a reading page · OffPrint</title>
+  <link rel="stylesheet" href="../../../offprint/offprint.css">
+  <link rel="stylesheet" href="../../../offprint/css/grid.css">
+  <script src="../../assets/site.js" data-op-site></script>
+  <script type="application/json" data-op-page>
+    {"features": {"grid": true, "chart": true}}
+  </script>
+  <script src="../../../offprint/offprint.js"></script>
+</head>
+<body>
+  <nav class="op-sidebar" aria-label="Site navigation">
+    <div data-op-nav></div>
+  </nav>
+
+  <main class="op-page" data-op-no-autolink>
+    <header class="op-banner">
+      <p class="op-eyebrow">Design with hierarchy</p>
+      <h1>Infographic tiles on a reading page</h1>
+      <p class="op-banner-authors">Support desk triage pilot</p>
+      <p class="op-banner-affiliations">Fictional data for this demo</p>
+      <p class="op-banner-venue">Eight-week pilot</p>
+    </header>
+
+    <div class="op-billboard">
+      <p class="op-billboard-claim">Tickets closed <strong>8 hours sooner</strong> after the triage form launched.</p>
+      <p class="op-billboard-note">The median fell from 26 to 18 hours, and fewer tickets reopened.</p>
+    </div>
+
+    <h2 id="at-a-glance">Pilot at a glance</h2>
+    <div data-op-grid-preset="thirds">
+      <div class="op-stat">
+        <p class="op-stat-label">Median resolution</p>
+        <p class="op-stat-value" data-op-count>18<span class="op-stat-unit">h</span></p>
+        <p class="op-stat-delta" data-op-trend="down" data-op-tone="good">8 h faster than baseline</p>
+      </div>
+      <div class="op-stat">
+        <p class="op-stat-label">Reopened tickets</p>
+        <p class="op-stat-value">6.1<span class="op-stat-unit">%</span></p>
+        <p class="op-stat-delta" data-op-trend="down" data-op-tone="good">Down 3.3 percentage points</p>
+      </div>
+      <div class="op-stat">
+        <p class="op-stat-label">Queues using the form</p>
+        <p class="op-stat-value" data-op-count>3<span class="op-stat-unit">/ 4</span></p>
+        <p class="op-stat-progress" data-op-value="3" data-op-target="4">
+          <span>Rollout progress</span> <span>75%</span>
+        </p>
+      </div>
+    </div>
+    <p>The stat strip puts three numbers on one row when space permits. On a narrow screen, the tiles stack in the same order.</p>
+
+    <h2 id="evidence">What changed after launch</h2>
+    <h3>Resolution time dropped in week 5</h3>
+    <figure>
+      <div data-op-chart="line" id="tiles-resolution-chart">
+        <script type="application/json">
+          {
+            "title": "Weekly median resolution time",
+            "x": {"label": "Pilot week", "min": 1, "max": 8},
+            "y": {"label": "Hours", "min": 0, "max": 30},
+            "series": [
+              {"name": "Median resolution", "color": "blue",
+               "data": [[1, 26], [2, 25], [3, 27], [4, 26], [5, 19], [6, 18], [7, 17.5], [8, 18]]}
+            ]
+          }
+        </script>
+        <table>
+          <thead><tr><th scope="col">Week</th><th scope="col">Median resolution (h)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>26</td></tr>
+            <tr><th scope="row">2</th><td>25</td></tr>
+            <tr><th scope="row">3</th><td>27</td></tr>
+            <tr><th scope="row">4</th><td>26</td></tr>
+            <tr><th scope="row">5</th><td>19</td></tr>
+            <tr><th scope="row">6</th><td>18</td></tr>
+            <tr><th scope="row">7</th><td>17.5</td></tr>
+            <tr><th scope="row">8</th><td>18</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figcaption>The form went live at the start of week 5. Hover over a point or open the chart’s Table view to read the exact values.</figcaption>
+    </figure>
+    <div data-op-grid-preset="columns">
+      <div class="op-stat">
+        <p class="op-stat-label">Reopen rate before and after</p>
+        <p class="op-stat-value">6.1<span class="op-stat-unit">%</span></p>
+        <div class="op-stat-pair" data-op-max="10">
+          <p data-op-value="9.4"><span>Before</span> <span>9.4%</span></p>
+          <p data-op-value="6.1"><span>After</span> <span>6.1%</span></p>
+        </div>
+        <p class="op-stat-context">Both bars start at zero.</p>
+      </div>
+      <div class="op-stat">
+        <p class="op-stat-label">Resolution time in week 8</p>
+        <p class="op-stat-value">18<span class="op-stat-unit">h</span></p>
+        <div class="op-stat-spark" data-op-values="26 25 27 26 19 18 17.5 18">Weekly median fell from 26 to 18 hours over eight weeks.</div>
+        <p class="op-stat-context">Eight weekly medians from the chart above</p>
+      </div>
+    </div>
+    <p>The chart shows the full trend. The tiles pair a before-and-after comparison with a compact view of the weekly values.</p>
+
+    <h2 id="methods">How the pilot was measured</h2>
+    <div data-op-grid-preset="columns">
+      <article class="op-content-card">
+        <h3>What we counted</h3>
+        <p>The comparison uses tickets from the same three queues for four weeks before and four weeks after launch.</p>
+        <details>
+          <summary>Read the metric definitions</summary>
+          <dl class="op-fields">
+            <dt>Resolution</dt><dd>Time from opening to first closure, in hours.</dd>
+            <dt>Reopened</dt><dd>Share of closed tickets reopened within seven days.</dd>
+          </dl>
+        </details>
+      </article>
+      <article class="op-content-card">
+        <h3>What the pilot can tell us</h3>
+        <p>The three queues improved after launch. Without a control group, changes in case mix or staffing could also explain the difference.</p>
+        <p><a href="#evidence">Return to the evidence</a></p>
+      </article>
+    </div>
+
+    <h2 id="reuse">Use the tiles on your own page</h2>
+    <p>Enable <code>grid</code> in a reading page’s settings for stat tiles, the title banner, the billboard, and grid layouts. Enable <code>chart</code> for live charts with a fallback table. With scripts off, the demo’s figures and numbers are still readable, and the method details still open.</p>
+    <ul>
+      <li><a href="../../../offprint/templates/reading.html">Copy the annotated reading template</a> for a report with a stat strip and chart.</li>
+      <li><a href="research-poster.html">Try the research poster demo</a> to see how portal zoom and a guided tour work on a fitted canvas.</li>
+    </ul>
+  </main>
+</body>
+</html>

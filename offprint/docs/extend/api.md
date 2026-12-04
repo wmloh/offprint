@@ -15,6 +15,7 @@ Load an ordered classic author script after [the offline entry](../setup/setup.m
 | `OffPrint.data.define(name, input)`, `source(name)`, `defineTransform(name, fn)`, `names()` | Register data and synchronous transforms in setup. Read or replace a named source through its controller. The registry also exposes `parse`, `table`, and `valueOf`. Needs `data`. [Named sources](../data/data-blocks.md) |
 | `OffPrint.quiz.defineType(name, def)`, `mount(target, input, options?)`, `get(target)`, `types()` | Register custom question types in setup, mount a quiz from data, or read a quiz controller in `ready`. Needs `quiz`. [Quizzes](../interact/quiz.md) |
 | `OffPrint.chart.addon(id, parts)`, `addons()`, `layers()`, `scale(name)`, `legend(name)` | Register chart types, scales, legends, and layers before charts mount, and list or look them up. Needs `chart`. [Chart add-ons](chart-addons.md) |
+| `OffPrint.pipeline.glyph(name, spec)`, `glyphs(use?)` | Register pipeline operator, shape, or mark glyphs in setup, and list registered names. Needs `pipeline`. [Pipeline glyphs](#pipeline-glyphs) |
 
 Given `<span data-page-title>Field notes</span>`, this author script fills the span during enhancement.
 
@@ -28,6 +29,27 @@ OffPrint.setup((op) => {
 ```
 
 Keep readable HTML fallbacks. Use authored IDs and keys for integrations. Read mounted controllers in `ready`.
+
+## Pipeline glyphs
+
+Call in setup, before pipelines mount; mounted pipelines keep their glyphs. Returns `true`, or `false` with a console warning; nothing registers unless the whole spec is valid. Names match `^[a-z][a-z0-9-]*$`; built-in and taken names are rejected. `glyphs(use?)` lists names, filtered by `op`, `shape`, or `mark`.
+
+```js
+OffPrint.setup((op) => {
+  op.pipeline.glyph('gate', {
+    label: 'Gate', ratio: 1.5, port: 'box',
+    draw(svg, box, kit) {
+      kit.svg('rect', { class: 'op-pipe-glyph-fill', width: box.width, height: box.height, rx: 4 }, svg);
+    }
+  });
+});
+```
+
+- `use`: `op` (default; `li.op-pipe-op data-op-op=name`), `shape` (`data-op-shape` on blocks), or `mark` (`data-op-mark` on blocks).
+- `draw(svg, box, kit)` (required) fills an emptied, `aria-hidden` SVG with viewBox `0 0 width height`. `box` = `{width, height, down, count, depth, el}`: laid-out pixel size (marks: a fixed 16 × 16 box), `down` for `data-op-direction="down"`, `data-op-count` or `null`, `--op-pipe-depth` in px (shapes; capped at a third of the size), and the item. `kit.svg(tag, attrs, parent)` creates SVG elements. Style through the [glyph classes](../diagram/pipelines.md#operators-shapes-and-marks) so tokens and both themes apply; no literal colours. Runs on mount (marks) or when the laid-out size changes. A throw reports `component-input` once per item.
+- `port`: `circle` (op default; ellipse edge toward the line), `box` (rectangle edge), `center`, `side` (shape default; side midpoint), or `fn(box, toward, side)` returning a box-local `[x, y]` (`toward` = outward unit vector of the line, `side` = its block side). An invalid return warns and uses the centre.
+- `ratio` (op): width as a multiple of `--op-pipe-op-size`, a number or `fn(count)`. `label`: accessible name for operators and marks (default: the name, capitalized, dashes as spaces).
+- Shapes needing extra padding take it from an author stylesheet (`.op-pipeline-ready .op-pipe-block[data-op-shape="name"]`). No-script text for an operator is `aria-label`, else the raw name.
 
 ## Events
 

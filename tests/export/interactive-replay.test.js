@@ -424,6 +424,8 @@ test('Interactive diagrams rebuild and restore their authored controls at a move
     const finish = add(blocks, 'li', 'op-pipe-group', { 'data-op-reveal-step': 'finish', 'data-op-repeat': '3' });
     add(finish, 'p', 'op-pipe-group-label', {}, 'Finish');
     const member = add(add(finish, 'ol', 'op-pipe-blocks'), 'li', 'op-pipe-block', {}, 'Polish');
+    // An operator replays as a selectable item with its drawn symbol.
+    const op = add(blocks, 'li', 'op-pipe-op', { 'data-op-op': 'concat', 'data-op-reveal-step': 'finish' });
     const steps = add(flow, 'ol', '', { 'data-op-pipeline-steps': '' });
     add(steps, 'li', '', { 'data-op-key': 'begin', 'data-op-detail': 'begin-note' }, 'Start');
     add(steps, 'li', '', { 'data-op-key': 'finish', 'data-op-detail': 'finish-note' }, 'Finish');
@@ -462,7 +464,7 @@ test('Interactive diagrams rebuild and restore their authored controls at a move
     assert.equal(runtime._sequenceDiagram.get(bad), null);
     assert.equal(bad.firstChild.textContent, 'Readable fallback');
     assert.ok(runtime.diagnostics.list().some(issue => issue.feature === 'sequence' && issue.code === 'component-input'));
-    return { runtime, flowController, keys, treeRoot, toggle, alternate, note, begin, finish, member, timers,
+    return { runtime, flowController, keys, treeRoot, toggle, alternate, note, begin, finish, member, op, timers,
       sequenceButton: descendants(sequence).find(node => node.className === 'op-sequence-message') };
   }
 
@@ -470,6 +472,8 @@ test('Interactive diagrams rebuild and restore their authored controls at a move
   assert.equal(first.finish.hasAttribute('data-op-pipe-hidden'), true);
   assert.equal(first.member.hasAttribute('data-op-pipe-hidden'), true);
   assert.equal(first.finish.getAttribute('aria-label'), 'Finish, repeated 3 times');
+  assert.equal(first.op.getAttribute('aria-label'), 'Concatenate');
+  assert.equal(first.op.hasAttribute('data-op-pipe-hidden'), true);
   assert.equal(first.note.hidden, true);
   assert.equal(first.treeRoot.getAttribute('aria-expanded'), 'false');
   first.flowController.steps.play();
@@ -477,6 +481,7 @@ test('Interactive diagrams rebuild and restore their authored controls at a move
   first.begin.dispatchEvent(Object.assign(new Event('pointermove'), { pointerType: 'mouse' }));
   assert.equal(first.finish.hasAttribute('data-op-pipe-trace'), true);
   first.finish.click();
+  first.op.click();
   first.sequenceButton.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }), { key: 'End' }));
   assert.deepEqual(first.keys(), ['write', 'write', 'write']);
   assert.equal(first.alternate.inert, false);
@@ -489,10 +494,12 @@ test('Interactive diagrams rebuild and restore their authored controls at a move
   assert.equal(restored.treeRoot.getAttribute('aria-expanded'), 'true');
   assert.equal(restored.flowController.steps.snapshot().key, 'finish');
   assert.equal(restored.flowController.steps.snapshot().playing, false);
-  assert.equal(restored.flowController.snapshot().key, 'flow-2');
+  assert.equal(restored.flowController.snapshot().key, 'flow-4');
   assert.equal(restored.finish.hasAttribute('data-op-pipe-hidden'), false);
   assert.equal(restored.member.hasAttribute('data-op-pipe-hidden'), false);
-  assert.equal(restored.finish.getAttribute('aria-current'), 'true');
+  assert.equal(restored.op.hasAttribute('data-op-pipe-hidden'), false);
+  assert.equal(restored.op.getAttribute('aria-current'), 'true');
+  assert.equal(restored.op.firstChild.getAttribute('class'), 'op-pipe-glyph');
   assert.equal(restored.note.hidden, false);
   restored.toggle.click();
   assert.deepEqual(restored.keys(), ['read', 'read', 'read']);

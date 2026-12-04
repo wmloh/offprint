@@ -1,4 +1,4 @@
-// Pipeline block diagrams: structured HTML blocks and nested groups placed in ranked columns and joined by curved SVG lines.
+// Pipeline block diagrams: structured HTML blocks, operator glyphs, and nested groups placed in ranked columns and joined by curved SVG lines.
 (function (root) {
   'use strict';
 
@@ -17,11 +17,236 @@
   var STEM = 12;
   var ARROW = 8;
   var GAP = 5;
-  var KINDS = ['block', 'junction', 'group'];
+  var KINDS = ['block', 'junction', 'group', 'op'];
+  var NOUNS = { block: 'block', junction: 'junction', group: 'group', op: 'operator' };
   var REPEAT = /^(?:[1-9]\d{0,5}|[A-Za-z][A-Za-z0-9_']{0,7})$/;
   var hosts = new WeakMap();
   var models = new WeakMap();
   var serial = 0;
+
+  // ---- Glyphs: operator symbols, block outlines, and corner marks drawn into small token-styled SVGs ----
+
+  var GLYPH_NAME = /^[a-z][a-z0-9-]*$/;
+  var USES = { op: 'operator', shape: 'shape', mark: 'mark' };
+  var PORTS = ['circle', 'box', 'center', 'side'];
+  var MARK = 16;
+  var glyphs = new Map();
+  var failed = new WeakSet();
+
+  function glyphProblem(name, spec) {
+    if (typeof name !== 'string' || !GLYPH_NAME.test(name)) return 'the name must match ^[a-z][a-z0-9-]*$';
+    if (glyphs.has(name)) return 'the name is taken';
+    if (!spec || typeof spec !== 'object') return 'the spec must be an object';
+    if (typeof spec.draw !== 'function') return 'draw must be a function';
+    if (spec.use !== undefined && !USES[spec.use]) return 'use must be op, shape, or mark';
+    if (spec.port !== undefined && typeof spec.port !== 'function' && !PORTS.includes(spec.port)) {
+      return 'port must be circle, box, center, side, or a function';
+    }
+    if (spec.ratio !== undefined && typeof spec.ratio !== 'function' && !(spec.ratio > 0)) return 'ratio must be a positive number or a function';
+    if (spec.label !== undefined && typeof spec.label !== 'string') return 'label must be a string';
+    return '';
+  }
+
+  // Register a glyph for data-op-op (use "op", the default), data-op-shape (use "shape"), or data-op-mark (use "mark").
+  function glyph(name, spec) {
+    var problem = glyphProblem(name, spec);
+    if (problem) {
+      OffPrint._warnOnce('pipeline-glyph:' + name + ':' + problem, 'Pipeline glyph ' + JSON.stringify(name) + ' was not registered: ' + problem + '.');
+      return false;
+    }
+    var use = spec.use || 'op';
+    glyphs.set(name, {
+      name: name, use: use, draw: spec.draw, port: spec.port || (use === 'shape' ? 'side' : 'circle'), ratio: spec.ratio || 1,
+      label: spec.label || name.charAt(0).toUpperCase() + name.slice(1).replace(/-/g, ' ')
+    });
+    return true;
+  }
+
+  function glyphNames(use) {
+    return Array.from(glyphs.values()).filter(function (g) { return !use || g.use === use; }).map(function (g) { return g.name; });
+  }
+
+  // A port in the glyph's own box: toward is the outward unit direction of the line, side its block side.
+  function glyphPort(g, box, toward, side) {
+    var cx = box.width / 2;
+    var cy = box.height / 2;
+    var port = g.port;
+    var p;
+    if (typeof port === 'function') {
+      try { p = port(box, toward, side); } catch (error) { p = null; }
+      if (Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)) return p;
+      OffPrint._warnOnce('pipeline-glyph-port:' + g.name, 'Pipeline glyph "' + g.name + '" port did not return an [x, y] point; using its centre.');
+      return [cx, cy];
+    }
+    if (port === 'center') return [cx, cy];
+    if (port === 'side') return [cx + SIDES[side][0] * cx, cy + SIDES[side][1] * cy];
+    if (port === 'box') {
+      var t = Math.min(toward[0] ? cx / Math.abs(toward[0]) : Infinity, toward[1] ? cy / Math.abs(toward[1]) : Infinity);
+      return [cx + toward[0] * t, cy + toward[1] * t];
+    }
+    var s = 1 / Math.sqrt(Math.pow(toward[0] / cx, 2) + Math.pow(toward[1] / cy, 2));
+    return [cx + toward[0] * s, cy + toward[1] * s];
+  }
+
+  var glyphKit = {
+    svg: function (name, attrs, parent) { return diagram.svg(name, attrs, parent); }
+  };
+
+  function ring(svg, box) {
+    var r = Math.min(box.width, box.height) / 2;
+    diagram.svg('circle', { class: 'op-pipe-glyph-fill', cx: box.width / 2, cy: box.height / 2, r: r }, svg);
+    return r;
+  }
+
+  function strokes(svg, d) {
+    diagram.svg('path', { class: 'op-pipe-glyph-line', d: d }, svg);
+  }
+
+  function cross(svg, box, angle) {
+    var r = ring(svg, box) * 0.55;
+    var cx = box.width / 2;
+    var cy = box.height / 2;
+    var a = [Math.cos(angle) * r, Math.sin(angle) * r];
+    strokes(svg, 'M' + (cx - a[0]) + ' ' + (cy - a[1]) + 'L' + (cx + a[0]) + ' ' + (cy + a[1]) +
+      'M' + (cx + a[1]) + ' ' + (cy - a[0]) + 'L' + (cx - a[1]) + ' ' + (cy + a[0]));
+  }
+
+  function polygon(svg, points, extra) {
+    diagram.svg('polygon', { class: 'op-pipe-glyph-fill' + (extra ? ' ' + extra : ''), points: points.map(function (p) { return p.join(','); }).join(' ') }, svg);
+  }
+
+  // Trapezoids taper along the flow; their cross-side ports sit on the slanted edges.
+  function trapezoid(narrow) {
+    function taper(box) { return (box.down ? box.width : box.height) * 0.18; }
+    return {
+      use: 'shape', label: narrow ? 'Trapezoid' : 'Reverse trapezoid',
+      draw: function (svg, box) {
+        var w = box.width;
+        var h = box.height;
+        var t = taper(box);
+        var a = narrow ? 0 : t;
+        var b = narrow ? t : 0;
+        polygon(svg, box.down ? [[a, 0], [w - a, 0], [w - b, h], [b, h]] : [[0, a], [w, b], [w, h - b], [0, h - a]]);
+      },
+      port: function (box, toward, side) {
+        var inset = taper(box) / 2;
+        var d = SIDES[side];
+        var cross = box.down ? d[0] : d[1];
+        var p = [box.width / 2 + d[0] * box.width / 2, box.height / 2 + d[1] * box.height / 2];
+        if (cross) p[box.down ? 0 : 1] -= cross * inset;
+        return p;
+      }
+    };
+  }
+
+  // Sheets stepped back by the depth token; the front sheet sits bottom-left.
+  function sheets(svg, box, count) {
+    var n = Math.max(1, count);
+    var step = n > 1 ? box.depth / (n - 1) : 0;
+    for (var k = n - 1; k >= 0; k--) {
+      var x = k * step;
+      var y = (n - 1 - k) * step;
+      diagram.svg('rect', { class: 'op-pipe-glyph-fill' + (k ? ' op-pipe-glyph-back' : ''), x: x, y: y,
+        width: box.width - box.depth, height: box.height - box.depth, rx: 2 }, svg);
+    }
+  }
+
+  glyph('add', { label: 'Add', draw: function (svg, box) { cross(svg, box, 0); } });
+  glyph('mul', { label: 'Multiply', draw: function (svg, box) { cross(svg, box, Math.PI / 4); } });
+  glyph('concat', {
+    label: 'Concatenate',
+    draw: function (svg, box) {
+      var r = ring(svg, box) * 0.5;
+      var cx = box.width / 2;
+      var cy = box.height / 2;
+      strokes(svg, [-0.3, 0.3].map(function (k) { return 'M' + (cx + k * r) + ' ' + (cy - r) + 'V' + (cy + r); }).join(''));
+    }
+  });
+  glyph('sigmoid', {
+    label: 'Sigmoid',
+    draw: function (svg, box) {
+      var r = ring(svg, box);
+      var cx = box.width / 2;
+      var cy = box.height / 2;
+      strokes(svg, 'M' + (cx - r * 0.6) + ' ' + (cy + r * 0.4) + 'C' + cx + ' ' + (cy + r * 0.4) + ' ' + cx + ' ' + (cy - r * 0.4) +
+        ' ' + (cx + r * 0.6) + ' ' + (cy - r * 0.4));
+    }
+  });
+  glyph('softmax', {
+    label: 'Softmax', ratio: 2.75, port: 'box',
+    draw: function (svg, box) {
+      diagram.svg('rect', { class: 'op-pipe-glyph-fill', x: 0, y: 0, width: box.width, height: box.height, rx: box.height / 2 }, svg);
+      diagram.svg('text', { class: 'op-pipe-glyph-text', x: box.width / 2, y: box.height / 2, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, svg)
+        .textContent = 'softmax';
+    }
+  });
+  glyph('tokens', {
+    label: 'Tokens', port: 'box',
+    ratio: function (count) { var n = count || 4; return n + (n - 1) * 0.25; },
+    draw: function (svg, box) {
+      var n = box.count || 4;
+      var side = box.height;
+      for (var i = 0; i < n; i++) {
+        diagram.svg('rect', { class: 'op-pipe-glyph-fill', x: i * side * 1.25, y: 0, width: side, height: side, rx: 2 }, svg);
+      }
+    }
+  });
+  glyph('trapezoid', trapezoid(true));
+  glyph('trapezoid-reverse', trapezoid(false));
+  glyph('box3d', {
+    use: 'shape', label: '3D box',
+    draw: function (svg, box) {
+      var w = box.width;
+      var h = box.height;
+      var d = box.depth;
+      diagram.svg('rect', { class: 'op-pipe-glyph-fill', x: 0, y: d, width: w - d, height: h - d }, svg);
+      polygon(svg, [[0, d], [d, 0], [w, 0], [w - d, d]], 'op-pipe-glyph-back');
+      polygon(svg, [[w - d, d], [w, 0], [w, h - d], [w - d, h]], 'op-pipe-glyph-side');
+    }
+  });
+  glyph('stack', { use: 'shape', label: 'Feature-map stack', draw: function (svg, box) { sheets(svg, box, box.count || 3); } });
+  glyph('frozen', {
+    use: 'mark', label: 'Frozen',
+    draw: function (svg) {
+      strokes(svg, [0, 60, 120].map(function (deg) {
+        var a = deg * Math.PI / 180;
+        var x = Math.cos(a) * 6.5;
+        var y = Math.sin(a) * 6.5;
+        return 'M' + (8 - x) + ' ' + (8 - y) + 'L' + (8 + x) + ' ' + (8 + y);
+      }).join(''));
+    }
+  });
+  glyph('trainable', {
+    use: 'mark', label: 'Trainable',
+    draw: function (svg) {
+      diagram.svg('path', { class: 'op-pipe-glyph-ink', d: 'M8 1C9 5 13 6.5 13 10.5A5 5 0 0 1 3 10.5C3 8 4.5 6.5 5.5 5.5C5.5 7.5 6.5 8.5 7.5 8.5C7 6 7 3.5 8 1Z' }, svg);
+    }
+  });
+  // An operator with a missing or unknown name still mounts as a plain ring.
+  var FALLBACK = { name: '', use: 'op', port: 'circle', ratio: 1, label: 'Operator', draw: function (svg, box) { ring(svg, box); } };
+
+  function glyphSvg(className) {
+    return diagram.svg('svg', { class: className, 'aria-hidden': 'true', focusable: 'false' });
+  }
+
+  function drawGlyph(g, svg, box) {
+    svg.replaceChildren();
+    svg.setAttribute('width', box.width);
+    svg.setAttribute('height', box.height);
+    svg.setAttribute('viewBox', '0 0 ' + box.width + ' ' + box.height);
+    try {
+      g.draw(svg, box, glyphKit);
+    } catch (error) {
+      if (failed.has(box.el)) return;
+      failed.add(box.el);
+      issue(box.el, 'Pipeline glyph "' + g.name + '" failed to draw: ' + (error && error.message || error) + '.', 'Fix the draw function passed to OffPrint.pipeline.glyph.');
+    }
+  }
+
+  function ratioOf(g, count) {
+    var ratio = typeof g.ratio === 'function' ? g.ratio(count) : g.ratio;
+    return Number.isFinite(ratio) && ratio > 0 ? ratio : 1;
+  }
 
   // ---- Layout geometry (pure) ----
 
@@ -254,7 +479,41 @@
     return el.classList ? KINDS.find(function (kind) { return el.classList.contains('op-pipe-' + kind); }) : undefined;
   }
 
-  // The block, junction, or group an element belongs to.
+  // The registered glyph named by an item attribute, or null with a diagnostic when it is unknown.
+  function glyphOf(el, use, attr) {
+    var name = (el.getAttribute('data-op-' + attr) || '').trim();
+    if (!name) {
+      if (use === 'op') issue(el, 'A pipeline operator needs data-op-op.', 'Name an operator: ' + glyphNames('op').join(', ') + '.');
+      return null;
+    }
+    if (use === 'shape' && name === 'rect') return null;
+    var found = glyphs.get(name);
+    if (found && found.use === use) return found;
+    issue(el, 'Unknown pipeline ' + USES[use] + ' "' + name + '".',
+      'Use ' + (use === 'shape' ? ['rect'] : []).concat(glyphNames(use)).join(', ') + ', or register one with OffPrint.pipeline.glyph.');
+    return null;
+  }
+
+  function countOf(el) {
+    var value = el.getAttribute('data-op-count');
+    if (value === null) return null;
+    var n = Number(value);
+    if (Number.isInteger(n) && n >= 1 && n <= 32) return n;
+    issue(el, 'Invalid data-op-count value.', 'Use a whole number from 1 to 32.');
+    return null;
+  }
+
+  function inGlyph(el) {
+    for (; el && el.nodeType !== 9; el = el.parentNode) {
+      if (el.nodeType === 1 && el.classList && ['op-pipe-glyph', 'op-pipe-shape', 'op-pipe-mark'].some(function (name) {
+        return el.classList.contains(name);
+      })) return true;
+      if (kindOf(el)) return false;
+    }
+    return false;
+  }
+
+  // The block, junction, group, or operator an element belongs to.
   function owner(el) {
     for (; el && el.nodeType === 1; el = el.parentNode) if (kindOf(el)) return el;
     return null;
@@ -271,7 +530,7 @@
     }
     if (!inner || !Array.prototype.some.call(inner.children, kindOf)) {
       issue(group, 'A pipeline group needs a nested .op-pipe-blocks list with at least one item.',
-        'Add an ol.op-pipe-blocks child holding li.op-pipe-block, li.op-pipe-junction, or li.op-pipe-group items.');
+        'Add an ol.op-pipe-blocks child holding li.op-pipe-block, li.op-pipe-junction, li.op-pipe-op, or li.op-pipe-group items.');
     }
     var repeat = group.getAttribute('data-op-repeat');
     if (repeat !== null && !REPEAT.test(repeat.trim())) {
@@ -418,7 +677,7 @@
       var parent = parents[i];
       var own = stepIndex(el, null);
       var node = {
-        el: el, kind: kind, junction: kind === 'junction', group: kind === 'group', parent: parent, members: [],
+        el: el, kind: kind, junction: kind === 'junction', group: kind === 'group', op: kind === 'op', parent: parent, members: [],
         col: positive(el, 'col'), row: positive(el, 'row', true),
         width: kind !== 'group' ? OffPrint._maxWidth(el.getAttribute('data-op-width')) : null,
         height: kind !== 'group' ? OffPrint._maxWidth(el.getAttribute('data-op-height')) : null,
@@ -434,6 +693,17 @@
         node.label = labelOf(el);
         node.list = el.querySelector(':scope > .op-pipe-blocks');
       }
+      ['shape', 'mark'].forEach(function (attr) {
+        if (kind !== 'block' && el.hasAttribute('data-op-' + attr)) {
+          issue(el, 'A pipeline ' + NOUNS[kind] + ' ignores data-op-' + attr + '.', 'Set data-op-' + attr + ' on blocks only.');
+        }
+      });
+      if (node.op) node.glyph = glyphOf(el, 'op', 'op') || FALLBACK;
+      if (kind === 'block') {
+        node.shape = el.hasAttribute('data-op-shape') ? glyphOf(el, 'shape', 'shape') : null;
+        node.mark = el.hasAttribute('data-op-mark') ? glyphOf(el, 'mark', 'mark') : null;
+      }
+      if (node.op || node.shape) node.count = countOf(el);
       if (parent !== -1) nodes[parent].members.push(i);
       nodes.push(node);
     });
@@ -452,6 +722,8 @@
       var same = rank[link.b] === rank[link.a];
       var exit = same ? (h[link.b] > h[link.a] ? (down ? 'right' : 'bottom') : (down ? 'left' : 'top')) : backward ? backSide : flowSide;
       var enter = same ? opposite[exit] : backward ? backSide : opposite[flowSide];
+      // Operators aim lines at the other end unless a side was authored.
+      edge.fixed = { exit: Boolean(edge.exit), enter: Boolean(edge.enter) };
       edge.exit = edge.exit || exit;
       edge.enter = edge.enter || enter;
       if (!edge.step) edge.step = Math.max(nodes[edge.from].step, nodes[edge.to].step);
@@ -482,6 +754,24 @@
     if (width) host.style.setProperty('--op-pipe-block-width', width);
 
     nodes.forEach(function (node) {
+      if (node.op) {
+        // Operators size from the token, widened by their glyph's ratio; their name comes from the glyph unless authored.
+        node.svg = node.el.insertBefore(glyphSvg('op-pipe-glyph'), node.el.firstChild);
+        node.el.style.width = 'calc(var(--op-pipe-op-size) * ' + ratioOf(node.glyph, node.count) + ')';
+        if (!node.el.hasAttribute('aria-label')) node.el.setAttribute('aria-label', node.glyph.label);
+      }
+      if (node.shape) node.svg = node.el.insertBefore(glyphSvg('op-pipe-shape'), node.el.firstChild);
+      if (node.mark) {
+        var mark = document.createElement('span');
+        mark.className = 'op-pipe-mark';
+        mark.setAttribute('data-op-glyph', node.mark.name);
+        var svg = mark.appendChild(glyphSvg('op-pipe-mark-glyph'));
+        var text = mark.appendChild(document.createElement('span'));
+        text.className = 'op-pipe-mark-text';
+        text.textContent = node.mark.label + '.';
+        node.el.appendChild(mark);
+        drawGlyph(node.mark, svg, { width: MARK, height: MARK, down: down, count: null, depth: 0, el: node.el });
+      }
       if (node.width) node.el.style.width = node.width;
       if (node.height) node.el.style.height = node.height;
       if (node.kind === 'block') refreshFields(node.el);
@@ -701,6 +991,8 @@
     if (root.MutationObserver) {
       new root.MutationObserver(function (records) {
         var blocks = new Set();
+        // Glyph redraws happen during layout, so they must not schedule another one.
+        records = records.filter(function (record) { return !inGlyph(record.target); });
         records.forEach(function (record) {
           var el = owner(record.target.nodeType === 1 ? record.target : record.target.parentNode);
           if (el && kindOf(el) === 'block') blocks.add(el);
@@ -766,6 +1058,7 @@
   // Blocks without authored links get a hidden "Leads to" sentence for screen readers.
   function describeLinks(nodes, edges) {
     function name(i) {
+      if (nodes[i].op) return nodes[i].el.getAttribute('aria-label') || nodes[i].el.id;
       var headline = nodes[i].group ? nodes[i].label : nodes[i].el.querySelector(':scope > .op-pipe-headline');
       return headline && headline.textContent.trim() || nodes[i].el.id;
     }
@@ -870,6 +1163,17 @@
         node.el.style.height = sizes[i][1] + 'px';
         refreshGroup(node);
       }
+      if (!node.svg) return;
+      node.box = { width: sizes[i][0], height: sizes[i][1], down: down, count: node.count, depth: 0, el: node.el };
+      // The depth token resolves to pixels through a property with no visual effect on the outline SVG.
+      if (node.shape) {
+        var depth = parseFloat(root.getComputedStyle(node.svg).scrollMarginTop);
+        node.box.depth = Math.min(Number.isFinite(depth) ? depth : 8, sizes[i][0] / 3, sizes[i][1] / 3);
+      }
+      var drawn = [node.box.width, node.box.height, node.box.depth].join(' ');
+      if (node.drawn === drawn) return;
+      node.drawn = drawn;
+      drawGlyph(node.glyph || node.shape, node.svg, node.box);
     });
     var total = [top.content[0] + pad * 2, top.content[1] + pad * 2];
     stage.style.width = total[0] + 'px';
@@ -929,7 +1233,7 @@
     var groups = new Map();
     edges.forEach(function (edge, i) {
       [['out', edge.from, edge.exit], ['in', edge.to, edge.enter]].forEach(function (end) {
-        if (nodes[end[1]].junction) return;
+        if (nodes[end[1]].junction || nodes[end[1]].op) return;
         var key = end.join(':');
         if (!groups.has(key)) groups.set(key, { kind: end[0], node: end[1], side: end[2], edges: [] });
         groups.get(key).edges.push(i);
@@ -939,33 +1243,57 @@
     var stems = [];
     groups.forEach(function (group, key) {
       if (group.edges.length < 2) return;
-      var port = diagram.sideOf(nodes[group.node].rect, group.side);
+      var port = sidePoint(group.node, group.side, SIDES[group.side]);
       var tip = diagram.add(port, diagram.mul(SIDES[group.side], STEM));
       stemAt[key] = tip;
       stems.push({ group: group, port: port, tip: tip });
     });
 
-    function endpoint(node, side, kind) {
+    function centre(i) {
+      var rect = nodes[i].rect;
+      return [rect.x + rect.w / 2, rect.y + rect.h / 2];
+    }
+
+    // Block sides, or a glyph's port in stage coordinates; toward is the outward direction of the line.
+    function sidePoint(i, side, toward) {
+      var node = nodes[i];
+      var g = node.glyph || node.shape;
+      if (!g || !node.box) return diagram.sideOf(node.rect, side);
+      var p = glyphPort(g, node.box, toward, side);
+      return [node.rect.x + p[0], node.rect.y + p[1]];
+    }
+
+    function endpoint(node, side, kind, toward) {
       var key = [kind, node, side].join(':');
       if (stemAt[key]) return stemAt[key];
-      var rect = nodes[node].rect;
-      return nodes[node].junction ? [rect.x + rect.w / 2, rect.y + rect.h / 2] : diagram.sideOf(rect, side);
+      return nodes[node].junction ? centre(node) : sidePoint(node, side, toward);
     }
 
     var shapes = edges.map(function (edge) {
-      var start = endpoint(edge.from, edge.exit, 'out');
-      var end = endpoint(edge.to, edge.enter, 'in');
+      var from = nodes[edge.from];
+      var to = nodes[edge.to];
+      var vias = edge.via.map(function (via) { return gridPoint(state, via); });
+      // An operator end aims at the nearest via point or the other end, unless its side was authored.
+      function aim(i, side, fixed, target) {
+        return fixed ? SIDES[side] : diagram.unit(diagram.sub(target, centre(i)));
+      }
+      var start = from.op ? null : endpoint(edge.from, edge.exit, 'out', SIDES[edge.exit]);
+      var end = to.op ? null : endpoint(edge.to, edge.enter, 'in', SIDES[edge.enter]);
+      var out = from.op && aim(edge.from, edge.exit, edge.fixed.exit, vias[0] || end || centre(edge.to));
+      if (out) start = endpoint(edge.from, edge.exit, 'out', out);
+      var into = to.op && aim(edge.to, edge.enter, edge.fixed.enter, vias[vias.length - 1] || start);
+      if (into) end = endpoint(edge.to, edge.enter, 'in', into);
       var merged = Boolean(stemAt[['in', edge.to, edge.enter].join(':')]);
       var forked = Boolean(stemAt[['out', edge.from, edge.exit].join(':')]);
-      var endDir = diagram.mul(SIDES[edge.enter], -1);
-      var startDir = SIDES[edge.exit];
-      if (nodes[edge.to].junction) endDir = diagram.unit(diagram.sub(end, start));
-      if (nodes[edge.from].junction) startDir = diagram.unit(diagram.sub(end, start));
+      var endDir = into ? diagram.mul(into, -1) : diagram.mul(SIDES[edge.enter], -1);
+      var startDir = out || SIDES[edge.exit];
+      if (to.junction) endDir = diagram.unit(diagram.sub(end, start));
+      if (from.junction) startDir = diagram.unit(diagram.sub(end, start));
       var endArrow = !merged && (edge.arrow === 'end' || edge.arrow === 'both');
       var startArrow = !forked && (edge.arrow === 'start' || edge.arrow === 'both');
       var a = startArrow ? diagram.add(start, diagram.mul(startDir, ARROW - 2)) : start;
       var b = endArrow ? diagram.sub(end, diagram.mul(endDir, ARROW - 2)) : end;
-      var points = [a].concat(edge.via.map(function (via) { return gridPoint(state, via); }), [b]);
+      var points = [a].concat(vias, [b]);
       var segments = diagram.curve(points, startDir, endDir);
       return {
         segments: segments, poly: diagram.sample(segments, 20),
@@ -1120,9 +1448,11 @@
   }
 
   OffPrint._pipeline = {
-    ranks: ranks, rows: rows, nest: nest, parseVia: parseVia, isEmpty: isEmpty,
+    ranks: ranks, rows: rows, nest: nest, parseVia: parseVia, isEmpty: isEmpty, glyphPort: glyphPort,
+    glyph: function (name) { return glyphs.get(name) || null; },
     get: function (target) { return hosts.get(items.target(target)) || null; }
   };
+  OffPrint.pipeline = { glyph: glyph, glyphs: glyphNames };
 
   items.scan('pipeline', function () {
     OffPrint._all('.op-pipeline').forEach(function (host) {

@@ -411,5 +411,126 @@ test('groups read as labelled nested sections with their repeat count without sc
   assert.match(outside, /\.op-pipe-group > \.op-pipe-blocks \{[^}]*border-inline-start:/);
   assert.match(outside, /\.op-pipe-repeat \{\n  display: none;/);
   assert.match(screen, /\.op-pipeline-ready \.op-pipe-group::after \{\n    content: none;/);
-  assert.match(css.slice(css.indexOf('@media print')), /:is\(\.op-pipe-block, \.op-pipe-group\) \{\n    position: static;/);
+  assert.match(css.slice(css.indexOf('@media print')), /:is\(\.op-pipe-block, \.op-pipe-group, \.op-pipe-op\) \{\n    position: static;/);
+});
+
+test('glyph ports meet circles, boxes, and slanted trapezoid edges', () => {
+  const at = (name, box, toward, side) => plain(P.glyphPort(P.glyph(name), box, toward, side)).map(v => Math.round(v * 100) / 100);
+  assert.deepEqual(at('add', { width: 24, height: 24 }, [1, 0], 'right'), [24, 12]);
+  assert.deepEqual(at('add', { width: 24, height: 24 }, [0, -1], 'top'), [12, 0]);
+  assert.deepEqual(at('softmax', { width: 66, height: 24 }, [Math.SQRT1_2, Math.SQRT1_2], 'right'), [45, 24]);
+  // Cross sides of a trapezoid sit halfway down its taper; flow sides keep the midpoints.
+  assert.deepEqual(at('trapezoid', { width: 100, height: 50, down: false }, [0, -1], 'top'), [50, 4.5]);
+  assert.deepEqual(at('trapezoid-reverse', { width: 100, height: 50, down: true }, [1, 0], 'right'), [91, 25]);
+  assert.deepEqual(at('box3d', { width: 100, height: 50 }, [-1, 0], 'left'), [0, 25]);
+});
+
+test('operators, shapes, marks, and registered glyphs mount, connect, select, and report bad markup', () => {
+  let host, document;
+  const nodes = {};
+  const { OffPrint, warnings } = setup({
+    modules: ['detail', 'diagram', 'pipeline'],
+    animation: { addEventListener() {}, getComputedStyle: () => ({ columnGap: '40px', rowGap: '20px', position: 'fixed' }) },
+    enhance(op, doc) {
+      document = doc;
+      document.readyState = 'complete';
+      const create = doc.createElement;
+      doc.createElement = (tag) => Object.assign(create(tag), { isConnected: true });
+      // Registration validates the whole spec and never replaces a taken name.
+      assert.equal(op.pipeline.glyph('gate', { label: 'Gate', port: 'box', ratio: 2,
+        draw: (svg, box, kit) => kit.svg('rect', { class: 'op-pipe-glyph-fill', width: box.width, height: box.height }, svg) }), true);
+      assert.equal(op.pipeline.glyph('add', { draw() {} }), false);
+      assert.equal(op.pipeline.glyph('Bad Name', { draw() {} }), false);
+      assert.equal(op.pipeline.glyph('loose', { use: 'badge', draw() {} }), false);
+      assert.equal(op.pipeline.glyph('broken', { draw() { throw new Error('no ink'); } }), true);
+      function add(parent, tag, attrs, size) {
+        const el = parent.appendChild(new Node(tag));
+        Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value));
+        if (size) Object.assign(el, { offsetWidth: size[0], offsetHeight: size[1] });
+        el.focus = () => {
+          document.activeElement = el;
+          el.dispatchEvent(new Event('focus'));
+        };
+        return el;
+      }
+      host = add(doc.body, 'figure', { id: 'ops', class: 'op-pipeline' });
+      const list = add(host, 'ol', { class: 'op-pipe-blocks' });
+      nodes.a = add(list, 'li', { id: 'a', class: 'op-pipe-block', 'data-op-to': 'sum', 'data-op-mark': 'frozen' }, [100, 40]);
+      nodes.sum = add(list, 'li', { id: 'sum', class: 'op-pipe-op', 'data-op-op': 'add', 'data-op-to': 'b' }, [24, 24]);
+      nodes.b = add(list, 'li', { id: 'b', class: 'op-pipe-block', 'data-op-shape': 'trapezoid', 'data-op-to': 'gate' }, [100, 40]);
+      nodes.gate = add(list, 'li', { id: 'gate', class: 'op-pipe-op', 'data-op-op': 'gate', 'aria-label': 'Forget gate',
+        'data-op-to': 'seq' }, [48, 24]);
+      nodes.seq = add(list, 'li', { id: 'seq', class: 'op-pipe-op', 'data-op-op': 'tokens', 'data-op-count': '3' }, [84, 24]);
+      add(list, 'li', { id: 'odd', class: 'op-pipe-op', 'data-op-op': 'warp', 'data-op-count': '0' }, [24, 24]);
+      add(list, 'li', { id: 'bare', class: 'op-pipe-op', 'data-op-op': 'broken' }, [24, 24]);
+      add(list, 'li', { id: 'c', class: 'op-pipe-block', 'data-op-shape': 'blob', 'data-op-mark': 'hot' }, [100, 40]);
+      add(list, 'li', { id: 'j', class: 'op-pipe-junction', 'data-op-shape': 'box3d' });
+      const pane = add(host, 'div', { class: 'op-detail-pane' });
+      ['a', 'sum', 'b'].forEach(key => add(pane, 'div', { [KEY]: key }));
+    }
+  });
+  const { a, sum, b, gate, seq } = nodes;
+  assert.deepEqual(warnings, [
+    'Pipeline glyph "add" was not registered: the name is taken.',
+    'Pipeline glyph "Bad Name" was not registered: the name must match ^[a-z][a-z0-9-]*$.',
+    'Pipeline glyph "loose" was not registered: use must be op, shape, or mark.',
+    'Unknown pipeline operator "warp".',
+    'Invalid data-op-count value.',
+    'Unknown pipeline shape "blob".',
+    'Unknown pipeline mark "hot".',
+    'A pipeline junction ignores data-op-shape.',
+    'Pipeline glyph "broken" failed to draw: no ink.'
+  ]);
+  assert.deepEqual(plain(OffPrint.pipeline.glyphs('shape')), ['trapezoid', 'trapezoid-reverse', 'box3d', 'stack']);
+  assert.ok(OffPrint.pipeline.glyphs().includes('gate'));
+
+  // Operators carry a drawn symbol and an accessible name, widened by their glyph's ratio.
+  const glyph = (el) => el.children.find(child => child.classList.contains('op-pipe-glyph'));
+  assert.deepEqual(glyph(sum).children.map(child => child.tag), ['circle', 'path']);
+  assert.equal(glyph(sum).getAttribute('aria-hidden'), 'true');
+  assert.equal(sum.getAttribute('aria-label'), 'Add');
+  assert.equal(gate.getAttribute('aria-label'), 'Forget gate');
+  assert.equal(document.getElementById('odd').getAttribute('aria-label'), 'Operator');
+  assert.equal(gate.style.width, 'calc(var(--op-pipe-op-size) * 2)');
+  assert.equal(seq.style.width, 'calc(var(--op-pipe-op-size) * 3.5)');
+  assert.equal(glyph(seq).children.filter(child => child.tag === 'rect').length, 3);
+  assert.match(a.querySelector('.op-pipe-sr').textContent, /^Leads to Add\.$/);
+  assert.match(b.querySelector('.op-pipe-sr').textContent, /^Leads to Forget gate\.$/);
+
+  // Shapes draw an outline behind the fields; marks add a corner glyph with hidden text.
+  const outline = b.children.find(child => child.classList.contains('op-pipe-shape'));
+  assert.equal(outline.children[0].tag, 'polygon');
+  const mark = a.querySelector('.op-pipe-mark');
+  assert.equal(mark.getAttribute('data-op-glyph'), 'frozen');
+  assert.equal(mark.textContent, 'Frozen.');
+
+  // Lines end on the operator's outline with an arrow, and leave it toward the next item.
+  const paths = host.querySelector('.op-pipe-lines').querySelectorAll('.op-pipe-path').map(p => p.getAttribute('d'));
+  assert.deepEqual([sum.style.left, sum.style.top], ['172px', '40px']);
+  assert.match(paths[0], /^M132 52C.* 166 52$/);
+  assert.match(paths[1], /^M196 52C.* 230 52$/);
+  assert.equal(host.querySelector('.op-pipe-lines').querySelectorAll('.op-pipe-arrow').length, 4);
+
+  // Operators join selection, detail panes, and keyboard navigation like blocks.
+  const controller = OffPrint._pipeline.get('ops');
+  sum.dispatchEvent(Object.assign(new Event('click'), { pointerType: 'mouse' }));
+  assert.equal(controller.snapshot().key, 'sum');
+  assert.equal(sum.getAttribute('aria-current'), 'true');
+  assert.deepEqual(host.querySelector('.op-detail-pane').children.filter(child => !child.inert).map(child => child.getAttribute(KEY)), ['sum']);
+  a.focus();
+  a.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }), { key: 'ArrowRight' }));
+  assert.equal(document.activeElement, sum);
+  sum.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }), { key: 'ArrowRight' }));
+  assert.equal(document.activeElement, b);
+});
+
+test('operators and marks read as names without script and in print, and glyphs only draw on screen', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../../offprint/css/pipeline.css'), 'utf8');
+  const screen = css.slice(css.indexOf('@media screen'), css.indexOf('@keyframes'));
+  const outside = css.replace(screen, '');
+  assert.match(outside, /\.op-pipe-op\[data-op-op="add"\]::before \{ content: "\\2295  Add"; \}/);
+  assert.match(outside, /\.op-pipe-op\[aria-label\]::before \{ content: attr\(aria-label\); \}/);
+  assert.match(outside, /\.op-pipe-block\[data-op-mark\]::after \{\n  content: "\(" attr\(data-op-mark\) "\)";/);
+  assert.match(outside, /:is\(\.op-pipe-glyph, \.op-pipe-shape, \.op-pipe-mark\) \{\n  display: none;/);
+  assert.match(screen, /\.op-pipeline-ready \.op-pipe-op::before,\n  \.op-pipeline-ready \.op-pipe-block\[data-op-mark\]::after \{\n    content: none;/);
 });

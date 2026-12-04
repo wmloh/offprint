@@ -585,3 +585,24 @@ test('Reader deck handouts unstack replaced groups in source order and keep the 
   assert.deepEqual(stage.querySelectorAll('.op-stack > *').map(card => card.textContent.trim()), ['Noise, or a change?', 'A change.']);
   assert.equal(stage.querySelector('[data-op-slide-unrevealed], [inert]'), null);
 });
+
+test('Reader handouts keep pipeline operator, shape, and mark glyphs and drop operators hidden by steps', async () => {
+  const p = stagePage(`<main class="op-page">
+    <figure class="op-pipeline" id="net">
+      <ol data-op-pipeline-steps><li data-op-key="one">One</li><li data-op-key="two">Two</li></ol>
+      <ol class="op-pipe-blocks">
+        <li class="op-pipe-block" id="enc" data-op-shape="trapezoid" data-op-mark="frozen" data-op-to="sum"><p class="op-pipe-headline">Encoder</p></li>
+        <li class="op-pipe-op" id="sum" data-op-op="add" data-op-to="late"></li>
+        <li class="op-pipe-op" id="late" data-op-op="softmax" data-op-reveal-step="two"></li>
+      </ol>
+    </figure>
+  </main>`, 'file:///site/net.html', {}, { reading: true, readerState: true, modules: ['detail', 'steps', 'diagram', 'pipeline'] });
+  const { body, issues } = await captureHandout(p);
+  const net = body.querySelector('#net');
+  assert.equal(issues.length, 0);
+  assert.equal(net.querySelector('#sum').getAttribute('aria-label'), 'Add');
+  assert.ok(net.querySelector('#sum > svg.op-pipe-glyph'));
+  assert.ok(net.querySelector('#enc > svg.op-pipe-shape'));
+  assert.equal(net.querySelector('#enc .op-pipe-mark').textContent, 'Frozen.');
+  assert.equal(net.querySelector('#late'), null);
+});

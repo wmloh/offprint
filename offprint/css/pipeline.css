@@ -1,4 +1,4 @@
-/* Pipeline block diagrams. Without scripts and in print, blocks read as a numbered list and groups as labelled nested sections. */
+/* Pipeline block diagrams. Without scripts and in print, blocks read as a numbered list, groups as labelled nested sections, and operators by name. */
 .op-pipeline {
   --op-pipe-block-width: 12rem;
   --op-pipe-gap-x: 4.5rem;
@@ -8,6 +8,10 @@
   --op-pipe-group-pad: var(--op-space-3);
   --op-pipe-group-line: var(--op-border-strong);
   --op-pipe-group-fill: color-mix(in srgb, var(--op-text) 3%, transparent);
+  --op-pipe-op-size: 1.5rem;
+  --op-pipe-depth: 0.5rem;
+  --op-pipe-glyph-line: var(--op-text-muted);
+  --op-pipe-glyph-fill: var(--op-pipe-surface);
   container-type: inline-size;
 }
 
@@ -108,7 +112,32 @@
   display: none;
 }
 
+/* Operators read by name and marks in brackets until the mounted screen view draws them. */
+.op-pipe-op::before {
+  content: attr(data-op-op);
+  font-weight: 600;
+}
+
+.op-pipe-op[data-op-op="add"]::before { content: "\2295  Add"; }
+.op-pipe-op[data-op-op="mul"]::before { content: "\2297  Multiply"; }
+.op-pipe-op[data-op-op="concat"]::before { content: "\2016  Concatenate"; }
+.op-pipe-op[data-op-op="sigmoid"]::before { content: "\03c3  Sigmoid"; }
+.op-pipe-op[data-op-op="softmax"]::before { content: "Softmax"; }
+.op-pipe-op[data-op-op="tokens"]::before { content: "Tokens"; }
+.op-pipe-op[aria-label]::before { content: attr(aria-label); }
+
+.op-pipe-block[data-op-mark]::after {
+  content: "(" attr(data-op-mark) ")";
+  color: var(--op-text-muted);
+  font-size: 0.875rem;
+}
+
+:is(.op-pipe-glyph, .op-pipe-shape, .op-pipe-mark) {
+  display: none;
+}
+
 .op-pipe-sr,
+.op-pipe-mark-text,
 .op-pipeline-ready :is(.op-pipe-links, .op-pipe-block:has(> .op-pipe-display) > :is(.op-pipe-eyebrow, .op-pipe-headline, .op-pipe-description)) {
   position: absolute !important;
   width: 1px;
@@ -172,7 +201,7 @@
     list-style: none;
   }
 
-  .op-pipeline-ready :is(.op-pipe-block, .op-pipe-junction, .op-pipe-group) {
+  .op-pipeline-ready :is(.op-pipe-block, .op-pipe-junction, .op-pipe-group, .op-pipe-op) {
     position: absolute;
     z-index: 1;
     margin: 0;
@@ -287,6 +316,116 @@
   .op-pipe-group-frame.op-pipe-line-dashed { stroke-dasharray: 6 4; }
   .op-pipe-group-frame.op-pipe-line-dotted { stroke-dasharray: 0.1 4; stroke-linecap: round; stroke-width: 1.5; }
 
+  /* Glyphs: operator symbols, block outlines, and marks drawn from the glyph tokens. */
+  .op-pipeline-ready .op-pipe-op {
+    height: var(--op-pipe-op-size);
+    padding: 0;
+    border-radius: calc(var(--op-pipe-op-size) / 2);
+    cursor: default;
+  }
+
+  .op-pipeline-ready .op-pipe-op::before,
+  .op-pipeline-ready .op-pipe-block[data-op-mark]::after {
+    content: none;
+  }
+
+  .op-pipeline-ready :is(.op-pipe-glyph, .op-pipe-shape, .op-pipe-mark-glyph) {
+    display: block;
+    overflow: visible;
+  }
+
+  .op-pipeline-ready .op-pipe-glyph {
+    width: 100%;
+    height: 100%;
+  }
+
+  .op-pipeline-ready .op-pipe-op:is([data-op-color], [data-op-role]),
+  .op-pipeline-ready .op-pipe-block:is([data-op-color], [data-op-role]) > .op-pipe-shape {
+    --op-pipe-glyph-line: var(--op-accent);
+    --op-pipe-glyph-fill: color-mix(in srgb, var(--op-accent-bg) 55%, var(--op-pipe-surface));
+  }
+
+  .op-pipeline-ready .op-pipe-op[aria-current="true"] .op-pipe-glyph-fill,
+  .op-pipeline-ready .op-pipe-block[aria-current="true"] > .op-pipe-shape .op-pipe-glyph-fill {
+    stroke: var(--op-accent, var(--op-blue));
+    stroke-width: 2;
+  }
+
+  .op-pipeline-ready .op-pipe-op:focus-visible {
+    outline: 2px solid var(--op-focus);
+    outline-offset: 3px;
+  }
+
+  .op-pipeline-ready .op-pipe-block[data-op-shape]:not([data-op-shape="rect"]) {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .op-pipeline-ready .op-pipe-block:is([data-op-shape="box3d"], [data-op-shape="stack"]) {
+    padding-top: calc(var(--op-space-2) + var(--op-pipe-depth));
+    padding-right: calc(var(--op-space-3) + var(--op-pipe-depth));
+  }
+
+  .op-pipeline-ready .op-pipe-block:is([data-op-shape="trapezoid"], [data-op-shape="trapezoid-reverse"]) {
+    padding-inline: var(--op-space-4);
+  }
+
+  .op-pipe-shape {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    /* Carries the depth token so the script can read it in pixels. */
+    scroll-margin-top: var(--op-pipe-depth);
+  }
+
+  .op-pipe-glyph-fill {
+    fill: var(--op-pipe-glyph-fill);
+    stroke: var(--op-pipe-glyph-line);
+    stroke-width: 1.25;
+  }
+
+  .op-pipe-glyph-back {
+    fill: color-mix(in srgb, var(--op-pipe-glyph-line) 10%, var(--op-pipe-glyph-fill));
+  }
+
+  .op-pipe-glyph-side {
+    fill: color-mix(in srgb, var(--op-pipe-glyph-line) 20%, var(--op-pipe-glyph-fill));
+  }
+
+  .op-pipe-glyph-line {
+    fill: none;
+    stroke: var(--op-pipe-glyph-line);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  .op-pipe-glyph-ink {
+    fill: var(--op-pipe-glyph-line);
+  }
+
+  .op-pipe-glyph-text {
+    fill: var(--op-text);
+    font-size: calc(var(--op-pipe-op-size) * 0.5);
+    font-weight: 600;
+  }
+
+  .op-pipeline-ready .op-pipe-mark {
+    display: block;
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    --op-pipe-glyph-line: var(--op-text-muted);
+  }
+
+  .op-pipe-mark[data-op-glyph="frozen"] { --op-pipe-glyph-line: var(--op-blue); }
+  .op-pipe-mark[data-op-glyph="trainable"] { --op-pipe-glyph-line: var(--op-orange); }
+
+  .op-pipe-mark-glyph {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
   .op-pipeline-ready .op-pipe-junction {
     width: 10px;
     height: 10px;
@@ -364,7 +503,7 @@
   }
 
   /* Hovering or focusing a block keeps its upstream and downstream path in full colour. */
-  .op-pipe-tracing :is(.op-pipe-block, .op-pipe-junction, .op-pipe-edge, .op-pipe-label):not([data-op-pipe-trace]) {
+  .op-pipe-tracing :is(.op-pipe-block, .op-pipe-junction, .op-pipe-op, .op-pipe-edge, .op-pipe-label):not([data-op-pipe-trace]) {
     opacity: 0.3;
   }
 
@@ -400,7 +539,7 @@
     height: auto !important;
   }
 
-  .op-pipeline :is(.op-pipe-block, .op-pipe-group) {
+  .op-pipeline :is(.op-pipe-block, .op-pipe-group, .op-pipe-op) {
     position: static;
     min-height: 0 !important;
     width: auto !important;

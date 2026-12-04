@@ -1,17 +1,23 @@
 # SVG charts
 
-Enable `chart`. A `[data-op-chart]` host takes a direct `script[type="application/json"]` spec or a direct table. For line, bar, and scatter tables, the first row names columns, the first column is x, and each remaining column is a series. A pie table has a header row followed by one label and value per row. The table provides the static fallback. Enable [selection](../interact/linked-highlighting.md) for keyed selection.
+A `[data-op-chart]` host can draw from its direct `<table>`. Use a direct `script[type="application/json"]` with chart options and omit `series` and `data` to keep the table as the data source. Options override table defaults. The table also serves as the static fallback. See [linked selection](../interact/linked-highlighting.md) for keyed selection.
 
 ```html
-<div id="signal" data-op-chart="line" data-op-gaps="break" data-op-brush>
+<div id="signal" data-op-chart="line" data-op-brush>
+  <script type="application/json">{"y": {"min": 0, "unit": " V"}}</script>
   <table>
-    <tr><th>Sample</th><th data-op-color="blue">Signal</th></tr>
-    <tr><td>1</td><td>0.4</td></tr><tr><td>2</td><td></td></tr><tr><td>3</td><td>0.9</td></tr>
+    <tr><th>Sample</th><th data-op-key="signal" data-op-color="blue">Signal</th></tr>
+    <tr><td>1</td><td data-op-value="0.4">0.4 V</td></tr>
+    <tr><td>2</td><td data-op-value="">Unavailable</td></tr>
+    <tr><td>3</td><td>0.9</td></tr>
   </table>
 </div>
 ```
 
-- Spec `type` is `line` (default), `bar`, or `scatter`. Use `series: [{name, data, role?, color?}]` or a single `data` array. Each point is `[x,y]`, `[x,y,label]`, `{x,y,label?,key?}`, or a bare y with zero-based x or a corresponding `categories` entry. Text x values or explicit categories give discrete slots. Bar x is categorical. Optional `markedCategories` adds asterisks to matching categories. Six default series colours, then gray. `role` takes precedence over `color`. Table series headers accept `data-op-role` and `data-op-color`.
+- Line, bar, scatter, interval, and combo tables use a header row, an x column, and one column per series. Header cells take `data-op-key` for the series key and `data-op-role` or `data-op-color` for its colour. Value-cell `data-op-key` sets the point key. Set `data-op-marked` on the first cell of a category row to mark it with an asterisk. Pie tables use a header, slice label, and value columns.
+- `data-op-value` supplies a cell's raw value while leaving its visible text readable. An empty override supplies a missing value and defaults a line chart to `gaps: 'break'`. On a time axis, a `YYYY-MM-DD` x cell means midnight UTC.
+- With explicit `series` or `data`, the spec drives the chart. For a fallback in the chart's tabular input format, OffPrint reports the first differing cell with its row and column. A Cartesian fallback can show selected readings and add trailing explanatory columns. Keep its series columns in spec order and use `data-op-value` on formatted readings. Named sources can supply their own static fallback.
+- Spec `type` is `line` (default), `bar`, or `scatter`. Use `series: [{name, key?, data, role?, color?}]` or a single `data` array. Each point is `[x,y]`, `[x,y,label]`, `{x,y,label?,key?}`, or a bare y with zero-based x or a corresponding `categories` entry. Text x values or explicit categories give discrete slots. Bar x is categorical. Optional `markedCategories` adds asterisks to matching categories. Six default series colours, then gray. `role` takes precedence over `color`.
 - For `type: 'pie'`, use `data: [{label, value, key?, role?, color?}]`. Each slice needs a nonempty label, a finite nonnegative value, and a unique key (defaults to the label). The visible slices determine the total used for percentages. Use `y` to label and format values. In a pie table, `data-op-key` on a value cell assigns its slice key.
 - `title`, `height` (pixels, default 260, must exceed 80), `table: false` to suppress the Table button. `x` and `y` accept a label string or `{label, min, max, digits, unit, type}`. Markup overrides type via `data-op-chart`, and spec fields via `data-op-height`, `data-op-x-label`, `data-op-y-label`, `data-op-x-type`, `data-op-y-type`, `data-op-gaps`, `data-op-orientation`, `data-op-stack`, `data-op-reference-lines` (JSON), `data-op-selection-group`, `data-op-toggles`, `data-op-brush`, `data-op-rescale`, and `data-op-animate` (see [Motion](#motion)).
 - Line and scatter x can use `type: 'time'`. Values, bounds, and x reference lines take epoch milliseconds or ISO date-times with `Z` or an offset. Display is UTC. Invalid times warn and are skipped or ignored. `type: 'log'` on either line or scatter axis uses base 10 and requires positive axis values, bounds, and reference values. Invalid log specs warn and preserve the initial fallback or last valid chart.

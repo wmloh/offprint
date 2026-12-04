@@ -914,6 +914,14 @@
     return { y: head[0] || '', columns: head.slice(1), rows: body.map(function (r) { return r[0]; }), cells: cells };
   }
 
+  function tableData(model) {
+    var info = model.grid;
+    if (!info.hasValues) return null;
+    return [[''].concat(info.columnInfo.map(function (d) { return d.label; }))].concat(info.rowInfo.map(function (d, i) {
+      return [d.label].concat(info.values[i]);
+    }));
+  }
+
   var FIELD_NAMES = ['row', 'column', 'value', 'item', 'label', 'fromRow', 'fromColumn', 'pointKey', 'text'];
 
   function mapFields(mapping) {
@@ -966,7 +974,7 @@
   OffPrint.chart.addon('chart-grid', {
     types: { grid: {
       base: 'scatter', legend: 'grid-zones', prepare: prepare, normalize: normalize, draw: draw, pick: pick,
-      readout: readout, table: table, describe: describe, keys: keys, coords: coords, fromTable: fromTable,
+      readout: readout, table: table, describe: describe, keys: keys, coords: coords, fromTable: fromTable, tableData: tableData,
       mapFields: mapFields, mapRecords: mapRecords
     } },
     legends: { 'grid-zones': legend }

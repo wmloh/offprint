@@ -89,10 +89,7 @@ test('Interactive charts restore linked playback, filters, and nested chart cont
       ['histogram', { 'data-op-chart-bind': '{"bins":"bins"}' }, { data: [1, 3, 5] }],
       ['heatmap', {}, { z: [[1, 2], [3, 4]], contours: { levels: [2] } }],
       ['line', {}, { series, brush: true, toggles: true, motion: false }],
-      ['combo', {}, { x: { type: 'time' }, brush: true, toggles: true, y: { unit: 'runs' }, y2: { unit: '%' }, series: [
-        { key: 'runs', data: [[0, 4], [5, 6], [10, 3]] },
-        { key: 'rate', mark: 'line', axis: 'y2', data: [[0, 40], [5, 55], [10, 70]] }
-      ] }],
+      ['combo', {}, { x: { type: 'time' }, brush: true, toggles: true, y: { unit: 'runs' }, y2: { unit: '%' } }],
       ['scatter', {}, { residuals: true, series: [{ key: 'obs', data: [{ x: 0, y: 1, fitted: 1.2 }, { x: 2, y: 3, fitted: 2.8 }] }],
         fits: [{ key: 'trend', curve: [[0, 1.2], [2, 2.8]], band: [[0, 1, 1.4], [2, 2.5, 3.1]], stats: 'R² = 0.98' }] }],
       ['grid', {}, { rows: ['a', 'b'], columns: ['a', 'b'], z: [[3, 1], [2, 4]], diagonal: true, normalize: 'none',
@@ -113,7 +110,21 @@ test('Interactive charts restore linked playback, filters, and nested chart cont
         'data-op-chart': type, ...attrs });
       const definition = add(host, 'script', { type: 'application/json' });
       definition.textContent = JSON.stringify(spec);
-      host.querySelector = selector => selector === ':scope > script[type="application/json"]' ? definition : null;
+      const table = type === 'combo' ? add(host, 'table') : null;
+      if (table) {
+        const head = add(table, 'tr');
+        add(head, 'th').textContent = 'Date';
+        add(head, 'th', { 'data-op-key': 'runs' }).textContent = 'Runs';
+        add(head, 'th', { 'data-op-key': 'rate', 'data-op-mark': 'line', 'data-op-axis': 'y2' }).textContent = 'Rate';
+        [['2026-01-01', 4, 40], ['2026-01-02', 6, 55], ['2026-01-03', 3, 70]].forEach(([date, runs, rate]) => {
+          const row = add(table, 'tr');
+          add(row, 'td').textContent = date;
+          add(row, 'td').textContent = runs;
+          add(row, 'td', { 'data-op-value': rate }).textContent = rate + '%';
+        });
+        table.querySelectorAll = selector => selector === 'tr' ? table.children : [];
+      }
+      host.querySelector = selector => ({ ':scope > script[type="application/json"]': definition, ':scope > table': table })[selector] || null;
       return host;
     });
     const bins = add(detail, 'input', { 'data-op-parameter': 'bins' });
@@ -220,6 +231,8 @@ test('Interactive charts restore linked playback, filters, and nested chart cont
   first.bins.dispatchEvent(new Event('input'));
   assert.equal(chart(first.charts[5]).model().histogramEdges.length, 5);
   const combo = first.charts[8];
+  assert.deepEqual(Array.from(chart(combo).model().series[1].points, p => [p.x, p.y]),
+    [[Date.UTC(2026, 0, 1), 40], [Date.UTC(2026, 0, 2), 55], [Date.UTC(2026, 0, 3), 70]]);
   assert.equal(chart(combo).setSeriesVisible('rate', false), true);
   key(combo, '+');
   const comboRange = Array.from(chart(combo).range());

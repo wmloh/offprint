@@ -217,29 +217,17 @@
         <script type="application/json">
           {
             "x": "Reference group",
-            "y": {"label": "Number of references", "min": 0},
-            "series": [
-              {
-                "name": "References",
-                "data": [
-                  {"x": "setup", "y": 5, "key": "setup"},
-                  {"x": "layout", "y": 9, "key": "layout"},
-                  {"x": "reading", "y": 11, "key": "reading"},
-                  {"x": "interact", "y": 18, "key": "interact"},
-                  {"x": "data", "y": 11, "key": "data"}
-                ]
-              }
-            ]
+            "y": {"label": "Number of references", "min": 0}
           }
         </script>
         <table>
           <thead><tr><th scope="col">Group</th><th scope="col">References</th></tr></thead>
           <tbody>
-            <tr><td>setup</td><td>5</td></tr>
-            <tr><td>layout</td><td>9</td></tr>
-            <tr><td>reading</td><td>11</td></tr>
-            <tr><td>interact</td><td>18</td></tr>
-            <tr><td>data</td><td>11</td></tr>
+            <tr><td>setup</td><td data-op-key="setup">5</td></tr>
+            <tr><td>layout</td><td data-op-key="layout">9</td></tr>
+            <tr><td>reading</td><td data-op-key="reading">11</td></tr>
+            <tr><td>interact</td><td data-op-key="interact">18</td></tr>
+            <tr><td>data</td><td data-op-key="data">11</td></tr>
           </tbody>
         </table>
       </div>

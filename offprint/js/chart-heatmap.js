@@ -740,6 +740,11 @@
     };
   }
 
+  function tableData(model) {
+    var info = model.heatmap;
+    return [[''].concat(info.columns)].concat(info.rows.map(function (label, i) { return [label].concat(info.z[i]); }));
+  }
+
   function mapFields(mapping) {
     if (!mapping || typeof mapping !== 'object' || ['x', 'y', 'z'].some(function (name) {
       return typeof mapping[name] !== 'string' || !mapping[name].trim();
@@ -762,7 +767,7 @@
   OffPrint.chart.addon('chart-heatmap', {
     types: { heatmap: {
       base: 'scatter', legend: 'heatmap-scale', prepare: prepare, normalize: normalize, draw: draw, pick: pick,
-      readout: readout, table: table, describe: describe, keys: keys, coords: coords, fromTable: fromTable,
+      readout: readout, table: table, describe: describe, keys: keys, coords: coords, fromTable: fromTable, tableData: tableData,
       mapFields: mapFields, mapRecords: mapRecords
     } },
     legends: { 'heatmap-scale': legend }

@@ -490,7 +490,7 @@
 
   OffPrint.chart.addon('chart-sankey', {
     types: { sankey: {
-      base: 'scatter', ignoreReducedMotion: true, prepare: prepare,
+      base: 'scatter', tableInput: false, ignoreReducedMotion: true, prepare: prepare,
       normalize: function (model, spec, kit, prepared) {
         model.sankey = prepared.sankey;
         return model;

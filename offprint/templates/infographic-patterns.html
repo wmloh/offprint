@@ -75,10 +75,13 @@
           <figure>
             <div id="imrad-chart" data-op-chart="bar">
               <script type="application/json">
-                {"title": "Median resolution time", "x": "Period", "y": {"label": "Hours", "min": 0, "max": 30, "unit": " h"},
-                 "series": [{"name": "Median", "color": "blue", "data": [["Before", 26], ["After", 18]]}]}
+                {
+                  "title": "Median resolution time",
+                  "x": "Period",
+                  "y": {"label": "Hours", "min": 0, "max": 30, "unit": " h"}
+                }
               </script>
-              <table><thead><tr><th scope="col">Period</th><th scope="col">Median (h)</th></tr></thead>
+              <table><thead><tr><th scope="col">Period</th><th scope="col" data-op-value="Median" data-op-color="blue">Median (h)</th></tr></thead>
                 <tbody><tr><td>Before</td><td>26</td></tr><tr><td>After</td><td>18</td></tr></tbody></table>
             </div>
             <figcaption>Results: 8 hours faster. Sample data.</figcaption>
@@ -121,12 +124,25 @@
           <figure>
             <div id="pitch-chart" data-op-chart="line">
               <script type="application/json">
-                {"title": "Median resolution time by week", "x": {"label": "Week", "min": 1, "max": 8},
-                 "y": {"label": "Hours", "min": 0, "max": 30, "unit": " h"},
-                 "series": [{"name": "Median", "color": "blue", "data": [[1, 26], [2, 25], [3, 27], [4, 26], [5, 19], [6, 18], [7, 17.5], [8, 18]]}]}
+                {
+                  "title": "Median resolution time by week",
+                  "x": {"label": "Week", "min": 1, "max": 8},
+                  "y": {"label": "Hours", "min": 0, "max": 30, "unit": " h"}
+                }
               </script>
-              <table><thead><tr><th scope="col">Week</th><th scope="col">Median (h)</th></tr></thead>
-                <tbody><tr><td>1</td><td>26</td></tr><tr><td>4</td><td>26</td></tr><tr><td>5</td><td>19</td></tr><tr><td>8</td><td>18</td></tr></tbody></table>
+              <table>
+                <thead><tr><th scope="col">Week</th><th scope="col" data-op-value="Median" data-op-color="blue">Median (h)</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">1</th><td>26</td></tr>
+                  <tr><th scope="row">2</th><td>25</td></tr>
+                  <tr><th scope="row">3</th><td>27</td></tr>
+                  <tr><th scope="row">4</th><td>26</td></tr>
+                  <tr><th scope="row">5</th><td>19</td></tr>
+                  <tr><th scope="row">6</th><td>18</td></tr>
+                  <tr><th scope="row">7</th><td>17.5</td></tr>
+                  <tr><th scope="row">8</th><td>18</td></tr>
+                </tbody>
+              </table>
             </div>
             <figcaption>Proof: one pilot team, sample data.</figcaption>
           </figure>
@@ -153,13 +169,26 @@
           <figure>
             <div id="bento-chart" data-op-chart="line">
               <script type="application/json">
-                {"title": "Median resolution time", "x": {"label": "Week", "min": 1, "max": 8},
-                 "y": {"label": "Hours", "min": 0, "max": 30, "unit": " h"},
-                 "referenceLines": [{"axis": "y", "value": 20, "label": "Target"}],
-                 "series": [{"name": "Median", "color": "blue", "data": [[1, 26], [2, 25], [3, 27], [4, 26], [5, 19], [6, 18], [7, 17.5], [8, 18]]}]}
+                {
+                  "title": "Median resolution time",
+                  "x": {"label": "Week", "min": 1, "max": 8},
+                  "y": {"label": "Hours", "min": 0, "max": 30, "unit": " h"},
+                  "referenceLines": [{"axis": "y", "value": 20, "label": "Target"}]
+                }
               </script>
-              <table><thead><tr><th scope="col">Week</th><th scope="col">Median (h)</th></tr></thead>
-                <tbody><tr><td>1</td><td>26</td></tr><tr><td>4</td><td>26</td></tr><tr><td>5</td><td>19</td></tr><tr><td>8</td><td>18</td></tr></tbody></table>
+              <table>
+                <thead><tr><th scope="col">Week</th><th scope="col" data-op-value="Median" data-op-color="blue">Median (h)</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">1</th><td>26</td></tr>
+                  <tr><th scope="row">2</th><td>25</td></tr>
+                  <tr><th scope="row">3</th><td>27</td></tr>
+                  <tr><th scope="row">4</th><td>26</td></tr>
+                  <tr><th scope="row">5</th><td>19</td></tr>
+                  <tr><th scope="row">6</th><td>18</td></tr>
+                  <tr><th scope="row">7</th><td>17.5</td></tr>
+                  <tr><th scope="row">8</th><td>18</td></tr>
+                </tbody>
+              </table>
             </div>
           </figure>
           <div class="op-stat"><p class="op-stat-label">Tickets this week</p><p class="op-stat-value">155</p></div>
@@ -198,12 +227,25 @@
           <figure data-op-cell="chart">
             <div id="kpi-chart" data-op-chart="line">
               <script type="application/json">
-                {"title": "Median resolution time by week", "x": {"label": "Pilot week", "min": 1, "max": 8},
-                 "y": {"label": "Median resolution time (hours)", "min": 0, "max": 30, "unit": " h"},
-                 "series": [{"name": "Median", "color": "blue", "data": [[1, 26], [2, 25], [3, 27], [4, 26], [5, 19], [6, 18], [7, 17.5], [8, 18]]}]}
+                {
+                  "title": "Median resolution time by week",
+                  "x": {"label": "Pilot week", "min": 1, "max": 8},
+                  "y": {"label": "Median resolution time (hours)", "min": 0, "max": 30, "unit": " h"}
+                }
               </script>
-              <table><thead><tr><th scope="col">Week</th><th scope="col">Median (h)</th></tr></thead>
-                <tbody><tr><td>1</td><td>26</td></tr><tr><td>4</td><td>26</td></tr><tr><td>5</td><td>19</td></tr><tr><td>8</td><td>18</td></tr></tbody></table>
+              <table>
+                <thead><tr><th scope="col">Week</th><th scope="col" data-op-value="Median" data-op-color="blue">Median (h)</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">1</th><td>26</td></tr>
+                  <tr><th scope="row">2</th><td>25</td></tr>
+                  <tr><th scope="row">3</th><td>27</td></tr>
+                  <tr><th scope="row">4</th><td>26</td></tr>
+                  <tr><th scope="row">5</th><td>19</td></tr>
+                  <tr><th scope="row">6</th><td>18</td></tr>
+                  <tr><th scope="row">7</th><td>17.5</td></tr>
+                  <tr><th scope="row">8</th><td>18</td></tr>
+                </tbody>
+              </table>
             </div>
             <figcaption>The form launched at week 5. Sample data.</figcaption>
           </figure>

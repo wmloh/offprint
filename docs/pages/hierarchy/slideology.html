@@ -79,16 +79,11 @@
               "title": "Typical check-in time by stage and layout",
               "motion": false,
               "x": "Layout",
-              "y": {"label": "Typical time (seconds)", "min": 0, "max": 60, "unit": " s"},
-              "series": [
-                {"name": "Scan card", "color": "gray", "data": [["Current", 8], ["Revised", 8]]},
-                {"name": "Find record", "color": "blue", "data": [["Current", 28], ["Revised", 17]]},
-                {"name": "Confirm", "color": "purple", "data": [["Current", 12], ["Revised", 11]]}
-              ]
+              "y": {"label": "Typical time (seconds)", "min": 0, "max": 60, "unit": " s"}
             }
           </script>
           <table>
-            <thead><tr><th scope="col">Layout</th><th scope="col">Scan card (s)</th><th scope="col">Find record (s)</th><th scope="col">Confirm (s)</th></tr></thead>
+            <thead><tr><th scope="col">Layout</th><th scope="col" data-op-value="Scan card" data-op-color="gray">Scan card (s)</th><th scope="col" data-op-value="Find record" data-op-color="blue">Find record (s)</th><th scope="col" data-op-value="Confirm" data-op-color="purple">Confirm (s)</th></tr></thead>
             <tbody><tr><th scope="row">Current</th><td>8</td><td>28</td><td>12</td></tr><tr><th scope="row">Revised</th><td>8</td><td>17</td><td>11</td></tr></tbody>
           </table>
         </div>
@@ -111,12 +106,11 @@
               "title": "Median check-in time by layout, upright bars",
               "motion": false,
               "x": "Layout",
-              "y": {"label": "Median time (seconds)", "min": 0, "max": 60, "unit": " s"},
-              "series": [{"name": "Practice check-in", "color": "blue", "data": [["Current", 48], ["Revised", 36]]}]
+              "y": {"label": "Median time (seconds)", "min": 0, "max": 60, "unit": " s"}
             }
           </script>
           <table>
-            <thead><tr><th scope="col">Layout</th><th scope="col">Median time (seconds)</th></tr></thead>
+            <thead><tr><th scope="col">Layout</th><th scope="col" data-op-value="Practice check-in" data-op-color="blue">Median time (seconds)</th></tr></thead>
             <tbody><tr><th scope="row">Current</th><td>48</td></tr><tr><th scope="row">Revised</th><td>36</td></tr></tbody>
           </table>
         </div>
@@ -129,12 +123,11 @@
               "title": "Median check-in time by layout, sideways bars",
               "motion": false,
               "x": "Layout",
-              "y": {"label": "Median time (seconds)", "min": 0, "max": 60, "unit": " s"},
-              "series": [{"name": "Practice check-in", "color": "blue", "data": [["Current layout", 48], ["Revised layout", 36]]}]
+              "y": {"label": "Median time (seconds)", "min": 0, "max": 60, "unit": " s"}
             }
           </script>
           <table>
-            <thead><tr><th scope="col">Layout</th><th scope="col">Median time (seconds)</th></tr></thead>
+            <thead><tr><th scope="col">Layout</th><th scope="col" data-op-value="Practice check-in" data-op-color="blue">Median time (seconds)</th></tr></thead>
             <tbody><tr><th scope="row">Current layout</th><td>48</td></tr><tr><th scope="row">Revised layout</th><td>36</td></tr></tbody>
           </table>
         </div>
@@ -188,15 +181,11 @@
               "motion": false,
               "x": {"label": "Practice run", "min": 1, "max": 12},
               "y": {"label": "Check-in time (seconds)", "min": 0, "max": 60, "unit": " s"},
-              "referenceLines": [{"axis": "y", "value": 48, "label": "Current median"}, {"axis": "y", "value": 36, "label": "Revised median"}],
-              "series": [
-                {"name": "Current", "color": "gray", "data": [[1, 58], [2, 55], [3, 53], [4, 51], [5, 50], [6, 48], [7, 48], [8, 47], [9, 46], [10, 45], [11, 44], [12, 41]]},
-                {"name": "Revised", "color": "blue", "data": [[1, 49], [2, 44], [3, 41], [4, 39], [5, 38], [6, 36], [7, 36], [8, 35], [9, 34], [10, 33], [11, 32], [12, 30]]}
-              ]
+              "referenceLines": [{"axis": "y", "value": 48, "label": "Current median"}, {"axis": "y", "value": 36, "label": "Revised median"}]
             }
           </script>
           <table>
-            <thead><tr><th scope="col">Practice run</th><th scope="col">Current (s)</th><th scope="col">Revised (s)</th></tr></thead>
+            <thead><tr><th scope="col">Practice run</th><th scope="col" data-op-value="Current" data-op-color="gray">Current (s)</th><th scope="col" data-op-value="Revised" data-op-color="blue">Revised (s)</th></tr></thead>
             <tbody>
               <tr><td>1</td><td>58</td><td>49</td></tr><tr><td>2</td><td>55</td><td>44</td></tr><tr><td>3</td><td>53</td><td>41</td></tr>
               <tr><td>4</td><td>51</td><td>39</td></tr><tr><td>5</td><td>50</td><td>38</td></tr><tr><td>6</td><td>48</td><td>36</td></tr>

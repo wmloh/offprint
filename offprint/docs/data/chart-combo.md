@@ -17,7 +17,7 @@ Enable `"chart-combo": true` in site or page `features` (loads [SVG charts](char
 - x: categories (text or numeric-looking values stay categories in first-appearance order; `categories` sets the order) or `x: {type: "time"}` (epoch ms or zoned ISO, UTC). Other `x.type` values are errors.
 - `y`, `y2`: `{label, unit, digits, min, max}`; linear only. `y2` exists only when a series sets `axis: "y2"`; otherwise `y2` settings warn once (`chart-y2-unused`) and are ignored.
 - `stack: "stacked"` stacks bars per axis in series order (positives up, negatives down); `"none"`/`null`/`false` (default) groups every bar series side by side. `"percent"` and `orientation` other than vertical are errors. Markup: `data-op-stack`; [parameter binding](../interact/parameters.md#linking-without-scripts) target `stack`.
-- Table markup: header cells take `data-op-mark` and `data-op-axis` beside `data-op-role`/`data-op-color`. Named sources: column-series descriptors take `mark` and `axis` (`{key, field, label?, mark?, axis?}`); grouped mappings are not supported.
+- Table markup: put chart options such as `y2` in direct JSON and omit `series` and `data` to read the [table](charts.md). Header cells take `data-op-key`, `data-op-mark`, and `data-op-axis` beside `data-op-role` and `data-op-color`. Named-source column-series descriptors take `{key, field, label?, mark?, axis?}`. Use column mappings for named sources.
 
 ## Axes
 

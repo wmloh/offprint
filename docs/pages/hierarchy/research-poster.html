@@ -118,15 +118,11 @@
               {
                 "title": "Errors per five-minute block",
                 "x": {"label": "Minutes into test"},
-                "y": {"label": "Errors", "min": 0, "max": 10},
-                "series": [
-                  {"name": "Sit", "color": "gray", "data": [[5, 6.1], [10, 6.8], [15, 7.4], [20, 7.9], [25, 8.3], [30, 8.6]]},
-                  {"name": "Walk", "color": "blue", "data": [[5, 4.2], [10, 4.6], [15, 5.1], [20, 5.6], [25, 6.0], [30, 6.4]]}
-                ]
+                "y": {"label": "Errors", "min": 0, "max": 10}
               }
             </script>
             <table>
-              <thead><tr><th scope="col">Minutes into test</th><th scope="col">Sit</th><th scope="col">Walk</th></tr></thead>
+              <thead><tr><th scope="col">Minutes into test</th><th scope="col" data-op-color="gray">Sit</th><th scope="col" data-op-color="blue">Walk</th></tr></thead>
               <tbody>
                 <tr><td>5</td><td>6.1</td><td>4.2</td></tr><tr><td>10</td><td>6.8</td><td>4.6</td></tr><tr><td>15</td><td>7.4</td><td>5.1</td></tr>
                 <tr><td>20</td><td>7.9</td><td>5.6</td></tr><tr><td>25</td><td>8.3</td><td>6.0</td></tr><tr><td>30</td><td>8.6</td><td>6.4</td></tr>
@@ -145,16 +141,11 @@
                 {
                   "title": "Mean errors per five-minute block, by break",
                   "x": {"label": "Minutes into test"},
-                  "y": {"label": "Errors", "min": 0, "max": 10},
-                  "series": [
-                    {"name": "Sit", "color": "gray", "data": [[5, 6.1], [10, 6.8], [15, 7.4], [20, 7.9], [25, 8.3], [30, 8.6]]},
-                    {"name": "Phone", "color": "orange", "data": [[5, 6.4], [10, 7.1], [15, 7.6], [20, 8.2], [25, 8.5], [30, 8.9]]},
-                    {"name": "Walk", "color": "blue", "data": [[5, 4.2], [10, 4.6], [15, 5.1], [20, 5.6], [25, 6.0], [30, 6.4]]}
-                  ]
+                  "y": {"label": "Errors", "min": 0, "max": 10}
                 }
               </script>
               <table>
-                <thead><tr><th scope="col">Minutes into test</th><th scope="col">Sit</th><th scope="col">Phone</th><th scope="col">Walk</th></tr></thead>
+                <thead><tr><th scope="col">Minutes into test</th><th scope="col" data-op-color="gray">Sit</th><th scope="col" data-op-color="orange">Phone</th><th scope="col" data-op-color="blue">Walk</th></tr></thead>
                 <tbody>
                   <tr><td>5</td><td>6.1</td><td>6.4</td><td>4.2</td></tr><tr><td>10</td><td>6.8</td><td>7.1</td><td>4.6</td></tr>
                   <tr><td>15</td><td>7.4</td><td>7.6</td><td>5.1</td></tr><tr><td>20</td><td>7.9</td><td>8.2</td><td>5.6</td></tr>
@@ -170,12 +161,11 @@
                 {
                   "title": "Mean total errors in the 30-minute test",
                   "x": "Break",
-                  "y": {"label": "Errors", "min": 0, "max": 50},
-                  "series": [{"name": "Mean total errors", "color": "blue", "data": [["Sit", 45.1], ["Phone", 46.7], ["Walk", 31.9]]}]
+                  "y": {"label": "Errors", "min": 0, "max": 50}
                 }
               </script>
               <table>
-                <thead><tr><th scope="col">Break</th><th scope="col">Mean total errors</th></tr></thead>
+                <thead><tr><th scope="col">Break</th><th scope="col" data-op-color="blue">Mean total errors</th></tr></thead>
                 <tbody><tr><td>Sit</td><td>45.1</td></tr><tr><td>Phone</td><td>46.7</td></tr><tr><td>Walk</td><td>31.9</td></tr></tbody>
               </table>
             </div>

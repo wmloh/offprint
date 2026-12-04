@@ -298,7 +298,7 @@
 
   root.OffPrint.chart.addon('chart-histogram', {
     types: { histogram: {
-      base: 'scatter', allowLogZeroY: true, prepare: prepare, normalize: normalize, extent: extent,
+      base: 'scatter', tableInput: false, allowLogZeroY: true, prepare: prepare, normalize: normalize, extent: extent,
       continuousMarks: marks, pick: pick, readout: readout, table: table,
       describe: function (model) {
         var names = model.series.map(function (series) { return series.name; }).filter(Boolean);

@@ -52,7 +52,7 @@ Timeline diagrams	Plot point and span events in lanes on a numeric or calendar a
 Gantt charts	Schedule tasks with durations, milestones, groups, dependency arrows, derived float and critical path, planned bars, progress, and an as-of line	diagram/gantt.md
 Sequence diagrams	Show ordered messages between participant lifelines	diagram/sequences.md
 Tree diagrams	Explore a hierarchy with animated collapsible branches	diagram/tree-diagrams.md
-SVG charts	Draw line, bar, scatter, and pie charts with keyed motion	data/charts.md
+SVG charts	Draw line, bar, scatter, and pie charts from tables, specs, or named sources with keyed motion	data/charts.md
 Dot and interval plots	Compare categories with dots, lollipop stems, and supplied intervals	data/chart-intervals.md
 Histograms	Bin observations with optional log axes, live binning, and stacked bars	data/chart-histogram.md
 Heatmaps	Colour grids by value and explore ranges and contours	data/chart-heatmap.md
@@ -74,4 +74,4 @@ Search index	Check and export the offline page and glossary index	tools/search-i
 Data file wrapper	Check and export local data files as named offline sources	tools/file-wrapper.md
 Terminal asset refresh	Check or refresh the search index and data wrappers from Python or a Node CLI, with strict page parsing	tools/refresh-assets.md
 Extension API	Register custom features and use lifecycle hooks, shared controllers, and events	extend/api.md
-Chart add-ons	Register chart types, scales, legends, and overlay layers	extend/chart-addons.md
+Chart add-ons	Register chart types, table readers, scales, legends, and overlay layers	extend/chart-addons.md

@@ -102,38 +102,14 @@
             "x": {"type": "time", "label": "Date (UTC)"},
             "y": {"label": "Commits", "min": 0},
             "gaps": "break",
-            "referenceLines": [{"axis": "y", "value": 10, "label": "Example guide at 10"}],
-            "series": [
-              {
-                "name": "Total so far",
-                "data": [
-                  ["2026-11-17T00:00:00Z", 8],
-                  ["2026-11-18T00:00:00Z", 33],
-                  ["2026-11-19T00:00:00Z", 52],
-                  ["2026-11-20T00:00:00Z", 57],
-                  ["2026-11-21T00:00:00Z", 77],
-                  ["2026-11-22T00:00:00Z", 81]
-                ]
-              },
-              {
-                "name": "Commits per day",
-                "data": [
-                  ["2026-11-17T00:00:00Z", 8],
-                  ["2026-11-18T00:00:00Z", null],
-                  ["2026-11-19T00:00:00Z", 19],
-                  ["2026-11-20T00:00:00Z", 5],
-                  ["2026-11-21T00:00:00Z", 20],
-                  ["2026-11-22T00:00:00Z", 4]
-                ]
-              }
-            ]
+            "referenceLines": [{"axis": "y", "value": 10, "label": "Example guide at 10"}]
           }
         </script>
         <table>
           <thead><tr><th scope="col">Date (UTC)</th><th scope="col">Total so far</th><th scope="col">Commits per day</th></tr></thead>
           <tbody>
             <tr><td>2026-11-17</td><td>8</td><td>8</td></tr>
-            <tr><td>2026-11-18</td><td>33</td><td>Omitted for demo</td></tr>
+            <tr><td>2026-11-18</td><td>33</td><td data-op-value="">Omitted for demo</td></tr>
             <tr><td>2026-11-19</td><td>52</td><td>19</td></tr>
             <tr><td>2026-11-20</td><td>57</td><td>5</td></tr>
             <tr><td>2026-11-21</td><td>77</td><td>20</td></tr>
@@ -156,14 +132,7 @@
         <script type="application/json">
           {
             "x": "Reference group",
-            "y": "Number of references",
-            "markedCategories": ["data"],
-            "series": [
-              {
-                "name": "References",
-                "data": [["setup", 5], ["layout", 9], ["reading", 11], ["interact", 18], ["data", 11]]
-              }
-            ]
+            "y": "Number of references"
           }
         </script>
         <table>
@@ -173,7 +142,7 @@
             <tr><td>layout</td><td>9</td></tr>
             <tr><td>reading</td><td>11</td></tr>
             <tr><td>interact</td><td>18</td></tr>
-            <tr><td>data</td><td>11</td></tr>
+            <tr><td data-op-marked>data</td><td>11</td></tr>
           </tbody>
         </table>
       </div>
@@ -205,15 +174,11 @@
             "x": "Feature",
             "y": "Download size (kB)",
             "orientation": "horizontal",
-            "stack": "stacked",
-            "series": [
-              {"key": "script", "name": "Script", "data": [["SVG charts", 109.2], ["Results tables", 44.9], ["Parameters", 34.1], ["Guided chart playback", 18.4], ["Evaluation matrices", 11.5], ["Linked selection", 9.4]]},
-              {"key": "style", "name": "Stylesheet", "data": [["SVG charts", 7.4], ["Results tables", 6.8], ["Parameters", 3.3], ["Guided chart playback", 0.6], ["Evaluation matrices", 1.2], ["Linked selection", 2.0]]}
-            ]
+            "stack": "stacked"
           }
         </script>
         <table>
-          <thead><tr><th scope="col">Feature</th><th scope="col">Script (kB)</th><th scope="col">Stylesheet (kB)</th></tr></thead>
+          <thead><tr><th scope="col">Feature</th><th scope="col" data-op-value="Script" data-op-key="script">Script (kB)</th><th scope="col" data-op-value="Stylesheet" data-op-key="style">Stylesheet (kB)</th></tr></thead>
           <tbody>
             <tr><th scope="row">SVG charts</th><td>109.2</td><td>7.4</td></tr>
             <tr><th scope="row">Results tables</th><td>44.9</td><td>6.8</td></tr>
@@ -373,9 +338,9 @@
         <table>
           <thead><tr><th scope="col">Reading group</th><th scope="col">First read (s)</th><th scope="col">Second read (s)</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Central</th><td>35 (31–39)</td><td>29 (25–32)</td></tr>
-            <tr><th scope="row">North</th><td>30 (26–34)</td><td>24 (20–28)</td></tr>
-            <tr><th scope="row">South</th><td>27 (22–32)</td><td>23 (19–27)</td></tr>
+            <tr><th scope="row">Central</th><td data-op-value="35">35 (31–39)</td><td data-op-value="29">29 (25–32)</td></tr>
+            <tr><th scope="row">North</th><td data-op-value="30">30 (26–34)</td><td data-op-value="24">24 (20–28)</td></tr>
+            <tr><th scope="row">South</th><td data-op-value="27">27 (22–32)</td><td data-op-value="23">23 (19–27)</td></tr>
           </tbody>
         </table>
       </div>
@@ -429,13 +394,6 @@
           {
             "x": "Hour",
             "y": "Waiting time (ms)",
-            "series": [
-              {
-                "key": "wait",
-                "name": "Waiting time",
-                "data": [[1, 120], [2, 118], [3, 125], [4, 122], [5, 130], [6, 210], {"x": 7, "y": 340, "key": "peak"}, [8, 290], [9, 180], [10, 135], [11, 128], [12, 124]]
-              }
-            ],
             "annotations": [
               {"key": "maintenance", "type": "range", "x": 2, "x2": 4, "text": "Maintenance window"},
               {"key": "release", "type": "marker", "x": 5.5, "text": "Release 2.1", "revealStep": "spike"},
@@ -446,10 +404,10 @@
           }
         </script>
         <table>
-          <thead><tr><th scope="col">Hour</th><th scope="col">Waiting time (ms)</th></tr></thead>
+          <thead><tr><th scope="col">Hour</th><th scope="col" data-op-value="Waiting time" data-op-key="wait">Waiting time (ms)</th></tr></thead>
           <tbody>
             <tr><td>1</td><td>120</td></tr><tr><td>2</td><td>118</td></tr><tr><td>3</td><td>125</td></tr><tr><td>4</td><td>122</td></tr>
-            <tr><td>5</td><td>130</td></tr><tr><td>6</td><td>210</td></tr><tr><td>7</td><td>340</td></tr><tr><td>8</td><td>290</td></tr>
+            <tr><td>5</td><td>130</td></tr><tr><td>6</td><td>210</td></tr><tr><td>7</td><td data-op-key="peak">340</td></tr><tr><td>8</td><td>290</td></tr>
             <tr><td>9</td><td>180</td></tr><tr><td>10</td><td>135</td></tr><tr><td>11</td><td>128</td></tr><tr><td>12</td><td>124</td></tr>
           </tbody>
         </table>
@@ -479,23 +437,18 @@
             "y": {"label": "Builds", "unit": " builds"},
             "y2": {"label": "Pass rate", "unit": "%", "digits": 1},
             "stack": "stacked",
-            "series": [
-              {"key": "passed", "name": "Passed", "color": "green", "data": [["Jan", 42], ["Feb", 48], ["Mar", 51], ["Apr", 39], ["May", 57], ["Jun", 63]]},
-              {"key": "failed", "name": "Failed", "color": "red", "data": [["Jan", 8], ["Feb", 7], ["Mar", 9], ["Apr", 15], ["May", 6], ["Jun", 4]]},
-              {"key": "rate", "name": "Pass rate", "mark": "line", "axis": "y2", "data": [["Jan", 84.0], ["Feb", 87.3], ["Mar", 85.0], {"x": "Apr", "y": 72.2, "key": "dip"}, ["May", 90.5], ["Jun", 94.0]]}
-            ],
             "annotations": [
               {"key": "dip", "point": "dip", "text": "Flaky network tests"}
             ]
           }
         </script>
         <table>
-          <thead><tr><th scope="col">Month</th><th scope="col">Passed</th><th scope="col">Failed</th><th scope="col">Pass rate (%)</th></tr></thead>
+          <thead><tr><th scope="col">Month</th><th scope="col" data-op-key="passed" data-op-color="green">Passed</th><th scope="col" data-op-key="failed" data-op-color="red">Failed</th><th scope="col" data-op-value="Pass rate" data-op-key="rate" data-op-mark="line" data-op-axis="y2">Pass rate (%)</th></tr></thead>
           <tbody>
             <tr><th scope="row">Jan</th><td>42</td><td>8</td><td>84.0</td></tr>
             <tr><th scope="row">Feb</th><td>48</td><td>7</td><td>87.3</td></tr>
             <tr><th scope="row">Mar</th><td>51</td><td>9</td><td>85.0</td></tr>
-            <tr><th scope="row">Apr</th><td>39</td><td>15</td><td>72.2</td></tr>
+            <tr><th scope="row">Apr</th><td>39</td><td>15</td><td data-op-key="dip">72.2</td></tr>
             <tr><th scope="row">May</th><td>57</td><td>6</td><td>90.5</td></tr>
             <tr><th scope="row">Jun</th><td>63</td><td>4</td><td>94.0</td></tr>
           </tbody>
@@ -510,6 +463,10 @@
 
     <h2 id="shared-position">Share a position between charts</h2>
     <p>Charts with a common linear horizontal scale can share an inspection cursor while keeping their own vertical scales and visible ranges. Try the two charts in <a href="playback.html#shared-position">Guided chart playback</a>.</p>
+    <h2 id="table-data">Use a table as the chart’s source</h2>
+    <p>Put a table inside the chart. Its first column gives the dates or categories, and each other column gives a series. Keep settings such as axis units and reference lines in the chart’s JSON, and leave out <code>series</code> and <code>data</code>. The same table gives readers the values with scripts off.</p>
+    <p>In the commit chart above, a date such as <code>2026-11-17</code> means midnight UTC. The words “Omitted for demo” appear in a cell with <code>data-op-value=""</code>, so the line breaks at that reading. Use a nonempty <code>data-op-value</code> to supply a raw number under a formatted label. Use <code>data-op-key</code> on a series header for a stable key and <code>data-op-marked</code> on the first cell of a category row to add an asterisk.</p>
+    <p>When a chart needs its own JSON data, keep the fallback readings in sync. If they differ, the chart diagnostic identifies the first differing row and column.</p>
     <h2 id="when-to-use">When to reach for it</h2>
     <p>Use a line to show change in order, bars to compare separate categories, and dots to see how two measurements relate. Lay bars sideways when category names are long, and stack them only when the total means something. Give the chart room and keep the nearby prose short.</p>
     <h2 id="for-every-reader">For every reader</h2>

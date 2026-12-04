@@ -264,6 +264,7 @@
   var HOUR = 36e5;
   var DAY = 864e5;
   var ISO = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:[.,](\d+))?)?\s*(Z|[+-]\d{2}(?::?\d{2})?)$/i;
+  var DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
   var TIME_STEPS = [1, 2, 5, 10, 20, 50, 100, 200, 500, SECOND, 2 * SECOND, 5 * SECOND, 10 * SECOND, 15 * SECOND,
     30 * SECOND, MINUTE, 2 * MINUTE, 5 * MINUTE, 10 * MINUTE, 15 * MINUTE, 30 * MINUTE, HOUR, 2 * HOUR, 3 * HOUR,
     6 * HOUR, 12 * HOUR, DAY, 2 * DAY, 7 * DAY];
@@ -782,7 +783,7 @@
   // to definitions drawn on a core base type; parts.scales and parts.legends add named scale factories and legend
   // renderers that any chart type can look up. Nothing is registered unless every part is valid.
   var HOOKS = ['prepare', 'normalize', 'extent', 'draw', 'categoryMarks', 'continuousMarks', 'secondAxis', 'pick', 'readout', 'table',
-    'describe', 'keys', 'coords', 'mapFields', 'mapRecords', 'fromTable'];
+    'describe', 'keys', 'coords', 'mapFields', 'mapRecords', 'fromTable', 'tableData'];
   // Layers draw over the marks of every chart type: layers[name] = { draw(chart, geom, kit, layer), normalize?(model,
   // spec, kit), legend?(chart, legendEl, kit), describe?(model), table?(view, kit, chart) }, where the spec field named
   // after the layer holds its input and layer = { group, marks } gives the layer's SVG group and the chart's mark map.
@@ -871,7 +872,7 @@
   }
 
   // Header row plus body rows of cell text -> spec: the first column is x, every other column a series.
-  // keys, when given, holds a point key (or null) for each cell in the same layout.
+  // keys mirrors the table: series keys in the header and point keys in the body.
   function fromTable(rows, type, keys) {
     var head = rows[0] || [];
     var body = rows.slice(1);
@@ -885,6 +886,7 @@
       x: { label: head[0] || '' },
       series: head.slice(1).map(function (name, c) {
         return {
+          key: keys?.[0]?.[c + 1] || undefined,
           name: name,
           data: body.map(function (r, i) {
             var key = keys && keys[i + 1] && keys[i + 1][c + 1];
@@ -3483,7 +3485,7 @@
   }
 
   function cellText(cell) {
-    return cell.textContent.trim();
+    return OffPrint._data(cell, 'value', cell.textContent).trim();
   }
 
   function overrides(host, spec) {
@@ -3562,29 +3564,28 @@
 
   function configuredSpec(host, spec, options) {
     var boot = OffPrint._boot;
-    if (!boot) return spec || {};
-    var layers = boot.optionLayers('chart', host.id).concat([spec, options]);
+    var layers = (boot ? boot.optionLayers('chart', host.id) : []).concat([spec, options]);
     var result = {};
     layers.forEach(function (layer) {
       if (!layer || typeof layer !== 'object' || Array.isArray(layer)) return;
       var value = Object.assign({}, layer);
       delete value.instances;
-      if ('height' in value && !validHeight(value.height)) {
+      if (boot && 'height' in value && !validHeight(value.height)) {
         invalidOption(host, 'height', 'Use a finite chart height greater than 80.', value.height);
         delete value.height;
       }
-      if ('motion' in value && typeof value.motion !== 'boolean') {
+      if (boot && 'motion' in value && typeof value.motion !== 'boolean') {
         invalidOption(host, 'motion', 'Use true or false.', value.motion);
         delete value.motion;
       }
-      if ('referenceLines' in value && value.referenceLines !== null && !Array.isArray(value.referenceLines)) {
+      if (boot && 'referenceLines' in value && value.referenceLines !== null && !Array.isArray(value.referenceLines)) {
         invalidOption(host, 'referenceLines', 'Use an array of reference lines or null.', value.referenceLines);
         delete value.referenceLines;
       }
       ['x', 'y'].forEach(function (axis) {
         if (typeof value[axis] === 'string') value[axis] = { label: value[axis] };
       });
-      result = boot.merge(result, value);
+      result = boot ? boot.merge(result, value) : Object.assign(result, value);
     });
     return result;
   }
@@ -3756,6 +3757,130 @@
       OffPrint._flag(host, 'animate');
   }
 
+  function readTable(table, spec) {
+    var cells = OffPrint._all('tr', table).filter(function (tr) {
+      var section = tr.parentNode;
+      return section === table || (section.parentNode === table && /^(THEAD|TBODY)$/i.test(section.tagName));
+    }).map(function (tr) {
+      return Array.from(tr.children).filter(function (cell) { return /^(TH|TD)$/i.test(cell.tagName); });
+    });
+    var rows = cells.map(function (row) { return row.map(cellText); });
+    var keys = cells.map(function (row) {
+      return row.map(function (cell) { return OffPrint._data(cell, 'key', '').trim() || null; });
+    });
+    var base = addons[spec.type]?.base || spec.type;
+    if (axisType(spec.x) === 'time' && base !== 'bar' && base !== 'pie') {
+      rows.slice(1).forEach(function (row) {
+        if (DATE_ONLY.test(row[0])) row[0] += 'T00:00:00Z';
+      });
+    }
+    return { cells: cells, rows: rows, keys: keys };
+  }
+
+  function tableSpec(input, spec) {
+    var def = addons[spec.type];
+    var base = def?.base || spec.type;
+    var defaults = def?.fromTable ? def.fromTable(input.rows, input.keys) : fromTable(input.rows, base, input.keys);
+    if (!def?.fromTable && base !== 'pie') {
+      (input.cells[0] || []).slice(1).forEach(function (cell, i) {
+        ['role', 'color', 'mark', 'axis'].forEach(function (name) {
+          var value = OffPrint._data(cell, name, '').trim();
+          if (value) defaults.series[i][name] = value;
+        });
+      });
+      var body = input.cells.slice(1);
+      var marked = body.filter(function (row) { return row[0] && OffPrint._flag(row[0], 'marked'); });
+      if (marked.length) defaults.markedCategories = marked.map(function (row) { return cellText(row[0]); });
+      if ((!base || base === 'line') && body.some(function (row) {
+        return row.slice(1).some(function (cell) { return cell.hasAttribute('data-op-value') && cellText(cell) === ''; });
+      })) defaults.gaps = 'break';
+    }
+    // The effective type is already resolved, including host and instance settings.
+    delete defaults.type;
+    var result = Object.assign({}, defaults, spec);
+    ['x', 'y'].forEach(function (axis) {
+      if (defaults[axis] && spec[axis] && typeof spec[axis] === 'object') {
+        var baseAxis = typeof defaults[axis] === 'string' ? { label: defaults[axis] } : defaults[axis];
+        result[axis] = Object.assign({}, baseAxis, spec[axis]);
+      }
+    });
+    return result;
+  }
+
+  function matrixDifference(rows, expected) {
+    if (!expected) return null;
+    for (var r = 0; r < Math.max(rows.length, expected.length); r++) {
+      var row = rows[r] || [];
+      var want = expected[r] || [];
+      for (var c = r === 0 ? 1 : 0; c < Math.max(row.length, want.length); c++) {
+        var actual = r && c ? tableNumber(row[c]) : row[c];
+        if (actual !== want[c]) return [r, c, want[c]];
+      }
+    }
+    return null;
+  }
+
+  // Compare the supplied readings in table order. A static fallback may show a subset of the observations.
+  function tableDifference(input, model) {
+    var def = addonOf(model);
+    if (def?.tableData) return matrixDifference(input.rows, def.tableData(model));
+
+    if (model.type === 'pie') {
+      var slices = new Map(model.series.map(function (s) { return [s.name, s.points[0].y]; }));
+      for (var r = 1; r < input.rows.length; r++) {
+        var row = input.rows[r];
+        if (!slices.has(row[0])) return [r, 0];
+        if (tableNumber(row[1]) !== slices.get(row[0])) return [r, 1, slices.get(row[0])];
+      }
+      return null;
+    }
+
+    var columns = model.series.map(function (series) {
+      var values = new Map();
+      series.points.forEach(function (point) {
+        if (!values.has(point.x)) values.set(point.x, []);
+        values.get(point.x).push(point.y);
+      });
+      series.missing.forEach(function (x) { values.set(x, [null]); });
+      return values;
+    });
+    var header = input.rows[0] || [];
+    for (var c = 1; c < Math.max(header.length, columns.length + 1); c++) {
+      var key = input.keys[0]?.[c];
+      var series = model.series[c - 1];
+      if (header[c] === undefined || (key && key !== series?.key)) return [0, c, series?.key];
+    }
+    var occurrences = new Map();
+    for (var r = 1; r < input.rows.length; r++) {
+      var row = input.rows[r];
+      var x = model.x.time ? toTime(row[0]) : model.categories ? row[0] : toNumber(row[0]);
+      var index = occurrences.get(x) || 0;
+      occurrences.set(x, index + 1);
+      if (!model.categories?.includes(x) && !columns.some(function (values) { return values.has(x); })) return [r, 0];
+      for (var c = 1; c <= columns.length; c++) {
+        var want = columns[c - 1].get(x)?.[index] ?? null;
+        if (tableNumber(row[c]) !== want) return [r, c, want];
+      }
+    }
+    return null;
+  }
+
+  function tableNumber(value) {
+    return value === '' ? null : toNumber(value) ?? value;
+  }
+
+  function checkTable(host, input, model) {
+    var diff = tableDifference(input, model);
+    if (!diff) return;
+    var [r, c, expected] = diff;
+    var cell = input.cells[r]?.[c];
+    var heading = input.cells[0]?.[c]?.textContent.trim();
+    var message = 'Chart fallback table differs from the chart data at row ' + (r + 1) + ', column ' + (c + 1) +
+      (heading ? ' (' + heading + ')' : '') + ': ' + (cell ? JSON.stringify(cellText(cell)) : 'missing cell') +
+      (expected === undefined ? ' has no matching value' : ' should be ' + JSON.stringify(expected)) + '.';
+    OffPrint._component.issue('chart', host, message, 'Match the table to the chart data or use an option-only spec.');
+  }
+
   function readMarkup(host, options) {
     var script = host.querySelector(':scope > script[type="application/json"]');
     var table = host.querySelector(':scope > table');
@@ -3763,33 +3888,22 @@
     if (script) {
       try {
         spec = JSON.parse(script.textContent);
+        if (!spec || typeof spec !== 'object' || Array.isArray(spec)) throw new Error('Supply a chart spec object.');
       } catch (e) {
         OffPrint._warnOnce('chart-json:' + e.message, 'Chart data is not valid JSON: ' + e.message, host);
         return null;
       }
-    } else if (table) {
-      var cells = OffPrint._all('tr', table).map(function (tr) { return OffPrint._all('th, td', tr); });
-      var keys = cells.map(function (r) { return r.map(function (cell) { return OffPrint._data(cell, 'key', '').trim() || null; }); });
-      var named = OffPrint._data(host, 'chart', '');
-      var type = named === 'pie' ? 'pie' : null;
-      var tableHook = Object.hasOwn(addons, named) ? addons[named].fromTable : null;
-      var text = cells.map(function (r) { return r.map(cellText); });
-      spec = tableHook ? tableHook(text, keys) : fromTable(text, type, keys);
-      var heads = OffPrint._all('tr', table)[0];
-      (type !== 'pie' && !tableHook && heads ? OffPrint._all('th, td', heads) : []).slice(1).forEach(function (cell, i) {
-        var s = spec.series[i];
-        if (!s) return;
-        s.role = OffPrint._data(cell, 'role', null);
-        s.color = OffPrint._data(cell, 'color', null);
-        // Add-on types such as combo read a mark and value axis per series column.
-        ['mark', 'axis'].forEach(function (name) {
-          var value = OffPrint._data(cell, name, '').trim();
-          if (value) s[name] = value;
-        });
-      });
-    } else if (!options) return null;
+    } else if (!table && !options) return null;
     spec = overrides(host, configuredSpec(host, spec, options));
-    return { spec: spec, table: table, useSourceTable: !script };
+    var def = addons[spec.type];
+    if (!table || host.hasAttribute('data-op-source') || def?.tableInput === false) return { spec: spec, table: table };
+    var input = readTable(table, spec);
+    var explicit = Object.hasOwn(spec, 'series') || Object.hasOwn(spec, 'data') ||
+      (def?.fromTable && ['z', 'cells', 'items'].some(function (name) { return Object.hasOwn(spec, name); }));
+    return {
+      spec: explicit ? spec : tableSpec(input, spec), table: table,
+      useSourceTable: !explicit, input: input
+    };
   }
 
   function fromMarkup(host, options) {
@@ -3802,10 +3916,11 @@
     if (!input) return null;
     var model = chartModel(host, input.spec);
     if (!report(model, host)) return null;
+    if (input.input && !input.useSourceTable) checkTable(host, input.input, model);
     var table = input.table;
     // Keyed source cells join the group too, so the table view shows the same selection.
-    if (table && model.selectionGroup && model.selectionMode !== 'publish') {
-      OffPrint._all('[' + KEY + ']', table).forEach(function (cell) {
+    if (input.input && model.selectionGroup && model.selectionMode !== 'publish') {
+      input.input.cells.slice(1).flat().filter(function (cell) { return cell.hasAttribute(KEY); }).forEach(function (cell) {
         tagKey(model, cell, { key: OffPrint._data(cell, 'key') });
       });
     }

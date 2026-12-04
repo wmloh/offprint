@@ -540,7 +540,7 @@
 
   OffPrint.chart.addon('chart-venn', {
     types: { venn: {
-      base: 'scatter', legend: 'venn-sets', ignoreReducedMotion: true, prepare: prepare,
+      base: 'scatter', tableInput: false, legend: 'venn-sets', ignoreReducedMotion: true, prepare: prepare,
       normalize: function (model, spec, kit, prepared) {
         model.venn = prepared.venn;
         return model;

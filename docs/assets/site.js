@@ -267,6 +267,10 @@ window.OffPrintSite = {
           "path": "pages/recipes/share-experiment-results.html"
         },
         {
+          "title": "Draw model architecture figures",
+          "path": "pages/recipes/model-architecture-gallery.html"
+        },
+        {
           "title": "Present and publish a site",
           "path": "pages/recipes/present-and-publish.html"
         }

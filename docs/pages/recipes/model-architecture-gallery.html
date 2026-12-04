@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Draw model architecture figures</title>
+  <link rel="stylesheet" href="../../../offprint/offprint.css">
+  <script src="../../assets/site.js" data-op-site></script>
+  <link rel="stylesheet" href="../../../offprint/css/detail.css">
+  <link rel="stylesheet" href="../../../offprint/css/steps.css">
+  <link rel="stylesheet" href="../../../offprint/css/pipeline.css">
+  <script src="../../../offprint/offprint.js"></script>
+</head>
+<body>
+  <main class="op-page">
+    <header>
+      <h1>Draw model architecture figures</h1>
+      <p>Rebuild the kind of architecture figure found in machine learning papers from plain markup. Every figure on this page is a <span data-op-term="pipeline diagram">pipeline diagram</span> in the paper style, with no hand-drawn pictures and no scripts of its own.</p>
+      <dl class="op-fields">
+        <dt>Goal</dt><dd>Show how a model is built, at the quality of a paper figure</dd>
+        <dt>Combines</dt><dd>Pipeline diagrams, cross-references, detail panes, figure zoom</dd>
+        <dt>Reading time</dt><dd>About 10 minutes</dd>
+      </dl>
+    </header>
+
+    <h2 id="the-goal">The goal</h2>
+    <p>Draw four well-known model designs the way papers draw them: a Transformer, a U-Net, a Vision Transformer, and a latent diffusion model. Each figure uses the same building blocks: boxed groups that repeat, small symbols where values meet, skip connections, and labels for the shape of the data. Readers can still point at any part to trace it and read about it, and you can save any figure as a picture for slides or a paper.</p>
+
+    <h2 id="transformer">Transformer</h2>
+    <figure class="op-pipeline" id="transformer-figure" data-op-zoom data-op-pipe-style="paper" data-op-route="orthogonal" data-op-direction="down" data-op-detail-layout="side" style="--op-pipe-gap-x: 1.75rem">
+      <ol data-op-pipeline-steps>
+        <li data-op-key="embed" data-op-initial><span data-op-step-label>Embed the tokens</span></li>
+        <li data-op-key="encode"><span data-op-step-label>Encode the input</span></li>
+        <li data-op-key="decode"><span data-op-step-label>Decode the output</span></li>
+        <li data-op-key="predict"><span data-op-step-label>Predict the next token</span></li>
+      </ol>
+      <ol class="op-pipe-blocks">
+        <li class="op-pipe-op" id="tf-in-tokens" data-op-op="tokens" data-op-count="4" aria-label="Input tokens" data-op-col="1" data-op-row="1" data-op-to="tf-in-embed" data-op-reveal-step="embed"></li>
+        <li class="op-pipe-block" id="tf-in-embed" data-op-col="2" data-op-row="1" data-op-to="tf-in-pos" data-op-reveal-step="embed">
+          <p class="op-pipe-headline">Input embedding</p>
+        </li>
+        <li class="op-pipe-op" id="tf-in-pos" data-op-op="add" aria-label="Add positional encoding" data-op-col="3" data-op-row="1" data-op-to="tf-enc-in" data-op-reveal-step="embed"></li>
+        <li class="op-pipe-group" id="tf-encoder" data-op-repeat="N" data-op-col="4" data-op-row="1" data-op-reveal-step="encode">
+          <p class="op-pipe-group-label">Encoder</p>
+          <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#tf-dec-cross" data-op-label="K, V">the decoder’s cross-attention</a></p>
+          <ol class="op-pipe-blocks">
+            <li class="op-pipe-junction" id="tf-enc-in">
+              <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#tf-enc-attn">Multi-head attention</a> and <a class="op-pipe-link" href="#tf-enc-norm-1" data-op-skip="left">the first Add &amp; Norm</a></p>
+            </li>
+            <li class="op-pipe-block" id="tf-enc-attn" data-op-to="tf-enc-norm-1"><p class="op-pipe-headline">Multi-head attention</p></li>
+            <li class="op-pipe-block" id="tf-enc-norm-1">
+              <p class="op-pipe-headline">Add &amp; Norm</p>
+              <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#tf-enc-ffn">Feed forward</a> and <a class="op-pipe-link" href="#tf-enc-norm-2" data-op-skip="left">the second Add &amp; Norm</a></p>
+            </li>
+            <li class="op-pipe-block" id="tf-enc-ffn" data-op-to="tf-enc-norm-2"><p class="op-pipe-headline">Feed forward</p></li>
+            <li class="op-pipe-block" id="tf-enc-norm-2"><p class="op-pipe-headline">Add &amp; Norm</p></li>
+          </ol>
+        </li>
+        <li class="op-pipe-op" id="tf-out-tokens" data-op-op="tokens" data-op-count="4" aria-label="Output tokens, shifted right" data-op-col="1" data-op-row="2" data-op-to="tf-out-embed" data-op-reveal-step="embed"></li>
+        <li class="op-pipe-block" id="tf-out-embed" data-op-col="2" data-op-row="2" data-op-to="tf-out-pos" data-op-reveal-step="embed">
+          <p class="op-pipe-headline">Output embedding</p>
+        </li>
+        <li class="op-pipe-op" id="tf-out-pos" data-op-op="add" aria-label="Add positional encoding" data-op-col="3" data-op-row="2" data-op-to="tf-dec-in" data-op-reveal-step="embed"></li>
+        <li class="op-pipe-group" id="tf-decoder" data-op-repeat="N" data-op-col="4" data-op-row="2" data-op-to="tf-linear" data-op-reveal-step="decode">
+          <p class="op-pipe-group-label">Decoder</p>
+          <ol class="op-pipe-blocks">
+            <li class="op-pipe-junction" id="tf-dec-in">
+              <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#tf-dec-masked">Masked attention</a> and <a class="op-pipe-link" href="#tf-dec-norm-1" data-op-skip="right">the first Add &amp; Norm</a></p>
+            </li>
+            <li class="op-pipe-block" id="tf-dec-masked" data-op-to="tf-dec-norm-1"><p class="op-pipe-headline">Masked multi-head attention</p></li>
+            <li class="op-pipe-block" id="tf-dec-norm-1">
+              <p class="op-pipe-headline">Add &amp; Norm</p>
+              <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#tf-dec-cross" data-op-label="Q">Cross-attention</a> and <a class="op-pipe-link" href="#tf-dec-norm-2" data-op-skip="right">the second Add &amp; Norm</a></p>
+            </li>
+            <li class="op-pipe-block" id="tf-dec-cross" data-op-to="tf-dec-norm-2"><p class="op-pipe-headline">Multi-head attention</p></li>
+            <li class="op-pipe-block" id="tf-dec-norm-2">
+              <p class="op-pipe-headline">Add &amp; Norm</p>
+              <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#tf-dec-ffn">Feed forward</a> and <a class="op-pipe-link" href="#tf-dec-norm-3" data-op-skip="right">the third Add &amp; Norm</a></p>
+            </li>
+            <li class="op-pipe-block" id="tf-dec-ffn" data-op-to="tf-dec-norm-3"><p class="op-pipe-headline">Feed forward</p></li>
+            <li class="op-pipe-block" id="tf-dec-norm-3"><p class="op-pipe-headline">Add &amp; Norm</p></li>
+          </ol>
+        </li>
+        <li class="op-pipe-block" id="tf-linear" data-op-to="tf-softmax" data-op-reveal-step="predict"><p class="op-pipe-headline">Linear</p></li>
+        <li class="op-pipe-op" id="tf-softmax" data-op-op="softmax" aria-label="Softmax: output probabilities" data-op-reveal-step="predict"></li>
+      </ol>
+      <div class="op-detail-pane">
+        <div data-op-key="tf-in-tokens"><p>The sentence to translate, split into tokens.</p></div>
+        <div data-op-key="tf-in-embed"><p>Each token becomes a vector of numbers.</p></div>
+        <div data-op-key="tf-in-pos"><p>A positional encoding is added, so the model knows the order of the tokens.</p></div>
+        <div data-op-key="tf-encoder"><p>One encoder layer, stacked N times. The original paper uses six.</p></div>
+        <div data-op-key="tf-enc-attn"><p>Every token looks at every other token. <a href="#attention-panels"></a> shows what happens inside.</p></div>
+        <div data-op-key="tf-enc-norm-1"><p>The layer’s input skips past attention and is added back, then the values are rescaled.</p></div>
+        <div data-op-key="tf-enc-ffn"><p>A small network applied to each token on its own.</p></div>
+        <div data-op-key="tf-out-tokens"><p>The translation so far, shifted one place to the right.</p></div>
+        <div data-op-key="tf-decoder"><p>One decoder layer, stacked N times.</p></div>
+        <div data-op-key="tf-dec-masked"><p>Each token looks only at the tokens before it, so the model cannot peek ahead.</p></div>
+        <div data-op-key="tf-dec-cross"><p>Cross-attention: the decoder’s queries meet the encoder’s keys and values.</p></div>
+        <div data-op-key="tf-linear"><p>Turns each vector into one score per word in the vocabulary.</p></div>
+        <div data-op-key="tf-softmax"><p>Softmax turns the scores into probabilities for the next token.</p></div>
+      </div>
+      <figcaption>A Transformer in the style of the original paper: an encoder and a decoder side by side, each repeated N times, with a skip connection around every sublayer.</figcaption>
+    </figure>
+    <p class="op-eyebrow" data-op-role="try">Try it</p>
+    <p>Press Next to build the figure one stage at a time. Then point at Cross-attention in the decoder: the line from the encoder lights up, and the pane explains the block.</p>
+
+    <h2 id="attention">Attention, in two panels</h2>
+    <p>Papers often put related diagrams side by side as lettered panels inside one figure. Place two figures inside a figure and give each a caption: OffPrint letters them (a) and (b), and links to them read like “Figure 2(a)”. Here, each head in <a href="#multi-head-attention"></a> runs the steps in <a href="#scaled-attention"></a>.</p>
+    <figure id="attention-panels" data-op-zoom>
+      <figure class="op-pipeline" id="scaled-attention" data-op-pipe-style="paper" data-op-route="orthogonal" data-op-direction="down" data-op-block-width="6rem" style="--op-pipe-gap-x: 1.5rem">
+        <ol class="op-pipe-blocks">
+          <li class="op-pipe-block" id="sdp-q" data-op-to="sdp-matmul-1"><p class="op-pipe-headline">Q</p></li>
+          <li class="op-pipe-block" id="sdp-k" data-op-to="sdp-matmul-1"><p class="op-pipe-headline">K</p></li>
+          <li class="op-pipe-block" id="sdp-v" data-op-col="1" data-op-to="sdp-matmul-2"><p class="op-pipe-headline">V</p></li>
+          <li class="op-pipe-block" id="sdp-matmul-1" data-op-to="sdp-scale"><p class="op-pipe-headline">MatMul</p></li>
+          <li class="op-pipe-block" id="sdp-scale" data-op-to="sdp-mask"><p class="op-pipe-headline">Scale</p></li>
+          <li class="op-pipe-block" id="sdp-mask">
+            <p class="op-pipe-eyebrow">Optional</p>
+            <p class="op-pipe-headline">Mask</p>
+            <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#sdp-softmax" data-op-line="dashed">Softmax</a></p>
+          </li>
+          <li class="op-pipe-op" id="sdp-softmax" data-op-op="softmax" data-op-to="sdp-matmul-2"></li>
+          <li class="op-pipe-block" id="sdp-matmul-2"><p class="op-pipe-headline">MatMul</p></li>
+        </ol>
+        <figcaption>Scaled dot-product attention.</figcaption>
+      </figure>
+      <figure class="op-pipeline" id="multi-head-attention" data-op-pipe-style="paper" data-op-route="orthogonal" data-op-direction="down" data-op-block-width="6rem" style="--op-pipe-gap-x: 1.5rem">
+        <ol class="op-pipe-blocks">
+          <li class="op-pipe-block" id="mha-v" data-op-to="mha-linear-v"><p class="op-pipe-headline">V</p></li>
+          <li class="op-pipe-block" id="mha-k" data-op-to="mha-linear-k"><p class="op-pipe-headline">K</p></li>
+          <li class="op-pipe-block" id="mha-q" data-op-to="mha-linear-q"><p class="op-pipe-headline">Q</p></li>
+          <li class="op-pipe-block" id="mha-linear-v" data-op-shape="stack" data-op-to="mha-heads"><p class="op-pipe-headline">Linear</p></li>
+          <li class="op-pipe-block" id="mha-linear-k" data-op-shape="stack" data-op-to="mha-heads"><p class="op-pipe-headline">Linear</p></li>
+          <li class="op-pipe-block" id="mha-linear-q" data-op-shape="stack" data-op-to="mha-heads"><p class="op-pipe-headline">Linear</p></li>
+          <li class="op-pipe-group" id="mha-heads" data-op-repeat="h" data-op-to="mha-concat">
+            <p class="op-pipe-group-label">Heads</p>
+            <ol class="op-pipe-blocks">
+              <li class="op-pipe-block" id="mha-attention" data-op-width="9rem"><p class="op-pipe-headline">Scaled dot-product attention</p></li>
+            </ol>
+          </li>
+          <li class="op-pipe-op" id="mha-concat" data-op-op="concat" data-op-to="mha-out"></li>
+          <li class="op-pipe-block" id="mha-out"><p class="op-pipe-headline">Linear</p></li>
+        </ol>
+        <figcaption>Multi-head attention runs h heads side by side and joins their results.</figcaption>
+      </figure>
+      <figcaption>Attention, drawn as two panels of one figure.</figcaption>
+    </figure>
+    <p class="op-eyebrow" data-op-role="try">Try it</p>
+    <p>Pause over the two links above the figure to preview each panel. Then point at the ⊕ and other symbols: each one names its operation.</p>
+
+    <h2 id="u-net">U-Net</h2>
+    <p>A U-Net shrinks an image step by step, then grows it back, copying each level across to the matching level on the way up. Pinning each block to a row draws the U; right-angled lines keep the copies straight.</p>
+    <figure class="op-pipeline" id="u-net-figure" data-op-zoom data-op-pipe-style="paper" data-op-route="orthogonal" data-op-block-width="5.5rem" style="--op-pipe-gap-x: 1.5rem">
+      <ol class="op-pipe-blocks">
+        <li class="op-pipe-block" id="unet-image" data-op-row="1" data-op-width="4.5rem" data-op-to="unet-down-1"><p class="op-pipe-headline">Image</p></li>
+        <li class="op-pipe-block" id="unet-down-1" data-op-row="1" data-op-shape="stack" data-op-count="2">
+          <p class="op-pipe-eyebrow">64</p>
+          <p class="op-pipe-headline">Conv ×2</p>
+          <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#unet-down-2" data-op-label="pool">the next level down</a> and <a class="op-pipe-link" href="#unet-up-1" data-op-line="dashed" data-op-label="copy">the last level up</a></p>
+        </li>
+        <li class="op-pipe-block" id="unet-down-2" data-op-row="2" data-op-shape="stack" data-op-count="2">
+          <p class="op-pipe-eyebrow">128</p>
+          <p class="op-pipe-headline">Conv ×2</p>
+          <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#unet-down-3" data-op-label="pool">the next level down</a> and <a class="op-pipe-link" href="#unet-up-2" data-op-line="dashed" data-op-label="copy">the matching level up</a></p>
+        </li>
+        <li class="op-pipe-block" id="unet-down-3" data-op-row="3" data-op-shape="stack" data-op-count="2">
+          <p class="op-pipe-eyebrow">256</p>
+          <p class="op-pipe-headline">Conv ×2</p>
+          <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#unet-bottom" data-op-label="pool">the bottom</a> and <a class="op-pipe-link" href="#unet-up-3" data-op-line="dashed" data-op-label="copy">the first level up</a></p>
+        </li>
+        <li class="op-pipe-block" id="unet-bottom" data-op-row="4" data-op-shape="stack" data-op-count="2">
+          <p class="op-pipe-eyebrow">512</p>
+          <p class="op-pipe-headline">Conv ×2</p>
+          <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#unet-up-3" data-op-label="up">the first level up</a></p>
+        </li>
+        <li class="op-pipe-block" id="unet-up-3" data-op-row="3" data-op-shape="stack" data-op-count="2">
+          <p class="op-pipe-eyebrow">256</p>
+          <p class="op-pipe-headline">Conv ×2</p>
+          <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#unet-up-2" data-op-label="up">the next level up</a></p>
+        </li>
+        <li class="op-pipe-block" id="unet-up-2" data-op-row="2" data-op-shape="stack" data-op-count="2">
+          <p class="op-pipe-eyebrow">128</p>
+          <p class="op-pipe-headline">Conv ×2</p>
+          <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#unet-up-1" data-op-label="up">the last level up</a></p>
+        </li>
+        <li class="op-pipe-block" id="unet-up-1" data-op-row="1" data-op-shape="stack" data-op-count="2" data-op-to="unet-map">
+          <p class="op-pipe-eyebrow">64</p>
+          <p class="op-pipe-headline">Conv ×2</p>
+        </li>
+        <li class="op-pipe-block" id="unet-map" data-op-row="1" data-op-width="4.5rem"><p class="op-pipe-headline">Mask</p></li>
+      </ol>
+      <div class="op-detail-pane">
+        <div data-op-key="unet-image"><p>The image to label, one pixel at a time.</p></div>
+        <div data-op-key="unet-down-1"><p>Two convolutions find 64 kinds of small detail. A copy is kept for the way back up.</p></div>
+        <div data-op-key="unet-down-2"><p>Pooling halves the image size; the next convolutions find 128 kinds of larger pattern.</p></div>
+        <div data-op-key="unet-down-3"><p>Smaller again, with 256 kinds of pattern.</p></div>
+        <div data-op-key="unet-bottom"><p>The smallest, most abstract view of the image.</p></div>
+        <div data-op-key="unet-up-3"><p>Upsampling doubles the size, and the copy from the same level brings back fine detail.</p></div>
+        <div data-op-key="unet-up-2"><p>Larger again, joined with the copy from its level.</p></div>
+        <div data-op-key="unet-up-1"><p>Back at full size, with the finest copied detail.</p></div>
+        <div data-op-key="unet-map"><p>One label for every pixel, such as cell or background.</p></div>
+      </div>
+      <figcaption>A U-Net: each level down halves the image, each level up doubles it, and dashed copies carry detail across. The small numbers count feature maps.</figcaption>
+    </figure>
+    <p class="op-eyebrow" data-op-role="try">Try it</p>
+    <p>Point at the deepest block to see the whole U light up through it, then at a dashed copy line’s end to follow one level across.</p>
+
+    <h2 id="vision-transformer">Vision Transformer</h2>
+    <p>A Vision Transformer cuts an image into patches and treats them like words. The paper shows an overview and a close-up of one encoder layer, so this figure does the same with two panels: <a href="#vit-overview"></a> and <a href="#vit-encoder"></a>.</p>
+    <figure id="vit-figure" data-op-zoom>
+      <figure class="op-pipeline" id="vit-overview" data-op-pipe-style="paper" data-op-route="orthogonal" data-op-block-width="7rem" style="--op-pipe-gap-x: 1.75rem">
+        <ol class="op-pipe-blocks">
+          <li class="op-pipe-op" id="vit-patches" data-op-op="tokens" data-op-count="6" aria-label="Image patches" data-op-to="vit-project"></li>
+          <li class="op-pipe-block" id="vit-project" data-op-shape="trapezoid" data-op-mark="trainable" data-op-to="vit-join"><p class="op-pipe-headline">Linear projection</p></li>
+          <li class="op-pipe-block" id="vit-class-token" data-op-to="vit-join"><p class="op-pipe-headline">Class token</p></li>
+          <li class="op-pipe-op" id="vit-join" data-op-op="concat" aria-label="Put the class token first" data-op-to="vit-add-pos"></li>
+          <li class="op-pipe-block" id="vit-positions" data-op-shape="box3d" data-op-to="vit-add-pos"><p class="op-pipe-headline">Position embeddings</p></li>
+          <li class="op-pipe-op" id="vit-add-pos" data-op-op="add" aria-label="Add position embeddings">
+            <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#vit-encoder-block" data-op-label-end="(n + 1) × d">the Transformer encoder</a></p>
+          </li>
+          <li class="op-pipe-block" id="vit-encoder-block" data-op-shape="box3d" data-op-to="vit-head">
+            <p class="op-pipe-eyebrow">×L</p>
+            <p class="op-pipe-headline">Transformer encoder</p>
+          </li>
+          <li class="op-pipe-block" id="vit-head" data-op-mark="trainable" data-op-to="vit-class"><p class="op-pipe-headline">MLP head</p></li>
+          <li class="op-pipe-op" id="vit-class" data-op-op="softmax" aria-label="Softmax: class probabilities"></li>
+        </ol>
+        <div class="op-detail-pane">
+          <div data-op-key="vit-patches"><p>The image, cut into small square patches and flattened.</p></div>
+          <div data-op-key="vit-project"><p>Each patch becomes a vector of d numbers.</p></div>
+          <div data-op-key="vit-class-token"><p>An extra learned token whose final value describes the whole image.</p></div>
+          <div data-op-key="vit-join"><p>The class token goes in front of the n patch vectors.</p></div>
+          <div data-op-key="vit-positions"><p>A learned table of position codes, one per token.</p></div>
+          <div data-op-key="vit-add-pos"><p>Each token’s position code is added to it.</p></div>
+          <div data-op-key="vit-encoder-block"><p>L encoder layers in a row. Panel (b) shows one of them.</p></div>
+          <div data-op-key="vit-head"><p>Reads the class token and gives one score per class.</p></div>
+          <div data-op-key="vit-class"><p>Softmax turns the scores into class probabilities.</p></div>
+        </div>
+        <figcaption>Overview: patches, class token, and positions go into the encoder.</figcaption>
+      </figure>
+      <figure class="op-pipeline" id="vit-encoder" data-op-pipe-style="paper" data-op-route="orthogonal" data-op-direction="down" data-op-block-width="8rem" style="--op-pipe-gap-x: 1.25rem">
+        <ol class="op-pipe-blocks">
+          <li class="op-pipe-group" id="vit-layer" data-op-repeat="L">
+            <p class="op-pipe-group-label">Encoder layer</p>
+            <ol class="op-pipe-blocks">
+              <li class="op-pipe-junction" id="vit-layer-in">
+                <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#vit-norm-1">Norm</a> and <a class="op-pipe-link" href="#vit-add-1" data-op-skip="left">the first sum</a></p>
+              </li>
+              <li class="op-pipe-block" id="vit-norm-1" data-op-to="vit-attention"><p class="op-pipe-headline">Norm</p></li>
+              <li class="op-pipe-block" id="vit-attention" data-op-to="vit-add-1"><p class="op-pipe-headline">Multi-head attention</p></li>
+              <li class="op-pipe-op" id="vit-add-1" data-op-op="add">
+                <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#vit-norm-2">Norm</a> and <a class="op-pipe-link" href="#vit-add-2" data-op-skip="left">the second sum</a></p>
+              </li>
+              <li class="op-pipe-block" id="vit-norm-2" data-op-to="vit-mlp"><p class="op-pipe-headline">Norm</p></li>
+              <li class="op-pipe-block" id="vit-mlp" data-op-to="vit-add-2"><p class="op-pipe-headline">MLP</p></li>
+              <li class="op-pipe-op" id="vit-add-2" data-op-op="add"></li>
+            </ol>
+          </li>
+        </ol>
+        <figcaption>One encoder layer, normalizing before each sublayer.</figcaption>
+      </figure>
+      <figcaption>A Vision Transformer, as an overview and a close-up.</figcaption>
+    </figure>
+    <p class="op-eyebrow" data-op-role="try">Try it</p>
+    <p>Point at the ⊕ in the overview to see the patch vectors and position codes meet. In the close-up, Tab to the layer box and press Enter to step inside it.</p>
+
+    <h2 id="latent-diffusion">Latent diffusion</h2>
+    <p>A latent diffusion model learns to remove noise step by step, working on a compressed version of the image. A text prompt steers each step through cross-attention. Trapezoids show the encoder and decoder squeezing and restoring the image, and the snowflake marks a part that stays frozen.</p>
+    <figure class="op-pipeline" id="diffusion-figure" data-op-zoom data-op-pipe-style="paper" data-op-route="orthogonal" data-op-block-width="5.5rem" style="--op-pipe-gap-x: 1.5rem">
+      <ol class="op-pipe-blocks">
+        <li class="op-pipe-block" id="ldm-image" data-op-width="4.5rem" data-op-to="ldm-encoder"><p class="op-pipe-headline">Image</p></li>
+        <li class="op-pipe-block" id="ldm-encoder" data-op-shape="trapezoid" data-op-mark="frozen">
+          <p class="op-pipe-headline">Encoder</p>
+          <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#ldm-noise" data-op-label="z">Add noise</a></p>
+        </li>
+        <li class="op-pipe-block" id="ldm-noise">
+          <p class="op-pipe-eyebrow">Forward</p>
+          <p class="op-pipe-headline">Add noise</p>
+          <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#ldm-unet" data-op-label="noisy z">the denoising U-Net</a></p>
+        </li>
+        <li class="op-pipe-op" id="ldm-prompt" data-op-op="tokens" data-op-count="3" aria-label="Text prompt" data-op-to="ldm-text"></li>
+        <li class="op-pipe-block" id="ldm-text" data-op-mark="frozen">
+          <p class="op-pipe-headline">Text encoder</p>
+          <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#ldm-cross" data-op-label="K, V">Cross-attention</a></p>
+        </li>
+        <li class="op-pipe-group" id="ldm-unet" data-op-repeat="T" data-op-line="dashed">
+          <p class="op-pipe-group-label">Denoising U-Net</p>
+          <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#ldm-decoder" data-op-label="z">the decoder</a></p>
+          <ol class="op-pipe-blocks">
+            <li class="op-pipe-block" id="ldm-down" data-op-shape="trapezoid" data-op-mark="trainable" data-op-to="ldm-cross"><p class="op-pipe-headline">Down</p></li>
+            <li class="op-pipe-block" id="ldm-cross" data-op-to="ldm-up"><p class="op-pipe-headline">Cross-attention</p></li>
+            <li class="op-pipe-block" id="ldm-up" data-op-shape="trapezoid-reverse" data-op-mark="trainable"><p class="op-pipe-headline">Up</p></li>
+          </ol>
+        </li>
+        <li class="op-pipe-block" id="ldm-decoder" data-op-shape="trapezoid-reverse" data-op-mark="frozen" data-op-to="ldm-output"><p class="op-pipe-headline">Decoder</p></li>
+        <li class="op-pipe-block" id="ldm-output" data-op-width="4.5rem"><p class="op-pipe-headline">Image</p></li>
+      </ol>
+      <div class="op-detail-pane">
+        <div data-op-key="ldm-image"><p>A training image.</p></div>
+        <div data-op-key="ldm-encoder"><p>A pretrained encoder squeezes the image into a small latent z. It stays frozen.</p></div>
+        <div data-op-key="ldm-noise"><p>Noise is added over T steps until z is pure noise. Nothing here is learned.</p></div>
+        <div data-op-key="ldm-prompt"><p>The prompt that describes the picture, split into tokens.</p></div>
+        <div data-op-key="ldm-text"><p>A frozen text encoder turns the prompt into keys and values.</p></div>
+        <div data-op-key="ldm-unet"><p>The trained part: it predicts the noise to remove, and runs once per step, T times.</p></div>
+        <div data-op-key="ldm-down"><p>The U-Net’s way down, shrinking the latent.</p></div>
+        <div data-op-key="ldm-cross"><p>The latent looks at the prompt, so each step moves towards the description.</p></div>
+        <div data-op-key="ldm-up"><p>The U-Net’s way back up.</p></div>
+        <div data-op-key="ldm-decoder"><p>The pretrained decoder turns the clean latent back into an image.</p></div>
+        <div data-op-key="ldm-output"><p>The generated image.</p></div>
+      </div>
+      <figcaption>A latent diffusion model: frozen encoder and decoder around a denoising U-Net that runs T times, steered by a frozen text encoder.</figcaption>
+    </figure>
+    <p class="op-eyebrow" data-op-role="try">Try it</p>
+    <p>Point at Cross-attention to trace both inputs that meet there: the noisy latent and the encoded prompt.</p>
+
+    <h2 id="save-for-a-paper">Save a figure for a paper</h2>
+    <p>Choose any figure on this page to enlarge it, then use the download button beside Close to save it as a PNG picture. Pick 3× or 4× for print, and Light for a white page whatever theme you are reading in. To save both panels of a figure together, choose its bottom caption; to save one panel, choose inside that panel.</p>
+    <p class="op-eyebrow" data-op-role="try">Try it</p>
+    <p>Enlarge the U-Net, open the download menu, choose 4× and Light, and press Save PNG.</p>
+
+    <h2 id="build-your-own">Build your own</h2>
+    <p>Start from the figure closest to your model and change the words. A few habits keep the result close to a paper figure:</p>
+    <ul>
+      <li>Add <code>data-op-pipe-style="paper"</code> and <code>data-op-route="orthogonal"</code> to the figure for small type, thin lines, and right angles.</li>
+      <li>Wrap a repeated layer in a group with a count such as N or L, rather than drawing it several times.</li>
+      <li>Use the ⊕, ⊗, concatenate, and softmax symbols where values meet, and skip connections for residual paths.</li>
+      <li>Pin rows when the shape matters, as in the U-Net, and let the layout place everything else.</li>
+      <li>Split a large model into lettered panels: an overview and a close-up read better than one crowded figure.</li>
+    </ul>
+    <p>The <a href="../explain/pipelines.html">pipeline diagrams</a> guide explains each building block in turn.</p>
+
+    <h2 id="for-every-reader">For every reader</h2>
+    <p>Every figure here is also a readable list. Screen readers hear each block, its group and count, the symbols by name, and which lines are skip connections. With scripts off or in print, each figure becomes a numbered outline with every detail shown.</p>
+
+    <h2 id="related">Related</h2>
+    <ul>
+      <li><a href="../explain/pipelines.html">Pipeline diagrams</a></li>
+      <li><a href="../write/sources.html#sub-figures">Panels inside a figure</a></li>
+      <li><a href="../explain/zoom.html#save-png">Save a figure as a picture</a></li>
+    </ul>
+  </main>
+</body>
+</html>

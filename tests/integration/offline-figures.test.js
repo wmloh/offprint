@@ -150,3 +150,42 @@ test('diagram fullscreen requires an opt-in and opens from the background or key
   assert.equal(p.key('Enter', figures[0].figure).defaultPrevented, true);
   assert.equal(p.OP._zoom.snapshot().target, figures[0].figure);
 });
+
+test('the model architecture gallery mounts every paper-style pipeline with panels, references, steps, and details', () => {
+  const fs = require('node:fs');
+  const { stagePage } = require('../support/stage-page');
+  const url = new URL('../../docs/pages/recipes/model-architecture-gallery.html', 'file://' + __filename);
+  const source = fs.readFileSync(url, 'utf8');
+  assert.doesNotMatch(source, /<svg|<script(?![^>]*(data-op-site|offprint\.js))/, 'markup only, no custom SVG or author scripts');
+  const p = stagePage(source, url.href, {}, { reading: true, modules: ['detail', 'steps', 'diagram', 'pipeline', 'refs', 'figure-png', 'zoom'] });
+  assert.deepEqual(p.diagnostics.map(item => item.code + ': ' + item.message), []);
+  const hosts = p.document.querySelectorAll('.op-pipeline');
+  assert.deepEqual(hosts.map(host => host.id), ['transformer-figure', 'scaled-attention', 'multi-head-attention',
+    'u-net-figure', 'vit-overview', 'vit-encoder', 'diffusion-figure']);
+  hosts.forEach(host => {
+    assert.ok(host.classList.contains('op-pipeline-ready') && p.OP._pipeline.get(host), host.id);
+    assert.equal(host.getAttribute('data-op-pipe-style'), 'paper', host.id);
+    assert.equal(host.getAttribute('data-op-route'), 'orthogonal', host.id);
+  });
+  const label = id => p.document.getElementById(id).getAttribute('data-op-label');
+  assert.deepEqual(['transformer-figure', 'attention-panels', 'scaled-attention', 'multi-head-attention', 'u-net-figure',
+    'vit-figure', 'vit-overview', 'vit-encoder', 'diffusion-figure'].map(label),
+  ['Figure 1', 'Figure 2', 'Figure 2(a)', 'Figure 2(b)', 'Figure 3', 'Figure 4', 'Figure 4(a)', 'Figure 4(b)', 'Figure 5']);
+  const prose = p.document.querySelectorAll('main > p').flatMap(el => el.querySelectorAll('a'))
+    .filter(a => /^#(scaled-attention|multi-head-attention|vit-overview|vit-encoder)$/.test(a.getAttribute('href')));
+  assert.deepEqual(prose.map(a => a.textContent), ['Figure 2(b)', 'Figure 2(a)', 'Figure 4(a)', 'Figure 4(b)']);
+
+  const transformer = p.OP._pipeline.get('transformer-figure');
+  assert.equal(transformer.steps.snapshot().key, 'embed');
+  assert.equal(p.document.getElementById('tf-encoder').hasAttribute('data-op-pipe-hidden'), true);
+  assert.equal(transformer.steps.select('predict'), true);
+  assert.equal(p.document.getElementById('tf-softmax').hasAttribute('data-op-pipe-hidden'), false);
+  const pane = p.document.querySelector('#transformer-figure > .op-detail-pane');
+  assert.equal(transformer.select('tf-dec-cross', 'user'), true);
+  assert.equal(pane.querySelector('[data-op-key="tf-dec-cross"]').inert, false);
+  assert.equal(pane.querySelector('[data-op-key="tf-encoder"]').inert, true);
+  assert.equal(p.document.getElementById('tf-encoder').getAttribute('aria-label'), 'Encoder, repeated N times');
+
+  assert.equal(p.OP._zoom.open(p.document.getElementById('u-net-figure')), true);
+  assert.ok(p.OP._zoom.snapshot().overlay.childNodes.some(node => node.className === 'op-zoom-save'));
+});

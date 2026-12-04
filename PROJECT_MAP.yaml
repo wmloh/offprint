@@ -165,7 +165,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
 docs/: Human-facing beginner OffPrint HTML site with a Start here orientation, live examples, and presentation and infographic demos
   refresh-assets.py: Launcher for checking (--check) or refreshing this site's data wrappers and search index
   index.html: Welcome page
-  pages/: Start here guides for local sites and Reader and Interactive export, feature guides, recipes (including sharing experiment results), references, and glossary
+  pages/: Start here guides for local sites and Reader and Interactive export, feature guides, recipes (including sharing experiment results and a paper-style model architecture figure gallery), references, and glossary
     hierarchy/slideology.html: Slide:ology presentation demo in the bold style across title, grid preset, and area-map layouts, with leads, claims, accented cards, a stacked swap, stat tiles, five live charts, and show, hide, dim, focus, and zoom steps
     hierarchy/reading-tiles.html: Scrolling pilot report with a billboard, responsive stat tiles, live chart, and expandable methods
     hierarchy/research-poster.html: Research poster demo with a title banner, billboard finding, stat tiles, live charts, nested methods, analysis, and results canvases, and a tour, on labelled sample data

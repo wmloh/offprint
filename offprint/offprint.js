@@ -26,34 +26,46 @@
 
   // Declaration order is startup order. Shared files still load just once.
   var catalog = {
-    tokens: { css: ['tokens'] },
-    base: { needs: ['tokens'], css: ['base', 'text', 'sections', 'buttons'] },
-    tags: { needs: ['base'], css: ['blocks'] },
-    callouts: { needs: ['base'], css: ['blocks'] },
-    blocks: { needs: ['tags', 'callouts'] },
-    'concept-tables': { needs: ['base'] },
+    tokens: { markup: '[data-op-theme]', css: ['tokens'] },
+    base: { markup: '.op-page, .op-button, .op-fields', needs: ['tokens'], css: ['base', 'text', 'sections', 'buttons'] },
+    tags: { markup: '.op-tag', needs: ['base'], css: ['blocks'] },
+    callouts: { markup: '.op-callout', needs: ['base'], css: ['blocks'] },
+    blocks: { markup: '[data-op-blocks]', needs: ['tags', 'callouts'] },
+    'concept-tables': { markup: 'table[data-op-concept]', needs: ['base'] },
     // Presentation and infographic pages enable grid unless their features turn it off, since its presets lay out
     // their fixed canvases.
-    grid: { needs: ['base'], css: ['grid'], script: 'grid' },
-    theme: { needs: ['tokens'], css: ['theme'], script: 'theme', api: '_theme' },
-    roles: { needs: ['base'], css: ['roles'], script: 'roles', api: '_roles' },
-    math: { needs: ['base'], css: ['vendor/katex/katex.min.css', 'math'],
+    grid: { markup: '[data-op-grid], [data-op-grid-preset], .op-stat, .op-content-card, .op-title-banner, .op-billboard',
+      needs: ['base'], css: ['grid'], script: 'grid' },
+    theme: { markup: '[data-op-theme-toggle]', option: function (options) { return own(options.theme || {}, 'mode'); },
+      needs: ['tokens'], css: ['theme'], script: 'theme', api: '_theme' },
+    roles: { markup: '[data-op-role], [data-op-color], [data-op-legend]',
+      needs: ['base'], css: ['roles'], script: 'roles', api: '_roles' },
+    math: { markup: '.op-math', needs: ['base'], css: ['vendor/katex/katex.min.css', 'math'],
       vendor: ['vendor/katex/katex.min.js', 'katex'], script: 'math', api: '_math' },
-    tooltips: { needs: ['base'], css: ['tooltip'], script: 'tooltip', api: '_tooltips' },
-    selection: { needs: ['base'], css: ['highlight'], script: 'highlight', api: 'selection' },
-    animation: { needs: ['base'], css: ['anim'], script: 'anim', api: '_animation' },
-    dropdowns: { needs: ['base'], css: ['dropdowns'], script: 'dropdowns', api: '_dropdowns' },
-    choices: { needs: ['base'], css: ['choices'], script: 'choices', api: '_choices' },
-    parameters: { needs: ['base', 'dropdowns', 'choices'], css: ['params'], script: 'params', api: '_parameters' },
-    code: { needs: ['base'], css: ['code'], script: 'code', api: '_code' },
-    'editable-text': { needs: ['base'], css: ['editable-text'], script: 'editable-text', api: '_editableText' },
-    tree: { needs: ['base'], css: ['tree'], script: 'tree', api: '_tree' },
-    markdown: { needs: ['base'], css: ['markdown'], script: 'markdown', api: '_markdown' },
-    data: { vendor: ['vendor/js-yaml/js-yaml.min.js', 'jsyaml'], script: 'data', api: 'data' },
-    'data-view': { needs: ['base', 'data'], css: ['data'] },
-    chart: { needs: ['base', 'choices'], css: ['chart'], script: 'chart', api: '_chart' },
-    dropzone: { needs: ['base', 'data'], css: ['dropzone', 'data'], script: 'dropzone', api: '_dropzone' },
-    'chart-playback': { needs: ['chart'], css: ['chart-playback'], script: 'chart-playback', api: '_chartPlayback' },
+    tooltips: { markup: '[data-op-tip], [data-op-term], [data-op-autolink], [data-op-tag-class]',
+      option: function (options) { return options.tooltips?.autoLink === true; },
+      needs: ['base'], css: ['tooltip'], script: 'tooltip', api: '_tooltips' },
+    selection: { markup: '[data-op-selection-group]', scope: 'selectionGroups',
+      needs: ['base'], css: ['highlight'], script: 'highlight', api: 'selection' },
+    animation: { markup: 'figure > script[data-op-animation]', needs: ['base'], css: ['anim'], script: 'anim', api: '_animation' },
+    dropdowns: { markup: '.op-dropdown', needs: ['base'], css: ['dropdowns'], script: 'dropdowns', api: '_dropdowns' },
+    choices: { markup: 'fieldset[data-op-choice]', needs: ['base'], css: ['choices'], script: 'choices', api: '_choices' },
+    parameters: { markup: '[data-op-parameter-scope], [data-op-scope], [data-op-parameter], [data-op-choice], ' +
+      '[data-op-preset], [data-op-bind], [data-op-template], [data-op-show-when], [data-op-chart-bind]', scope: 'parameterScopes',
+      needs: ['base', 'dropdowns', 'choices'], css: ['params'], script: 'params', api: '_parameters' },
+    code: { markup: 'pre > code, .op-diff, pre[data-op-diff], [data-op-editable][data-op-lang]', view: 'code',
+      needs: ['base'], css: ['code'], script: 'code', api: '_code' },
+    'editable-text': { markup: 'input[data-op-editable], textarea[data-op-editable]',
+      needs: ['base'], css: ['editable-text'], script: 'editable-text', api: '_editableText' },
+    tree: { view: 'tree', needs: ['base'], css: ['tree'], script: 'tree', api: '_tree' },
+    markdown: { view: 'markdown', needs: ['base'], css: ['markdown'], script: 'markdown', api: '_markdown' },
+    data: { markup: '[data-op-source], [data-op-target-source]',
+      vendor: ['vendor/js-yaml/js-yaml.min.js', 'jsyaml'], script: 'data', api: 'data' },
+    'data-view': { markup: '[data-op-data-view]:not([data-op-dropzone])', needs: ['base', 'data'], css: ['data'] },
+    chart: { markup: '[data-op-chart]', needs: ['base', 'choices'], css: ['chart'], script: 'chart', api: '_chart' },
+    dropzone: { markup: '[data-op-dropzone]', needs: ['base', 'data'], css: ['dropzone', 'data'], script: 'dropzone', api: '_dropzone' },
+    'chart-playback': { markup: 'ol[data-op-chart-playback]',
+      needs: ['chart'], css: ['chart-playback'], script: 'chart-playback', api: '_chartPlayback' },
     // Chart add-ons register the chart types they list with OffPrint.chart.addon as their script loads.
     'chart-intervals': { needs: ['chart'], css: ['chart-intervals'], script: 'chart-intervals', chartTypes: ['interval'] },
     'chart-histogram': { needs: ['chart'], css: ['chart-histogram'], script: 'chart-histogram', chartTypes: ['histogram'] },
@@ -66,35 +78,53 @@
     'chart-fits': { needs: ['chart'], css: ['chart-fits'], script: 'chart-fits', chartLayers: ['fits', 'residuals'] },
     'chart-annotations': { needs: ['chart'], css: ['chart-annotations'], script: 'chart-annotations', chartLayers: ['annotations'] },
     // Facets mount their own hosts of panel charts and keep matrix brushing in a layer.
-    'chart-facets': { needs: ['chart'], css: ['chart-facets'], script: 'chart-facets', chartLayers: ['facets-brush'] },
-    results: { needs: ['base', 'choices'], css: ['results'], script: 'results', api: '_results' },
-    matrix: { needs: ['base', 'data', 'choices'], css: ['matrix'], script: 'matrix', api: '_matrix' },
-    scenarios: { needs: ['chart'], css: ['scenarios'], script: 'scenarios' },
-    tabs: { needs: ['base'], css: ['tabs'], script: 'tabs', api: '_tabs' },
-    'detail-pane': { needs: ['base'], css: ['detail'], script: 'detail', api: '_detailPane' },
-    cards: { needs: ['detail-pane'], css: ['steps'], script: 'steps', api: '_cards' },
-    quiz: { needs: ['base', 'choices', 'dropdowns', 'chart', 'cards'], css: ['quiz'], script: 'quiz', api: 'quiz' },
-    'figure-steps': { needs: ['detail-pane'], css: ['steps'], script: 'steps', module: 'figure-steps' },
-    stepper: { needs: ['base'], css: ['stepper'], script: 'stepper' },
-    'diagram-core': { needs: ['detail-pane'], script: 'diagram', api: '_diagram' },
-    pipeline: { needs: ['diagram-core'], css: ['pipeline'], script: 'pipeline', api: '_pipeline' },
-    timeline: { needs: ['diagram-core'], css: ['timeline'], script: 'timeline', api: '_timeline' },
-    gantt: { needs: ['diagram-core', 'choices'], css: ['gantt'], script: 'gantt', api: '_gantt' },
-    sequence: { needs: ['diagram-core'], css: ['sequence'], script: 'sequence-diagram', api: '_sequenceDiagram' },
-    'tree-diagram': { needs: ['diagram-core'], css: ['tree-diagram'], script: 'tree-diagram', api: '_treeDiagram' },
-    'split-views': { needs: ['base'], css: ['reveal'], script: 'reveal', module: 'split-views' },
-    reveals: { needs: ['base'], css: ['reveal'], script: 'reveal', api: '_reveals' },
-    'peek-bubbles': { needs: ['base'], css: ['blocks', 'bubble'], script: 'bubble', api: '_peekBubbles' },
-    search: { needs: ['base'], css: ['search'], script: 'search', api: '_search' },
-    glossary: { needs: ['tooltips'], css: ['glossary'], script: 'glossary', api: '_glossary' },
-    references: { needs: ['base'], css: ['refs'], script: 'refs', api: '_references' },
-    citations: { needs: ['tooltips'], css: ['refs'], script: 'refs', api: '_citations' },
-    navigation: { needs: ['base'], css: ['nav'], script: 'nav', api: '_navigation' },
-    sidenotes: { needs: ['base'], css: ['notes'], script: 'notes', api: '_sidenotes' },
-    sections: { needs: ['base'], script: 'sections', api: '_sections' },
-    controls: { needs: ['base'], css: ['controls'], script: 'controls', api: '_controls' },
-    zoom: { needs: ['base'], css: ['zoom'], script: 'zoom', api: '_zoom' },
-    'zoom-tools': { needs: ['zoom'], css: ['laser', 'zoomtools'], scripts: ['laser', 'zoomtools'], api: '_zoomTools' }
+    'chart-facets': { markup: '[data-op-facets]',
+      needs: ['chart'], css: ['chart-facets'], script: 'chart-facets', chartLayers: ['facets-brush'] },
+    results: { markup: 'table[data-op-results]', needs: ['base', 'choices'], css: ['results'], script: 'results', api: '_results' },
+    matrix: { markup: 'table[data-op-matrix]', needs: ['base', 'data', 'choices'], css: ['matrix'], script: 'matrix', api: '_matrix' },
+    scenarios: { markup: 'table[data-op-scenarios]', needs: ['chart'], css: ['scenarios'], script: 'scenarios' },
+    tabs: { markup: '.op-tabs, [data-op-tabs]', needs: ['base'], css: ['tabs'], script: 'tabs', api: '_tabs' },
+    'detail-pane': { markup: '.op-detail-pane', needs: ['base'], css: ['detail'], script: 'detail', api: '_detailPane' },
+    cards: { markup: '.op-card-panel', needs: ['detail-pane'], css: ['steps'], script: 'steps', api: '_cards' },
+    quiz: { markup: '[data-op-quiz]',
+      needs: ['base', 'choices', 'dropdowns', 'chart', 'cards'], css: ['quiz'], script: 'quiz', api: 'quiz' },
+    'figure-steps': { markup: '.op-figure-steps', needs: ['detail-pane'], css: ['steps'], script: 'steps', module: 'figure-steps' },
+    stepper: { markup: 'ol[data-op-stepper], [data-op-stepper-view]', needs: ['base'], css: ['stepper'], script: 'stepper' },
+    'diagram-core': { markup: '.op-pipeline, .op-timeline, .op-gantt, .op-sequence, .op-tree-diagram',
+      needs: ['detail-pane'], script: 'diagram', api: '_diagram' },
+    pipeline: { markup: '.op-pipeline', needs: ['diagram-core'], css: ['pipeline'], script: 'pipeline', api: '_pipeline' },
+    timeline: { markup: '.op-timeline', needs: ['diagram-core'], css: ['timeline'], script: 'timeline', api: '_timeline' },
+    gantt: { markup: '.op-gantt', needs: ['diagram-core', 'choices'], css: ['gantt'], script: 'gantt', api: '_gantt' },
+    sequence: { markup: '.op-sequence',
+      needs: ['diagram-core'], css: ['sequence'], script: 'sequence-diagram', api: '_sequenceDiagram' },
+    'tree-diagram': { markup: '.op-tree-diagram',
+      needs: ['diagram-core'], css: ['tree-diagram'], script: 'tree-diagram', api: '_treeDiagram' },
+    'split-views': { markup: '.op-split', needs: ['base'], css: ['reveal'], script: 'reveal', module: 'split-views' },
+    reveals: { markup: '[data-op-reveal]:not([data-op-no-reveal])',
+      needs: ['base'], css: ['reveal'], script: 'reveal', api: '_reveals' },
+    'peek-bubbles': { markup: '[data-op-peek-bubbles]',
+      needs: ['base'], css: ['blocks', 'bubble'], script: 'bubble', api: '_peekBubbles' },
+    search: { option: function (options, site) {
+      return Boolean(own(options.search || {}, 'index') ? options.search.index : site.assets?.search?.output);
+    },
+      needs: ['base'], css: ['search'], script: 'search', api: '_search' },
+    glossary: { markup: '[data-op-glossary]', needs: ['tooltips'], css: ['glossary'], script: 'glossary', api: '_glossary' },
+    references: { markup: '[data-op-number], [data-op-references]',
+      option: function (options) { return options.references?.equations === 'all'; },
+      needs: ['base'], css: ['refs'], script: 'refs', api: '_references' },
+    citations: { markup: '[data-op-cite], [data-op-bibliography]',
+      needs: ['tooltips'], css: ['refs'], script: 'refs', api: '_citations' },
+    navigation: { markup: '[data-op-nav], .op-sidebar', option: function (options, site) { return !!site.pages?.length; },
+      needs: ['base'], css: ['nav'], script: 'nav', api: '_navigation' },
+    sidenotes: { markup: '.op-note', needs: ['base'], css: ['notes'], script: 'notes', api: '_sidenotes' },
+    sections: { markup: '[data-op-section-role]', option: function (options, site) { return !!site.sectionColors; },
+      needs: ['base'], script: 'sections', api: '_sections' },
+    controls: { option: function (options) { return object(options.controls); },
+      needs: ['base'], css: ['controls'], script: 'controls', api: '_controls' },
+    zoom: { markup: '[data-op-zoom]:not([data-op-zoom="false"], [data-op-no-zoom])',
+      needs: ['base'], css: ['zoom'], script: 'zoom', api: '_zoom' },
+    'zoom-tools': { markup: '[data-op-zoom-tools]',
+      needs: ['zoom'], css: ['laser', 'zoomtools'], scripts: ['laser', 'zoomtools'], api: '_zoomTools' }
   };
   var reading = ['base', 'blocks', 'theme', 'roles', 'navigation', 'controls', 'tooltips',
     'references', 'citations', 'sidenotes', 'search', 'glossary'];
@@ -229,14 +259,110 @@
       'Choose "reading" or "none".', value);
   }
 
-  function configuration() {
+  function configuration(source) {
     var site = siteScript && object(root.OffPrintSite) ? root.OffPrintSite : {};
-    var config = resolveConfiguration(site, pageConfig(), entry.getAttribute('data-op-profile') ?? undefined, report);
+    var config = resolveConfiguration(site, pageConfig(), entry.getAttribute('data-op-profile') ?? undefined,
+      source ? report : function () {}, source);
     if (exportContext?.interactive) config.enabled = new Set(exportContext.features);
     return config;
   }
 
-  function resolveConfiguration(site, page, requestedProfile, notify) {
+  function optionLayers(options, feature, id) {
+    var layers = options.map(function (layer) {
+      return object(layer?.[feature]) ? layer[feature] : {};
+    });
+    return layers.concat(id ? layers.map(function (layer) {
+      return object(layer.instances) && own(layer.instances, id) ? layer.instances[id] : {};
+    }) : []);
+  }
+
+  function inlineSpec(host) {
+    var script = Array.from(host.children).find(function (child) {
+      return child.matches('script[type="application/json"]');
+    });
+    if (script) {
+      try { return JSON.parse(script.textContent); }
+      catch (error) { /* The chart reports invalid specs during initialization. */ }
+    }
+  }
+
+  function detectFeatures(source, site, page, options) {
+    var detected = new Map();
+    function detect(id, target) {
+      if (id && !detected.has(id)) detected.set(id, target);
+    }
+    var layers = [site.options, page.options];
+    Object.keys(catalog).forEach(function (id) {
+      var item = catalog[id];
+      var host = item.markup && source?.querySelectorAll(item.markup)[0];
+      if (host) detect(id, host);
+      else if (item.scope && [site, page].some(function (layer) {
+        return object(layer[item.scope]) && Object.keys(layer[item.scope]).length;
+      })) detect(id, item.scope);
+      else if (item.option?.(options, site)) detect(id, 'options.' + id);
+    });
+    var scopes = merge(site.parameterScopes, page.parameterScopes);
+    if (Object.values(scopes).some(function (scope) {
+      return object(scope) && Object.values(scope).some(function (parameter) { return parameter?.selectionGroup; });
+    })) detect('selection', 'parameterScopes');
+    if (!source) return detected;
+    var namedQuiz = Array.from(source.querySelectorAll('[data-op-quiz]')).find(function (host) {
+      return host.getAttribute('data-op-quiz').trim();
+    });
+    if (namedQuiz) detect('data', namedQuiz);
+
+    var addOns = Object.keys(catalog).filter(function (id) { return catalog[id].chartLayers; });
+    source.querySelectorAll('[data-op-chart], [data-op-facets]').forEach(function (host) {
+      var inline = inlineSpec(host);
+      var facets = host.hasAttribute('data-op-facets');
+      var feature = facets ? 'chart-facets' : 'chart';
+      var spec = merge(...optionLayers(layers, feature, host.id), inline);
+      var type = host.getAttribute('data-op-chart');
+      var typedAddOn = boot.chartFeature(type);
+      if (typedAddOn) detect(typedAddOn, host);
+      else if (!['line', 'bar', 'scatter', 'pie'].includes(type)) detect(boot.chartFeature(spec.type), host);
+      if (facets && inline?.diagonal === 'histogram') detect('chart-histogram', host);
+      addOns.forEach(function (id) {
+        if (catalog[id].chartLayers.some(function (field) {
+          return host.hasAttribute('data-op-' + field) || spec[field] != null;
+        })) detect(id, host);
+      });
+      if (spec.selectionGroup) detect('selection', host);
+      if (object(spec.bind) && Object.keys(spec.bind).length) detect('parameters', host);
+    });
+
+    var consumers = ['results', 'scenarios', 'matrix', 'chart', 'chart-facets',
+      'timeline', 'gantt', 'sequence', 'tree-diagram', 'quiz', 'data-view'];
+    source.querySelectorAll('[data-op-source]').forEach(function (host) {
+      var consumer = consumers.find(function (id) { return host.matches(catalog[id].markup); });
+      if (!consumer) return;
+      var configured = merge(...optionLayers(layers, consumer, host.id));
+      if (object(configured.filter?.fields) && Object.keys(configured.filter.fields).length) detect('parameters', host);
+    });
+
+    var viewFeatures = Object.keys(catalog).filter(function (id) { return catalog[id].view; });
+    var markdown = /^(?:markdown|md|text\/(?:x-)?markdown)$/i;
+    var inlineMarkdown = new Set(Array.from(source.querySelectorAll('script[data-op-source], pre[data-op-source]'))
+      .filter(function (node) {
+        return markdown.test(node.getAttribute('data-op-source-type') || node.getAttribute('type') || '');
+      })
+      .map(function (node) { return node.getAttribute('data-op-source').trim(); }));
+    source.querySelectorAll('[data-op-data-view], [data-op-dropzone]').forEach(function (host) {
+      var viewFeature = host.hasAttribute('data-op-dropzone') ? 'dropzone' : 'data-view';
+      var viewOptions = merge(...optionLayers(layers, viewFeature, host.id));
+      var view = host.getAttribute('data-op-data-view') || viewOptions.view || 'auto';
+      var name = host.getAttribute('data-op-source')?.trim();
+      var asset = name && site.assets?.data?.[name];
+      if (view === 'auto' && (inlineMarkdown.has(name) || markdown.test(asset?.type || '') ||
+          /\.(md|markdown)$/i.test(asset?.source || ''))) view = 'markdown';
+      viewFeatures.forEach(function (id) {
+        if (catalog[id].view === view) detect(id, host);
+      });
+    });
+    return detected;
+  }
+
+  function resolveConfiguration(site, page, requestedProfile, notify, source) {
     var mode = page.mode;
     if (mode !== undefined && mode !== 'reading' && !own(stageModes, mode)) {
       notify('page-mode', null, 'page', 'Unknown OffPrint page mode.', 'Choose "reading", "presentation", or "infographic".', mode);
@@ -259,13 +385,20 @@
         if (!own(catalog, id) || typeof features[id] !== 'boolean') {
           notify('feature-choice', id, target, 'Invalid choice for feature "' + id + '".',
             'Use a supported feature name and a boolean value.', features[id]);
-        } else if (id !== 'sections' || features[id]) {
+        } else if (pageProfile !== 'none' || target === 'page' || features[id] === false) {
           wanted.set(id, features[id]);
         }
       });
     }
-    if (pageProfile !== 'none') applyFeatures(site.features, siteScript);
+    applyFeatures(site.features, siteScript);
     applyFeatures(page.features, 'page');
+    var options = merge(site.options, page.options);
+    detectFeatures(source, site, page, options).forEach(function (target, id) {
+      if (wanted.get(id) === false) {
+        notify('feature-disabled', id, target, 'Page content needs the disabled feature "' + id + '".',
+          'Remove the false setting for "' + id + '" or remove the content that uses it.');
+      } else wanted.set(id, true);
+    });
     if (own(stageModes, mode) && !wanted.has('grid')) wanted.set('grid', true);
 
     function include(id) {
@@ -285,8 +418,8 @@
       (catalog[id].needs || []).forEach(add);
     }
     wanted.forEach(function (on, id) { if (on && selected.get(id)) add(id); });
-    if (enabled.has('base')) add('sections');
-    return { site: site, page: page, options: merge(site.options, page.options), enabled: enabled,
+    if (enabled.has('base') && wanted.get('sections') !== false) add('sections');
+    return { site: site, page: page, options: options, enabled: enabled,
       mode: own(stageModes, mode) ? mode : 'reading' };
   }
 
@@ -322,6 +455,14 @@
     var defaultMode = themeMode(config);
     appliedTheme = stored === 'light' || stored === 'dark' ? stored : defaultMode || (dark ? 'dark' : 'light');
     doc.documentElement.setAttribute('data-op-theme', appliedTheme);
+  }
+
+  var sidebarReservation = 'data-op-sidebar-expected';
+
+  function reserveSidebar(config) {
+    if (!replaying && Array.isArray(config.site.pages) && config.site.pages.length && config.enabled.has('navigation')) {
+      doc.documentElement.setAttribute(sidebarReservation, '');
+    }
   }
 
   function keyOf(href) {
@@ -483,8 +624,8 @@
     return style.endsWith('.css') ? style : 'css/' + style + '.css';
   }
 
-  function exportPlan(site, page, requestedProfile, combined) {
-    var config = resolveConfiguration(site, page, requestedProfile ?? undefined, function () {});
+  function exportPlan(site, page, requestedProfile, combined, source) {
+    var config = resolveConfiguration(site, page, requestedProfile ?? undefined, function () {}, source);
     var shell = new Set(['navigation', 'controls', 'theme', 'search']);
     var features = Object.keys(catalog).filter(function (id) { return config.enabled.has(id) && !shell.has(id); });
     var scripts = new Set(['offprint.js', 'js/core.js', 'js/reader-state.js']);
@@ -515,7 +656,7 @@
       } catch (error) {}
     }
     report('asset-path', feature, target, 'Invalid local asset path for "' + feature + '".',
-      'Use a path relative to the manifest or page.', path);
+      'Use a path relative to the site root or page, according to where the path is configured.', path);
     return null;
   }
 
@@ -564,19 +705,21 @@
     });
     optionMap('citations', 'entries', function (value) { return typeof value === 'string' || object(value); });
     var hasManifest = !!siteScript && object(root.OffPrintSite);
-    var normalized = OP._normalizeSite(hasManifest ? copy(site) : undefined, siteURL, options);
+    var normalized = OP._normalizeSite(hasManifest ? copy(site) : undefined, siteURL, options, function (message, input) {
+      report('manifest-root', null, siteScript, message, 'Using the manifest folder instead.', input);
+    });
     var declared = object(site.assets) ? site.assets : {};
     var pageSearch = config.page.options && config.page.options.search;
     var localSearch = localPath(pageSearch && pageSearch.index, pageURL, 'search', 'options.search.index');
     var search = pageSearch && pageSearch.index === null ? null : localSearch ||
-      localPath(declared.search && declared.search.output, siteURL, 'search', 'assets.search.output');
+      localPath(declared.search && declared.search.output, normalized.root, 'search', 'assets.search.output');
     var data = Object.create(null);
     if (object(declared.data)) Object.keys(declared.data).forEach(function (name) {
       var item = declared.data[name];
-      var output = localPath(item && item.output, siteURL, 'data', name);
+      var output = localPath(item && item.output, normalized.root, 'data', name);
       if (!output) return;
       data[name] = {
-        source: localPath(item.source, siteURL, 'data', name),
+        source: localPath(item.source, normalized.root, 'data', name),
         output: output,
         type: item.type || null
       };
@@ -629,12 +772,7 @@
     report: report,
     merge: merge,
     optionLayers: function (feature, id) {
-      var layers = boot.configOptions.map(function (options) {
-        return object(options[feature]) ? options[feature] : {};
-      });
-      return layers.concat(id ? layers.map(function (layer) {
-        return object(layer.instances) && own(layer.instances, id) ? layer.instances[id] : {};
-      }) : []);
+      return optionLayers(boot.configOptions, feature, id);
     },
     moduleFailed: function (name, error) {
       var id = own(moduleFeatures, name) ? moduleFeatures[name] : name;
@@ -645,18 +783,20 @@
   };
 
   async function start() {
-    var config = configuration();
+    var config = configuration(exportContext?.source || doc);
     boot.pageMode = config.mode;
     earlyTheme(config);
     seedAssets();
     var core = new URL('js/core.js', library).href;
     if (!await load(core, false) || !boot.initialize) {
       assetFailure('core', core);
+      doc.documentElement.removeAttribute(sidebarReservation);
       setupClosed = true;
       finish();
       return;
     }
     Object.defineProperty(OP, '_site', { value: siteConfig(config), writable: false });
+    OP._pageChrome(doc, OP._site, pageURL);
     boot.configOptions = [config.site, config.page].map(function (layer) { return freeze(merge(layer.options)); });
     boot.themeDefault = config.enabled.has('theme') ? themeMode(config) : undefined;
     var readerState = new URL('js/reader-state.js', library).href;
@@ -700,6 +840,7 @@
     }
     boot.setupComplete = true;
     boot.initialize();
+    doc.documentElement.removeAttribute(sidebarReservation);
     after.forEach(function (item) {
       try { item.fn(); } catch (error) { boot.moduleFailed(item.name, error); }
     });
@@ -708,9 +849,12 @@
     finish();
   }
 
-  earlyTheme(configuration());
+  var initialConfig = configuration();
+  earlyTheme(initialConfig);
+  reserveSidebar(initialConfig);
   function begin() {
     start().catch(function (error) {
+      doc.documentElement.removeAttribute(sidebarReservation);
       boot.moduleFailed('core', error);
       setupClosed = true;
       finish();

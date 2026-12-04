@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Check or refresh a site's manifest-configured search index and data wrappers from a terminal, with the same
 // builder as tools/assets.html. Needs Node 18 or later and nothing else.
-// Usage: node refresh-assets.js <site-folder> [--manifest=<path in the folder>] [--check] [--search]
+// Usage: node refresh-assets.js <site-root-folder> [--manifest=<path in the folder>] [--check] [--search]
 //   Writes every missing or stale output, and nothing when any output is blocked. --check writes nothing and exits 1
 //   when an output is missing, stale, or blocked. --search limits the run to the search index.
 // Pages are read with a strict parser: it builds the browser's tree for well-formed HTML, including optional end
@@ -913,7 +913,7 @@ async function main(args) {
   const bad = flags.find(flag => !known.test(flag));
   if (bad || folders.length !== 1) {
     throw Error((bad ? 'Unknown option ' + bad + '. ' : '') +
-      'Usage: node refresh-assets.js <site-folder> [--manifest=<path>] [--check] [--search]');
+      'Usage: node refresh-assets.js <site-root-folder> [--manifest=<path>] [--check] [--search]');
   }
   const folder = path.resolve(folders[0]);
   const check = flags.includes('--check');

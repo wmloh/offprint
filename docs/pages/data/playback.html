@@ -3,12 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Guided chart playback · OffPrint</title>
+  <title>Guided chart playback</title>
   <link rel="stylesheet" href="../../../offprint/offprint.css">
   <script src="../../assets/site.js" data-op-site></script>
   <script type="application/json" data-op-page>
     {
-      "features": {"chart-playback": true, "chart-annotations": true, "chart-histogram": true, "gantt": true, "selection": true, "split-views": true, "parameters": true},
       "parameterScopes": {
         "latency-tour": {
           "bins": {"type": "range", "min": 4, "max": 30, "step": 1, "default": 8}
@@ -29,13 +28,8 @@
   <script src="../../../offprint/offprint.js"></script>
 </head>
 <body>
-  <nav class="op-sidebar" aria-label="Site navigation">
-    <div data-op-nav></div>
-  </nav>
-
   <main class="op-page">
     <header>
-      <p class="op-eyebrow">Show data</p>
       <h1>Guided chart playback</h1>
       <p>Playback reveals a line chart in stages, or steps any other chart through a series of prepared views. A short note at each stop explains what changed.</p>
       <dl class="op-fields">

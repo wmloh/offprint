@@ -24,16 +24,17 @@
   }
 
   // Resolve URL paths to the picker’s decoded, site-relative file names.
-  function resolve(path, from, page) {
+  function resolve(path, from, kind) {
+    var location = from || 'the selected folder';
     if (typeof path !== 'string' || !path.trim() || /^[\\/]|^[a-z][a-z\d+.-]*:/i.test(path.trim())) {
-      throw Error('Use a local path relative to ' + from + '.');
+      throw Error('Use a local path relative to ' + location + '.');
     }
     path = path.trim();
-    if (page) path = path.split(/[?#]/)[0];
-    if (!path || /[\\?#]/.test(path)) throw Error('Use a file path relative to ' + from + '.');
+    if (kind === 'page') path = path.split(/[?#]/)[0];
+    if (!path || /[\\?#]/.test(path)) throw Error('Use a file path relative to ' + location + '.');
     var names = path.split('/').map(decodeURIComponent);
     var directory = ['', '.', '..'].includes(names[names.length - 1]);
-    if (directory && !page) throw Error('Path must name a file.');
+    if (directory && !kind) throw Error('Path must name a file.');
     var segments = parts(from);
     names.forEach(function (name) {
       if (/[\/\\\x00-\x1f]/.test(name)) throw Error('Use "/" to separate path segments.');
@@ -43,6 +44,7 @@
         segments.pop();
       } else segments.push(name);
     });
+    if (kind === 'directory') return segments.length ? segments.join('/') + '/' : '';
     if (directory) segments.push('index.html');
     return segments.join('/');
   }
@@ -72,7 +74,7 @@
         var doc = parseHTML(await files.get(path).text());
         for (var script of doc.querySelectorAll('script[data-op-site][src]')) {
           var src = script.getAttribute('src');
-          try { paths.add(resolve(src, path, true)); }
+          try { paths.add(resolve(src, path, 'page')); }
           catch (error) { diagnostics.push(path + ' → ' + src + ' — ' + error.message); }
         }
       } catch (error) {
@@ -85,19 +87,17 @@
     return { paths: Array.from(paths).sort(), diagnostics: diagnostics };
   }
 
-  function pageInputs(site, manifest, include) {
-    var base = 'file:///site/' + manifest.split('/').map(encodeURIComponent).join('/');
-    var normalized = OP._normalizeSite(site, base);
+  function pageInputs(normalized, rootPath, manifest, include) {
     var titles = new Map();
     if (include !== undefined && !Array.isArray(include)) {
       throw Error('assets.search.include must be an ordered array of page paths.');
     }
-    var pages = new Set(include?.map(function (path) { return resolve(path, manifest, true); }));
+    var pages = new Set(include?.map(function (path) { return resolve(path, rootPath, 'page'); }));
 
     normalized.order.forEach(function (page) {
       if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(page.path.trim()) && !page.href.startsWith('file:')) return;
       var file;
-      try { file = resolve(page.path, manifest, true); }
+      try { file = resolve(page.path, rootPath, 'page'); }
       catch (error) {
         if (include !== undefined) return;
         throw Error('Cannot index ' + page.path + ' — ' + error.message);
@@ -117,11 +117,17 @@
   }
 
   function plan(site, manifest, protectedPaths) {
+    var folder = 'file:///site/';
+    var base = folder + manifest.split('/').map(encodeURIComponent).join('/');
+    var normalized = OP._normalizeSite(site, base, undefined, function (message) { throw Error(message); });
+    var rootPath;
+    try { rootPath = resolve(site.root === undefined ? '.' : site.root, manifest, 'directory'); }
+    catch (error) { throw Error('Manifest "root" — ' + error.message); }
     var assets = site.assets;
     var jobs = [];
     var diagnostics = [];
-    if (assets === undefined) return { jobs: jobs, diagnostics: diagnostics };
-    if (!object(assets)) return { jobs: jobs, diagnostics: ['assets must be an object.'] };
+    if (assets === undefined) return { root: rootPath, jobs: jobs, diagnostics: diagnostics };
+    if (!object(assets)) return { root: rootPath, jobs: jobs, diagnostics: ['assets must be an object.'] };
 
     function add(format, name, label, item) {
       var job = { format: format, name: name, label: label, output: null, inputs: [], errors: [] };
@@ -130,15 +136,14 @@
         job.errors.push(label + ' must declare an output' + (format === DATA ? ' and source.' : '.'));
         return;
       }
-      try { job.output = resolve(item.output, manifest); }
+      try { job.output = resolve(item.output, rootPath); }
       catch (error) { job.errors.push(label + '.output (' + String(item.output) + ') — ' + error.message); }
       try {
         if (format === SEARCH) {
-          job.inputs = pageInputs(site, manifest, item.include);
-          var normalized = OP._normalizeSite(site, 'file:///manifest.js');
+          job.inputs = pageInputs(normalized, rootPath, manifest, item.include);
           job.config = { terms: glossaryOptions(normalized.glossary), autoLink: normalized.terms.autoLink === true };
         } else {
-          var file = resolve(item.source, manifest);
+          var file = resolve(item.source, rootPath);
           job.inputs = [{ file: file }];
           var ext = /\.([^.\/]+)$/.exec(file);
           var type = OP._dataSource.type(item.type === undefined ? ext && ext[1] : item.type);
@@ -172,7 +177,7 @@
       if (conflicts.length) job.errors.push('Output ' + job.output + ' conflicts with ' +
         conflicts.map(function (other) { return other.label + ' (' + other.output + ')'; }).join(', ') + '.');
     });
-    return { jobs: jobs, diagnostics: diagnostics };
+    return { root: rootPath, jobs: jobs, diagnostics: diagnostics };
   }
 
   function linkTerms(doc, config) {

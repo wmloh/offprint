@@ -619,7 +619,7 @@
       }
 
       view.OffPrintExportContext = {
-        pageURL: page.url, siteURL: siteURL,
+        pageURL: page.url, siteURL: siteURL, source: source,
         loadAsset: async function (kind, url, name) {
           try {
             var sourceText = await page.readText?.(url);
@@ -691,6 +691,11 @@
     } else {
       var issues = [];
       scriptIssues(document, OP._boot.entryURL, document.querySelector('script[data-op-site]')?.src, issues);
+      OP.diagnostics?.list().forEach(function (item) {
+        if (item.code === 'page-title-mismatch' || item.code === 'feature-disabled') {
+          issue(issues, item.code, item.target?.nodeType ? item.target : null, item.message);
+        }
+      });
       snapshot = freeze(root, 'live', issues, importSummary(saved));
     }
     if (options?.interactive && snapshot.view !== 'stale' && saved.record) {

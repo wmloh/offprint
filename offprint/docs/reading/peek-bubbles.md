@@ -2,7 +2,7 @@
 
 Use sparingly for one optional aside of up to four short sentences. Keep essential context, long explanations, and figures in visible sections or on a linked page. [Authoring conventions](../AUTHORING.md#content-conventions)
 
-Enable `peek-bubbles`. Author `details` with a direct `summary` for the label and HTML for the optional content. The first `.op-page` is scanned, with `main` or `body` as fallback. Add `data-op-no-bubble` on a `details` or ancestor to leave native disclosure markup. Nested `details` also retain native behavior.
+Put `data-op-peek-bubbles` on `<body>` to activate peek bubbles on the page. Author `details` with a direct `summary` for the label and HTML for the optional content. The first `.op-page` is scanned, with `main` or `body` as fallback. Add `data-op-no-bubble` on a `details` or ancestor to leave native disclosure markup. Nested `details` also retain native behavior.
 
 ```html
 <details data-op-color="blue">

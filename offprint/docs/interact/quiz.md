@@ -1,6 +1,6 @@
 # Quizzes
 
-Enable `quiz` (includes `base`, `choices`, `dropdowns`, `chart`, `cards`). Optional: `data` for named or external sources, `code` for highlighted code blanks, `math` for TeX in quiz text, `tooltips` for control hints.
+`data-op-quiz` activates `quiz` and its dependencies. A named quiz source also activates `data`. Enable `code` or `math` explicitly if only the quiz data contains code blanks or TeX. `tooltips` supplies control hints when available.
 
 ```html
 <div data-op-quiz>
@@ -20,11 +20,10 @@ Enable `quiz` (includes `base`, `choices`, `dropdowns`, `chart`, `cards`). Optio
 | Reused on one page or edited as data | Inline named source anywhere on the page: `<script type="application/json" data-op-source="name">` (or `text/yaml`) | `<div data-op-quiz="name">` |
 | Banks, stacks, sets edited without touching pages | `<site>/assets/data/quizzes/<stack>.json` (or `.yaml`) + manifest wrapper | `<div data-op-quiz="name">` |
 
-- External files: `file://` cannot fetch raw JSON, so register the file as a wrapper and refresh. Enable `data` with `quiz`.
+- External files: `file://` cannot fetch raw JSON, so register the file as a wrapper and refresh.
 
 ```json
 {
-  "features": {"quiz": true, "data": true},
   "assets": {"data": {
     "week-1-quiz": {"source": "data/quizzes/week-1.json", "output": "generated/week-1-quiz.js"}
   }}

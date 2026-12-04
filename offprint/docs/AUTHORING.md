@@ -29,6 +29,7 @@ A project keeps one shared library copy in `showcase/offprint/` and one or more 
 ```
 
 - Site root holds everything its pages load except `offprint/`. Use only relative URLs. `../` may leave the root only to reach the library. Match path case exactly. [Site structure](setup/site-structure.md)
+- Copy `site.template.js` to `assets/site.js`. Its `"root": ".."` sets the base for the page tree, glossary, and asset paths. Use paths such as `pages/<group>/<page>.html` and `assets/data/runs.csv`. Keep each HTML script or stylesheet URL relative to the page.
 - One site per reader-facing unit that needs its own navigation, search, and export: a guide, a report, one experiment's viewer. Put experiments in one site, one group each, when readers compare them or they share sources, terms, roles, selection groups, or parameter scopes. Those are per manifest and never cross sites.
 - Sites are siblings, never nested: a site root contains no other manifest. Grouping folders above sites are plain folders, not sites.
 - Only the library is shared. Stylesheets, scripts, media, data, terms, and citations are per site. Copy a small common file into each site rather than linking outside the root.
@@ -48,18 +49,16 @@ Start a new page from the matching annotated template in `templates/` (reading, 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Page · Site</title>
+  <title>Page</title>
   <link rel="stylesheet" href="../../../../offprint/offprint.css">
   <link rel="stylesheet" href="../../assets/site.css">          <!-- optional -->
   <script src="../../assets/site.js" data-op-site></script>
-  <script type="application/json" data-op-page>{"features": {"chart": true}}</script>  <!-- page-only -->
   <script src="../../../../offprint/offprint.js"></script>
   <script src="../../assets/scripts/name.js"></script>          <!-- optional, after entry -->
 </head>
 <body>
-  <nav class="op-sidebar" aria-label="Site navigation"><div data-op-nav></div></nav>
   <main class="op-page">
-    <header><p class="op-eyebrow">Group</p><h1>Page</h1><p>Lead.</p></header>
+    <header><h1>Page</h1><p>Lead.</p></header>
     …
   </main>
 </body>
@@ -67,20 +66,21 @@ Start a new page from the matching annotated template in `templates/` (reading, 
 ```
 
 - Head order is fixed: stylesheets → manifest → page JSON → entry → author scripts. [Include order](setup/include-order.md)
+- Use the same title for the manifest page entry and its `h1`. OffPrint builds the sidebar, inserts the group eyebrow, and appends the site title to the browser title. Author an eyebrow to override the group name, or set `data-op-no-eyebrow` on the header to omit it. [Navigation](layout/navigation.md)
 - Use one `h1` per reading page, `h2` for sections with margin lines, and `h3`/`h4` below them. Assign section-line colours by topic in the page group's `sectionColors`. [Section lines](layout/sections.md)
 
 ## Configuration
 
-- Manifest-first: anything used by two or more pages goes in `site.js`. That includes `features`, `options.roles`, `options.tags`, `options.tooltips.terms`, `options.citations.entries`, `options.math.macros`, `options.shortcuts`, `selectionGroups`, `parameterScopes`, and `assets`. [Manifest](setup/manifest.md)
-- Page JSON holds page-specific features and options. Add `"mode": "presentation"` there for a fixed-canvas deck, or `"mode": "infographic"` for a one-canvas poster, in a mixed site. [Presentation pages](layout/presentation.md) · [Infographic pages](layout/infographic.md)
+- Manifest-first: anything used by two or more pages goes in `site.js`. That includes shared feature overrides, `options.roles`, `options.tags`, `options.tooltips.terms`, `options.citations.entries`, `options.math.macros`, `options.shortcuts`, `selectionGroups`, `parameterScopes`, and `assets`. [Manifest](setup/manifest.md)
+- Page JSON holds page-specific feature overrides and options. Add `"mode": "presentation"` there for a fixed-canvas deck, or `"mode": "infographic"` for a one-canvas poster, in a mixed site. [Presentation pages](layout/presentation.md) · [Infographic pages](layout/infographic.md)
 - Decks: arrange slides with `data-op-slide-layout="title"` or a grid preset or map, name step targets with `data-op-slide-group`, and order them in `data-op-slide-steps`. Use grids and `.op-stat` tiles on reading pages too instead of custom layout CSS. [Grids and stat tiles](layout/grid.md)
 - The manifest is strict JSON inside one `window.OffPrintSite = {…};` assignment: no comments, trailing commas, or expressions.
 - Register every page in `pages`. An unlisted page is missing from navigation, prev/next links, search, and export page pickers.
 
 ## Features
 
-- Keep the default `reading` profile and turn on only the features in use. Enable a feature in the manifest if several pages use it, or in page JSON if only one does. Use `profile: "none"` only for a documented reason.
-- Enable dependencies explicitly when the reference names them, for example `data` with named-source charts or `parameters` for scoped filters. Never disable a feature that another enabled feature needs. [Include order](setup/include-order.md)
+- Keep the default `reading` profile unless the page needs a smaller starting set. OffPrint detects features and their dependencies from authored markup and configuration in either profile.
+- Use `features` for opt-outs and dependencies that only author scripts use. Add a shared override to the manifest or a local override to page JSON. OffPrint reports when page markup needs an opted-out feature. [Include order](setup/include-order.md)
 
 ### Charts and diagrams
 
@@ -145,7 +145,7 @@ LIBRARY = '../../offprint'
 if __name__ == '__main__':
     site = Path(__file__).resolve().parent
     main = run_path(str(site / LIBRARY / 'tools/refresh_assets.py'))['main']
-    raise SystemExit(main(site / 'assets/site.js', site_root=site))
+    raise SystemExit(main(site / 'assets/site.js'))
 ```
 
 - Refresh is all-or-nothing: one invalid data entry or blocked index blocks every output. Search needs Node.js; without it data still refreshes and the run exits 1. Prefer CSV, TSV, JSON, XML, or Markdown for dynamic sources; YAML needs PyYAML. Never hand-edit `generated/`.
@@ -183,7 +183,7 @@ Every page must work in both **Reader** and **Interactive** standalone export. [
 - `fetch`, ES modules, CDN links, `file://`, absolute or drive paths, and wrong-case paths.
 - Edits inside `offprint/`. Use of `OffPrint._*` internals. Hand-edited `generated/` files.
 - Shared options duplicated in page JSON, and data duplicated across pages.
-- `profile: "none"` or blanket feature enabling without a reason.
+- Redundant feature enablements for components already present in the page markup.
 - Content that is empty or broken without script.
 
 ## Pre-ship checklist

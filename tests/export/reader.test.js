@@ -3,6 +3,23 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const { repo, element, page } = require('../support/offline-page');
+const { captureHandout, stagePage } = require('../support/stage-page');
+
+test('Reader capture retains the manifest title, generated eyebrow, and heading diagnostic', async () => {
+  const url = 'file:///site/chapter.html';
+  const manifest = { title: 'Field notes', pages: [{ title: 'Methods', pages: [
+    { title: 'Chapter', path: 'chapter.html' }
+  ] }] };
+  const p = stagePage('<main class="op-page"><header><h1 id="heading">Different heading</h1></header></main>',
+    url, {}, { reading: true, readerState: true });
+  p.OP.diagnostics = { list: () => p.diagnostics };
+  p.OP._pageChrome(p.document, p.OP._normalizeSite(manifest, 'file:///site/site.js'), url);
+  const snapshot = await captureHandout(p);
+  assert.equal(snapshot.title, 'Chapter · Field notes');
+  assert.equal(snapshot.body.querySelector('header .op-eyebrow')?.textContent, 'Methods');
+  assert.equal(snapshot.body.querySelector('.op-sidebar'), null);
+  assert.equal(snapshot.issues.find(issue => issue.code === 'page-title-mismatch')?.target, 'heading');
+});
 
 test('declarative animations use the same SVG endpoints in the source and Reader', async () => {
   const p = page({ config: { profile: 'none', features: { animation: true } } });

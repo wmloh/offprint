@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Triage form pilot review · Template deck</title>
+  <title>Triage form pilot review</title>
   <!--
   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
   PRESENTATION TEMPLATE: an assertion–evidence decision deck
@@ -13,7 +13,8 @@
 
   COPYING
   - Copy into <site>/pages/<group>/, fix the library paths, add the site manifest script, and register the page
-    in site.js like any other page (see ../docs/AUTHORING.md). Data is FICTIONAL; replace every word and number.
+    as pages/<group>/<page>.html in assets/site.js with "root": ".." (see ../docs/AUTHORING.md).
+    Data is FICTIONAL; replace every word and number.
   - Opens in page view (each slide at its final state). Present (stage), Present from here, and Esc to return.
   - Copy and adapt an OffPrint chart or diagram from ../docs/LIB_MAP.tsv. Use timeline for events on an axis
     and pipeline for connected stages. See reading-patterns.html#chart-choice and deck-patterns.html#pattern-diagram.
@@ -55,11 +56,11 @@
   -->
   <link rel="stylesheet" href="../offprint.css">
   <script type="application/json" data-op-page>
-    {"mode": "presentation", "features": {"chart": true, "chart-annotations": true, "chart-intervals": true, "zoom-tools": true}}
+    {"mode": "presentation"}
   </script>
   <script src="../offprint.js"></script>
 </head>
-<body>
+<body data-op-zoom-tools>
   <main class="op-page">
 
     <!-- ┌─ SLIDE: TITLE = THE ANSWER ───────────────────────────────────────────────────────────────────────────┐

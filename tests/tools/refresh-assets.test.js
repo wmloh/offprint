@@ -7,6 +7,7 @@ const { spawnSync } = require('node:child_process');
 const { parseHTML, inspect, ParseError } = require('../../offprint/tools/refresh-assets.js');
 
 const docs = path.join(__dirname, '../../docs');
+const pythonTool = path.join(__dirname, '../../offprint/tools/refresh_assets.py');
 
 function tree(node) {
   if (node.nodeType === 3) return JSON.stringify(node.nodeValue);
@@ -79,6 +80,38 @@ test('the parser refuses markup whose browser tree it would not reproduce', () =
   ]) {
     assert.throws(() => body(source), error => error instanceof ParseError && message.test(error.message), source);
   }
+});
+
+test('both terminal refresh tools use the manifest root and reject a root outside the site', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'offprint-site-root-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const manifest = path.join(dir, 'config/site.js');
+  const writeManifest = root => fs.writeFileSync(manifest, 'window.OffPrintSite = ' + JSON.stringify({
+    root, pages: ['index.html'], assets: { search: { output: 'out/search.js' },
+      data: { values: { source: 'values.csv', output: 'out/values.js' } } }
+  }) + ';');
+  fs.mkdirSync(path.dirname(manifest));
+  fs.writeFileSync(path.join(dir, 'index.html'), '<!doctype html><title>Home</title>' +
+    '<script src="config/site.js" data-op-site></script><main class="op-page"><h1>Home</h1></main>');
+  fs.writeFileSync(path.join(dir, 'values.csv'), 'n\n1\n');
+  const python = (...args) => spawnSync('python3', ['-B', '-c',
+    'from runpy import run_path; from sys import argv; raise SystemExit(run_path(argv[1])["main"](argv[2], argv=argv[3:]))',
+    pythonTool, manifest, ...args], { encoding: 'utf8', env: { ...process.env, OFFPRINT_NODE: process.execPath } });
+
+  writeManifest('..');
+  const first = python();
+  assert.equal(first.status, 0, first.stderr);
+  assert.match(first.stdout, /Updated: out\/search\.js\s+Updated: out\/values\.js/);
+  assert.deepEqual(Array.from((await inspect(dir)).jobs, job => job.status), ['current', 'current']);
+  assert.equal(python('--check').status, 0);
+  await assert.rejects(inspect(path.dirname(manifest), { manifest: 'site.js' }), /root.*leaves the selected folder/);
+
+  writeManifest('other');
+  await assert.rejects(inspect(dir), /root.*contain the manifest/);
+  assert.match(python().stderr, /root.*contain the manifest/);
+  writeManifest('/absolute');
+  await assert.rejects(inspect(dir), /root.*relative directory path/);
+  assert.match(python().stderr, /root.*Invalid relative directory path/);
 });
 
 test('the CLI writes stale outputs, reports them in check mode, and writes nothing when one is blocked', async () => {

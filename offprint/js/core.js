@@ -946,7 +946,7 @@
     };
   }
 
-  function normalizePages(list, base, order, where, inheritedColors) {
+  function normalizePages(list, base, order, where, inheritedColors, groupTitle) {
     if (list == null) return [];
     if (!Array.isArray(list)) {
       warnOnce('pages:' + where, 'Manifest "' + where + '" must be an array; ignoring it.');
@@ -961,10 +961,13 @@
         return;
       }
       var path = typeof item.path === 'string' ? item.path : null;
+      var manifestTitle = typeof item.title === 'string' ? item.title.trim() : '';
       var sectionColors = !Array.isArray(item.pages) || item.sectionColors == null ? inheritedColors :
         normalizeSectionColors(item.sectionColors, inheritedColors, at + '.sectionColors');
       var node = {
         title: String(item.title || path || 'Untitled'),
+        manifestTitle: manifestTitle,
+        groupTitle: groupTitle || '',
         path: path,
         href: path === null ? null : resolvePath(path, base),
         collapsed: !!item.collapsed,
@@ -973,10 +976,47 @@
         sectionRole: typeof item.sectionRole === 'string' ? item.sectionRole : null
       };
       if (node.href) order.push(node);
-      node.pages = normalizePages(item.pages, base, order, at + '.pages', sectionColors);
+      node.pages = normalizePages(item.pages, base, order, at + '.pages', sectionColors, manifestTitle || groupTitle);
       out.push(node);
     });
     return out;
+  }
+
+  function pageChrome(doc, site, href) {
+    if (!site.provided) return;
+    var key = pageKey(href);
+    var current = key && site.order.find(function (page) { return pageKey(page.href) === key; });
+    var manifestTitle = current?.manifestTitle;
+    var title = (doc.title || '').trim() || manifestTitle;
+    var siteTitle = site.title.trim();
+    if (title) {
+      var suffix = ' · ' + siteTitle;
+      doc.title = siteTitle && title !== siteTitle && !title.endsWith(suffix) ? title + suffix : title;
+    }
+
+    if (!current) return;
+    var main = doc.querySelector('.op-page') || doc.querySelector('main');
+    if (!main) return;
+    var heading = main.querySelector('h1');
+    if (heading && manifestTitle) {
+      var headingText = heading.textContent.trim().replace(/\s+/g, ' ');
+      if (headingText !== manifestTitle.replace(/\s+/g, ' ')) {
+        boot?.report('page-title-mismatch', null, heading,
+          'Page heading "' + headingText + '" differs from its manifest title "' + manifestTitle + '".',
+          'Use the same text in the page heading and manifest title.');
+      }
+    }
+    var header = heading?.closest('header') || Array.from(main.children).find(function (child) {
+      return child.localName === 'header';
+    });
+    if (current.groupTitle && header && main.contains(header) &&
+        !header.hasAttribute('data-op-no-eyebrow') && !header.querySelector('.op-eyebrow')) {
+      var eyebrow = doc.createElement('p');
+      eyebrow.className = 'op-eyebrow';
+      eyebrow.textContent = current.groupTitle;
+      if (heading && header.contains(heading)) heading.parentElement.insertBefore(eyebrow, heading);
+      else header.insertBefore(eyebrow, header.firstChild);
+    }
   }
 
   function color(name) {
@@ -1120,10 +1160,35 @@
     return href;
   }
 
-  function normalizeSite(raw, base, options) {
+  function siteRoot(value, manifestURL) {
+    if (value === undefined) return new URL('.', manifestURL).href;
+    var path = typeof value === 'string' ? value.trim() : '';
+    var invalid = 'Manifest "root" must be a relative directory path using "/".';
+    if (!path || /^\/|^[a-z][a-z\d+.-]*:/i.test(path) || /[\\?#\x00-\x1f]/.test(path)) throw Error(invalid);
+    var segments;
+    try { segments = path.split('/').map(decodeURIComponent); }
+    catch (error) { throw Error(invalid); }
+    if (segments.some(function (part) { return /[/\\\x00-\x1f]/.test(part); })) throw Error(invalid);
+    var directory = new URL(path.split('/').filter(Boolean).join('/') + '/', manifestURL);
+    var manifest = new URL(manifestURL);
+    if (directory.origin !== manifest.origin || directory.host !== manifest.host ||
+        !decodeURIComponent(manifest.pathname).startsWith(decodeURIComponent(directory.pathname))) {
+      throw Error('Manifest "root" must contain the manifest file.');
+    }
+    return directory.href;
+  }
+
+  function normalizeSite(raw, base, options, reportRoot) {
     var provided = isObject(raw);
     if (raw != null && !provided) warnOnce('site', 'window.OffPrintSite must be an object; ignoring it.');
     var source = provided ? raw : {};
+    var rootURL;
+    try { rootURL = siteRoot(source.root, base); }
+    catch (error) {
+      if (reportRoot) reportRoot(error.message, source.root);
+      else warnOnce('site-root:' + base, error.message);
+      rootURL = siteRoot(undefined, base);
+    }
     options = options || source.options || {};
     var tooltips = options.tooltips || {};
     var terms = {};
@@ -1133,15 +1198,16 @@
     var search = source.assets && source.assets.search && source.assets.search.output;
     var order = [];
     var sectionColors = normalizeSectionColors(source.sectionColors, { default: 'blue', roles: {} }, 'sectionColors');
-    var pages = normalizePages(source.pages, base, order, 'pages', sectionColors);
+    var pages = normalizePages(source.pages, rootURL, order, 'pages', sectionColors);
     var roles = normalizeRoles(options.roles && options.roles.colors);
     return {
       provided: provided,
       base: base,
+      root: rootURL,
       title: typeof source.title === 'string' ? source.title : '',
       pages: pages,
       order: order,
-      glossaryPage: addGlossaryPage(source.glossaryPage, pages, base, order, sectionColors),
+      glossaryPage: addGlossaryPage(source.glossaryPage, pages, rootURL, order, sectionColors),
       sectionColors: sectionColors,
       roles: roles,
       roleTips: normalizeRoleTips(options.roles && options.roles.tips, roles),
@@ -1151,7 +1217,7 @@
       macros: plainObject(options.math && options.math.macros, 'macros'),
       bibliography: plainObject(options.citations && options.citations.entries, 'bibliography'),
       refs: plainObject(options.references, 'options.references'),
-      search: typeof search === 'string' && search ? resolvePath(search, base) : null
+      search: typeof search === 'string' && search ? resolvePath(search, rootURL) : null
     };
   }
 
@@ -1651,7 +1717,9 @@
     _normalizeRoles: normalizeRoles,
     _roleColor: roleColor,
     _resolvePath: resolvePath,
+    _siteRoot: siteRoot,
     _normalizeSite: normalizeSite,
+    _pageChrome: pageChrome,
     _pageKey: pageKey,
     _termKey: termKey,
     _tagShapes: SHAPES.slice(),

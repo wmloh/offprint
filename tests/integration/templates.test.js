@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { parseHTML } = require('../../offprint/tools/refresh-assets');
 const { stagePage } = require('../support/stage-page');
+const { page } = require('../support/offline-page');
 
 const folder = new URL('../../offprint/templates/', 'file://' + __filename);
 // Results tables need table.tHead, which the parsed test DOM lacks; results have their own suites.
@@ -19,12 +20,16 @@ const templates = {
 };
 
 test('page templates mount without diagnostics, keep chart and diagram fallbacks, and use no inline styles', () => {
+  const exportPlan = page().OP._boot.exportPlan;
   assert.deepEqual(fs.readdirSync(folder).filter(name => name.endsWith('.html')).sort(), Object.keys(templates).sort());
   for (const [name, { modules, charts, slides, canvases, tour, ...options }] of Object.entries(templates)) {
     const url = new URL(name, folder);
     const source = fs.readFileSync(url, 'utf8');
     assert.doesNotMatch(source, /<style|\sstyle="/, name);
-    const pageConfig = JSON.parse(parseHTML(source).querySelector('script[data-op-page]').textContent);
+    const document = parseHTML(source);
+    const pageConfig = JSON.parse(document.querySelector('script[data-op-page]').textContent);
+    const plan = exportPlan({}, pageConfig, null, false, document);
+    for (const module of modules) assert.ok(plan.scripts.includes('js/' + module + '.js'), name + ' detects ' + module);
     const p = stagePage(source, url.href, {}, { ...options, modules, pageConfig });
     assert.deepEqual(p.diagnostics.map(item => item.code + ': ' + item.message), [], name);
     const hosts = p.document.querySelectorAll('[data-op-chart]');
@@ -34,7 +39,6 @@ test('page templates mount without diagnostics, keep chart and diagram fallbacks
       assert.ok(host.querySelector('table'), name + ' ' + host.id + ' keeps a fallback table');
     });
     if (name === 'reading-patterns.html') {
-      assert.equal(pageConfig.features.timeline, true);
       const timeline = p.document.getElementById('pattern-pilot-timeline');
       assert.ok(timeline.classList.contains('op-timeline-ready'));
       assert.equal(timeline.querySelectorAll('.op-timeline-events > li').length, 3);
@@ -45,7 +49,6 @@ test('page templates mount without diagnostics, keep chart and diagram fallbacks
       assert.equal(p.document.getElementById('pilot-after').inert, false);
     }
     if (name === 'deck-patterns.html') {
-      assert.equal(pageConfig.features.pipeline, true);
       const pipeline = p.document.getElementById('pattern-flow');
       assert.ok(pipeline.classList.contains('op-pipeline-ready'));
       assert.equal(pipeline.querySelectorAll('.op-pipe-blocks .op-pipe-link').length, 5);

@@ -1,4 +1,5 @@
 window.OffPrintSite = {
+  "root": "..",
   "title": "OffPrint",
   "pages": [
     {
@@ -7,23 +8,23 @@ window.OffPrintSite = {
       "pages": [
         {
           "title": "Welcome to OffPrint",
-          "path": "../index.html"
+          "path": "index.html"
         },
         {
           "title": "Open an OffPrint site",
-          "path": "../pages/start/open-a-site.html"
+          "path": "pages/start/open-a-site.html"
         },
         {
           "title": "Tour the reading interface",
-          "path": "../pages/start/tour.html"
+          "path": "pages/start/tour.html"
         },
         {
           "title": "How these docs work",
-          "path": "../pages/start/how-these-docs-work.html"
+          "path": "pages/start/how-these-docs-work.html"
         },
         {
           "title": "Making pages with an agent",
-          "path": "../pages/start/working-with-an-agent.html"
+          "path": "pages/start/working-with-an-agent.html"
         }
       ]
     },
@@ -33,27 +34,27 @@ window.OffPrintSite = {
       "pages": [
         {
           "title": "Visual hierarchy: guiding the eye",
-          "path": "../pages/hierarchy/guiding-the-eye.html"
+          "path": "pages/hierarchy/guiding-the-eye.html"
         },
         {
           "title": "The signal ladder",
-          "path": "../pages/hierarchy/signal-ladder.html"
+          "path": "pages/hierarchy/signal-ladder.html"
         },
         {
           "title": "Infographic tiles on a reading page",
-          "path": "../pages/hierarchy/reading-tiles.html"
+          "path": "pages/hierarchy/reading-tiles.html"
         },
         {
-          "title": "Slide:ology demo",
-          "path": "../pages/hierarchy/slideology.html"
+          "title": "Help the audience see what matters",
+          "path": "pages/hierarchy/slideology.html"
         },
         {
-          "title": "Research poster demo",
-          "path": "../pages/hierarchy/research-poster.html"
+          "title": "A five-minute walk restores attention after a long task",
+          "path": "pages/hierarchy/research-poster.html"
         },
         {
-          "title": "OffPrint pitch demo",
-          "path": "../pages/hierarchy/offprint-pitch.html"
+          "title": "Interactive reports that open from one folder, with no server and no install.",
+          "path": "pages/hierarchy/offprint-pitch.html"
         }
       ]
     },
@@ -63,31 +64,31 @@ window.OffPrintSite = {
       "pages": [
         {
           "title": "Base layout, text roles, tags, buttons",
-          "path": "../pages/write/text.html"
+          "path": "pages/write/text.html"
         },
         {
           "title": "Callouts",
-          "path": "../pages/write/callouts.html"
+          "path": "pages/write/callouts.html"
         },
         {
           "title": "TeX math",
-          "path": "../pages/write/math.html"
+          "path": "pages/write/math.html"
         },
         {
           "title": "Code",
-          "path": "../pages/write/code.html"
+          "path": "pages/write/code.html"
         },
         {
           "title": "Sidenotes and peek bubbles",
-          "path": "../pages/write/notes.html"
+          "path": "pages/write/notes.html"
         },
         {
           "title": "Tooltips and glossary",
-          "path": "../pages/write/terms.html"
+          "path": "pages/write/terms.html"
         },
         {
           "title": "Cross-references and citations",
-          "path": "../pages/write/sources.html"
+          "path": "pages/write/sources.html"
         }
       ],
       "collapsed": true
@@ -98,27 +99,27 @@ window.OffPrintSite = {
       "pages": [
         {
           "title": "Section lines and split views",
-          "path": "../pages/shape/layout.html"
+          "path": "pages/shape/layout.html"
         },
         {
           "title": "Colour, roles, and theme",
-          "path": "../pages/shape/colour.html"
+          "path": "pages/shape/colour.html"
         },
         {
           "title": "Navigation and reading controls",
-          "path": "../pages/shape/navigation.html"
+          "path": "pages/shape/navigation.html"
         },
         {
           "title": "Search",
-          "path": "../pages/shape/search.html"
+          "path": "pages/shape/search.html"
         },
         {
           "title": "Design tokens",
-          "path": "../pages/shape/customize.html"
+          "path": "pages/shape/customize.html"
         },
         {
           "title": "Infographics",
-          "path": "../pages/shape/infographics.html"
+          "path": "pages/shape/infographics.html"
         }
       ],
       "collapsed": true
@@ -129,59 +130,59 @@ window.OffPrintSite = {
       "pages": [
         {
           "title": "Tabs",
-          "path": "../pages/explain/tabs.html"
+          "path": "pages/explain/tabs.html"
         },
         {
           "title": "Card panels and figure steps",
-          "path": "../pages/explain/cards.html"
+          "path": "pages/explain/cards.html"
         },
         {
           "title": "Pipeline diagrams",
-          "path": "../pages/explain/pipelines.html"
+          "path": "pages/explain/pipelines.html"
         },
         {
           "title": "Timeline diagrams",
-          "path": "../pages/explain/timelines.html"
+          "path": "pages/explain/timelines.html"
         },
         {
           "title": "Gantt charts",
-          "path": "../pages/explain/gantt.html"
+          "path": "pages/explain/gantt.html"
         },
         {
           "title": "Sequence diagrams",
-          "path": "../pages/explain/sequences.html"
+          "path": "pages/explain/sequences.html"
         },
         {
           "title": "Tree diagrams",
-          "path": "../pages/explain/tree-diagrams.html"
+          "path": "pages/explain/tree-diagrams.html"
         },
         {
           "title": "SVG animations",
-          "path": "../pages/explain/animations.html"
+          "path": "pages/explain/animations.html"
         },
         {
           "title": "Worked-example steppers",
-          "path": "../pages/explain/steppers.html"
+          "path": "pages/explain/steppers.html"
         },
         {
           "title": "Quizzes",
-          "path": "../pages/explain/quizzes.html"
+          "path": "pages/explain/quizzes.html"
         },
         {
           "title": "Scroll reveals",
-          "path": "../pages/explain/reveals.html"
+          "path": "pages/explain/reveals.html"
         },
         {
           "title": "Linked selection",
-          "path": "../pages/explain/selection.html"
+          "path": "pages/explain/selection.html"
         },
         {
           "title": "Parameters and presets",
-          "path": "../pages/explain/parameters.html"
+          "path": "pages/explain/parameters.html"
         },
         {
           "title": "Figure zoom and zoom tools",
-          "path": "../pages/explain/zoom.html"
+          "path": "pages/explain/zoom.html"
         }
       ],
       "collapsed": true
@@ -192,55 +193,55 @@ window.OffPrintSite = {
       "pages": [
         {
           "title": "Named data sources and data views",
-          "path": "../pages/data/sources.html"
+          "path": "pages/data/sources.html"
         },
         {
           "title": "Data trees",
-          "path": "../pages/data/trees.html"
+          "path": "pages/data/trees.html"
         },
         {
           "title": "SVG charts",
-          "path": "../pages/data/charts.html"
+          "path": "pages/data/charts.html"
         },
         {
           "title": "Heatmaps",
-          "path": "../pages/data/heatmaps.html"
+          "path": "pages/data/heatmaps.html"
         },
         {
           "title": "Risk and confusion grids",
-          "path": "../pages/data/grids.html"
+          "path": "pages/data/grids.html"
         },
         {
           "title": "Sankey diagrams",
-          "path": "../pages/data/flows.html"
+          "path": "pages/data/flows.html"
         },
         {
           "title": "Venn diagrams",
-          "path": "../pages/data/sets.html"
+          "path": "pages/data/sets.html"
         },
         {
           "title": "Fits and residuals",
-          "path": "../pages/data/fits.html"
+          "path": "pages/data/fits.html"
         },
         {
           "title": "Small multiples and scatter-plot matrices",
-          "path": "../pages/data/facets.html"
+          "path": "pages/data/facets.html"
         },
         {
           "title": "Guided chart playback",
-          "path": "../pages/data/playback.html"
+          "path": "pages/data/playback.html"
         },
         {
           "title": "Concept tables and results tables",
-          "path": "../pages/data/tables.html"
+          "path": "pages/data/tables.html"
         },
         {
           "title": "Evaluation matrices and scenario comparisons",
-          "path": "../pages/data/comparisons.html"
+          "path": "pages/data/comparisons.html"
         },
         {
           "title": "Local file dropzones",
-          "path": "../pages/data/dropzones.html"
+          "path": "pages/data/dropzones.html"
         }
       ],
       "collapsed": true
@@ -251,23 +252,23 @@ window.OffPrintSite = {
       "pages": [
         {
           "title": "Teach a concept",
-          "path": "../pages/recipes/teach-a-concept.html"
+          "path": "pages/recipes/teach-a-concept.html"
         },
         {
           "title": "Walk through a process",
-          "path": "../pages/recipes/walk-through-a-process.html"
+          "path": "pages/recipes/walk-through-a-process.html"
         },
         {
           "title": "Report results",
-          "path": "../pages/recipes/report-results.html"
+          "path": "pages/recipes/report-results.html"
         },
         {
           "title": "Share experiment results",
-          "path": "../pages/recipes/share-experiment-results.html"
+          "path": "pages/recipes/share-experiment-results.html"
         },
         {
           "title": "Present and publish a site",
-          "path": "../pages/recipes/present-and-publish.html"
+          "path": "pages/recipes/present-and-publish.html"
         }
       ],
       "collapsed": true
@@ -278,26 +279,26 @@ window.OffPrintSite = {
       "pages": [
         {
           "title": "Feature directory",
-          "path": "../pages/reference/features.html"
+          "path": "pages/reference/features.html"
         },
         {
           "title": "Behind the scenes",
-          "path": "../pages/reference/behind-the-scenes.html"
+          "path": "pages/reference/behind-the-scenes.html"
         },
         {
           "title": "Offline tools",
-          "path": "../pages/reference/offline-tools.html"
+          "path": "pages/reference/offline-tools.html"
         },
         {
           "title": "When something looks wrong",
-          "path": "../pages/reference/troubleshooting.html"
+          "path": "pages/reference/troubleshooting.html"
         }
       ],
       "collapsed": true
     }
   ],
   "glossaryPage": {
-    "path": "../pages/glossary.html",
+    "path": "pages/glossary.html",
     "title": "Glossary"
   },
   "options": {
@@ -434,7 +435,7 @@ window.OffPrintSite = {
         "dark mode": { "tags": ["Computer basics", "Reading interface"], "text": "A colour scheme with light text on a dark background, easier on the eyes in dim rooms." },
         "system preference": { "tags": ["Computer basics"], "text": "The light or dark setting chosen for your whole computer or phone. OffPrint follows it until you pick a theme yourself." },
         "feature": { "tags": ["Setup"], "text": "One named OffPrint ability, such as callouts, charts, or search. Each feature has an official name you can ask for." },
-        "profile": { "tags": ["Setup"], "text": "A ready-made bundle of features. The reading profile turns on the features most pages need." },
+        "profile": { "tags": ["Setup"], "text": "The starting set of features for a page. OffPrint also detects features from the page content and settings." },
         "on by default": { "tags": ["Setup"], "text": "Turned on as part of a standard OffPrint page. Some tools still need content to work with, such as a word and its definition." },
         "on request": { "tags": ["Setup"], "text": "Available to add to pages that need it." },
         "dependency": { "tags": ["Setup"], "text": "A feature that another feature needs in order to work. OffPrint turns dependencies on automatically." },
@@ -443,7 +444,7 @@ window.OffPrintSite = {
           "text": "One shared file of settings for a whole site: its title, its list of pages, its glossary, and the features every page gets. Sometimes called the manifest.",
           "more": "<p>Because the settings are shared, changing the site title or adding a glossary term there updates every page at once.</p>"
         },
-        "page settings": { "tags": ["Setup"], "text": "Settings that apply to one page only, such as the extra features it turns on. They override the site settings for that page." },
+        "page settings": { "tags": ["Setup"], "text": "Settings that apply to one page, such as a feature to turn off or options for a chart. They override the site settings for that page." },
         "design token": {
           "tags": ["Design"],
           "text": "A named setting for one design value, such as a colour, a font, or a spacing size, used everywhere that value appears.",
@@ -676,12 +677,12 @@ window.OffPrintSite = {
   },
   "assets": {
     "data": {
-      "Reference counts": {"source": "data/feature-groups.csv", "output": "generated/reference-counts.js"},
-      "Profile features": {"source": "data/profiles.json", "output": "generated/profile-features.js"},
-      "Module sizes": {"source": "data/modules.csv", "output": "generated/module-sizes.js"}
+      "Reference counts": {"source": "assets/data/feature-groups.csv", "output": "assets/generated/reference-counts.js"},
+      "Profile features": {"source": "assets/data/profiles.json", "output": "assets/generated/profile-features.js"},
+      "Module sizes": {"source": "assets/data/modules.csv", "output": "assets/generated/module-sizes.js"}
     },
     "search": {
-      "output": "generated/search.js"
+      "output": "assets/generated/search.js"
     }
   }
 };

@@ -1,12 +1,13 @@
 # Offline data file wrappers
 
-Open [tools/assets.html](../../tools/assets.html) from disk and choose the site folder. Use a site manifest with named data descriptors. Paths resolve from the manifest. The tool detects CSV, TSV, JSON, YAML/YML, XML, and Markdown (MD) by extension. Set `type` explicitly to override detection.
+Open [tools/assets.html](../../tools/assets.html) from disk and choose the site root folder. Use a site manifest with named data descriptors. Both `source` and `output` resolve from the site root. The tool detects CSV, TSV, JSON, YAML/YML, XML, and Markdown (MD) by extension. Set `type` explicitly to override detection.
 
 ```json
 {
+  "root": "..",
   "assets": {
     "data": {
-      "runs": {"source": "../data/runs.csv", "output": "generated/runs.js"}
+      "runs": {"source": "assets/data/runs.csv", "output": "assets/generated/runs.js"}
     }
   }
 }

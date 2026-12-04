@@ -1,5 +1,5 @@
 /* OffPrint base typography and page layout. Needs tokens.css first.
-   Layout: <body> holds an optional <nav class="op-sidebar"> and a <main class="op-page">. */
+   Layout: <body> holds a <main class="op-page"> and an optional sidebar. */
 *,
 *::before,
 *::after {
@@ -31,7 +31,7 @@ body {
   border-radius: var(--op-radius-sm);
 }
 
-body:has(> .op-sidebar) {
+body:is(:has(> .op-sidebar), :where(html[data-op-sidebar-expected] body)) {
   display: grid;
   grid-template-columns: var(--op-sidebar-width) minmax(0, 1fr);
   min-height: 100vh;
@@ -64,7 +64,7 @@ body:has(> .op-sidebar) {
   }
 
   /* Share the full grid row with the sidebar to centre against the viewport. Keep enough room for it in either state. */
-  body:has(> .op-sidebar) > .op-page {
+  body:is(:has(> .op-sidebar), :where(html[data-op-sidebar-expected] body)) > .op-page {
     grid-area: 1 / 1 / 2 / -1;
     --op-page-width: min(var(--op-page-max-width), 100% - var(--op-sidebar-width));
     width: var(--op-page-width);
@@ -73,7 +73,7 @@ body:has(> .op-sidebar) {
 }
 
 @media (max-width: 860px), (any-hover: none) {
-  body:has(> .op-sidebar) {
+  body:is(:has(> .op-sidebar), :where(html[data-op-sidebar-expected] body)) {
     display: block;
   }
 

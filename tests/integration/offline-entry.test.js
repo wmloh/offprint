@@ -82,7 +82,8 @@ test('the default profile renders a configured glossary as the final site page a
     assert.equal(p.OP._site.order.at(-1).href, new URL('glossary.html', p.OP._page).href);
     assert.equal(holder.classList.contains('op-glossary'), !disabled);
     assert.equal(holder.textContent.includes('A quantity with magnitude and direction.'), !disabled);
-    assert.deepEqual(Array.from(p.OP.diagnostics.list(), item => item.message), []);
+    assert.deepEqual(Array.from(p.OP.diagnostics.list(), item => [item.code, item.feature, item.target]),
+      disabled ? [['feature-disabled', 'glossary', holder]] : []);
   }
 });
 
@@ -97,7 +98,8 @@ test('nested none profile clears inherited choices and loads playback after its 
   assert.equal(p.html.getAttribute('data-op-theme'), null);
   assert.deepEqual(p.loads, ['offprint/js/core.js', 'offprint/js/reader-state.js', 'offprint/css/tokens.css', 'offprint/css/base.css',
     'offprint/css/text.css', 'offprint/css/sections.css', 'offprint/css/buttons.css', 'offprint/css/choices.css', 'offprint/js/choices.js', 'offprint/css/chart.css', 'offprint/js/chart.js', 'offprint/css/chart-playback.css', 'offprint/js/chart-playback.js',
-    'offprint/css/detail.css', 'offprint/js/detail.js', 'offprint/css/steps.css', 'offprint/js/steps.js', 'offprint/js/sections.js']);
+    'offprint/css/detail.css', 'offprint/js/detail.js', 'offprint/css/steps.css', 'offprint/js/steps.js',
+    'offprint/css/nav.css', 'offprint/js/nav.js']);
   assert.equal(typeof p.OP._chartPlayback.mount, 'function');
   assert.equal(p.OP.diagnostics.list().length, 0);
 });
@@ -115,6 +117,34 @@ test('required failures preserve fallbacks and independent features still reach 
   assert.deepEqual(Array.from(p.OP.diagnostics.list(), item => [item.code, item.feature]), [
     ['dependency', 'citations'], ['asset', 'chart'], ['dependency', 'scenarios'], ['asset', 'tabs']
   ]);
+});
+
+test('markup initializes a chart in the none profile and honors site and page opt-outs', async () => {
+  for (const [siteOff, pageChoice, expected] of [
+    [false, undefined, true], [true, undefined, false], [true, true, true], [false, false, false]
+  ]) {
+    const site = siteOff ? { features: { 'chart-histogram': false } } : {};
+    const features = pageChoice === undefined ? undefined : { 'chart-histogram': pageChoice };
+    const p = page({ site, lateConfig: { profile: 'none', features } });
+    const host = element('div');
+    host.setAttribute('data-op-chart', 'histogram');
+    const spec = element('script');
+    spec.setAttribute('type', 'application/json');
+    spec.textContent = '{"data": [1, 2, 3]}';
+    host.append(spec);
+    host.querySelector = selector => selector === ':scope > script[type="application/json"]' ? spec : null;
+    p.body.append(host);
+    p.body.querySelectorAll = selector => ['[data-op-chart]', '[data-op-chart], [data-op-facets]'].includes(selector) ? [host] : [];
+    await p.start();
+    assert.equal(p.OP._boot.enabled('chart'), true);
+    assert.equal(p.OP._boot.enabled('choices'), true);
+    assert.equal(p.OP._boot.enabled('theme'), false);
+    assert.equal(p.OP._boot.enabled('chart-histogram'), expected);
+    assert.equal(Boolean(p.OP._chart.get(host)), expected);
+    const disabled = p.events.filter(event => event.detail?.code === 'feature-disabled');
+    assert.deepEqual(disabled.map(event => [event.detail.feature, event.detail.target]),
+      expected ? [] : [['chart-histogram', host]]);
+  }
 });
 
 test('chart setup merges options and an invalid attribute preserves the configured height', async () => {
@@ -199,6 +229,36 @@ test('mixed features load all shipped assets and register data before author set
   }
 });
 
+test('entry loads site assets from the root and keeps a page search override page-relative', async () => {
+  const p = page({
+    sitePath: 'docs/assets/site.js',
+    site: {
+      root: '..', features: { data: true }, assets: {
+        search: { output: 'assets/generated/search.js' },
+        data: { 'Reference counts': { source: 'assets/data/feature-groups.csv', output: 'assets/generated/reference-counts.js' } }
+      }
+    }
+  });
+  await p.start();
+  assert.ok(p.loads.includes('docs/assets/generated/reference-counts.js'));
+  assert.equal(p.OP._site.assets.data['Reference counts'].source, new URL('assets/data/feature-groups.csv', p.OP._site.root).href);
+  assert.equal(p.OP._site.search, new URL('assets/generated/search.js', p.OP._site.root).href);
+  await new Promise(resolve => p.OP._search.load(resolve));
+  assert.ok(p.loads.includes('docs/assets/generated/search.js'));
+
+  const override = page({
+    sitePath: 'docs/assets/site.js', site: { root: '..' }, config: { options: { search: { index: 'own-index.js' } } }
+  });
+  await override.start();
+  assert.equal(override.OP._site.search, new URL('own-index.js', override.OP._page).href);
+  assert.equal(override.OP._site.searchBase, override.OP._page);
+
+  const invalid = page({ sitePath: 'docs/assets/site.js', site: { root: 'child' } });
+  await invalid.start();
+  assert.equal(invalid.OP._site.root, new URL('.', invalid.OP._site.base).href);
+  assert.match(invalid.OP.diagnostics.list().find(item => item.code === 'manifest-root').message, /contain the manifest/);
+});
+
 test('legacy search manifest keys do not load an index', async () => {
   const p = page({ site: { search: 'legacy.js' } });
   await p.start();
@@ -208,7 +268,7 @@ test('legacy search manifest keys do not load an index', async () => {
 
 test('offline parameter scopes merge before setup and publish their first snapshot before ready', async () => {
   const p = page({
-    site: { profile: 'none', features: { parameters: true }, parameterScopes: {
+    site: { profile: 'none', parameterScopes: {
       decoder: { temperature: { type: 'range', min: 0.5, max: 2, default: 1 }, flag: { type: 'toggle' } }
     } },
     config: { parameterScopes: { decoder: { temperature: { default: 1.5 } } } }
@@ -236,13 +296,14 @@ test('offline parameter scopes merge before setup and publish their first snapsh
 test('selection groups merge across configuration and an authored group is available in setup', async () => {
   const p = page({
     nested: true,
-    site: { profile: 'none', features: { selection: true, stepper: true }, selectionGroups: {
+    site: { profile: 'none', selectionGroups: {
       trace: { initial: 'site', persist: true }
     } },
     config: { selectionGroups: { trace: { initial: 'page' } } }
   });
   const list = element('ol');
   list.id = 'trace-list';
+  list.setAttribute('data-op-stepper', '');
   list.setAttribute('data-op-selection-group', 'implicit');
   const step = element('li');
   step.setAttribute('data-op-key', 'first');
@@ -251,7 +312,7 @@ test('selection groups merge across configuration and an authored group is avail
   step.querySelector = selector => selector === ':scope > [data-op-step-label]' ? label : null;
   list.querySelectorAll = selector => selector === ':scope > li' ? [step] : [];
   list.before = () => {};
-  p.body.querySelectorAll = selector => selector === 'ol[data-op-stepper]' ? [list] : [];
+  p.body.querySelectorAll = selector => ['ol[data-op-stepper]', 'ol[data-op-stepper], [data-op-stepper-view]'].includes(selector) ? [list] : [];
   p.OP.setup(OP => {
     assert.ok(OP.selection.group('implicit'));
     assert.equal(OP.selection.seed('implicit', 'first'), true);

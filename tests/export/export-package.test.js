@@ -15,13 +15,14 @@ function assembleValue(runtime, resources, parts, css = false) {
 test('prepares nested manifest groups and embeds assets from a separately installed library', async () => {
   const manifest = {
     title: 'Site',
+    root: '..',
     pages: [{
-      title: 'Part', path: '../index.html', pages: [
-        { title: 'Nested', pages: ['../guide/Chapter%20%231.html', '../guide/missing.html'] },
-        '../guide/Chapter%20%231.html#again', 'https://example.com/outside'
+      title: 'Part', path: 'index.html', pages: [
+        { title: 'Nested', pages: ['guide/Chapter%20%231.html', 'guide/missing.html'] },
+        'guide/Chapter%20%231.html#again', 'https://example.com/outside'
       ]
     }],
-    glossaryPage: '../guide/glossary/'
+    glossaryPage: 'guide/glossary/'
   };
   const docs = new Map([['home', { title: 'Home', manifest: 'assets/site.js' }]]);
   const runtime = load(docs);
@@ -80,6 +81,21 @@ test('prepares nested manifest groups and embeds assets from a separately instal
   await assert.rejects(runtime._exportPackage.prepare(files.map(item =>
     file(item.webkitRelativePath.replace('docs/', 'wrong/'), 'home'))),
   error => error.folder === 'documents' && /does not contain the open OffPrint page/.test(error.message));
+  for (const [root, problem] of [['assets', /root.*contain the manifest/], ['//example.com', /root.*relative directory/]]) {
+    const invalid = files.slice();
+    invalid[1] = file('docs/assets/site.js', 'window.OffPrintSite = ' + JSON.stringify({ ...manifest, root }) + ';');
+    await assert.rejects(runtime._exportPackage.prepare(invalid), problem);
+  }
+});
+
+test('export preparation asks for the site root when a selected subfolder contains the page and manifest', async () => {
+  const runtime = load(new Map([['home', { title: 'Home', manifest: 'site.js' }]]));
+  runtime._page = 'file:///work/project/assets/index.html';
+  runtime._site = { provided: true, base: 'file:///work/project/assets/site.js' };
+  const files = [file('assets/index.html', 'home'),
+    file('assets/site.js', 'window.OffPrintSite = {"root":"..","pages":["assets/index.html"]};')];
+  await assert.rejects(runtime._exportPackage.prepare(files), error =>
+    error.folder === 'documents' && /contains the manifest root/.test(error.message));
 });
 
 test('a standalone page supplies its own title and single selectable page', async () => {

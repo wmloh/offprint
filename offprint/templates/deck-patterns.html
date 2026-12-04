@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Slide patterns · Template deck</title>
+  <title>Slide patterns</title>
   <!--
   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
   PRESENTATION PATTERN CATALOGUE: slide types to swap into deck.html
@@ -37,11 +37,11 @@
   -->
   <link rel="stylesheet" href="../offprint.css">
   <script type="application/json" data-op-page>
-    {"mode": "presentation", "features": {"chart": true, "pipeline": true, "zoom-tools": true}}
+    {"mode": "presentation"}
   </script>
   <script src="../offprint.js"></script>
 </head>
-<body>
+<body data-op-zoom-tools>
   <main class="op-page">
 
     <!-- ┌─ AGENDA (staggered list) ─────────────────────────────────────────────────────────────────────────────┐
@@ -190,7 +190,7 @@
 
     <!-- ┌─ PIPELINE AS EVIDENCE ────────────────────────────────────────────────────────────────────────────────┐
          JOB      Show how stages connect, branch, or merge.
-         FEATURES Enable pipeline. Adapt its blocks, links, direction, and routing. Keep labelled links for the
+         FEATURES Pipeline. Adapt its blocks, links, direction, and routing. Keep labelled links for the
                   list fallback. See ../docs/diagram/pipelines.md for edge labels, junctions, and keyed details.
          LAYOUT   Figure preset gives the pipeline the full slide width.
          STEPS    Zoom the pipeline when discussing the routes. Use Laser (key 3) to point out each hand-off.

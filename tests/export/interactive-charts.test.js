@@ -1,6 +1,44 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { library, entryURL, trustedScripts, descendants, element, page } = require('../support/offline-page');
+const { parseHTML } = require('../../offprint/tools/refresh-assets');
+
+test('export plans detect chart add-ons and data integrations from each page', () => {
+  const plan = page().OP._boot.exportPlan;
+  const site = { profile: 'none', options: { chart: { instances: {
+    heat: { type: 'heatmap' }, trace: { fits: [{ key: 'line' }] }, unrelated: { type: 'sankey' }
+  } } } };
+  const config = { options: { chart: { instances: {
+    trace: { type: 'interval', bind: { bins: 'bins' } }
+  } } } };
+  const first = parseHTML(`
+    <main class="op-page">
+      <div data-op-chart="combo"></div>
+      <div data-op-chart id="heat"></div>
+      <div data-op-chart id="trace" data-op-source="runs"></div>
+      <div data-op-chart>
+        <script type="application/json">{"type":"histogram","annotations":[],"selectionGroup":"trace"}</script>
+      </div>
+    </main>`);
+  const second = parseHTML('<main class="op-page"><div data-op-quiz="Week 1"></div></main>');
+  const firstPlan = plan(site, config, null, false, first);
+  for (const feature of ['base', 'choices', 'dropdowns', 'data', 'parameters', 'selection', 'chart',
+    'chart-combo', 'chart-heatmap', 'chart-intervals', 'chart-fits', 'chart-histogram', 'chart-annotations']) {
+    assert.ok(firstPlan.features.includes(feature), feature);
+  }
+  assert.ok(!firstPlan.features.includes('chart-sankey'));
+  assert.ok(!firstPlan.features.includes('quiz'));
+  const secondPlan = plan(site, config, null, false, second);
+  assert.ok(secondPlan.scripts.includes('js/quiz.js'));
+  assert.ok(secondPlan.scripts.includes('js/data.js'));
+  assert.ok(!secondPlan.scripts.includes('js/chart-heatmap.js'));
+  const optedOut = plan(site, { ...config, features: { 'chart-fits': false } }, null, false, first);
+  assert.ok(!optedOut.scripts.includes('js/chart-fits.js'));
+  assert.ok(optedOut.scripts.includes('js/chart.js'));
+  const missingDependency = plan(site, { ...config, features: { choices: false } }, null, false, first);
+  assert.ok(!missingDependency.scripts.includes('js/chart.js'));
+  assert.ok(!missingDependency.styles.includes('css/chart-combo.css'));
+});
 
 test('Interactive charts restore linked playback, filters, and nested chart controls offline', async () => {
   const config = { profile: 'none', features: { data: true, selection: true, parameters: true,

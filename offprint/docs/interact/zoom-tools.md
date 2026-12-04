@@ -1,6 +1,6 @@
 # Zoom presentation tools
 
-Enable `zoom-tools`, which includes `zoom`. The add-on listens for the zoom lifecycle events and creates a fresh tool session on each open.
+Put `data-op-zoom-tools` on `<body>` to activate the tools and their `zoom` dependency. The add-on listens for the zoom lifecycle events and creates a fresh tool session on each open.
 
 | Tool ID | Key | Behavior |
 | --- | --- | --- |

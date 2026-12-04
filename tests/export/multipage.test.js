@@ -101,7 +101,7 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
   let authorCode = 'doNotPackageThisAuthorScript()';
   let nestedDeck = false;
   let malformedDeck = false;
-  const deckConfig = { mode: 'presentation', profile: 'none', features: { data: true, chart: true } };
+  const deckConfig = { mode: 'presentation', profile: 'none' };
   const exportPlan = page().OP._boot.exportPlan;
   function wrapSlides(body, handout) {
     const stage = element('main');
@@ -122,8 +122,8 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
     body.append(stage);
   }
   const runtime = load(new Map([
-    ['home', { title: 'An example', manifest: 'site.js' }],
-    ['nested', { title: 'Nested', manifest: '../site.js' }]
+    ['home', { title: 'An example', manifest: 'assets/site.js' }],
+    ['nested', { title: 'Nested', manifest: '../assets/site.js' }]
   ]), exportDocument, class {
     parseFromString(html) {
       const links = html === 'home' ? 'nested/index.html#caf%C3%A9%2Fmore' : '../index.html';
@@ -227,14 +227,14 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
       return doc;
     }
   });
-  runtime._boot.exportPlan = (site, config, profile, combined) => config.mode === 'presentation'
-    ? exportPlan(site, config, profile, combined) : ({
+  runtime._boot.exportPlan = (site, config, profile, combined, source) => config.mode === 'presentation'
+    ? exportPlan(site, config, profile, combined, source) : ({
     features: ['base', 'tabs', 'data'], styles: ['css/tabs.css'],
     scripts: ['offprint.js', 'js/core.js', 'js/reader-state.js', 'js/tabs.js']
   });
   runtime._readerState = { identify: () => new Map() };
   runtime._page = 'file:///work/project/index.html';
-  runtime._site = { provided: true, base: 'file:///work/project/site.js' };
+  runtime._site = { provided: true, base: 'file:///work/project/assets/site.js' };
   const sharedCSS = '@font-face{font-family:Shared;src:url(font.woff2)} p{color:blue}';
   const overrideCSS = 'p{color:red;background:url(image.png)}';
   let css = 'p::before{content:"cancelled"}';
@@ -312,7 +312,7 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
     file('project/index.html', 'home'),
     file('project/nested/index.html', 'nested'),
     file('project/omitted.html', 'omitted'),
-    file('project/site.js', 'window.OffPrintSite = {"title":"Example site","pages":[{"title":"Included group","pages":["index.html","nested/index.html"]},{"title":"Omitted group","pages":["omitted.html"]}],"assets":{"data":{"runs":{"output":"runs.js"},"alias":{"output":"alias.js"},"omitted":{"output":"unused.js"}}}};'),
+    file('project/assets/site.js', 'window.OffPrintSite = {"title":"Example site","root":"..","pages":[{"title":"Included group","pages":["index.html","nested/index.html"]},{"title":"Omitted group","pages":["omitted.html"]}],"assets":{"data":{"runs":{"output":"runs.js"},"alias":{"output":"alias.js"},"omitted":{"output":"unused.js"}}}};'),
     asset('runs.js', wrapper('runs', 'runs.js')),
     asset('alias.js', wrapper('alias', 'alias.js')),
     asset('base.css', sharedCSS),
@@ -595,6 +595,7 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
   assert.deepEqual(liveDeck.slides, [['intro', 'Opening', 1], ['evidence', 'Café', 1]]);
   assert.equal(mixedBundle.pages[0].interactive.slides, undefined);
   assert.ok(liveDeck.author.after.length);
+  for (const feature of ['chart', 'data']) assert.ok(liveDeck.features.includes(feature), feature);
   for (const script of ['js/presentation.js', 'js/laser.js']) assert.ok(liveDeck.modules.some(([path]) => path === script));
   for (const css of ['css/presentation.css', 'css/laser.css']) assert.ok(liveDeck.styles.includes(css));
   const deckMarkup = runtime._exportReader.assemble(liveDeck.markup, mixedBundle.assets);

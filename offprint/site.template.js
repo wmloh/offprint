@@ -1,9 +1,7 @@
 window.OffPrintSite = {
+  "root": "..",
   "title": "My Notes",
   "profile": "reading",
-  "features": {
-    "math": true
-  },
   "pages": [
     { "title": "Introduction", "path": "index.html" },
     {

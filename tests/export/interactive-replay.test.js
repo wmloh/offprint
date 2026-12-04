@@ -1,16 +1,39 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { library, entryURL, trustedScripts, descendants, page } = require('../support/offline-page');
+const { library, entryURL, trustedScripts, descendants, page, pageHeader } = require('../support/offline-page');
+
+test('Interactive frames use the original manifest page for titles and header eyebrows', async () => {
+  const config = { profile: 'none' };
+  const site = { title: 'Field notes', pages: [{ title: 'Methods', pages: [{ title: 'Chapter', path: 'chapter.html' }] }] };
+  const plan = page({ config, site }).OP._boot.exportPlan(site, config, null, false);
+  const shared = trustedScripts(plan);
+  const manifest = shared.push(site) - 1;
+  const payload = { url: 'file:///original/chapter.html', siteURL: 'file:///original/site.js', entryURL: entryURL.href,
+    site: manifest, profile: null, features: plan.features, styles: plan.styles, identities: [], data: [],
+    modules: plan.scripts.map((path, index) => [path, index]) };
+  for (const noEyebrow of [false, true]) {
+    const exported = page({ config, site, interactive: true, movedURL: 'file:///elsewhere/standalone.html' });
+    exported.document.title = noEyebrow ? '' : 'Chapter · Field notes';
+    const { header, heading } = pageHeader(exported, noEyebrow ? 'Chapter' : 'Different heading', { noEyebrow });
+    const runtime = await exported.hydrate(payload, shared, new AbortController().signal);
+    assert.equal(exported.document.title, 'Chapter · Field notes');
+    assert.equal(header.querySelector('.op-eyebrow')?.textContent, noEyebrow ? undefined : 'Methods');
+    assert.equal(runtime.diagnostics.list().find(issue => issue.code === 'page-title-mismatch')?.target,
+      noEyebrow ? undefined : heading);
+    assert.equal(exported.document.querySelector('.op-sidebar'), null, 'the export shell supplies navigation');
+    assert.equal(exported.html.hasAttribute('data-op-sidebar-expected'), false);
+  }
+});
 
 test('the trusted Interactive loader initializes the feature closure from embedded assets at the original page URL', async () => {
   const config = { profile: 'none', features: { tabs: true, data: true, sections: false } };
   const site = { assets: { data: { runs: { output: 'data/runs.js' } } } };
   const normal = page({ config, site });
   const plan = normal.OP._boot.exportPlan(site, config, null, false);
-  assert.deepEqual(Array.from(plan.features), ['tokens', 'base', 'data', 'tabs', 'sections']);
+  assert.deepEqual(Array.from(plan.features), ['tokens', 'base', 'data', 'tabs']);
   assert.deepEqual(Array.from(plan.scripts), ['offprint.js', 'js/core.js', 'js/reader-state.js',
-    'vendor/js-yaml/js-yaml.min.js', 'js/data.js', 'js/tabs.js', 'js/sections.js']);
+    'vendor/js-yaml/js-yaml.min.js', 'js/data.js', 'js/tabs.js']);
   const original = 'file:///original/chapter.html';
   const shared = Array.from(plan.scripts, path => fs.readFileSync(new URL(path, library), 'utf8'));
   const manifest = shared.push(site) - 1;
@@ -23,7 +46,7 @@ test('the trusted Interactive loader initializes the feature closure from embedd
   assert.equal(runtime._page, original);
   assert.equal(runtime.data.source('runs').snapshot().value[0].id, 'authored');
   assert.equal(runtime._boot.enabled('tabs'), true);
-  assert.equal(runtime._boot.enabled('sections'), true);
+  assert.equal(runtime._boot.enabled('sections'), false);
   assert.equal(runtime._readerState.isolated(), true);
   // Interactive frames replay their inputs but keep the live page's motion; only Reader captures freeze it.
   assert.equal(runtime._boot.replaying, true);

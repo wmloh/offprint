@@ -151,7 +151,8 @@ window.OffPrint.ready(function (OP) {
       exports.hidden = !jobs.some(function (job) { return job.status !== 'blocked'; });
       saveButton.hidden = !directory;
       showDiagnostics(folderDiagnostics.concat(report.diagnostics));
-      status.textContent = jobs.length ? 'Checked ' + jobs.length + ' outputs for ' + path + '.' :
+      var siteRoot = report.root || folderName + '/';
+      status.textContent = jobs.length ? 'Checked ' + jobs.length + ' outputs for ' + path + ' (site root ' + siteRoot + ').' :
         'No outputs configured. Add assets.search or entries under assets.data in ' + path + '.';
       updateActions();
     } catch (error) {

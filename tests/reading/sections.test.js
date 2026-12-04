@@ -10,7 +10,7 @@ test('section lines use nested group mappings, page roles, and section role over
       ]
     }]
   }] };
-  const p = page({ nested: true, site, config: { profile: 'none', features: { base: true, sections: false } },
+  const p = page({ nested: true, site, config: { profile: 'none' },
     globals: { getComputedStyle: node => ({ display: 'block', getPropertyValue: name => node.style.getPropertyValue(name) }) } });
   const main = p.body.appendChild(element('main'));
   const query = p.document.querySelector.bind(p.document);

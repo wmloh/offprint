@@ -109,10 +109,10 @@ function element(tag) {
 }
 
 function page({ nested, site, config, lateConfig, entryProfile, fail = [], storage, dark, staticCSS, cite, download,
-  interactive = false, movedURL, globals } = {}) {
+  interactive = false, movedURL, globals, sitePath } = {}) {
   const location = new URL(movedURL || (nested ? 'pages/chapter.html' : 'index.html'), repo);
   const source = new URL(nested ? '../offprint/offprint.js' : 'offprint/offprint.js', location);
-  const siteScript = site ? { src: new URL(nested ? '../site.js' : 'site.js', location).href } : null;
+  const siteScript = site ? { src: new URL(sitePath || (nested ? '../site.js' : 'site.js'), location).href } : null;
   const siteConfig = config => ({ type: 'application/json', textContent: JSON.stringify(config) });
   const events = [];
   const loads = [];
@@ -244,6 +244,27 @@ function page({ nested, site, config, lateConfig, entryProfile, fail = [], stora
   };
 }
 
+function pageHeader(p, text, { eyebrow, noEyebrow } = {}) {
+  const main = p.body.appendChild(element('main'));
+  main.className = 'op-page';
+  const header = main.appendChild(element('header'));
+  if (noEyebrow) header.setAttribute('data-op-no-eyebrow', '');
+  if (eyebrow) {
+    const label = header.appendChild(element('p'));
+    label.className = 'op-eyebrow';
+    label.textContent = eyebrow;
+  }
+  const heading = header.appendChild(element('h1'));
+  heading.textContent = text;
+  heading.closest = selector => selector === 'header' ? header : null;
+  main.querySelector = selector => selector === 'h1' ? heading : null;
+  header.querySelector = selector => header.children.find(child => child.matches(selector)) || null;
+  const query = p.document.querySelector;
+  p.document.querySelector = selector => selector === 'main' || selector === '.op-page' ? main :
+    selector === '.op-sidebar' ? p.body.children.find(child => child.matches(selector)) || null : query(selector);
+  return { header, heading };
+}
+
 function trustedScripts(plan) {
   const trusted = { window: { OffPrint: {} } };
   vm.runInNewContext(fs.readFileSync(new URL('js/export-runtime.js', library), 'utf8'), trusted);
@@ -251,4 +272,4 @@ function trustedScripts(plan) {
   return Array.from(plan.scripts, path => runtime[path]);
 }
 
-module.exports = { repo, library, entryURL, entry, descendants, element, page, trustedScripts };
+module.exports = { repo, library, entryURL, entry, descendants, element, page, pageHeader, trustedScripts };

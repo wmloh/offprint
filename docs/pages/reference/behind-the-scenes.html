@@ -3,22 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Behind the scenes · OffPrint</title>
+  <title>Behind the scenes</title>
   <link rel="stylesheet" href="../../../offprint/offprint.css">
   <script src="../../assets/site.js" data-op-site></script>
-  <script type="application/json" data-op-page>
-    {"features": {"math": true}}
-  </script>
   <script src="../../../offprint/offprint.js"></script>
 </head>
 <body>
-  <nav class="op-sidebar" aria-label="Site navigation">
-    <div data-op-nav></div>
-  </nav>
-
   <main class="op-page">
     <header>
-      <p class="op-eyebrow">Reference</p>
       <h1>Behind the scenes</h1>
       <p>A plain-words look at what happens when an OffPrint page opens. It covers the settings and checks an agent works with on your behalf.</p>
       <dl class="op-fields">
@@ -28,24 +20,25 @@
     </header>
 
     <h2 id="profiles">Profiles and dependencies</h2>
-    <p>A profile is a starting set of features.</p>
+    <p>A profile supplies the starting features. OffPrint also looks at what you put on the page. Add a chart, a set of tabs, or a formula, and OffPrint loads the tools it needs.</p>
     <figure>
       <table>
         <thead><tr><th scope="col">Starting choice</th><th scope="col">What the reader gets</th></tr></thead>
         <tbody>
           <tr><th scope="row">Reading profile</th><td>The standard reading features, including the sidebar, search, and theme switch on this page.</td></tr>
-          <tr><th scope="row">Empty profile</th><td>A starting point with no features selected. The agent chooses what to add.</td></tr>
-          <tr><th scope="row">Empty profile with Zoom tools requested</th><td>Zoom tools, Figure zoom, and the basic page styles they need.</td></tr>
+          <tr><th scope="row">Empty profile</th><td>The features OffPrint finds in the page and its settings, plus the tools they need.</td></tr>
+          <tr><th scope="row">Empty profile on a page with a chart</th><td>The chart, its controls, and the basic styles they share.</td></tr>
         </tbody>
       </table>
-      <figcaption>Two starting choices and an example of one request bringing in several features.</figcaption>
+      <figcaption>An empty profile starts without the reading defaults and still loads features it finds.</figcaption>
     </figure>
-    <p>The reading profile is the usual choice. Your agent can add or turn off features to suit a page. A feature that another one needs is called a <span data-op-term>dependency</span>. OffPrint automatically includes dependencies, so asking for Zoom tools also brings in Figure zoom.</p>
+    <p>The reading profile is the usual choice. A feature that another one needs is called a <span data-op-term>dependency</span>. For example, Zoom tools bring in Figure zoom. You can ask your agent to turn a feature off. If part of the page needs it, OffPrint reports which feature was turned off.</p>
     <p>See the <a href="features.html">feature directory</a> for the reading defaults and what each feature needs.</p>
 
     <h2 id="settings">Site and page settings</h2>
     <p>The site settings, also called the <span data-op-term="site settings">manifest</span>, hold shared choices. They give the site its title and page order, choose a glossary page, and keep lists of terms, sources, and reusable controls. They also describe which prepared search and data files the site uses and where those files belong.</p>
-    <p>Page settings apply to a single page. This page adds TeX math for the formula below. The other reference pages use the same site settings and keep their own feature choices.</p>
+    <p>The <code>root</code> setting names the folder from which OffPrint finds those pages and files. It defaults to the settings file's own folder. When the settings file lives at <code>assets/site.js</code>, use <code>"root": ".."</code> to start from the site folder. Write paths such as <code>index.html</code> and <code>assets/generated/search.js</code> from there.</p>
+    <p>Page settings apply to a single page. OffPrint detects TeX math from the formula below. Page settings can change how a feature works or turn it off for just that page.</p>
 
     <h2 id="keyboard-shortcuts">Keyboard shortcuts</h2>
     <p>Shortcuts follow where you are. <kbd>Esc</kbd> closes search when the search palette is open. In an enlarged figure it closes the figure view. If a smaller component inside the view also uses that key, it gets the key first. OffPrint leaves ordinary typing alone in text fields.</p>
@@ -77,7 +70,7 @@
 
     <h2 id="startup">Startup and ready stages</h2>
     <ol>
-      <li><strong>Load.</strong> OffPrint reads the settings and opens the selected features and prepared data from the site folder.</li>
+      <li><strong>Load.</strong> OffPrint reads the settings and page markup, then opens the features it finds and their prepared data from the site folder.</li>
       <li><strong>Set up.</strong> The page can supply its own material, such as the values that will feed a chart.</li>
       <li><strong>Build.</strong> OffPrint applies the features to the page, for instance by drawing the chart and adding its controls.</li>
       <li><strong>Ready.</strong> The page can now use the finished chart, for example to read which series it displays. OffPrint reaches this stage even when it can recover from a problem along the way.</li>

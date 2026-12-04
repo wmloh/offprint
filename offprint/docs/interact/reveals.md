@@ -1,6 +1,6 @@
 # Scroll reveals
 
-Enable the `reveals` feature. Add `data-op-reveal` to a block to reveal it each time it nears the viewport centre.
+Add `data-op-reveal` to a block to activate scroll reveals. The block reveals each time it nears the viewport centre. On a callout or split, the attribute activates its own slide or pane entrance.
 
 ```html
 <p data-op-reveal="left" data-op-reveal-delay="200">This arrives from the left.</p>

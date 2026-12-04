@@ -1,9 +1,10 @@
 # Site manifest
 
-Copy [site.template.js](../../site.template.js) to `site.js`. Set `window.OffPrintSite` in a classic script before `offprint.js` in the head. On each page, mark its script with `data-op-site`. Point `src` at the same manifest file using the path from that page.
+Copy [site.template.js](../../site.template.js) to `<site>/assets/site.js`. Set `window.OffPrintSite` in a classic script before `offprint.js` in the head. On each page, mark its script with `data-op-site`. Point `src` at the same manifest file using the path from that page.
 
 ```js
 window.OffPrintSite = {
+  "root": "..",
   "title": "Field notes",
   "pages": [
     { "title": "Introduction", "path": "index.html" },
@@ -12,20 +13,20 @@ window.OffPrintSite = {
       "pages": [{ "path": "methods/checks.html", "sectionRole": "data" }] }
   ],
   "glossaryPage": { "path": "glossary.html", "title": "Terms" },
-  "features": { "chart": true },
-  "assets": { "search": { "output": "search-index.js" } }
+  "assets": { "search": { "output": "assets/generated/search.js" } }
 };
 ```
 
-Use one `window.OffPrintSite = <JSON object>;` assignment. The asset tool requires strict JSON with double-quoted keys and strings and no comments, trailing commas, or expressions. Inline `script[data-op-site]` uses the page URL as its base. A single `<script type="application/json" data-op-page>` can set page options and features. Profile precedence is page JSON → entry `data-op-profile` → site → `reading`. A page JSON profile of `none` clears inherited feature choices before applying its own. Site and page options merge recursively by key, with arrays replaced. Put theme configuration before the entry. `options.theme.mode` accepts `light`, `dark`, or `null` for system preference when no choice is saved.
+Use one `window.OffPrintSite = <JSON object>;` assignment. The asset tool requires strict JSON with double-quoted keys and strings and no comments, trailing commas, or expressions. Inline `script[data-op-site]` uses the page URL as its base. A single `<script type="application/json" data-op-page>` can set page options and features. Profile precedence is page JSON → entry `data-op-profile` → site → `reading`. All profiles add features detected from markup and options. A page JSON profile of `none` drops site enablements and keeps site opt-outs. Page choices override site choices. Site and page options merge recursively by key, with arrays replaced. Put theme configuration before the entry. `options.theme.mode` accepts `light`, `dark`, or `null` for system preference when no choice is saved.
 
 | Field | Shape and behavior |
 | --- | --- |
-| `title` | String shown in the sidebar when a page tree exists. Links to the first navigable page when available. |
+| `title` | Site name in the sidebar and the browser title suffix. The sidebar name links to the first navigable page. |
+| `root` | Directory path relative to the manifest file. Defaults to `.` (its folder). Use `..` for `assets/site.js`. The directory must contain the manifest. Use `/` separators and omit the scheme, leading slash, query, and fragment. |
 | `pages` | Array of path strings or objects with `title?`, `path?`, `pages?`, `collapsed?`. Path-bearing groups are links as well as groups. Reading order is depth-first, with each linked parent before its children. Omit a title to display the path or `Untitled`. `collapsed` starts a group closed unless it contains the current page. |
 | `sectionColors`, `pages[].sectionColors` | `{default?, roles?: {role: color}}` using named colours. Nested groups inherit the default and role mappings. A page entry can select a mapped role with `sectionRole`. [Section lines](../layout/sections.md) |
 | `glossaryPage` | Path or `{path, title?}`. Defaults to `Glossary` and appends a navigation entry unless an existing page has the same resolved URL ignoring its fragment. |
-| `profile`, `features` | `"reading"` or `"none"` starting profile and a map of feature IDs to booleans. Pages can override site settings. [Feature IDs and dependencies](include-order.md) |
+| `profile`, `features` | `"reading"` or `"none"` starting profile and optional feature overrides. Use `false` to opt out and `true` for script-only features. Pages can override site settings. [Feature IDs and dependencies](include-order.md) |
 | `options.roles.colors` | Map of role names to named colours. Trimmed, lowercased keys must match `^[a-z0-9][a-z0-9_-]*$`. Invalid entries warn and are ignored. [Roles](../layout/roles.md) |
 | `options.roles.tips` | Map of role names to nonempty hover text. Tags and legend entries of that role without their own tip show it. Tips for unknown roles or blank text warn and are ignored. [Roles](../layout/roles.md) |
 | `options.tags.glossary` | Map of glossary tag labels to nonempty tips or `{tip, color?, role?}`. Circle-shaped term types; every term and running-text tip needs one. [Tags](../reading/tags.md) |
@@ -39,11 +40,12 @@ Use one `window.OffPrintSite = <JSON object>;` assignment. The asset tool requir
 | `options[feature].instances[id]` | Instance options by plain host ID, including `mapping`, `transform`, and view-specific options. [Charts](../data/charts.md), [playback](../data/chart-playback.md), [results](../data/results-tables.md), [scenarios](../interact/scenarios.md), [matrix](../data/matrix.md). |
 | `selectionGroups` | Named group options `{initial?: string \| null, persist?: boolean}`. Site and page definitions merge by group and field. [Linked selection](../interact/linked-highlighting.md) |
 | `parameterScopes` | Named maps of parameter definitions. Site and page entries merge by scope, parameter, and field. Named charts and results can bind `select` and `multiselect` values through their instance filters. [Parameters](../interact/parameters.md) |
-| `assets.search` | `{output, include?}`. Manifest-relative classic search index. `include` replaces the default page list for generation. Page `options.search.index` can override the output with a page-relative path or clear with `null`. [Search index](../tools/search-index.md) |
-| `assets.data` | Map of source names to `{source, output, type?}` for generation. Paths are manifest-relative. `source` identifies the raw input for generation. The entry uses `output` to load wrapped scripts before setup if `data` is enabled. [Data wrappers](../tools/file-wrapper.md) |
+| `assets.search` | `{output, include?}`. Both paths use the site root. `include` is an array replacing the default page list for generation. Page `options.search.index` can override the output with a page-relative path or clear with `null`. [Search index](../tools/search-index.md) |
+| `assets.data` | Map of source names to `{source, output, type?}` for generation. Paths use the site root. `source` identifies the raw input for generation. The entry uses `output` to load wrapped scripts before setup if `data` is enabled. [Data wrappers](../tools/file-wrapper.md) |
 
-- `pages[].path`, `glossaryPage`, and `assets.search.output` resolve via `new URL(path, base)`. The base is the `src` URL of the first `script[data-op-site]`, or the page URL if that script or its `src` is missing. Index entries use the base of the configuration that supplies the index path. Ordinary HTML asset URLs still resolve from the page.
+- `pages[].path`, `glossaryPage`, and all paths in `assets` resolve from `root`. An inline manifest uses its page's location as the manifest location. Invalid roots report `manifest-root` and fall back to the manifest folder on the page. Asset tools and export preparation reject invalid roots. HTML URLs such as the manifest script's `src` still resolve from the page.
 - Set `mode: "presentation"` in a deck's page JSON or `mode: "infographic"` in a poster's. List them with reading pages in `pages`. Page mode defaults to `reading`; another value → `page-mode`. Feature profiles and choices apply in every mode; both fixed-canvas modes enable `grid` unless `features` names it. [Presentation pages](../layout/presentation.md) · [Infographic pages](../layout/infographic.md)
 - Assign explicit IDs to headings linked across pages if their text may change. Build the search index again after page or manifest changes that affect indexed content or paths.
+- Set each page entry's title to match its first `h1`. It supplies an empty browser title, and the site name completes it as `Page · Site`. OffPrint reports `page-title-mismatch` when the heading and manifest title differ. A group title supplies its pages' header eyebrow unless the header has an authored eyebrow or `data-op-no-eyebrow`.
 
 [Navigation](../layout/navigation.md) · [Core source](../../js/core.js)

@@ -33,14 +33,22 @@ def object_value(value, label):
     return value
 
 
-def local_path(value, base, root):
+def relative_segments(value, kind):
     if not isinstance(value, str):
-        raise ValueError('Specify a path relative to the manifest')
+        raise ValueError(f'Expected a relative {kind} path')
     value = value.strip()
-    if not value or re.match(r'[/\\]|[a-z][a-z\d+.-]*:', value, re.I) or re.search(r'[\\?#]', value):
-        raise ValueError(f'Invalid relative file path: {value!r}')
+    if (not value or re.match(r'[/\\]|[a-z][a-z\d+.-]*:', value, re.I)
+            or re.search(r'[\\?#\x00-\x1f]|%(?![\da-f]{2})', value, re.I)):
+        raise ValueError(f'Invalid relative {kind} path: {value!r}')
     segments = [unquote(part, errors='strict') for part in value.split('/')]
-    if segments[-1] in ('', '.', '..') or any(re.search(r'[/\\\x00-\x1f]', part) for part in segments):
+    if any(re.search(r'[/\\\x00-\x1f]', part) for part in segments):
+        raise ValueError(f'Invalid relative {kind} path: {value!r}')
+    return segments
+
+
+def local_path(value, base, root):
+    segments = relative_segments(value, 'file')
+    if segments[-1] in ('', '.', '..'):
         raise ValueError(f'Invalid relative file path: {value!r}')
     path = base.joinpath(*segments).resolve()
     if not path.is_relative_to(root):
@@ -122,7 +130,7 @@ def read_site(manifest):
     return object_value(json.loads(assignment[1], parse_constant=invalid_constant), 'Manifest')
 
 
-def changes(site, manifest, root):
+def changes(site, manifest, base, root):
     assets = object_value(site.get('assets', {}), 'assets')
     datasets = object_value(assets.get('data', {}), 'assets.data')
 
@@ -130,14 +138,14 @@ def changes(site, manifest, root):
     outputs = set()
     if 'search' in assets:
         search = object_value(assets['search'], 'assets.search')
-        outputs.add(local_path(search.get('output'), manifest.parent, root))
+        outputs.add(local_path(search.get('output'), base, root))
     jobs = []
     for name, config in datasets.items():
         if not name or name != name.strip():
             raise ValueError('Use a nonempty, trimmed source name')
         config = object_value(config, name)
-        source = local_path(config.get('source'), manifest.parent, root)
-        target = local_path(config.get('output'), manifest.parent, root)
+        source = local_path(config.get('source'), base, root)
+        target = local_path(config.get('output'), base, root)
         if target in outputs:
             raise ValueError(f'Multiple assets use the output {target}')
         sources.add(source)
@@ -200,11 +208,17 @@ def refresh(manifest, *, site_root=None, check=False, node=None):
     """
     try:
         manifest = Path(manifest).resolve()
-        root = Path(site_root).resolve() if site_root is not None else manifest.parent
-        if not manifest.is_relative_to(root):
-            raise ValueError('The manifest must be inside the site folder')
         site = read_site(manifest)
-        updates = list(changes(site, manifest, root))
+        try:
+            base = manifest.parent.joinpath(*relative_segments(site.get('root', '.'), 'directory')).resolve()
+        except (OSError, ValueError) as error:
+            raise ValueError(f'Manifest "root": {error}') from error
+        if not manifest.parent.is_relative_to(base):
+            raise ValueError('Manifest "root" must contain the manifest file')
+        root = Path(site_root).resolve() if site_root is not None else base
+        if not base.is_relative_to(root):
+            raise ValueError('Manifest "root" leaves the selected folder')
+        updates = list(changes(site, manifest, base, root))
         assets = object_value(site.get('assets', {}), 'assets')
         search = search_index(manifest, root, check, node) if 'search' in assets else 'ok'
         if search == 'failed' and not check:

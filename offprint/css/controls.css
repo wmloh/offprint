@@ -108,11 +108,11 @@
 
 /* Hidden navigation panel on wide screens: the sidebar slides away and the page recentres. */
 @media (width > 860px) and (any-hover: hover) {
-  body:has(> .op-sidebar) {
+  body:is(:has(> .op-sidebar), :where(html[data-op-sidebar-expected] body)) {
     transition: grid-template-columns 0.25s ease;
   }
 
-  body:has(> .op-sidebar) > .op-page {
+  body:is(:has(> .op-sidebar), :where(html[data-op-sidebar-expected] body)) > .op-page {
     transition: margin-inline-start 0.25s ease;
   }
 
@@ -121,7 +121,7 @@
     transition: transform 0.25s ease, visibility 0s, scrollbar-color 0.2s ease;
   }
 
-  .op-nav-hidden body:has(> .op-sidebar) {
+  .op-nav-hidden body:is(:has(> .op-sidebar), :where(html[data-op-sidebar-expected] body)) {
     --op-sidebar-slot: 0px;
     grid-template-columns: 0 minmax(0, 1fr);
   }

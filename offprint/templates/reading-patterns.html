@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Reading page patterns · Template</title>
+  <title>Reading page patterns</title>
   <!--
   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
   READING PAGE PATTERN CATALOGUE: section types to swap into reading.html
@@ -12,7 +12,7 @@
   into your page and replace the words and numbers. Every block notes:
     JOB        the reader question it answers
     HIERARCHY  what is read first, second, third (signal ladder: loud > strong > medium > quiet)
-    FEATURES   what to enable in the page JSON or site manifest
+    FEATURES   what the pattern uses
     AVOID      common misuses
   Data is FICTIONAL and continues the help-desk pilot used in reading.html.
   The last two sections are references for choosing visuals and checking a page before publishing.
@@ -26,8 +26,6 @@
   <link rel="stylesheet" href="../offprint.css">
   <script type="application/json" data-op-page>
     {
-      "features": {"grid": true, "chart": true, "chart-intervals": true, "results": true, "data": true,
-        "parameters": true, "peek-bubbles": true, "cards": true, "timeline": true},
       "options": {
         "roles": {
           "colors": {"finding": "green", "caution": "red", "try": "purple", "baseline": "blue"},
@@ -68,12 +66,9 @@
   </script>
   <script src="../offprint.js"></script>
 </head>
-<body>
-  <nav class="op-sidebar" aria-label="Site navigation"><div data-op-nav></div></nav>
-
+<body data-op-peek-bubbles>
   <main class="op-page">
     <header>
-      <p class="op-eyebrow">Template catalogue</p>
       <h1>Reading page patterns</h1>
       <p>Copyable section types for reports, guides, and results pages. Each section below is one pattern; its HTML comment explains when to use it and why it is built that way.</p>
     </header>
@@ -204,7 +199,7 @@
 
     <!-- ┌─ PATTERN: TIMELINE ────────────────────────────────────────────────────────────────────────────────────┐
          JOB        Show when events happened and how long periods lasted.
-         FEATURES   Enable timeline. Copy the figure, then adapt its points, spans, and lanes. Keep the list
+         FEATURES   Timeline. Copy the figure, then adapt its points, spans, and lanes. Keep the list
                     text readable as a fallback. See ../docs/diagram/timelines.md for dates and detail panes.
     └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
     <h2 id="timeline">Pilot timeline</h2>
@@ -223,7 +218,7 @@
 
     <!-- ┌─ PATTERN: CARD PANEL ──────────────────────────────────────────────────────────────────────────────────┐
          JOB        Let readers browse options, cases, or steps with more detail than fits in the labels.
-         FEATURES   Enable cards. Pair each data-op-detail with a unique id in .op-step-details.
+         FEATURES   Card panel. Pair each data-op-detail with a unique id in .op-step-details.
          TAGS       Use a named role per meaning so cards can be scanned by colour and label. Register each label
                     in options.tags.classes and give it a role tip or its own data-op-tip.
     └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
@@ -351,7 +346,7 @@
 
     <!-- ═══ REFERENCE: choose the chart or diagram by the question ══════════════════════════════════════════════
          Copy the closest OffPrint example and adapt its data, options, and markup. Find the full references
-         in ../docs/LIB_MAP.tsv. Enable the listed features in the page JSON or manifest.
+         in ../docs/LIB_MAP.tsv. Copy the markup and the option entries the examples use.
     ═══════════════════════════════════════════════════════════════════════════════════════════════════════════ -->
     <h2 id="chart-choice">Choose a chart or diagram by question</h2>
     <p>Start with a built-in OffPrint component and adapt it to the reader’s question.</p>

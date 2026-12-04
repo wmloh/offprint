@@ -25,6 +25,7 @@ test('missing manifest normalizes to site defaults', () => {
   assert.deepEqual(plain(site), {
     provided: false,
     base: 'file:///notes/index.html',
+    root: 'file:///notes/',
     title: '',
     pages: [],
     order: [],
@@ -59,6 +60,7 @@ test('page paths resolve against the manifest and keep reading order', () => {
   }, 'file:///repo/docs/site.js');
 
   assert.equal(site.provided, true);
+  assert.equal(site.root, 'file:///repo/docs/');
   assert.equal(site.pages.length, 4);
   assert.equal(site.pages[0].title, 'index.html');
   assert.equal(site.pages[1].collapsed, true);
@@ -72,6 +74,38 @@ test('page paths resolve against the manifest and keep reading order', () => {
   ]);
   assert.equal(warnings.length, 1);
   assert.match(warnings[0], /pages\[4\]/);
+});
+
+test('the declared site root resolves pages, glossary, and the index while retaining the manifest URL', () => {
+  const { OffPrint, warnings } = load();
+  const manifest = 'file:///repo/Field%20notes/settings/assets/site.js';
+  const site = OffPrint._normalizeSite({
+    root: '../..', pages: ['index.html'], glossaryPage: 'pages/glossary.html',
+    assets: { search: { output: 'assets/generated/search.js' } }
+  }, manifest);
+  assert.equal(site.base, manifest);
+  assert.equal(site.root, 'file:///repo/Field%20notes/');
+  assert.deepEqual(Array.from(site.order, page => page.href), [
+    'file:///repo/Field%20notes/index.html', 'file:///repo/Field%20notes/pages/glossary.html'
+  ]);
+  assert.equal(site.search, 'file:///repo/Field%20notes/assets/generated/search.js');
+  assert.deepEqual(warnings, []);
+});
+
+test('invalid or unrelated roots warn and fall back to the manifest folder', () => {
+  for (const [root, problem] of [
+    [null, /relative directory path/], ['', /relative directory path/], ['/repo', /relative directory path/],
+    ['https://example.com/', /relative directory path/], ['..?x', /relative directory path/],
+    ['%2f', /relative directory path/], ['%xx', /relative directory path/],
+    ['../assets-other', /must contain the manifest/], ['child', /must contain the manifest/]
+  ]) {
+    const { OffPrint, warnings } = load();
+    const site = OffPrint._normalizeSite({ root, pages: ['index.html'] }, 'file:///repo/assets/site.js');
+    assert.equal(site.root, 'file:///repo/assets/');
+    assert.equal(site.order[0].href, 'file:///repo/assets/index.html');
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0], problem);
+  }
 });
 
 test('roles are lowercased and invalid entries warn once', () => {

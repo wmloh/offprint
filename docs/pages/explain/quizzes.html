@@ -3,28 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Quizzes · OffPrint</title>
+  <title>Quizzes</title>
   <link rel="stylesheet" href="../../../offprint/offprint.css">
   <script src="../../assets/site.js" data-op-site></script>
-  <script type="application/json" data-op-page>
-    {
-      "features": {
-        "quiz": true,
-        "data": true,
-        "code": true
-      }
-    }
-  </script>
   <script src="../../../offprint/offprint.js"></script>
 </head>
 <body>
-  <nav class="op-sidebar" aria-label="Site navigation">
-    <div data-op-nav></div>
-  </nav>
-
   <main class="op-page">
     <header>
-      <p class="op-eyebrow">Explain step by step</p>
       <h1>Quizzes</h1>
       <p>A quiz starts as a small card with its number, a short description, and tags. Readers open it when they are ready and answer one question at a time. A results card then shows how they did.</p>
       <dl class="op-fields">
@@ -71,10 +57,9 @@
               {
                 "type": "fill",
                 "prompt": "Complete the page setup.",
-                "text": "Load the [[entry]] script after the site manifest, then list each feature under [[key]].",
+                "text": "Load the [[entry]] script after the site manifest. OffPrint detects page features and loads the other parts they need.",
                 "blanks": {
-                  "entry": {"options": ["offprint.js", "site.js", "core.js"], "answer": "offprint.js"},
-                  "key": {"answer": "features"}
+                  "entry": {"options": ["offprint.js", "site.js", "core.js"], "answer": "offprint.js"}
                 }
               }
             ]
@@ -124,14 +109,13 @@
             "questions": [
               {
                 "type": "fill",
-                "prompt": "Fill in the page configuration.",
+                "prompt": "Choose the standard reading profile.",
                 "code": "json",
-                "text": "{\n  \"features\": {\n    \"[[feature]]\": true\n  },\n  \"profile\": \"[[profile]]\"\n}",
+                "text": "{\n  \"profile\": \"[[profile]]\"\n}",
                 "blanks": {
-                  "feature": {"answer": ["quiz", "quizzes"], "match": "nocase"},
                   "profile": {"options": ["reading", "none", "everything"], "answer": "reading"}
                 },
-                "explanation": "The page script turns on features and can choose a starting profile."
+                "explanation": "The profile gives OffPrint a starting set. OffPrint also detects features from the page."
               },
               {
                 "type": "multi",
@@ -159,7 +143,7 @@
       <li>Save the stack, for example as <code>assets/data/week-1.json</code>.</li>
       <li>Add it to the site manifest under <code>assets.data</code>, with a name and a generated output file.</li>
       <li>Run the <a href="../reference/offline-tools.html">offline asset tools</a> to create the wrapper script.</li>
-      <li>Turn on the <code>quiz</code> and <code>data</code> features and write <code>&lt;div data-op-quiz="Week 1"&gt;&lt;/div&gt;</code> where it should appear.</li>
+      <li>Write <code>&lt;div data-op-quiz="Week 1"&gt;&lt;/div&gt;</code> where the quiz should appear. OffPrint detects the quiz and its named source.</li>
     </ol>
     <pre><code class="language-json">{
   "title": "Week 1",

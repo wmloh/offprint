@@ -1,6 +1,41 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { repo, element, page } = require('../support/offline-page');
+const { repo, element, page, pageHeader } = require('../support/offline-page');
+
+test('site pages reserve and mount navigation and fill title and eyebrow from their manifest', async () => {
+  const site = { title: 'Field notes', pages: [{ title: 'Manual', pages: [
+    { title: 'Methods', pages: [{ title: 'Chapter', path: 'pages/chapter.html' }] }
+  ] }] };
+  const reservation = 'data-op-sidebar-expected';
+  for (const scenario of [
+    { title: '', heading: '  Chapter\n', eyebrow: 'Methods', expected: 'Chapter · Field notes' },
+    { title: 'Chapter · Field notes', heading: 'Other heading', authored: 'Field work',
+      eyebrow: 'Field work', expected: 'Chapter · Field notes', mismatch: true },
+    { title: 'Appendix', heading: 'Chapter', noEyebrow: true, expected: 'Appendix · Field notes' }
+  ]) {
+    const p = page({ nested: true, site, config: { profile: 'none' }, staticCSS: true });
+    p.document.title = scenario.title;
+    const { header, heading } = pageHeader(p, scenario.heading, { eyebrow: scenario.authored, noEyebrow: scenario.noEyebrow });
+    const authored = header.querySelector('.op-eyebrow');
+    assert.equal(p.html.hasAttribute(reservation), true, 'the head entry marks the layout before startup');
+    assert.equal(p.document.querySelector('.op-sidebar'), null);
+    await p.start();
+    assert.equal(p.html.hasAttribute(reservation), false);
+    assert.equal(p.document.querySelector('.op-sidebar')?.getAttribute('aria-label'), 'Site navigation');
+    assert.equal(header.querySelector('.op-eyebrow')?.textContent, scenario.eyebrow);
+    if (scenario.eyebrow) assert.equal(header.firstChild.className, 'op-eyebrow');
+    if (authored) assert.equal(header.firstChild, authored);
+    assert.equal(p.document.title, scenario.expected);
+    const mismatch = p.OP.diagnostics.list().find(item => item.code === 'page-title-mismatch');
+    assert.equal(mismatch?.target, scenario.mismatch ? heading : undefined);
+    if (mismatch) assert.match(mismatch.message, /"Other heading".*"Chapter"/);
+  }
+
+  const standalone = page({ config: { profile: 'none' } });
+  const disabled = page({ nested: true, site, config: { features: { navigation: false } } });
+  assert.equal(standalone.html.hasAttribute(reservation), false);
+  assert.equal(disabled.html.hasAttribute(reservation), false);
+});
 
 test('floating page links match the bottom pager and respect page boundaries and opt-out', async () => {
   const home = { path: 'index.html', title: 'Home' };

@@ -134,12 +134,15 @@
       throw folderError('The selected site folder does not contain the open OffPrint page.');
     }
     var base = segments.slice(0, match + 1).join('/') + '/';
+    function contains(url) {
+      return !!fileKey(url)?.startsWith(base);
+    }
     function file(url, page) {
       var key = fileKey(url, page);
       return key?.startsWith(base) ? paths.get(key.slice(base.length)) : undefined;
     }
 
-    return { file: file, readText: async function (url) {
+    return { contains: contains, file: file, readText: async function (url) {
       var item = file(address(url));
       if (!item) throw Error('The file was not found in the site folder.');
       return item.text();
@@ -548,8 +551,9 @@
 
   function datasetConsumers(source) {
     var consumers = new Map();
-    for (var node of source.querySelectorAll('[data-op-source]:not(script,pre),[data-op-dropzone][data-op-target-source]')) {
-      var name = (node.getAttribute('data-op-target-source') ?? node.getAttribute('data-op-source')).trim();
+    for (var node of source.querySelectorAll('[data-op-source]:not(script,pre),[data-op-dropzone][data-op-target-source],[data-op-quiz]')) {
+      var name = (node.getAttribute('data-op-quiz') ?? node.getAttribute('data-op-target-source') ??
+        node.getAttribute('data-op-source')).trim();
       if (!name) continue;
       if (!consumers.has(name)) consumers.set(name, new Set());
       consumers.get(name).add(node.id ? '#' + node.id :
@@ -738,7 +742,7 @@
     var combined = records.some(function (record) {
       return record.href && fileKey(address(record.href, base)) === fileKey(address('offprint.css', entry));
     });
-    var plan = OP._boot.exportPlan(input.site || {}, config, profile, combined);
+    var plan = OP._boot.exportPlan(input.site || {}, config, profile, combined, source);
     var staged = ['presentation', 'infographic'].includes(plan.mode);
     var deck = staged ? source.querySelector('.op-page') : null;
     var slides = staged ? stageSections(plan.mode, source, deck) : undefined;
@@ -776,7 +780,7 @@
       }
     }
     var live = copyPage({
-      title: source.title, baseURL: base.href, body: source.body,
+      title: page.snapshot.title || source.title, baseURL: base.href, body: source.body,
       htmlAttributes: Array.from(source.documentElement.attributes, function (attr) { return [attr.name, attr.value]; }),
       styles: records
     }, page);
@@ -807,11 +811,12 @@
     }
     var data = [];
     if (plan.features.includes('data')) {
+      var siteRoot = OP._siteRoot(input.site?.root, input.siteURL || page.url);
       for (var [name, item] of Object.entries(input.site?.assets?.data || {})) {
         if (!consumers.has(name)) continue;
         if (typeof item?.output !== 'string' || !item.output.trim()) continue;
         signal?.throwIfAborted();
-        var value = OP._pageSnapshot.wrappedAsset('data', name, await folder.readText(address(item.output, input.siteURL)));
+        var value = OP._pageSnapshot.wrappedAsset('data', name, await folder.readText(address(item.output, siteRoot)));
         if (value && typeof value === 'object' && typeof value.text === 'string') {
           value = { format: value.format, version: value.version, type: value.type, text: value.text };
         }
@@ -1183,7 +1188,12 @@
     if (fileKey(expected) !== fileKey(address(configuration.siteURL)) && (expected || configuration.site)) {
       throw Error('The selected page does not use the manifest of the open OffPrint page.');
     }
-    var normalized = OP._normalizeSite(configuration.site, configuration.siteURL || url.href);
+    var normalized = OP._normalizeSite(configuration.site, configuration.siteURL || url.href, undefined, function (message) {
+      throw Error(message);
+    });
+    if (!folder.contains(address(normalized.root))) {
+      throw folderError('Choose a site folder that contains the manifest root.');
+    }
     var site = catalog(normalized, url, source.title || document.title || 'OffPrint export', folder);
     site.title = normalized.title || source.title || document.title || 'OffPrint export';
     site.navTitle = normalized.title;

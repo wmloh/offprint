@@ -3,12 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sankey diagrams · OffPrint</title>
+  <title>Sankey diagrams</title>
   <link rel="stylesheet" href="../../../offprint/offprint.css">
   <script src="../../assets/site.js" data-op-site></script>
   <script type="application/json" data-op-page>
     {
-      "features": {"chart-sankey": true, "selection": true, "data": true},
       "options": {"chart": {"instances": {"material-flows": {
         "mapping": {"source": "From", "target": "To", "value": "Items"}
       }}}}
@@ -17,13 +16,8 @@
   <script src="../../../offprint/offprint.js"></script>
 </head>
 <body>
-  <nav class="op-sidebar" aria-label="Site navigation">
-    <div data-op-nav></div>
-  </nav>
-
   <main class="op-page">
     <header>
-      <p class="op-eyebrow">Show data</p>
       <h1>Sankey diagrams</h1>
       <p>A <span data-op-term="Sankey diagram">Sankey diagram</span> shows how an amount splits and merges as it moves through stages. Wider ribbons carry more.</p>
       <dl class="op-fields">

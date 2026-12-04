@@ -1,6 +1,6 @@
 # Section lines
 
-`base` includes section lines. Each direct `h2` in `main.op-page` or in a slide marks a section. Its line extends through the last visible block before the next `h2`. Lower-level headings share their enclosing section's line.
+`base` includes section lines unless `features.sections` is `false`. Each direct `h2` in `main.op-page` or in a slide marks a section. Its line extends through the last visible block before the next `h2`. Lower-level headings share their enclosing section's line.
 
 ```js
 {

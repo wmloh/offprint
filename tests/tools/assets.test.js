@@ -126,6 +126,32 @@ test('nested outputs are reproducible, independent across sites, and load throug
   assert.equal((await inspect()).jobs[0].script, search.script);
 });
 
+test('asset inputs and outputs use the declared root within the chosen folder', async () => {
+  const { build, context } = load();
+  const files = siteFiles('Home');
+  const site = {
+    root: '..', pages: ['index.html'], glossaryPage: 'glossary/', assets: {
+      search: { output: 'config/search.js', include: ['glossary/', 'docs/Chapter%20%231.html'] },
+      data: { runs: { source: 'input/runs.csv', output: 'assets/runs.js' } }
+    }
+  };
+  const report = await build.inspect(files, site, manifest, [], html);
+  assert.equal(report.root, '');
+  assert.deepEqual(paths(report.jobs), ['config/search.js', 'assets/runs.js']);
+  assert.deepEqual(statuses(report), ['missing', 'missing']);
+  vm.runInContext(report.jobs[0].script, context);
+  assert.deepEqual(Array.from(context.OffPrintSearch.pages, page => page.path),
+    ['../glossary/index.html', '../docs/Chapter%20%231.html']);
+  const nested = await build.inspect(new Map(Array.from(files, ([name, value]) => ['reports/' + name, value])),
+    site, 'reports/' + manifest, [], html);
+  assert.equal(nested.root, 'reports/');
+  assert.deepEqual(paths(nested.jobs), ['reports/config/search.js', 'reports/assets/runs.js']);
+  await assert.rejects(build.inspect(files, { root: '../..' }, manifest), /root.*leaves the selected folder/);
+  await assert.rejects(build.inspect(files, { root: '../../site' }, manifest), /root.*leaves the selected folder/);
+  await assert.rejects(build.inspect(files, { root: '../other' }, manifest), /root.*contain the manifest/);
+  await assert.rejects(build.inspect(files, { root: 'http://example.com' }, manifest), /root.*relative directory/);
+});
+
 test('edits, deletions, parse errors and cap warnings affect the configured outputs independently', async () => {
   const { build } = load();
   const files = siteFiles('Home');

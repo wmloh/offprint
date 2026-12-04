@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Triage form pilot results · Template</title>
+  <title>Triage form pilot results</title>
   <!--
   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
   READING PAGE TEMPLATE: a results report that answers first and lets readers explore last
@@ -14,6 +14,7 @@
   COPYING
   - Copy into <site>/pages/<group>/. Fix the paths: library ../../../../offprint/ in the showcase layout, and add
     <script src="../../assets/site.js" data-op-site></script> before the page JSON (see ../docs/AUTHORING.md).
+  - Use "root": ".." in assets/site.js and register this page as pages/<group>/<page>.html.
   - Move "options" used by more than one page (roles, glossary tags, terms) from the page JSON into site.js.
   - All numbers are FICTIONAL sample data about a help-desk pilot. Replace every word and number; keep the shape.
   - Copy and adapt an OffPrint chart or diagram from ../docs/LIB_MAP.tsv. Start with the chooser in
@@ -51,12 +52,9 @@
   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
   -->
   <link rel="stylesheet" href="../offprint.css">
-  <!-- Page JSON: turn on only the features this page uses. Reading-profile features (navigation, tooltips,
-       references, sidenotes, sections, callouts, roles, search, theme) are already on. -->
+  <!-- Page JSON holds options for this page. OffPrint detects its features from the markup. -->
   <script type="application/json" data-op-page>
     {
-      "features": {"grid": true, "chart-annotations": true, "chart-intervals": true, "results": true,
-        "split-views": true, "reveals": true},
       "options": {
         "roles": {
           "colors": {"finding": "green", "caution": "red", "try": "purple"},
@@ -81,8 +79,6 @@
   <script src="../offprint.js"></script>
 </head>
 <body>
-  <nav class="op-sidebar" aria-label="Site navigation"><div data-op-nav></div></nav>
-
   <main class="op-page">
     <!-- ┌─ 1. HEADER: THE ANSWER ───────────────────────────────────────────────────────────────────────────────┐
          JOB        Say what happened, how much, and what to decide, before any detail.
@@ -183,7 +179,7 @@
     <h2 id="by-category">By ticket category</h2>
     <p><strong>Every category got faster</strong>, but hardware tickets improved least because parts still have to ship.</p>
     <figure id="fig-categories">
-      <div class="op-split" data-op-split="3:2" data-op-align="center">
+      <div class="op-split" data-op-reveal data-op-split="3:2" data-op-align="center">
         <div id="category-chart" data-op-chart="interval" data-op-orientation="horizontal">
           <script type="application/json">
             {

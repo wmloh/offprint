@@ -214,3 +214,202 @@ test('a mounted pipeline preserves fork geometry, tracing, keyboard navigation, 
   fire(terms, 'click');
   current('terms');
 });
+
+test('nesting lifts lines to sibling groups, ranks each group on its own, and rejects links into a group from inside', () => {
+  // 0 in -> 1 group{2 a -> 3 group{4 b}} -> 5 out, with a -> b crossing into the inner group.
+  const parents = [-1, -1, 1, 1, 3, -1];
+  const links = edges([[0, 1], [2, 4], [1, 5], [4, 1]]);
+  const graph = P.nest(parents, links, none(6), none(6));
+  assert.deepEqual(plain(graph.lifted.slice(0, 3)), [
+    { container: -1, a: 0, b: 1 }, { container: 1, a: 2, b: 3 }, { container: -1, a: 1, b: 5 }
+  ]);
+  assert.equal(graph.lifted[3], null);
+  assert.deepEqual([0, 1, 5].map(v => graph.rank[v]), [0, 1, 2]);
+  assert.deepEqual([2, 3, 4].map(v => graph.rank[v]), [0, 1, 0]);
+
+  // Pins inside a group count from the group's own first column.
+  const pinned = P.nest([-1, 0, 0], edges([[1, 2]]), [null, null, 2], none(3));
+  assert.deepEqual([1, 2].map(v => pinned.rank[v]), [1, 2]);
+});
+
+test('a mounted pipeline boxes nested groups around their members and keeps selection, tracing, keys, and steps', () => {
+  let host, document;
+  const nodes = {};
+  const style = (el) => el.classList?.contains('op-pipe-group')
+    ? { paddingTop: '10px', paddingRight: '10px', paddingBottom: '10px', paddingLeft: '10px', borderTopLeftRadius: '8px' }
+    : el.classList?.contains('op-pipe-group-label') ? { marginBottom: '4px' }
+      : { columnGap: '40px', rowGap: '20px', position: 'fixed' };
+  const { OffPrint, warnings } = setup({
+    modules: ['detail', 'diagram', 'pipeline'],
+    animation: { addEventListener() {}, getComputedStyle: style },
+    enhance(_op, doc) {
+      document = doc;
+      document.readyState = 'complete';
+      const create = doc.createElement;
+      doc.createElement = (tag) => {
+        const el = Object.assign(create(tag), { isConnected: true });
+        if (tag === 'span') Object.assign(el, { offsetWidth: 16, offsetHeight: 20 });
+        return el;
+      };
+      function add(parent, tag, attrs, text) {
+        const el = parent.appendChild(new Node(tag));
+        Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value));
+        if (text) el.textContent = text;
+        return el;
+      }
+      function item(list, id, attrs, size) {
+        const el = nodes[id] = add(list, 'li', { id, ...attrs });
+        Object.assign(el, size || { offsetWidth: 100, offsetHeight: 40 });
+        el.focus = () => {
+          document.activeElement = el;
+          el.dispatchEvent(new Event('focus'));
+        };
+        return el;
+      }
+      function group(list, id, attrs, label) {
+        const el = item(list, id, { class: 'op-pipe-group', ...attrs }, {});
+        Object.assign(add(el, 'p', { class: 'op-pipe-group-label' }, label), { offsetWidth: 60, offsetHeight: 20 });
+        return add(el, 'ol', { class: 'op-pipe-blocks' });
+      }
+      host = add(document.body, 'figure', { id: 'nets', class: 'op-pipeline' });
+      const steps = add(host, 'ol', { 'data-op-pipeline-steps': '' });
+      ['first', 'second'].forEach(key => add(steps, 'li', { [KEY]: key }));
+      const list = add(host, 'ol', { class: 'op-pipe-blocks' });
+      item(list, 'input', { class: 'op-pipe-block', 'data-op-to': 'enc' });
+      const enc = group(list, 'enc', { 'data-op-to': 'out', 'data-op-repeat': 'N', 'data-op-line': 'dashed',
+        'data-op-color': 'blue', 'data-op-reveal-step': 'second' }, 'Encoder');
+      item(enc, 'attn', { class: 'op-pipe-block', 'data-op-to': 'ffn', 'data-op-reveal-step': 'first' });
+      const sub = group(enc, 'sub', { 'data-op-repeat': '2' }, 'Sublayer');
+      item(sub, 'ffn', { class: 'op-pipe-block' });
+      item(list, 'out', { class: 'op-pipe-block' });
+      const pane = add(host, 'div', { class: 'op-detail-pane' });
+      ['input', 'enc', 'attn', 'sub', 'ffn', 'out'].forEach(key => add(pane, 'div', { [KEY]: key }));
+    }
+  });
+  const { input, enc, attn, sub, ffn, out } = nodes;
+  const controller = OffPrint._pipeline.get('nets');
+  const rect = (el) => [el.style.left, el.style.top, el.style.width, el.style.height];
+  const frames = host.querySelectorAll('.op-pipe-group-frame');
+  assert.deepEqual(warnings, []);
+
+  // Members sit inside their group's padding and header; groups take the space of one column at their level.
+  assert.deepEqual(rect(sub), ['150px', '34px', '120px', '84px']);
+  assert.deepEqual([ffn.style.left, ffn.style.top], ['10px', '34px']);
+  assert.deepEqual([attn.style.left, attn.style.top], ['10px', '56px']);
+  assert.deepEqual(rect(enc), ['172px', '32px', '280px', '128px']);
+  assert.deepEqual([input.style.left, out.style.left], ['32px', '492px']);
+  assert.deepEqual(frames.map(f => ['x', 'y', 'width', 'height', 'rx'].map(k => +f.getAttribute(k))),
+    [[172, 32, 280, 128, 8], [322, 66, 120, 84, 8]]);
+  assert.match(frames[0].getAttribute('class'), /op-pipe-line-dashed/);
+  assert.equal(frames[0].getAttribute('data-op-color'), 'blue');
+  assert.equal(enc.querySelector('.op-pipe-repeat').textContent, '×N');
+  assert.equal(enc.getAttribute('aria-label'), 'Encoder, repeated N times');
+  assert.match(input.querySelector('.op-pipe-sr').textContent, /Leads to Encoder\./);
+  // Lines into and out of a group meet its box; a line into a nested member meets the member.
+  const paths = host.querySelector('.op-pipe-lines').querySelectorAll('.op-pipe-path').map(p => p.getAttribute('d'));
+  assert.match(paths[0], /^M132 96C.* 166 96$/);
+  assert.match(paths[1], /^M452 96C/);
+  assert.match(paths[2], /^M282 108C.* 326 120$/);
+
+  // A group's members stay hidden until the group's step, even when keyed to an earlier step.
+  assert.deepEqual([enc, attn, ffn, frames[0]].map(el => el.hasAttribute('data-op-pipe-hidden')), [true, true, true, true]);
+  assert.equal(OffPrint.sequence.get('nets').next(), true);
+  assert.deepEqual([enc, attn, ffn, frames[0]].map(el => el.hasAttribute('data-op-pipe-hidden')), [false, false, false, false]);
+
+  const fire = (el, type, { target, ...props } = {}) => {
+    const event = Object.assign(new Event(type, { cancelable: true }), { pointerType: 'mouse', ...props });
+    // A real event from a member bubbles to its group with the member as target.
+    if (target) Object.defineProperty(event, 'target', { value: target });
+    el.dispatchEvent(event);
+    return event;
+  };
+  const key = () => controller.snapshot().key;
+  const visible = () => host.querySelector('.op-detail-pane').children.filter(child => !child.inert).map(child => child.getAttribute(KEY));
+
+  fire(enc, 'click', { target: attn });
+  assert.notEqual(key(), 'enc');
+  fire(enc, 'click');
+  assert.equal(key(), 'enc');
+  assert.deepEqual(visible(), ['enc']);
+  assert.equal(enc.getAttribute('aria-current'), 'true');
+
+  // Tracing a nested block follows its group's lines out and keeps the enclosing frames bright.
+  fire(attn, 'pointermove');
+  assert.equal(key(), 'attn');
+  assert.deepEqual(Object.values(nodes).filter(el => el.hasAttribute('data-op-pipe-trace')).map(el => el.id),
+    ['input', 'enc', 'attn', 'sub', 'ffn', 'out']);
+  assert.ok(frames.every(f => f.hasAttribute('data-op-pipe-trace')));
+  fire(input, 'pointermove');
+  assert.deepEqual(Object.values(nodes).filter(el => el.hasAttribute('data-op-pipe-trace')).map(el => el.id),
+    ['input', 'enc', 'attn', 'sub', 'ffn', 'out']);
+  fire(out, 'pointermove');
+  assert.equal(attn.hasAttribute('data-op-pipe-trace'), true);
+  assert.equal(input.hasAttribute('data-op-pipe-trace'), true);
+
+  // Arrows follow lines in and out of groups; Enter goes into a group and Escape back out.
+  const press = (el, name) => fire(el, 'keydown', { key: name });
+  input.focus();
+  press(input, 'ArrowRight');
+  assert.equal(document.activeElement, enc);
+  press(enc, 'Enter');
+  assert.equal(document.activeElement, attn);
+  press(attn, 'ArrowRight');
+  assert.equal(document.activeElement, ffn);
+  assert.equal(press(ffn, 'Escape').defaultPrevented, true);
+  assert.equal(document.activeElement, sub);
+  press(sub, 'ArrowLeft');
+  assert.equal(document.activeElement, attn);
+  press(ffn, 'ArrowRight');
+  assert.equal(document.activeElement, out);
+  assert.equal(press(input, 'Escape').defaultPrevented, false);
+  assert.equal(key(), 'out');
+});
+
+test('invalid group markup is reported while the rest of the pipeline still mounts', () => {
+  let host;
+  const { OffPrint, warnings } = setup({
+    modules: ['detail', 'diagram', 'pipeline'],
+    animation: { addEventListener() {}, getComputedStyle: () => ({ position: 'fixed' }) },
+    enhance(_op, doc) {
+      doc.readyState = 'complete';
+      const create = doc.createElement;
+      doc.createElement = (tag) => Object.assign(create(tag), { isConnected: true });
+      function add(parent, tag, attrs) {
+        const el = parent.appendChild(new Node(tag));
+        Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value));
+        return el;
+      }
+      host = add(doc.body, 'figure', { id: 'bad', class: 'op-pipeline' });
+      const list = add(host, 'ol', { class: 'op-pipe-blocks' });
+      const box = add(list, 'li', { id: 'box', class: 'op-pipe-group', 'data-op-repeat': 'two words', 'data-op-line': 'wavy',
+        'data-op-width': '9rem', 'data-op-to': 'inside' });
+      add(add(box, 'ol', { class: 'op-pipe-blocks' }), 'li', { id: 'inside', class: 'op-pipe-block' });
+      add(list, 'li', { id: 'empty', class: 'op-pipe-group' });
+    }
+  });
+  assert.deepEqual(warnings, [
+    'A pipeline group needs a label.',
+    'Invalid data-op-repeat value.',
+    'Invalid data-op-line value on a pipeline group.',
+    'A pipeline group ignores data-op-width.',
+    'A pipeline group needs a label.',
+    'A pipeline group needs a nested .op-pipe-blocks list with at least one item.',
+    'A pipeline line joins a group and its own member.'
+  ]);
+  assert.equal(OffPrint._pipeline.get('bad').snapshot().key, 'box');
+  assert.equal(host.querySelector('.op-pipe-repeat'), null);
+  assert.equal(host.querySelectorAll('.op-pipe-group-frame').length, 2);
+  assert.equal(host.querySelectorAll('.op-pipe-edge').length, 0);
+});
+
+test('groups read as labelled nested sections with their repeat count without script and in print', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../../offprint/css/pipeline.css'), 'utf8');
+  const screen = css.slice(css.indexOf('@media screen'), css.indexOf('@keyframes'));
+  const outside = css.replace(screen, '');
+  // The count comes from the attribute, so it needs no script; only the mounted screen view swaps it for the marker.
+  assert.match(outside, /\.op-pipe-group\[data-op-repeat\]::after \{\n  content: "\\00d7" attr\(data-op-repeat\);/);
+  assert.match(outside, /\.op-pipe-group > \.op-pipe-blocks \{[^}]*border-inline-start:/);
+  assert.match(outside, /\.op-pipe-repeat \{\n  display: none;/);
+  assert.match(screen, /\.op-pipeline-ready \.op-pipe-group::after \{\n    content: none;/);
+  assert.match(css.slice(css.indexOf('@media print')), /:is\(\.op-pipe-block, \.op-pipe-group\) \{\n    position: static;/);
+});

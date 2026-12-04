@@ -32,7 +32,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     reveal.css: Two-way scroll reveals with entrance-only delays, two-way callout slides, and split views with side-gliding panes
     steps.css: Shared card and figure-step selector with grouped labels, a sliding highlight, numbering, tags, filtering, side-by-side details, and a headed print layout for compact cards
     detail.css: Standalone detail panes with overlapping, independently scrolling details and the shared hover scrollbar
-    pipeline.css: Pipeline blocks with collapsing fields, curved line styles, moving dashes, edge labels, path tracing, step reveals, side or below detail panes, and a numbered-list fallback
+    pipeline.css: Pipeline blocks with collapsing fields, nested group frames, labels, and repeat markers, curved line styles, moving dashes, edge labels, path tracing, step reveals, side or below detail panes, and a numbered-list fallback with nested group sections
     sequence.css: Participant headers, message controls, arrows, and lifelines
     tree-diagram.css: Tree cards, disclosure controls, and animated branch positions
     timeline.css: Responsive timeline axes, lane labels, point and span event controls, and a print list
@@ -99,7 +99,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     steps.js: Compact headed cards, custom card lists, and figure steps with generated labels and keys, keyed details, keyboard and pointer selection, numbering, tags, and filtering
     detail.js: Shared detail panes keyed to card panels, figure steps, pipelines, or selection groups, plus inert-detail and scrollbar helpers
     diagram.js: Internal diagram geometry and SVG helpers, keyed node selection, detail-pane binding, and a record diagram adapter
-    pipeline.js: Pipeline block diagrams with structured fields and overrides, ranked half-row layout, curved routing with fork and merge stems, junctions, crossing gaps, path tracing, keyboard navigation, shared keyed reveal steps, and detail panes
+    pipeline.js: Pipeline block diagrams with structured fields and overrides, nested selectable groups with repeat markers laid out as compound nodes, ranked half-row layout, curved routing with fork and merge stems, junctions, crossing gaps, path tracing, keyboard navigation, shared keyed reveal steps, and detail panes
     sequence-diagram.js: Ordered messages and participant lifelines from markup or named records
     tree-diagram.js: Collapsible visual hierarchy, animated layout, and keyed node selection
     timeline.js: Numeric and calendar timelines from markup or named records, with lane packing, keyed selection, and detail panes

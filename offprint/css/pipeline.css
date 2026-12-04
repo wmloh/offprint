@@ -1,10 +1,13 @@
-/* Pipeline block diagrams. Without scripts and in print, blocks read as a numbered list. */
+/* Pipeline block diagrams. Without scripts and in print, blocks read as a numbered list and groups as labelled nested sections. */
 .op-pipeline {
   --op-pipe-block-width: 12rem;
   --op-pipe-gap-x: 4.5rem;
   --op-pipe-gap-y: 1.25rem;
   --op-pipe-line: var(--op-text-faint);
   --op-pipe-surface: var(--op-bg);
+  --op-pipe-group-pad: var(--op-space-3);
+  --op-pipe-group-line: var(--op-border-strong);
+  --op-pipe-group-fill: color-mix(in srgb, var(--op-text) 3%, transparent);
   container-type: inline-size;
 }
 
@@ -57,6 +60,51 @@
 }
 
 .op-pipe-blocks > .op-pipe-junction:not(:has(.op-pipe-links)) {
+  display: none;
+}
+
+/* Groups: a label row with the repeat count, then the members. The count comes from data-op-repeat so it shows without script. */
+.op-pipe-group {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.5rem;
+  align-items: baseline;
+}
+
+.op-pipe-group > * {
+  grid-column: 1 / -1;
+}
+
+.op-pipe-group > .op-pipe-group-label {
+  grid-row: 1;
+  grid-column: 1;
+  margin: 0;
+  font-weight: 600;
+}
+
+.op-pipe-group[data-op-repeat]::after {
+  content: "\00d7" attr(data-op-repeat);
+  grid-row: 1;
+  grid-column: 2;
+  color: var(--op-text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.op-pipe-group > .op-pipe-blocks {
+  margin-block: 0.25rem 0.5rem;
+  padding-inline-start: 1.5rem;
+  border-inline-start: 2px solid var(--op-pipe-group-line);
+}
+
+.op-pipe-group[data-op-line="dashed"] > .op-pipe-blocks { border-inline-start-style: dashed; }
+.op-pipe-group[data-op-line="dotted"] > .op-pipe-blocks { border-inline-start-style: dotted; }
+
+.op-pipe-group:is([data-op-color], [data-op-role]) > .op-pipe-blocks {
+  border-inline-start-color: var(--op-accent);
+}
+
+.op-pipe-repeat {
   display: none;
 }
 
@@ -124,7 +172,7 @@
     list-style: none;
   }
 
-  .op-pipeline-ready :is(.op-pipe-block, .op-pipe-junction) {
+  .op-pipeline-ready :is(.op-pipe-block, .op-pipe-junction, .op-pipe-group) {
     position: absolute;
     z-index: 1;
     margin: 0;
@@ -171,6 +219,73 @@
       border-color: var(--op-border-strong);
     }
   }
+
+  .op-pipeline-ready .op-pipe-group {
+    display: block;
+    box-sizing: border-box;
+    padding: var(--op-pipe-group-pad);
+    border-radius: var(--op-radius-lg);
+    cursor: default;
+  }
+
+  .op-pipeline-ready .op-pipe-group::after {
+    content: none;
+  }
+
+  .op-pipeline-ready .op-pipe-group > .op-pipe-group-label {
+    width: max-content;
+    margin: 0 0 var(--op-space-2);
+    color: var(--op-text-label);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    transition: opacity 0.25s ease-out;
+  }
+
+  .op-pipeline-ready .op-pipe-group:is([data-op-color], [data-op-role]) > .op-pipe-group-label {
+    color: var(--op-accent);
+  }
+
+  .op-pipeline-ready .op-pipe-group > .op-pipe-blocks {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .op-pipeline-ready .op-pipe-repeat {
+    display: block;
+    position: absolute;
+    top: var(--op-pipe-group-pad);
+    right: var(--op-pipe-group-pad);
+    color: var(--op-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    transition: opacity 0.25s ease-out;
+  }
+
+  .op-pipeline-ready .op-pipe-group[aria-current="true"] {
+    box-shadow: 0 0 0 1.5px var(--op-accent, var(--op-blue));
+  }
+
+  .op-pipeline-ready .op-pipe-group:focus-visible {
+    outline: 2px solid var(--op-focus);
+    outline-offset: 3px;
+  }
+
+  .op-pipe-group-frame {
+    fill: var(--op-pipe-group-fill);
+    stroke: var(--op-pipe-group-line);
+    stroke-width: 1;
+    transition: opacity 0.25s ease-out, visibility 0.25s;
+  }
+
+  .op-pipe-group-frame:is([data-op-color], [data-op-role]) {
+    fill: color-mix(in srgb, var(--op-accent-bg) 45%, transparent);
+    stroke: color-mix(in srgb, var(--op-accent) 45%, var(--op-border));
+  }
+
+  .op-pipe-group-frame.op-pipe-line-dashed { stroke-dasharray: 6 4; }
+  .op-pipe-group-frame.op-pipe-line-dotted { stroke-dasharray: 0.1 4; stroke-linecap: round; stroke-width: 1.5; }
 
   .op-pipeline-ready .op-pipe-junction {
     width: 10px;
@@ -253,6 +368,11 @@
     opacity: 0.3;
   }
 
+  /* Dimming a group's box would dim its members too, so only its frame, label, and count fade. */
+  .op-pipe-tracing :is(.op-pipe-group-frame:not([data-op-pipe-trace]), .op-pipe-group:not([data-op-pipe-trace]) > :is(.op-pipe-group-label, .op-pipe-repeat)) {
+    opacity: 0.3;
+  }
+
   .op-pipe-tracing .op-pipe-edge[data-op-pipe-trace] .op-pipe-path {
     stroke-width: 2;
   }
@@ -280,11 +400,15 @@
     height: auto !important;
   }
 
-  .op-pipeline .op-pipe-block {
+  .op-pipeline :is(.op-pipe-block, .op-pipe-group) {
     position: static;
     min-height: 0 !important;
     width: auto !important;
     height: auto !important;
+  }
+
+  .op-pipeline .op-pipe-group {
+    break-inside: avoid;
   }
 
   .op-pipeline-ready :is(.op-pipe-links, .op-pipe-block > :is(.op-pipe-eyebrow, .op-pipe-headline, .op-pipe-description)) {

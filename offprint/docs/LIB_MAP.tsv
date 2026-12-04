@@ -47,7 +47,7 @@ Step sequences	Control steps, synchronize keyed sequences, and reveal items by s
 Worked-example steppers	Step through worked examples and their linked views	interact/worked-examples.md
 Scenario comparisons	Compare baseline and variant outcomes on shared scales	interact/scenarios.md
 Quizzes	Build quiz stacks with choice, fill-in, matching, and custom questions, stopwatch, hints, feedback, and a results chart	interact/quiz.md
-Pipeline diagrams	Connect structured blocks with curved routes, branches, steps, and details	diagram/pipelines.md
+Pipeline diagrams	Connect structured blocks and nested repeat groups with curved routes, branches, steps, and details	diagram/pipelines.md
 Timeline diagrams	Plot point and span events in lanes on a numeric or calendar axis	diagram/timelines.md
 Gantt charts	Schedule tasks with durations, milestones, groups, dependency arrows, derived float and critical path, planned bars, progress, and an as-of line	diagram/gantt.md
 Sequence diagrams	Show ordered messages between participant lifelines	diagram/sequences.md

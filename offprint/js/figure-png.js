@@ -23,6 +23,7 @@
     'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'padding-top', 'padding-right', 'padding-bottom',
     'padding-left']);
   var DROP = 'script, noscript, template, iframe, frame, object, embed, portal, fencedframe, audio';
+  var PAPER_PIPELINE = '.op-pipeline-ready[data-op-pipe-style="paper"]';
   var CSS_URL = /url\(\s*(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|([^)"'\s]*))\s*\)/g;
   var SRC_ENTRY = /url\([^)]*\)(?:\s*format\([^)]*\))?(?:\s*tech\([^)]*\))?|local\([^)]*\)/g;
   var PSEUDOS = ['::before', '::after'];
@@ -134,11 +135,21 @@
     var pairs = [];
     for (var i = 0; i < copies.length; i++) {
       if (!live.contains(copies[i])) continue;
-      if (i && copies[i].matches(DROP)) {
-        copies[i].remove();
+      var copy = copies[i];
+      var paper = copy.closest(PAPER_PIPELINE);
+      if (i && (copy.matches(DROP) || paper && copy.parentElement === paper &&
+          copy.matches('.op-pipe-toolbar, .op-detail-pane'))) {
+        copy.remove();
         continue;
       }
-      pairs.push({ original: originals[i], copy: carry(originals[i], copies[i], doc) });
+      if (paper && live.contains(paper)) {
+        if (copy === paper) copy.classList.remove('op-pipe-tracing');
+        if (copy.matches('.op-pipe-block, .op-pipe-group, .op-pipe-op')) {
+          copy.removeAttribute('aria-current');
+          copy.removeAttribute('data-op-pipe-current');
+        }
+      }
+      pairs.push({ original: originals[i], copy: carry(originals[i], copy, doc) });
     }
     return pairs;
   }
@@ -173,6 +184,28 @@
     ['translate', 'transform', 'scale', 'filter'].forEach(function (name) { set(name, 'none'); });
     set('opacity', '1');
     set('visibility', 'visible');
+  }
+
+  function fitPipelines(live, width) {
+    var views = Array.from(live.querySelectorAll('.op-pipe-scroll'));
+    views.forEach(function (view) {
+      view.removeAttribute('data-op-pipe-overflow');
+      view.firstElementChild.style.zoom = '';
+    });
+    if (live.matches(PAPER_PIPELINE) && views.length === 1) {
+      width += views[0].firstElementChild.offsetWidth - views[0].clientWidth;
+      live.style.setProperty('width', width + 'px', 'important');
+    }
+    // A combined figure can have several viewports. Widen the capture until none pans.
+    for (var i = 0; i < 5; i++) {
+      var extra = views.reduce(function (max, view) {
+        return Math.max(max, view.firstElementChild.offsetWidth - view.clientWidth);
+      }, 0);
+      if (!extra) break;
+      width += extra;
+      live.style.setProperty('width', width + 'px', 'important');
+    }
+    return width;
   }
 
   // Reads every computed style while the clone is in the page, then leaves the page untouched.
@@ -445,6 +478,7 @@
       if (opts.background == null && transparent(view.getComputedStyle(live).getPropertyValue('background-color'))) {
         live.style.setProperty('background-color', 'var(--op-bg)', 'important');
       }
+      width = fitPipelines(live, width);
       height = Math.ceil(layoutHeight(live));
       model = capture(pairs, live, view, samples);
     } finally {

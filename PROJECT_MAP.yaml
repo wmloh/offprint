@@ -99,7 +99,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     steps.js: Compact headed cards, custom card lists, and figure steps with generated labels and keys, keyed details, keyboard and pointer selection, numbering, tags, and filtering
     detail.js: Shared detail panes keyed to card panels, figure steps, pipelines, or selection groups, plus inert-detail and scrollbar helpers
     diagram.js: Internal diagram geometry and SVG helpers, keyed node selection, detail-pane binding, and a record diagram adapter
-    pipeline.js: Pipeline block diagrams with structured fields and overrides, selectable operator nodes, block shapes and marks from a public glyph registry, nested selectable groups with repeat markers laid out as compound nodes, ranked half-row layout, curved or obstacle-avoiding right-angled routing, skip links, lines ending on lines, fork and merge stems, junctions, crossing gaps, path tracing, keyboard navigation, shared keyed reveal steps, and detail panes
+    pipeline.js: Pipeline diagrams with ranked blocks and groups, operator and shape glyphs, curved and orthogonal routes, skips and line joins, responsive canvases, tracing, keyboard navigation, keyed reveal steps, and detail panes
     sequence-diagram.js: Ordered messages and participant lifelines from markup or named records
     tree-diagram.js: Collapsible visual hierarchy, animated layout, and keyed node selection
     timeline.js: Numeric and calendar timelines from markup or named records, with lane packing, keyed selection, and detail panes

@@ -26,7 +26,7 @@
     </header>
 
     <h2 id="see-it">See it</h2>
-    <figure class="op-pipeline" id="publish-flow" data-op-detail-layout="side" data-op-block-width="11rem">
+    <figure class="op-pipeline" id="publish-flow" data-op-zoom data-op-detail-layout="side" data-op-block-width="11rem">
       <ol class="op-pipe-blocks">
         <li class="op-pipe-block" id="write" data-op-to="check-links check-terms" data-op-role="on-request">
           <p class="op-pipe-eyebrow">Start</p>
@@ -70,7 +70,7 @@
     <p>The Terms block has an empty eyebrow, so it simply leaves that line out. Blocks in the same column always share one height so they line up.</p>
 
     <h2 id="steps">Reveal a pipeline in steps</h2>
-    <figure class="op-pipeline" id="request-flow" data-op-selection-group="request-steps" data-op-direction="down" data-op-block-width="13rem">
+    <figure class="op-pipeline" id="request-flow" data-op-selection-group="request-steps" data-op-direction="down" data-op-block-width="13rem" style="--op-pipe-gap-y: 1.75rem">
       <ol data-op-pipeline-steps>
         <li data-op-key="request" data-op-initial><span data-op-step-label>Open the page</span></li>
         <li data-op-key="check"><span data-op-step-label>Check the cache</span></li>
@@ -86,8 +86,8 @@
           <p class="op-pipe-eyebrow">Step 2</p>
           <p class="op-pipe-headline">Is it saved already?</p>
           <p class="op-pipe-links">
-            <a class="op-pipe-link" href="#saved" data-op-label="yes" data-op-color="green">Yes: show the saved copy</a>
-            <a class="op-pipe-link" href="#load" data-op-label="no" data-op-color="orange">No: load the files</a>
+            <a class="op-pipe-link" href="#saved" data-op-label="yes" data-op-role="default">Yes: show the saved copy</a>
+            <a class="op-pipe-link" href="#load" data-op-label="no" data-op-role="on-request">No: load the files</a>
           </p>
         </li>
         <li class="op-pipe-block" id="saved" data-op-to="show" data-op-reveal-step="reply">
@@ -109,7 +109,7 @@
 
     <h2 id="groups">Group blocks into a unit</h2>
     <p>Put blocks inside a group to show that they belong together, such as the layers of one model part. A group draws a labelled box around its blocks and keeps them together, and a count like ×6 says the unit repeats. Groups can hold other groups, and lines can start or end on a whole group.</p>
-    <figure class="op-pipeline" id="model-flow" data-op-detail-layout="side" data-op-block-width="9rem">
+    <figure class="op-pipeline" id="model-flow" data-op-zoom data-op-block-width="8rem" style="--op-pipe-gap-x: 2.75rem">
       <ol class="op-pipe-blocks">
         <li class="op-pipe-block" id="tokens" data-op-to="encoder">
           <p class="op-pipe-eyebrow">Input</p>
@@ -118,16 +118,16 @@
         <li class="op-pipe-group" id="encoder" data-op-to="prediction" data-op-repeat="6" data-op-role="on-request">
           <p class="op-pipe-group-label">Encoder layer</p>
           <ol class="op-pipe-blocks">
-            <li class="op-pipe-block" id="attention" data-op-to="feed">
+            <li class="op-pipe-block" id="attention" data-op-role="ml-attention" data-op-to="feed">
               <p class="op-pipe-headline">Attention</p>
             </li>
             <li class="op-pipe-group" id="sublayer" data-op-line="dashed">
               <p class="op-pipe-group-label">Sublayer</p>
               <ol class="op-pipe-blocks">
-                <li class="op-pipe-block" id="feed" data-op-to="norm">
+                <li class="op-pipe-block" id="feed" data-op-role="ml-transform" data-op-to="norm">
                   <p class="op-pipe-headline">Feed forward</p>
                 </li>
-                <li class="op-pipe-block" id="norm">
+                <li class="op-pipe-block" id="norm" data-op-role="ml-normalization">
                   <p class="op-pipe-headline">Normalize</p>
                 </li>
               </ol>
@@ -155,10 +155,10 @@
 
     <h2 id="operators">Show operations and block shapes</h2>
     <p>Small symbols mark where values meet: add (⊕), multiply (⊗), concatenate, sigmoid, and softmax, plus a row of tokens. They connect like blocks and can be selected for their own detail. Blocks can also take a shape: a trapezoid for a part that shrinks or grows its input, a 3D box, or a stack of feature maps. A small corner mark shows whether a part is frozen or still trained.</p>
-    <figure class="op-pipeline" id="residual-flow" data-op-detail-layout="side" data-op-block-width="9rem">
+    <figure class="op-pipeline" id="residual-flow" data-op-zoom data-op-detail-layout="side" data-op-block-width="9rem">
       <ol class="op-pipe-blocks">
         <li class="op-pipe-op" id="patches" data-op-op="tokens" data-op-count="4" aria-label="Image patches" data-op-to="backbone"></li>
-        <li class="op-pipe-block" id="backbone" data-op-shape="trapezoid" data-op-mark="frozen" data-op-to="add-codes">
+        <li class="op-pipe-block" id="backbone" data-op-role="ml-transform" data-op-shape="trapezoid" data-op-mark="frozen" data-op-to="add-codes">
           <p class="op-pipe-headline">Backbone</p>
         </li>
         <li class="op-pipe-block" id="positions" data-op-shape="box3d" data-op-to="add-codes">
@@ -185,7 +185,7 @@
 
     <h2 id="routing">Draw right angles and skip connections</h2>
     <p>Lines curve by default. Switch a whole diagram, or a single line, to right angles for the squared-off look of a paper figure; right-angled lines steer around blocks and groups. A skip connection bends around the blocks it jumps over, the way a residual path rejoins the main line. A line can also end partway along another line, and small labels at either end of a line can give the shape of the data it carries.</p>
-    <figure class="op-pipeline" id="skip-flow" data-op-route="orthogonal" data-op-detail-layout="side" data-op-block-width="8rem">
+    <figure class="op-pipeline" id="skip-flow" data-op-zoom data-op-route="orthogonal" data-op-detail-layout="side" data-op-block-width="8rem">
       <ol class="op-pipe-blocks">
         <li class="op-pipe-block" id="layer-in">
           <p class="op-pipe-headline">Input</p>
@@ -194,9 +194,9 @@
             <a class="op-pipe-link" href="#residual" data-op-skip>the sum</a>
           </p>
         </li>
-        <li class="op-pipe-block" id="attend" data-op-to="residual"><p class="op-pipe-headline">Attention</p></li>
+        <li class="op-pipe-block" id="attend" data-op-role="ml-attention" data-op-to="residual"><p class="op-pipe-headline">Attention</p></li>
         <li class="op-pipe-op" id="residual" data-op-op="add" data-op-to="layer-norm"></li>
-        <li class="op-pipe-block" id="layer-norm">
+        <li class="op-pipe-block" id="layer-norm" data-op-role="ml-normalization">
           <p class="op-pipe-headline">Norm</p>
           <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#layer-out" data-op-label-end="n × d">Output</a></p>
         </li>
@@ -221,25 +221,25 @@
 
     <h2 id="paper-style">Draw in a paper style</h2>
     <p>Figures in papers are small and plain: tight boxes, thin dark lines, small text, and flat colour. Add <code>data-op-pipe-style="paper"</code> to a pipeline for that look, in light and dark themes alike. Selection, tracing, steps, and details work as before. Each part of the look is a <a href="../shape/customize.html#diagram-styles">design token</a>, so you can still change any one of them.</p>
-    <figure class="op-pipeline" id="paper-flow" data-op-pipe-style="paper" data-op-route="orthogonal" data-op-detail-layout="side">
+    <figure class="op-pipeline" id="paper-flow" data-op-zoom data-op-pipe-style="paper" data-op-route="orthogonal" data-op-detail-layout="side" data-op-block-width="7rem" style="--op-pipe-gap-x: 1.75rem">
       <ol class="op-pipe-blocks">
-        <li class="op-pipe-op" id="paper-tokens" data-op-op="tokens" data-op-count="4" aria-label="Input tokens" data-op-to="paper-layer"></li>
-        <li class="op-pipe-group" id="paper-layer" data-op-repeat="N" data-op-to="paper-head">
+        <li class="op-pipe-op" id="paper-tokens" data-op-op="tokens" data-op-count="4" aria-label="Input tokens" data-op-to="paper-input"></li>
+        <li class="op-pipe-group" id="paper-layer" data-op-repeat="N">
           <p class="op-pipe-group-label">Encoder layer</p>
           <ol class="op-pipe-blocks">
-            <li class="op-pipe-block" id="paper-norm">
-              <p class="op-pipe-headline">Norm</p>
-              <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#paper-attn">Attention</a> and <a class="op-pipe-link" href="#paper-add-1" data-op-skip>the first sum</a></p>
+            <li class="op-pipe-junction" id="paper-input">
+              <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#paper-norm">Norm</a> and <a class="op-pipe-link" href="#paper-add-1" data-op-skip="top">the first sum</a></p>
             </li>
-            <li class="op-pipe-block" id="paper-attn" data-op-to="paper-add-1"><p class="op-pipe-headline">Attention</p></li>
+            <li class="op-pipe-block" id="paper-norm" data-op-role="ml-normalization" data-op-to="paper-attn"><p class="op-pipe-headline">Norm</p></li>
+            <li class="op-pipe-block" id="paper-attn" data-op-role="ml-attention" data-op-to="paper-add-1"><p class="op-pipe-headline">Attention</p></li>
             <li class="op-pipe-op" id="paper-add-1" data-op-op="add">
-              <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#paper-ffn">Feed forward</a> and <a class="op-pipe-link" href="#paper-add-2" data-op-skip>the second sum</a></p>
+              <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#paper-ffn">Feed forward</a> and <a class="op-pipe-link" href="#paper-add-2" data-op-skip="top">the second sum</a></p>
             </li>
-            <li class="op-pipe-block" id="paper-ffn" data-op-to="paper-add-2"><p class="op-pipe-headline">Feed forward</p></li>
-            <li class="op-pipe-op" id="paper-add-2" data-op-op="add"></li>
+            <li class="op-pipe-block" id="paper-ffn" data-op-role="ml-transform" data-op-to="paper-add-2"><p class="op-pipe-headline">Feed forward</p></li>
+            <li class="op-pipe-op" id="paper-add-2" data-op-op="add" data-op-to="paper-head"></li>
           </ol>
         </li>
-        <li class="op-pipe-block" id="paper-head" data-op-mark="trainable" data-op-to="paper-probs"><p class="op-pipe-headline">Head</p></li>
+        <li class="op-pipe-block" id="paper-head" data-op-role="ml-transform" data-op-mark="trainable" data-op-to="paper-probs"><p class="op-pipe-headline">Head</p></li>
         <li class="op-pipe-op" id="paper-probs" data-op-op="softmax"></li>
       </ol>
       <div class="op-detail-pane">
@@ -268,7 +268,7 @@
         <li class="op-pipe-block" id="data" data-op-to="text" data-op-row="2">
           <p class="op-pipe-headline">Data</p>
         </li>
-        <li class="op-pipe-block" id="text" data-op-row="1" data-op-color="purple">
+        <li class="op-pipe-block" id="text" data-op-row="1">
           <p class="op-pipe-eyebrow">Output</p>
           <p class="op-pipe-headline">Text</p>
           <div class="op-pipe-display">

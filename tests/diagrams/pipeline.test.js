@@ -211,7 +211,7 @@ test('a mounted pipeline preserves fork geometry, tracing, keyboard navigation, 
   OffPrint.selection.group('flow').select('write');
   current('write');
   assert.equal(share.tabIndex, 0);
-  fire(terms, 'click');
+  assert.equal(fire(terms, 'click').defaultPrevented, true);
   current('terms');
 });
 
@@ -291,6 +291,7 @@ test('a mounted pipeline boxes nested groups around their members and keeps sele
   const rect = (el) => [el.style.left, el.style.top, el.style.width, el.style.height];
   const frames = host.querySelectorAll('.op-pipe-group-frame');
   assert.deepEqual(warnings, []);
+  assert.deepEqual(host.querySelectorAll('.op-pipe-blocks').map(list => list.getAttribute('role')), ['list', 'list', 'list']);
 
   // Members sit inside their group's padding and header; groups take the space of one column at their level.
   assert.deepEqual(rect(sub), ['150px', '34px', '120px', '84px']);

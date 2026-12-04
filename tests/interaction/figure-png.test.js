@@ -60,6 +60,10 @@ class El {
   contains(el) { for (let n = el; n; n = n.parentNode) if (n === this) return true; return false; }
   descendants() { return this.children.flatMap((c) => [c, ...c.descendants()]); }
   matches(selector) { return selector.split(',').map((s) => s.trim()).includes(this.localName); }
+  closest(selector) {
+    for (let el = this; el; el = el.parentElement) if (el.matches(selector)) return el;
+    return null;
+  }
   querySelectorAll(selector) { return this.descendants().filter((el) => selector === '*' || el.matches(selector)); }
   querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
   attachShadow() { this.shadow = new El(this.ownerDocument, '#shadow'); this.shadow.parentNode = this; return this.shadow; }

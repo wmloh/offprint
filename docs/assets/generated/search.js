@@ -904,7 +904,7 @@ window.OffPrintSearch = {
         },
         "page settings": {
           "title": "page settings",
-          "text": "Settings that apply to one page only, such as the extra features it turns on. They override the site settings for that page.",
+          "text": "Settings that apply to one page, such as a feature to turn off or options for a chart. They override the site settings for that page.",
           "more": "",
           "tags": [
             "setup"
@@ -1026,7 +1026,7 @@ window.OffPrintSearch = {
         },
         "profile": {
           "title": "profile",
-          "text": "A ready-made bundle of features. The reading profile turns on the features most pages need.",
+          "text": "The starting set of features for a page. OffPrint also detects features from the page content and settings.",
           "more": "",
           "tags": [
             "setup"
@@ -1668,361 +1668,373 @@ window.OffPrintSearch = {
         "file": "index.html",
         "path": "../index.html",
         "title": "Welcome to OffPrint",
-        "sha256": "549044cdd6f87aeec1836aa246706269cfb74b426c639fae1b90baad8a99e356"
+        "sha256": "014740e20f62053f18ef50fc122e39f7e666ba3a9c75edd27af853be336d211a"
       },
       {
         "file": "pages/start/open-a-site.html",
         "path": "../pages/start/open-a-site.html",
         "title": "Open an OffPrint site",
-        "sha256": "c8104b148696b2893da4639b8492ad63653392824525a773b782e938f6f894d5"
+        "sha256": "e2f20f59d4f27b00a7d78b509e715d52609581725e4cb1ff303f4d1cd1a3f115"
       },
       {
         "file": "pages/start/tour.html",
         "path": "../pages/start/tour.html",
         "title": "Tour the reading interface",
-        "sha256": "3574238047a32116b42e34d1dea33960579eef84dc3e4111b4237a2e001eb20b"
+        "sha256": "8d026e9082bd289a082bb19d883b1bab8f4b18e69fa32c10614115a5afab4dd6"
       },
       {
         "file": "pages/start/how-these-docs-work.html",
         "path": "../pages/start/how-these-docs-work.html",
         "title": "How these docs work",
-        "sha256": "41ee65a136f0a8b0284c4b851e6ff63ae5a22ddf33d38eda6bbbfb8ea8c22f32"
+        "sha256": "cc9ac1b8a631e8f46ec85da3cebdc241e03f7b1fb882c0752d785a85e15ee6dc"
       },
       {
         "file": "pages/start/working-with-an-agent.html",
         "path": "../pages/start/working-with-an-agent.html",
         "title": "Making pages with an agent",
-        "sha256": "be4e93c634582dc3f97d9e3233c2a440a8d71e6b9ffc5b11c5ec6e47b6f09e89"
+        "sha256": "dcf2c0bcd272cf5dd120198fbad93800f4f0df762c4dcbb9407659698cd795f0"
       },
       {
         "file": "pages/hierarchy/guiding-the-eye.html",
         "path": "../pages/hierarchy/guiding-the-eye.html",
         "title": "Visual hierarchy: guiding the eye",
-        "sha256": "cb12f553098702a6c09243249e0708c5585bfa1a1e6d43a8db9e13e51bf971e1"
+        "sha256": "2a2fb00b768170b83e2463b716f90c59a620c96ed123ef35656cab0a7fb4c853"
       },
       {
         "file": "pages/hierarchy/signal-ladder.html",
         "path": "../pages/hierarchy/signal-ladder.html",
         "title": "The signal ladder",
-        "sha256": "da86a4bfa83467c46865ccb5dccd7cdc49e5ed9b29d0b25b265ce6bedbc2a902"
+        "sha256": "d75cca35bf853d686613f229cc1c7d68616884056c066122cb0a739c35229e1b"
+      },
+      {
+        "file": "pages/hierarchy/reading-tiles.html",
+        "path": "../pages/hierarchy/reading-tiles.html",
+        "title": "Infographic tiles on a reading page",
+        "sha256": "3dc140591c5ada520e9eb86d0eff22df3b2fe6c8b25bb9529780cbabf96d7b66"
       },
       {
         "file": "pages/hierarchy/slideology.html",
         "path": "../pages/hierarchy/slideology.html",
-        "title": "Slide:ology demo",
-        "sha256": "0ebb33720e83f93aaad2b3cea81f4d5fe479de83f937c0e6f9d4040496842719"
+        "title": "Help the audience see what matters",
+        "sha256": "72d0ddb8329de9a60da8546b0d3b47b018841d9b8f90f2b4311961b27e7ab432"
       },
       {
         "file": "pages/hierarchy/research-poster.html",
         "path": "../pages/hierarchy/research-poster.html",
-        "title": "Research poster demo",
-        "sha256": "2b80711ce7ddb736d19a3aaab9fd4eef9106aca0ad42c013e2d6e0575a03a091"
+        "title": "A five-minute walk restores attention after a long task",
+        "sha256": "026d1feb862aa80f422ac34c88a9359c460968a4f71ba15eaf4e230a9730f944"
       },
       {
         "file": "pages/hierarchy/offprint-pitch.html",
         "path": "../pages/hierarchy/offprint-pitch.html",
-        "title": "OffPrint pitch demo",
-        "sha256": "ffc1c964a68dadda60ffdc14239a36ccb69279ef3463f1f97857d5e9159ad303"
+        "title": "Interactive reports that open from one folder, with no server and no install.",
+        "sha256": "90a2826ba0dd2a5a712b3083a5a7fa7fb693bd995a15127477388353eabe9526"
       },
       {
         "file": "pages/write/text.html",
         "path": "../pages/write/text.html",
         "title": "Base layout, text roles, tags, buttons",
-        "sha256": "cc83a84d26afe442315d3faaaea55c40116d62b76ca3a0256cf2b6c96c250d60"
+        "sha256": "534ad0baf0d95fa7b05f21021cf4dcaefab0b05faa20b6e16886ae5c5b705c5a"
       },
       {
         "file": "pages/write/callouts.html",
         "path": "../pages/write/callouts.html",
         "title": "Callouts",
-        "sha256": "30074d292e6a2937ab712856409e7d4fe145736789a9d83269163d4aff562b0e"
+        "sha256": "14d1f643cbe553ca7aed54a29dfdfe7279fba7517bdccd2b7a9f9b680348d03b"
       },
       {
         "file": "pages/write/math.html",
         "path": "../pages/write/math.html",
         "title": "TeX math",
-        "sha256": "89a6844d179716dd58fd2eaf1c9aafe428a13f387fda97282c77af972c150ca1"
+        "sha256": "7752fb75a33eb7dd78c281141691100f84dc1c377cb4b7ed2cc0f6ce32561831"
       },
       {
         "file": "pages/write/code.html",
         "path": "../pages/write/code.html",
         "title": "Code",
-        "sha256": "f9287e5cbaaf95604709b8ff1daebc3c21ad011b2a077d637f368fcfaa004300"
+        "sha256": "887d9c8d0fa79c3b1be44fbe8620d853752a3c7f02f61370bca833785091abde"
       },
       {
         "file": "pages/write/notes.html",
         "path": "../pages/write/notes.html",
         "title": "Sidenotes and peek bubbles",
-        "sha256": "d4b5adb0a424d9d909d99353c6ff84328ce31b1bbffc6f72a66157745a4599c9"
+        "sha256": "65969298eeefa91ee6cd26c87670f56e008523c80d6ce379e9b7046fcdbffd07"
       },
       {
         "file": "pages/write/terms.html",
         "path": "../pages/write/terms.html",
         "title": "Tooltips and glossary",
-        "sha256": "2a2a2d8bd48b0623eac39e673c413e0a32d37355dad0b5307757a9386ae43ef3"
+        "sha256": "d781b786d3df31aa8dc9540c907dd2ce052c726bffd831a9d1e45c7117ec0505"
       },
       {
         "file": "pages/write/sources.html",
         "path": "../pages/write/sources.html",
         "title": "Cross-references and citations",
-        "sha256": "229234ecef63557232ef56d2320572bb59973fe7809af8e843e486d1f2b57594"
+        "sha256": "3e622a44b839869f8e6f5aa3bba48307caee02ca9050159665c4c610dafcd7fa"
       },
       {
         "file": "pages/shape/layout.html",
         "path": "../pages/shape/layout.html",
         "title": "Section lines and split views",
-        "sha256": "90aad01d6277cfd491c6366c5a810fbc32e21b1faceee95744ab9e271c187ee5"
+        "sha256": "f1c6b562e8b3bcc48917569e18ffc43463a3e336d7a549a0ef7b42f5caaabacd"
       },
       {
         "file": "pages/shape/colour.html",
         "path": "../pages/shape/colour.html",
         "title": "Colour, roles, and theme",
-        "sha256": "ee4da8918154a9181ccce8afaba526468f7c8a5dd23a3b520817ffc0349c0929"
+        "sha256": "17b2adb026f7d948919b0907631b3b04f64c78f48d135b9fb63f82fb8d2c2c33"
       },
       {
         "file": "pages/shape/navigation.html",
         "path": "../pages/shape/navigation.html",
         "title": "Navigation and reading controls",
-        "sha256": "0a0908e8f0b4dd0706ce345fb7124184f8230dc412c1942b015f072ebbc26b21"
+        "sha256": "de26c47f734ac359396087f759c791ec931d810e5f96b2ed8f561816afff6f77"
       },
       {
         "file": "pages/shape/search.html",
         "path": "../pages/shape/search.html",
         "title": "Search",
-        "sha256": "b8ec4df0615cd5f40bef3c70ed8987558c5852f9d4fc8fabbc1055e08694e40c"
+        "sha256": "b8a306e83d1eef4c9cca6388b6d03b31aa35fa3ab30fe27fdf05f42caf0b352a"
       },
       {
         "file": "pages/shape/customize.html",
         "path": "../pages/shape/customize.html",
         "title": "Design tokens",
-        "sha256": "42583d148f600c738f37d9ab0c60a09f57700095f563838821ab71ec88773e57"
+        "sha256": "aec72226235af63a37520e7202b5f80e3c9c950801baaf1edd074ff4ce5d26fb"
       },
       {
         "file": "pages/shape/infographics.html",
         "path": "../pages/shape/infographics.html",
         "title": "Infographics",
-        "sha256": "b3da6910a751561cf7de5088d7357c250430e92f694a0f88569068a090fc31a3"
+        "sha256": "469bcf7a8a6284b7eb8d594543a2292933d8b8685ce346b4a0ea0abcb673e749"
       },
       {
         "file": "pages/explain/tabs.html",
         "path": "../pages/explain/tabs.html",
         "title": "Tabs",
-        "sha256": "1cc0f560aaad5cc5fe4e253ebd520682a64782c891f24b16dd4810fe70cbc4e6"
+        "sha256": "a77954a4ebca3953741cec015c5e2cfdc7144a1781f2b4fa7f90fff172a6d2d5"
       },
       {
         "file": "pages/explain/cards.html",
         "path": "../pages/explain/cards.html",
         "title": "Card panels and figure steps",
-        "sha256": "f710d60ed1b97852549c0d67add9dad9cf59c6113e0d4e134b57db4880e58e87"
+        "sha256": "b36e0cb00e0df12843ec3e0027119dfa45da39abc3c88cbe07d55606431b96aa"
       },
       {
         "file": "pages/explain/pipelines.html",
         "path": "../pages/explain/pipelines.html",
         "title": "Pipeline diagrams",
-        "sha256": "adef573f8b6642d2e6f214000154f87483361fb8d960df7134643d646afc8b8c"
+        "sha256": "646be578757ab677618eee185d79a6d48cbfb2d7ea1384ee9a21604d60d7af32"
       },
       {
         "file": "pages/explain/timelines.html",
         "path": "../pages/explain/timelines.html",
         "title": "Timeline diagrams",
-        "sha256": "e59c13f82934b2b7499ea3e5927de57e40cd076b337ef7d8edca72e8b7932f01"
+        "sha256": "a53ba8855142dac0692e8c42a7639731474819c47c7582fa91f46de42514cba4"
       },
       {
         "file": "pages/explain/gantt.html",
         "path": "../pages/explain/gantt.html",
         "title": "Gantt charts",
-        "sha256": "2fce7e5a2d9526c6b2217f47d6bf386839a93a3ca86d6ea58e4b83e1fabb4576"
+        "sha256": "62f80114fce08c5f57b91a3ef665bb4ef6515e57d599b2155140db44f5152cbb"
       },
       {
         "file": "pages/explain/sequences.html",
         "path": "../pages/explain/sequences.html",
         "title": "Sequence diagrams",
-        "sha256": "d8fca2b3bf9474493afcb1a50943e3b3f81cf4cbd998dcb45892e830cddffa51"
+        "sha256": "9854b75b99e40e5f958220e3c0ea9140e90b683bb19d5abf3df7ba8f8a1ed335"
       },
       {
         "file": "pages/explain/tree-diagrams.html",
         "path": "../pages/explain/tree-diagrams.html",
         "title": "Tree diagrams",
-        "sha256": "7ac8d7e6e6cf17d5ae93c69c45814658a6cda73674b2f2dbfd7b79793ba39db6"
+        "sha256": "d59b86f67e123cecd60b48a0f7e6e229d000cea01e062195dd0daf3e1e5e650e"
       },
       {
         "file": "pages/explain/animations.html",
         "path": "../pages/explain/animations.html",
         "title": "SVG animations",
-        "sha256": "d005a4a79224cc8b0e7744efa2c1a931dafb62cbfa5bc8907efeda5a895d2d5e"
+        "sha256": "b57c8e314d538692afa043e8951d87f41ffd045fbadc76613a180e2de41b0906"
       },
       {
         "file": "pages/explain/steppers.html",
         "path": "../pages/explain/steppers.html",
         "title": "Worked-example steppers",
-        "sha256": "20cf115cf418b34969d538ffc9f98afc83fd16f327c7fee421f08c074fa3e983"
+        "sha256": "b0b21b6fe2e9df7c6bd44c2b5acbe81b13cbe0de4cf3b08a9e8d1ef3eae8afff"
       },
       {
         "file": "pages/explain/quizzes.html",
         "path": "../pages/explain/quizzes.html",
         "title": "Quizzes",
-        "sha256": "e42e720ec1517a1f2835eeaeaef1680e05f0c1ecab372d44c3b94c0683617dc0"
+        "sha256": "2e23f503f3a02e416fd6d0a456633c0d94acb52f0ce1363ac49f5ae04ae88d58"
       },
       {
         "file": "pages/explain/reveals.html",
         "path": "../pages/explain/reveals.html",
         "title": "Scroll reveals",
-        "sha256": "f40e9cbe2242b10a4a358cdea42e62f2312d488a346ac03331c0e27622539517"
+        "sha256": "25629d7defd02188cafaf9fa050bb898d333e678acd43ad65a788fe12a8db6f4"
       },
       {
         "file": "pages/explain/selection.html",
         "path": "../pages/explain/selection.html",
         "title": "Linked selection",
-        "sha256": "4d8935aa52596bbaf228f5f0e02c17456b4d89109c08f2f69a0c67644a4dc440"
+        "sha256": "61039904bcc869624935b3242e300256e0d82521c446528e684b30f4c00e53c8"
       },
       {
         "file": "pages/explain/parameters.html",
         "path": "../pages/explain/parameters.html",
         "title": "Parameters and presets",
-        "sha256": "7d0aaad5e83c1861b7967ca2cdf2552a0e67b4d5106d2ddf4f37dc5c7b4f407d"
+        "sha256": "056eb43f22d713e84c1ad2fbbfb73504130de3404b2fff841f0439b596492b5e"
       },
       {
         "file": "pages/explain/zoom.html",
         "path": "../pages/explain/zoom.html",
         "title": "Figure zoom and zoom tools",
-        "sha256": "ef144db469fce604799051f6b30596153fd25fb22cc0ed11f4d5aa2f74a7f2b5"
+        "sha256": "216361f01b49831e368ec1ed098c635c6d2fa096a2f412b1e308c114580e3f75"
       },
       {
         "file": "pages/data/sources.html",
         "path": "../pages/data/sources.html",
         "title": "Named data sources and data views",
-        "sha256": "0b628e52a00aeca32e6657eb0c5afbb4d6e0db90f64e8c16979771c489f4b282"
+        "sha256": "159ec987979b54f0b709a4b3766ae6c67a42a51b33dedf5d9acfe732ace26146"
       },
       {
         "file": "pages/data/trees.html",
         "path": "../pages/data/trees.html",
         "title": "Data trees",
-        "sha256": "abdc1e00e33171a2ae01e20cb4995c05d610675f6aaa275ef8a69b42b0a3d3ef"
+        "sha256": "5dfe2a182df55596549f9df90299e751e45b474039f11e28eeffa4e79eb84538"
       },
       {
         "file": "pages/data/charts.html",
         "path": "../pages/data/charts.html",
         "title": "SVG charts",
-        "sha256": "6bb65f1a453d376a7254fa2da0f6f1747c0dfbefebb3c5ec59084930ed50fe52"
+        "sha256": "72eeeade8d6c5e530da9bd3176530a0592b59e7b8ca3b79f641f629eb647ccd8"
       },
       {
         "file": "pages/data/heatmaps.html",
         "path": "../pages/data/heatmaps.html",
         "title": "Heatmaps",
-        "sha256": "25e7e2c58114a505e6c235d40bfd2d3cf1fb1050ce8543e9a2875690813f3b8e"
+        "sha256": "6d95a9c7cdaea1c2fa02e4c31d0d561575b9ecfec48fa84ed0417c1aff653988"
       },
       {
         "file": "pages/data/grids.html",
         "path": "../pages/data/grids.html",
         "title": "Risk and confusion grids",
-        "sha256": "ce22db317e9f034ca2ad3d0e47dc4d97c42e0c3435d6e3ba3280bf7b7e6b9181"
+        "sha256": "b9dc26e05ecbfc56beae6b81e6232b29ed08450b4217661675b05bde6315b7aa"
       },
       {
         "file": "pages/data/flows.html",
         "path": "../pages/data/flows.html",
         "title": "Sankey diagrams",
-        "sha256": "a1a8407138844197dfd2798f4eca733d7d78f6c3058154f50d27238b4588bec2"
+        "sha256": "25b876741b8b88ddbbf4a5d24d2eede31a6edaa9cf04860c140b523c5f46e40e"
       },
       {
         "file": "pages/data/sets.html",
         "path": "../pages/data/sets.html",
         "title": "Venn diagrams",
-        "sha256": "2dcbb8a03b3f3cf71fe5e1caa0c27a7709ac3f3ab1cd0c0a7e0ec609542a1bdd"
+        "sha256": "8abdc71a167bc36cff619568820f73df74f9e07c4279fd421cfe899f17a29de0"
       },
       {
         "file": "pages/data/fits.html",
         "path": "../pages/data/fits.html",
         "title": "Fits and residuals",
-        "sha256": "7534d1dae742852bde23ed723d98c2173ccf67699d5ac829bc2e64d2fcad46cb"
+        "sha256": "ec3b261302ef9ec1b044d0319a8e54d29b9aa229defe9858bb03053e06d301eb"
       },
       {
         "file": "pages/data/facets.html",
         "path": "../pages/data/facets.html",
         "title": "Small multiples and scatter-plot matrices",
-        "sha256": "630c8094e6af3df45794cf74d3d6f22ae5ad95884bdbd8bf5bbf2be80288858a"
+        "sha256": "a2994046c64dd22fcc73f021e9499c073a0f04e33a5ff7db24cf3e83647ce052"
       },
       {
         "file": "pages/data/playback.html",
         "path": "../pages/data/playback.html",
         "title": "Guided chart playback",
-        "sha256": "1611e98e5a90f9a9533891c1ae7a3e17c8956fbdb2d155b680d48ec8c9a11868"
+        "sha256": "63790d1253fbdb48709989632bf30ba943131b3e95439d440a0573c5484bb65e"
       },
       {
         "file": "pages/data/tables.html",
         "path": "../pages/data/tables.html",
         "title": "Concept tables and results tables",
-        "sha256": "a70d54b5dbc387e2c1dab775221e25e415c7aa0a5b3b68ab68f41c4d57e9a9b1"
+        "sha256": "ded13bb065ddd904d6fcdf0c0562e65c51a864827299b1e2a23587d4036eca41"
       },
       {
         "file": "pages/data/comparisons.html",
         "path": "../pages/data/comparisons.html",
         "title": "Evaluation matrices and scenario comparisons",
-        "sha256": "aec9f02c0d51617fe99348ad76f5f651d003223eca03530847b73cb0294818b7"
+        "sha256": "cbcbedf1d12ea9b044dd771b2d11d4dea830086f4ae7002097911f2b7c068183"
       },
       {
         "file": "pages/data/dropzones.html",
         "path": "../pages/data/dropzones.html",
         "title": "Local file dropzones",
-        "sha256": "bbfd47772c0800002a16b020a53b5579d2294ba849548f623e18ae1567e7c7ae"
+        "sha256": "5717f02bcb651ed66b7d9235ae323f7c3037c136e83fd1fc9eb42663ea2e48d1"
       },
       {
         "file": "pages/recipes/teach-a-concept.html",
         "path": "../pages/recipes/teach-a-concept.html",
         "title": "Teach a concept",
-        "sha256": "6b928d62c5a148328a61616c1c057fd8b42d50c42c1f83f331c09fbb54b1e30c"
+        "sha256": "da923bc55cba644b93ffbf376d3e8531f2fabb0dc23e281d696edb8e435c9619"
       },
       {
         "file": "pages/recipes/walk-through-a-process.html",
         "path": "../pages/recipes/walk-through-a-process.html",
         "title": "Walk through a process",
-        "sha256": "5ff697ca6a206904a371ebcfdace706c64472c8e0101089df89314470b731106"
+        "sha256": "2800ee9c69aa5c5bdcfbd47aef4295001cbf80f716e97b9f7b60ce8171b3b51d"
       },
       {
         "file": "pages/recipes/report-results.html",
         "path": "../pages/recipes/report-results.html",
         "title": "Report results",
-        "sha256": "d0da5679bb4201de5e153e0a678fbe6618066010ab7e38e0924083b228ce23f2"
+        "sha256": "0501dc56d68e307affd0c03485996093e47fc246e859f09294987efaca08f903"
       },
       {
         "file": "pages/recipes/share-experiment-results.html",
         "path": "../pages/recipes/share-experiment-results.html",
         "title": "Share experiment results",
-        "sha256": "1001d7adbc8964a9daf3844a4e4ca3443a913721c101e1c6fe4866d16bb72694"
+        "sha256": "f0e6ce579887821c01c29aeeaa43357966c4a09f8baa2e093d54a13566ed4673"
+      },
+      {
+        "file": "pages/recipes/model-architecture-gallery.html",
+        "path": "../pages/recipes/model-architecture-gallery.html",
+        "title": "Draw model architecture figures",
+        "sha256": "7d4b754fa89afc14b5b05db9618815cc11b4ddff2e9cf8e08b6839a90bffa04d"
       },
       {
         "file": "pages/recipes/present-and-publish.html",
         "path": "../pages/recipes/present-and-publish.html",
         "title": "Present and publish a site",
-        "sha256": "acfb1c64dd87005f750a3baf4d483fe537251878fcc33a86ce2449783b98b5ba"
+        "sha256": "aa34206afb23a2c3ad5da230a046f1250b7ae810ce9df949a44a34e5b50e1c18"
       },
       {
         "file": "pages/reference/features.html",
         "path": "../pages/reference/features.html",
         "title": "Feature directory",
-        "sha256": "0cc712d0bf7942d0aa409861c30f88df18037c2ba3242bb2087dadd50adf57ba"
+        "sha256": "f900fc46844f80766ca0bcfe98abd55c9b2e4bc9120a1cb1c1e95f25e058fbbf"
       },
       {
         "file": "pages/reference/behind-the-scenes.html",
         "path": "../pages/reference/behind-the-scenes.html",
         "title": "Behind the scenes",
-        "sha256": "6630427efc1390f2400ea25b8b0f201f4c6f39bdc64f986fc3920be2de15757d"
+        "sha256": "9200a56466c27f1922db3165d8ef21c8f44171058a076a682de39fdb6e5ea422"
       },
       {
         "file": "pages/reference/offline-tools.html",
         "path": "../pages/reference/offline-tools.html",
         "title": "Offline tools",
-        "sha256": "23de3abe823737b2e820d99abfcae42e06216bbc673a04368dc33506407d4ddd"
+        "sha256": "126a039db5d5463de9cdc6d14a006d497aa08915cb36eb330bc117ba415e24ca"
       },
       {
         "file": "pages/reference/troubleshooting.html",
         "path": "../pages/reference/troubleshooting.html",
         "title": "When something looks wrong",
-        "sha256": "4f244a7ca77506c1ce1214e9f32786f6054fa928ddf899153c15344661f0e591"
+        "sha256": "b7bb233606310f0d8696635fcbab2c8ea4a77feb3718fdea5c9c65c8caf1c632"
       },
       {
         "file": "pages/glossary.html",
         "path": "../pages/glossary.html",
         "title": "Glossary",
-        "sha256": "30d000c02809a92f61cf3b0871117114de0eb3d411bc4d2459ce0b3a5f416eba"
+        "sha256": "d4fb44aa353e6c313d07bc2f9f3389d7ead9bef3d63d7d075e34c66f1998cc09"
       }
     ]
   },
@@ -2035,7 +2047,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Welcome to OffPrint",
           "level": 1,
-          "text": "Start here OffPrint turns guides, reports, and experimental results into clear, interactive pages that readers can open without an internet connection. Readers can look up a word, step through an example, or explore a chart, and you can export a standalone copy to share. Reading time About 5 minutes You will Know what OffPrint is and where to go next"
+          "text": "OffPrint turns guides, reports, and experimental results into clear, interactive pages that readers can open without an internet connection. Readers can look up a word, step through an example, or explore a chart, and you can export a standalone copy to share. Reading time About 5 minutes You will Know what OffPrint is and where to go next"
         },
         {
           "id": "what-offprint-is",
@@ -2161,7 +2173,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Open an OffPrint site",
           "level": 1,
-          "text": "Start here You can open an OffPrint site straight from your computer. Follow these steps to find the first page and open it in the same app you use to view websites. Reading time About 5 minutes You will Open these docs from your own computer"
+          "text": "You can open an OffPrint site straight from your computer. Follow these steps to find the first page and open it in the same app you use to view websites. Reading time About 5 minutes You will Open these docs from your own computer"
         },
         {
           "id": "files-and-folders",
@@ -2397,13 +2409,13 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Tour the reading interface",
           "level": 1,
-          "text": "Start here Use the reading tools on this page to find your place, change what’s on screen, and jump to another section. On a phone or a narrow window, the page list opens over the text. Reading time About 10 minutes You will Use every reading tool at least once"
+          "text": "Use the reading tools on this page to find your place, change what’s on screen, and jump to another section. On a phone or a narrow window, the page list opens over the text. Reading time About 10 minutes You will Use every reading tool at least once"
         },
         {
           "id": "sidebar-and-outline",
           "title": "The sidebar and outline",
           "level": 2,
-          "text": "Try it If the left panel is out of view, use the navigation button in the top-left bar to show it. Choose the arrow beside Design with hierarchy to fold its list of pages, then choose it again to unfold the list. Under Tour the reading interface, choose Search to jump to that section. Come back to this heading using the same list. The left panel is the sidebar. Its page tree groups related pages. The headings under the current page form its outline. As you scroll, the outline highlights the heading you’re reading. On a wide screen, drag the divider at the right edge of the sidebar to change its width. You can also press Tab until the divider has keyboard focus, then use the left or right arrow keys. Double-click the divider to reset the width."
+          "text": "Try it If the left panel is out of view, use the navigation button in the top-left bar to show it. Choose the arrow beside Design with hierarchy to fold or unfold its list of pages. Use the arrow beside Help the audience see what matters to see its slide titles. The left panel is the sidebar. Its page tree groups related pages. Pages with multiple main headings, slides, or canvases have an outline with links to those destinations. On a wide screen, drag the divider at the right edge of the sidebar to change its width. You can also press Tab until the divider has keyboard focus, then use the left or right arrow keys. Double-click the divider to reset the width."
         },
         {
           "id": "moving-between-pages",
@@ -2456,11 +2468,6 @@ window.OffPrintSearch = {
         {
           "text": "outline",
           "term": "outline",
-          "section": "sidebar-and-outline"
-        },
-        {
-          "text": "scroll",
-          "term": "scroll",
           "section": "sidebar-and-outline"
         },
         {
@@ -2595,7 +2602,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "How these docs work",
           "level": 1,
-          "text": "Start here Look up a word or read an extra explanation without losing your place. This page lets you try the study aids you’ll meet throughout the docs. Reading time About 5 minutes You will Look up a word and open extra detail"
+          "text": "Look up a word or read an extra explanation without losing your place. This page lets you try the study aids you’ll meet throughout the docs. Reading time About 5 minutes You will Look up a word and open extra detail"
         },
         {
           "id": "tips-and-cards",
@@ -2749,6 +2756,13 @@ window.OffPrintSearch = {
           "title": "Peek bubbles",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "tips-and-cards-demo",
+          "label": "Figure 1",
+          "text": "Both underlined terms have a short explanation. Visual hierarchy also has a longer card."
+        }
       ]
     },
     {
@@ -2759,7 +2773,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Making pages with an agent",
           "level": 1,
-          "text": "Start here You decide how readers should use your page, and an agent builds it from your description. These guides give you the names of OffPrint’s tools so you can choose the ones that fit. Reading time About 5 minutes You will Know how to ask for the features you want"
+          "text": "You decide how readers should use your page, and an agent builds it from your description. These guides give you the names of OffPrint’s tools so you can choose the ones that fit. Reading time About 5 minutes You will Know how to ask for the features you want"
         },
         {
           "id": "official-names",
@@ -2771,7 +2785,7 @@ window.OffPrintSearch = {
           "id": "default-or-request",
           "title": "On by default or on request",
           "level": 2,
-          "text": "On by default A standard OffPrint page comes with Base layout, Text roles, Buttons, Tags, Callouts, Section lines, Colour roles, Theme, Navigation, Reading controls, Tooltips, Cross-references, Citations, Sidenotes, and Search. The agent still supplies the content they act on, such as which words need a tooltip. On request The agent turns on extra tools where you want them. Examples include Peek bubbles, TeX math, Code, Tabs, SVG charts, and Figure zoom. The tags on the feature guides tell you which choice applies. Some tools work together. The agent can set up what a tool needs to work."
+          "text": "On by default A standard OffPrint page comes with Base layout, Text roles, Buttons, Tags, Callouts, Section lines, Colour roles, Theme, Navigation, Reading controls, Tooltips, Cross-references, Citations, Sidenotes, and Search. The agent still supplies the content they act on, such as which words need a tooltip. On request These are tools you can ask to use where they fit. Examples include Peek bubbles, TeX math, Code, Tabs, SVG charts, and Figure zoom. The tags on the guides describe the reading defaults. OffPrint detects the tools the agent uses on the page and loads the parts they need. The agent can also turn a tool off in the settings."
         },
         {
           "id": "describe-the-result",
@@ -2820,11 +2834,6 @@ window.OffPrintSearch = {
         {
           "text": "SVG",
           "term": "svg",
-          "section": "default-or-request"
-        },
-        {
-          "text": "feature",
-          "term": "feature",
           "section": "default-or-request"
         },
         {
@@ -2904,7 +2913,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Visual hierarchy: guiding the eye",
           "level": 1,
-          "text": "Design with hierarchy Visual hierarchy is the order in which a page asks to be read. This page shows the few simple levers that set that order and how to check it with a squint. Reading time About 10 minutes You will See why a structured page is easier to read than a flat one"
+          "text": "Visual hierarchy is the order in which a page asks to be read. This page shows the few simple levers that set that order and how to check it with a squint. Reading time About 10 minutes You will See why a structured page is easier to read than a flat one"
         },
         {
           "id": "see-it",
@@ -3050,6 +3059,23 @@ window.OffPrintSearch = {
           "title": "The squint test",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "The same words twice. Flat, every sentence looks equally important. Structured, a label, a short summary, numbered steps, and one red warning tell you where to start and what to remember."
+        },
+        {
+          "id": "levers-table",
+          "label": "Table 1",
+          "text": ""
+        },
+        {
+          "id": "squint-test-demo",
+          "label": "Figure 2",
+          "text": "Flat on the left, structured on the right. Blurred, the right side still shows a label, a title, and a red warning; the left side is one even grey block."
+        }
       ]
     },
     {
@@ -3060,7 +3086,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "The signal ladder",
           "level": 1,
-          "text": "Design with hierarchy Every OffPrint feature pulls the eye with a different strength, from loud to quiet. This ladder ranks them so you can choose what to spend attention on. Reading time About 10 minutes You will Know how loud each feature is and when to use loud ones"
+          "text": "Every OffPrint feature pulls the eye with a different strength, from loud to quiet. This ladder ranks them so you can choose what to spend attention on. Reading time About 10 minutes You will Know how loud each feature is and when to use loud ones"
         },
         {
           "id": "rungs",
@@ -3072,13 +3098,13 @@ window.OffPrintSearch = {
           "id": "loud",
           "title": "Loud",
           "level": 2,
-          "text": "Loud features use colour, tint, or a box to catch the eye before anything else is read. They are the page’s alarms and highlights, and they only work while they are rare. On by default On request Try the squint test One loud thing per section If two warnings sit side by side, each gets about half the attention. Two tags, a button, and a callout. Each one is noticed before the sentence around it. Feature What is loud Callouts A tinted box with a coloured title Tags A tinted label on a word or phrase Buttons A tinted pill that invites a click Linked selection The tinted highlight on the item chosen right now Results tables Cells shaded by value, and pass or fail marks Evaluation matrices Cells shaded on a shared colour scale Heatmaps A whole grid of cells coloured by value Zoom tools Pen, highlighter, and laser pointer marks"
+          "text": "Loud features use colour, tint, or a box to catch the eye before anything else is read. They are the page’s alarms and highlights, and they only work while they are rare. On by default On request Try the squint test One loud thing per section If two warnings sit side by side, each gets about half the attention. Two tags, a button, and a callout. Each one is noticed before the sentence around it. Feature What is loud Callouts A tinted box with a coloured title Accented content cards A coloured edge and tint on the one card that matters Tags A tinted label on a word or phrase Buttons A tinted pill that invites a click Linked selection The tinted highlight on the item chosen right now Results tables Cells shaded by value, and pass or fail marks Evaluation matrices Cells shaded on a shared colour scale Heatmaps A whole grid of cells coloured by value Zoom tools Pen, highlighter, and laser pointer marks"
         },
         {
           "id": "strong",
           "title": "Strong",
           "level": 2,
-          "text": "Strong features are the landmarks of a page: its title, its section headings, and the big blocks a reader stops to look at. They shape the page more than they decorate it. Library reference group Features described Setup 5 Layout 9 Reading 11 Interaction 18 Data 11 A small table with real counts from OffPrint’s own reference. Its grid and header row stand out as one block, even before you read a number. Try it Look at the left margin beside this section. The coloured section line and the heading above it are strong signals too: together they tell you where this section starts and ends. Feature What is strong Base layout The page title, its opening summary, and section headings Section lines The coloured line beside each section Split views Blocks placed side by side Concept tables and results tables Rows and columns of facts SVG charts Lines, bars, and points Dot and interval plots Ranked dots with whiskers Histograms Bars that show how values spread Guided chart playback A chart drawn step by step with notes SVG animations A moving diagram with play controls Code A shaded block of program text TeX math A formula shown on its own line Tabs Panels that share one place Card panels and figure steps Choices that change a detail or a figure Worked-example steppers An example shown one step at a time Evaluation matrices and scenario comparisons Grids and charts that compare outcomes Named data sources and data views Data shown as a table or list Data trees Nested data with branches that open and close"
+          "text": "Strong features are the landmarks of a page: its title, its section headings, and the big blocks a reader stops to look at. They shape the page more than they decorate it. Library reference group Features described Setup 5 Layout 9 Reading 11 Interaction 18 Data 11 A small table with real counts from OffPrint’s own reference. Its grid and header row stand out as one block, even before you read a number. Try it Look at the left margin beside this section. The coloured section line and the heading above it are strong signals too: together they tell you where this section starts and ends. Feature What is strong Base layout The page title, its opening summary, and section headings Leads and claims A larger opening paragraph and one bold sentence to remember Bold slides Larger headlines, leads, and claims on every slide Section lines The coloured line beside each section Split views Blocks placed side by side Concept tables and results tables Rows and columns of facts SVG charts Lines, bars, and points Dot and interval plots Ranked dots with whiskers Histograms Bars that show how values spread Guided chart playback A chart drawn step by step with notes SVG animations A moving diagram with play controls Code A shaded block of program text TeX math A formula shown on its own line Tabs Panels that share one place Card panels and figure steps Choices that change a detail or a figure Worked-example steppers An example shown one step at a time Evaluation matrices and scenario comparisons Grids and charts that compare outcomes Named data sources and data views Data shown as a table or list Data trees Nested data with branches that open and close"
         },
         {
           "id": "medium",
@@ -3090,7 +3116,7 @@ window.OffPrintSearch = {
           "id": "quiet",
           "title": "Quiet",
           "level": 2,
-          "text": "Quiet features are the calm background of a page: the text itself, and tools that stay out of the way until you reach for them. Most of every page should be quiet. Good whitespace and gentle contrast keep body text calm, so the squint test finds only the parts you meant to stand out. Ordinary text with faint automatic underlines. They are there when you need them and easy to ignore when you don’t. Try it Rest the pointer on one of the faintly underlined words above to see its meaning. Then press and hold squint test until its longer card opens. A sidenote is quiet as well: it waits in the margin until you want it.Sidenotes, peek bubbles, and hold-to-expand cards move detail out of the main text, so the main text can stay short. Feature What is quiet Base layout Body text and lists Content cards A soft border around related content Tooltips Automatic underlines and hold-to-expand cards Glossary A page of definitions, kept apart from the text Sidenotes Notes in the margin Peek bubbles Extra detail folded under a title Navigation The sidebar, outline, and page links at the bottom Reading controls The control pill, progress ring, and focus mode Theme The light and dark switch Search A search box that opens only when asked Figure zoom Opening a figure full screen A few features have no signal of their own because they work behind the scenes. Design tokens tune the look of every rung at once. Setup, the site and page settings, and the offline tools for search and data, explained in Behind the scenes and Offline tools, never appear on the page at all."
+          "text": "Quiet features are the calm background of a page: the text itself, and tools that stay out of the way until you reach for them. Most of every page should be quiet. Good whitespace and gentle contrast keep body text calm, so the squint test finds only the parts you meant to stand out. Ordinary text with faint automatic underlines. They are there when you need them and easy to ignore when you don’t. Try it Rest the pointer on one of the faintly underlined words above to see its meaning. Then press and hold squint test until its longer card opens. A sidenote is quiet as well: it waits in the margin until you want it.Sidenotes, peek bubbles, and hold-to-expand cards move detail out of the main text, so the main text can stay short. Feature What is quiet Base layout Body text and lists Content cards A soft border around related content Stacks Slide steps that swap one block for another in the same place Tooltips Automatic underlines and hold-to-expand cards Glossary A page of definitions, kept apart from the text Sidenotes Notes in the margin Peek bubbles Extra detail folded under a title Navigation The sidebar, outline, and page links at the bottom Reading controls The control pill, progress ring, and focus mode Theme The light and dark switch Search A search box that opens only when asked Figure zoom Opening a figure full screen A few features have no signal of their own because they work behind the scenes. Design tokens tune the look of every rung at once. Setup, the site and page settings, and the offline tools for search and data, explained in Behind the scenes and Offline tools, never appear on the page at all."
         },
         {
           "id": "accent-budget",
@@ -3324,15 +3350,144 @@ window.OffPrintSearch = {
           "title": "Spend loud signals sparingly",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "rungs-table",
+          "label": "Table 1",
+          "text": ""
+        },
+        {
+          "id": "loud-samples",
+          "label": "Figure 1",
+          "text": "Two tags, a button, and a callout. Each one is noticed before the sentence around it."
+        },
+        {
+          "id": "loud-features",
+          "label": "Table 2",
+          "text": ""
+        },
+        {
+          "id": "strong-samples",
+          "label": "Table 3",
+          "text": "A small table with real counts from OffPrint’s own reference. Its grid and header row stand out as one block, even before you read a number."
+        },
+        {
+          "id": "strong-features",
+          "label": "Table 4",
+          "text": ""
+        },
+        {
+          "id": "medium-samples",
+          "label": "Figure 2",
+          "text": "An eyebrow, labelled fields, a link, and a marked term. This caption is a medium signal too."
+        },
+        {
+          "id": "medium-features",
+          "label": "Table 5",
+          "text": ""
+        },
+        {
+          "id": "quiet-samples",
+          "label": "Figure 3",
+          "text": "Ordinary text with faint automatic underlines. They are there when you need them and easy to ignore when you don’t."
+        },
+        {
+          "id": "quiet-features",
+          "label": "Table 6",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "path": "../pages/hierarchy/reading-tiles.html",
+      "title": "Infographic tiles on a reading page",
+      "sections": [
+        {
+          "id": "",
+          "title": "Infographic tiles on a reading page",
+          "level": 1,
+          "text": "Support desk triage pilot Fictional data for this demo Eight-week pilot Tickets closed 8 hours sooner after the triage form launched. The median fell from 26 to 18 hours, and fewer tickets reopened."
+        },
+        {
+          "id": "at-a-glance",
+          "title": "Pilot at a glance",
+          "level": 2,
+          "text": "Median resolution 18h 8 h faster than baseline Reopened tickets 6.1% Down 3.3 percentage points Queues using the form 3/ 4 Rollout progress 75% The stat strip puts three numbers on one row when space permits. On a narrow screen, the tiles stack in the same order."
+        },
+        {
+          "id": "evidence",
+          "title": "What changed after launch",
+          "level": 2,
+          "text": ""
+        },
+        {
+          "id": "resolution-time-dropped-in-week-5",
+          "title": "Resolution time dropped in week 5",
+          "level": 3,
+          "text": "Week Median resolution (h) 1 26 2 25 3 27 4 26 5 19 6 18 7 17.5 8 18 The form went live at the start of week 5. Hover over a point or open the chart’s Table view to read the exact values. Reopen rate before and after 6.1% Before 9.4% After 6.1% Both bars start at zero. Resolution time in week 8 18h Weekly median fell from 26 to 18 hours over eight weeks. Eight weekly medians from the chart above The chart shows the full trend. The tiles pair a before-and-after comparison with a compact view of the weekly values."
+        },
+        {
+          "id": "methods",
+          "title": "How the pilot was measured",
+          "level": 2,
+          "text": ""
+        },
+        {
+          "id": "what-we-counted",
+          "title": "What we counted",
+          "level": 3,
+          "text": "The comparison uses tickets from the same three queues for four weeks before and four weeks after launch. Read the metric definitions Resolution Time from opening to first closure, in hours. Reopened Share of closed tickets reopened within seven days."
+        },
+        {
+          "id": "what-the-pilot-can-tell-us",
+          "title": "What the pilot can tell us",
+          "level": 3,
+          "text": "The three queues improved after launch. Without a control group, changes in case mix or staffing could also explain the difference. Return to the evidence"
+        },
+        {
+          "id": "reuse",
+          "title": "Use the tiles on your own page",
+          "level": 2,
+          "text": "Enable grid in a reading page’s settings for stat tiles, the title banner, the billboard, and grid layouts. Enable chart for live charts with a fallback table. With scripts off, the demo’s figures and numbers are still readable, and the method details still open. Copy the annotated reading template for a report with a stat strip and chart. Try the research poster demo to see how portal zoom and a guided tour work on a fitted canvas."
+        }
+      ],
+      "terms": [],
+      "outline": [
+        {
+          "id": "infographic-tiles-on-a-reading-page",
+          "title": "Infographic tiles on a reading page",
+          "level": 1
+        },
+        {
+          "id": "at-a-glance",
+          "title": "Pilot at a glance",
+          "level": 2
+        },
+        {
+          "id": "evidence",
+          "title": "What changed after launch",
+          "level": 2
+        },
+        {
+          "id": "methods",
+          "title": "How the pilot was measured",
+          "level": 2
+        },
+        {
+          "id": "reuse",
+          "title": "Use the tiles on your own page",
+          "level": 2
+        }
       ]
     },
     {
       "path": "../pages/hierarchy/slideology.html",
-      "title": "Slide:ology demo",
+      "title": "Help the audience see what matters",
       "sections": [
         {
           "id": "",
-          "title": "Slide:ology demo",
+          "title": "Help the audience see what matters",
           "level": 1,
           "text": ""
         },
@@ -3340,7 +3495,7 @@ window.OffPrintSearch = {
           "id": "start",
           "title": "Help the audience see what matters",
           "level": 1,
-          "text": "Slide:ology demo A library team is deciding whether to try a revised check-in again. Use their fictional trial to practise giving an audience a clear question, a fair comparison, and a reason to act. Choose Present to run the deck. On the stage, use → or Next to advance. Hover over or tap the small pill at the top right to show the toolbar."
+          "text": "Slide:ology demo A library team is deciding whether to try a revised check-in again. Use their fictional trial to practise giving an audience a clear question, a fair comparison, and a reason to act. Choose Present, then use → or Next to advance. The pill at the top right opens the toolbar."
         },
         {
           "id": "audience",
@@ -3352,19 +3507,7 @@ window.OffPrintSearch = {
           "id": "hierarchy",
           "title": "Give the recommendation first place",
           "level": 1,
-          "text": "Try finding the proposed action in the first version. Advance to see the same words with size, weight, and space guiding your eye."
-        },
-        {
-          "id": "equal-emphasis",
-          "title": "Equal emphasis",
-          "level": 3,
-          "text": "Try the revised layout again. The median was 12 seconds shorter. These were practice runs."
-        },
-        {
-          "id": "recommendation-first",
-          "title": "Recommendation first",
-          "level": 3,
-          "text": "Try the revised layout again. The median was 12 seconds shorter. These were practice runs."
+          "text": "Try finding the proposed action in the first version. Advance to see the same words with size, weight, and space guiding your eye. Equal emphasis Try the revised layout again. The median was 12 seconds shorter. These were practice runs. Recommendation first Try the revised layout again. The median was 12 seconds shorter. These were practice runs."
         },
         {
           "id": "at-a-glance",
@@ -3450,15 +3593,42 @@ window.OffPrintSearch = {
           "title": "Try Duarte’s Glance Test",
           "level": 1
         }
+      ],
+      "refs": [
+        {
+          "id": "stage-times",
+          "label": "Figure 1",
+          "text": "Fictional typical stage times. Each layout’s stages add up to its median."
+        },
+        {
+          "id": "upright-bars",
+          "label": "Figure 2",
+          "text": "Upright bars"
+        },
+        {
+          "id": "sideways-bars",
+          "label": "Figure 3",
+          "text": "Sideways bars leave room for long labels"
+        },
+        {
+          "id": "run-range",
+          "label": "Figure 4",
+          "text": ""
+        },
+        {
+          "id": "run-trend",
+          "label": "Figure 5",
+          "text": "Fictional times in run order. Dashed lines mark each layout’s median."
+        }
       ]
     },
     {
       "path": "../pages/hierarchy/research-poster.html",
-      "title": "Research poster demo",
+      "title": "A five-minute walk restores attention after a long task",
       "sections": [
         {
           "id": "",
-          "title": "Research poster demo",
+          "title": "A five-minute walk restores attention after a long task",
           "level": 1,
           "text": "Research poster demo OffPrint demo team An illustrative study with made-up sample data, not a real experiment Demo conference 2026 · Poster 7"
         },
@@ -3526,44 +3696,34 @@ window.OffPrintSearch = {
       "terms": [],
       "outline": [
         {
-          "id": "a-five-minute-walk-restores-attention-after-a-long-task",
-          "title": "A five-minute walk restores attention after a long task",
+          "id": "poster",
+          "title": "Research poster",
           "level": 1
         },
         {
-          "id": "methods-2",
-          "title": "Methods",
-          "level": 2
-        },
-        {
-          "id": "same-task-same-test-three-kinds-of-break",
+          "id": "methods",
           "title": "Same task, same test, three kinds of break",
-          "level": 2
+          "level": 1
         },
         {
-          "id": "how-the-groups-were-compared",
+          "id": "analysis",
           "title": "How the groups were compared",
-          "level": 2
+          "level": 1
         },
         {
-          "id": "results-2",
-          "title": "Results",
-          "level": 2
-        },
-        {
-          "id": "the-walk-group-made-fewer-errors-in-every-block",
+          "id": "results",
           "title": "The walk group made fewer errors in every block",
-          "level": 2
+          "level": 1
         }
       ]
     },
     {
       "path": "../pages/hierarchy/offprint-pitch.html",
-      "title": "OffPrint pitch demo",
+      "title": "Interactive reports that open from one folder, with no server and no install.",
       "sections": [
         {
           "id": "",
-          "title": "OffPrint pitch demo",
+          "title": "Interactive reports that open from one folder, with no server and no install.",
           "level": 1,
           "text": "OffPrint Copy the library beside your pages, open them from disk, and share a single offline file. Features 53 Turned on per page or per site Agent references 54 One short file per component Runtime dependencies 0 Plain scripts, styles, and HTML Commits, first six days 81 Running total of commits by day, 8 rising to 81 Figures from this documentation site’s repository metrics, 22 November 2026."
         },
@@ -3643,44 +3803,24 @@ window.OffPrintSearch = {
       "terms": [],
       "outline": [
         {
-          "id": "interactive-reports-that-open-from-one-folder-with-no-server-and-no-install",
-          "title": "Interactive reports that open from one folder, with no server and no install.",
+          "id": "pitch",
+          "title": "OffPrint at a glance",
           "level": 1
         },
         {
-          "id": "1-write",
-          "title": "1 · Write",
-          "level": 2
-        },
-        {
-          "id": "write-ordinary-html-and-reading-features-switch-on",
+          "id": "write",
           "title": "Write ordinary HTML, and reading features switch on",
-          "level": 2
+          "level": 1
         },
         {
-          "id": "2-explain",
-          "title": "2 · Explain",
-          "level": 2
-        },
-        {
-          "id": "add-charts-and-diagrams-that-readers-can-explore",
+          "id": "explain",
           "title": "Add charts and diagrams that readers can explore",
-          "level": 2
+          "level": 1
         },
         {
-          "id": "3-share",
-          "title": "3 · Share",
-          "level": 2
-        },
-        {
-          "id": "export-one-file-that-works-without-a-connection",
+          "id": "share",
           "title": "Export one file that works without a connection",
-          "level": 2
-        },
-        {
-          "id": "start-in-five-minutes",
-          "title": "Start in five minutes",
-          "level": 2
+          "level": 1
         }
       ]
     },
@@ -3692,7 +3832,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Base layout, text roles, tags, buttons",
           "level": 1,
-          "text": "Write clearly Every OffPrint page starts with a calm reading column, clear headings, and tidy lists and tables. Labels organise quick facts, tags mark status, and buttons make actions easy to find. Official name Base layout · Text roles · Tags · Buttons Turned on On by default Signal strength Strong (headings) · Medium (eyebrows and labelled fields) · Loud (tags and buttons) Works with Nothing extra; every page has these Good for Any page that should be easy to read"
+          "text": "Every OffPrint page starts with a calm reading column, clear headings, and tidy lists and tables. Labels organise quick facts, tags mark status, and buttons make actions easy to find. Official name Base layout · Text roles · Tags · Buttons Turned on On by default Signal strength Strong (headings, leads, and claims) · Medium (eyebrows and labelled fields) · Loud (tags and buttons) Works with Nothing extra; every page has these Good for Any page that should be easy to read"
         },
         {
           "id": "see-it",
@@ -3711,6 +3851,12 @@ window.OffPrintSearch = {
           "title": "Section details",
           "level": 3,
           "text": "Compare this page’s title, the section heading above, and the smaller “Section details” heading. Each size tells you how much of the page the heading covers. In the demo, “At a glance” is an eyebrow, a short label that introduces a block. The aligned pairs underneath are labelled fields. Use them for a handful of named facts a reader can scan."
+        },
+        {
+          "id": "leads-and-claims",
+          "title": "Leads and claims",
+          "level": 3,
+          "text": "The revised check-in was 12 seconds quicker in every practice run. Try the revised layout again. Both runs used the same fictional task, so the comparison is fair. A lead, a claim, and an ordinary paragraph, in that order. A lead is the first paragraph under a heading, set a little larger so a reader who only skims still gets the point. A claim is one bold sentence to remember, such as a recommendation or a question for the audience. Give a claim a colour and only its bold words take it, so the rest of the sentence stays easy to read. Use one lead per section or slide and at most one claim per view. If everything is large, nothing stands out. On slides both grow to match the slide’s larger text."
         },
         {
           "id": "lists",
@@ -3929,6 +4075,18 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "This demo has its own width limit. Notice how it stays centred inside the reading column."
+        },
+        {
+          "id": "leads-and-claims-demo",
+          "label": "Figure 2",
+          "text": "A lead, a claim, and an ordinary paragraph, in that order."
+        }
       ]
     },
     {
@@ -3939,7 +4097,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Callouts",
           "level": 1,
-          "text": "Write clearly A callout is a tinted box that pulls one important note out of the flow of text. Its icon, title, and colour tell readers what kind of note it is. Official name Callouts Turned on On by default Signal strength Loud Works with Colour roles for meaning; scroll reveals for the slide-in Good for Tips, cautions, and decisions readers must not miss"
+          "text": "A callout is a tinted box that pulls one important note out of the flow of text. Its icon, title, and colour tell readers what kind of note it is. Official name Callouts Turned on On by default Signal strength Loud Works with Colour roles for meaning; scroll reveals for the slide-in Good for Tips, cautions, and decisions readers must not miss"
         },
         {
           "id": "see-it",
@@ -4096,6 +4254,13 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "The icon marks the box. The title names the tip and the tinted background separates it from the surrounding text."
+        }
       ]
     },
     {
@@ -4106,7 +4271,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "TeX math",
           "level": 1,
-          "text": "Write clearly OffPrint draws mathematical formulas neatly, both inside a sentence and on a line of their own. Everything it needs comes bundled, so formulas appear even without the internet. Official name TeX math Turned on On request Signal strength Medium (inline formulas) · Strong (displayed formulas) Works with Tooltips and the glossary, which can contain formulas Good for Ideas that need equations"
+          "text": "OffPrint draws mathematical formulas neatly, both inside a sentence and on a line of their own. Everything it needs comes bundled, so formulas appear even without the internet. Official name TeX math Turned on On request Signal strength Medium (inline formulas) · Strong (displayed formulas) Works with Tooltips and the glossary, which can contain formulas Good for Ideas that need equations"
         },
         {
           "id": "see-it",
@@ -4272,6 +4437,13 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "The calculation sits on the same line as the sentence."
+        }
       ]
     },
     {
@@ -4282,7 +4454,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Code",
           "level": 1,
-          "text": "Write clearly Code blocks show program text with colours, a copy button, and highlighted lines. They can also number notes on single lines and show what changed between two versions. Official name Code Turned on On request Signal strength Strong Works with Tooltips for annotation cards · Tabs for the language samples Good for Program text readers will study or copy"
+          "text": "Code blocks show program text with colours, a copy button, and highlighted lines. They can also number notes on single lines and show what changed between two versions. Official name Code Turned on On request Signal strength Strong Works with Tooltips for annotation cards · Tabs for the language samples Good for Program text readers will study or copy"
         },
         {
           "id": "see-it",
@@ -4456,7 +4628,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Sidenotes and peek bubbles",
           "level": 1,
-          "text": "Write clearly Sidenotes put small asides in the page margin, and peek bubbles keep optional detail folded until a reader wants it. Both keep extra explanation close to the text it supports. Official name Sidenotes · Peek bubbles Turned on Sidenotes On by default · Peek bubbles On request Signal strength Quiet Works with Tooltips, which show sidenotes when the margin is too narrow Good for Detail only some readers need"
+          "text": "Sidenotes put small asides in the page margin, and peek bubbles keep optional detail folded until a reader wants it. Both keep extra explanation close to the text it supports. Official name Sidenotes · Peek bubbles Turned on Sidenotes On by default · Peek bubbles On request Signal strength Quiet Works with Tooltips, which show sidenotes when the margin is too narrow Good for Detail only some readers need"
         },
         {
           "id": "see-it",
@@ -4679,7 +4851,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Tooltips and glossary",
           "level": 1,
-          "text": "Write clearly Tooltips explain words in place, and some open a longer card when you hold them. The glossary brings those definitions together so you can look them up by letter. Official name Tooltips · Glossary Turned on Tooltips On by default · Glossary On request Signal strength Medium (chosen terms) · Quiet (auto-linked terms and cards) Works with The search index, for the glossary's used-on links; TeX math inside definitions Good for Explaining jargon in place"
+          "text": "Tooltips explain words in place, and some open a longer card when you hold them. The glossary brings those definitions together so you can look them up by letter. Official name Tooltips · Glossary Turned on Tooltips On by default · Glossary On request Signal strength Medium (chosen terms) · Quiet (auto-linked terms and cards) Works with The search index, for the glossary's used-on links; TeX math inside definitions Good for Explaining jargon in place"
         },
         {
           "id": "see-it",
@@ -4933,6 +5105,13 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "The first underline has a definition written for this sentence. The second draws its definition from the site’s glossary."
+        }
       ]
     },
     {
@@ -4943,7 +5122,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Cross-references and citations",
           "level": 1,
-          "text": "Write clearly OffPrint numbers figures, tables, and equations for you and turns links to them into previews. Citations number your sources and build a reference list at the end of the page. Official name Cross-references · Citations Turned on On by default Signal strength Medium Works with Tooltips, for previews and source cards Good for Pointing back to figures and crediting sources"
+          "text": "OffPrint numbers figures, tables, and equations for you and turns links to them into previews. Citations number your sources and build a reference list at the end of the page. Official name Cross-references · Citations Turned on On by default Signal strength Medium Works with Tooltips, for previews and source cards Good for Pointing back to figures and crediting sources"
         },
         {
           "id": "see-it",
@@ -4956,6 +5135,12 @@ window.OffPrintSearch = {
           "title": "Choosing what to number",
           "level": 2,
           "text": "Read the title. Scan the headings. Stop at the section you need. This reminder has a caption and has opted out of numbering. Try it Compare this caption with the one above. A figure or table with a caption or a link target can be numbered automatically. By default, display equations are numbered when they have a link target or are marked for numbering. A page can also number all its display equations."
+        },
+        {
+          "id": "sub-figures",
+          "title": "Panels inside a figure",
+          "level": 2,
+          "text": "Title → Headings Skimming for the right section. Heading → Paragraphs → Captions Studying one section closely. Two ways readers move through a page. Skimming () is quicker than studying (). Try it Look at the panel captions, then point at one of the links above. A sub-figure is a captioned figure placed inside a numbered figure. OffPrint letters each panel (a), (b), and so on, and links to a panel read like “Figure 2(b)”. Links from other pages get the same label from the search index."
         },
         {
           "id": "cross-page-previews",
@@ -5031,6 +5216,11 @@ window.OffPrintSearch = {
           "section": "numbering-options"
         },
         {
+          "text": "search index",
+          "term": "search index",
+          "section": "sub-figures"
+        },
+        {
           "text": "link",
           "term": "link",
           "section": "cross-page-previews"
@@ -5098,6 +5288,11 @@ window.OffPrintSearch = {
           "level": 2
         },
         {
+          "id": "sub-figures",
+          "title": "Panels inside a figure",
+          "level": 2
+        },
+        {
           "id": "cross-page-previews",
           "title": "A look at another page",
           "level": 2
@@ -5127,6 +5322,38 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "outline-figure",
+          "label": "Figure 1",
+          "text": "Three landmarks to look for when scanning a page."
+        },
+        {
+          "id": "outline-table",
+          "label": "Table 1",
+          "text": "Illustrative counts for a page outline."
+        },
+        {
+          "id": "outline-equation",
+          "label": "Equation (1)",
+          "text": ""
+        },
+        {
+          "id": "reading-panels",
+          "label": "Figure 2",
+          "text": "Two ways readers move through a page."
+        },
+        {
+          "id": "reading-panels-skim",
+          "label": "Figure 2(a)",
+          "text": "Skimming for the right section."
+        },
+        {
+          "id": "reading-panels-study",
+          "label": "Figure 2(b)",
+          "text": "Studying one section closely."
+        }
       ]
     },
     {
@@ -5137,7 +5364,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Section lines and split views",
           "level": 1,
-          "text": "Shape pages and sites Each main section gets a thin coloured line in the margin, so readers can see where it starts and ends. Split views place two blocks side by side, such as a picture beside its explanation. Official name Section lines · Split views Turned on Section lines On by default · Split views On request Signal strength Strong Works with Scroll reveals, for panes that glide in one after another Good for Long pages and paired content"
+          "text": "Each main section gets a thin coloured line in the margin, so readers can see where it starts and ends. Split views place two blocks side by side, such as a picture beside its explanation. Official name Section lines · Split views Turned on Section lines On by default · Split views On request Signal strength Strong (section lines and splits) · Quiet (cards and stacks) · Loud (accented cards) Works with Scroll reveals, for panes that glide in one after another Good for Long pages and paired content"
         },
         {
           "id": "see-it",
@@ -5155,7 +5382,7 @@ window.OffPrintSearch = {
           "id": "section-lines",
           "title": "Section lines",
           "level": 3,
-          "text": "Look along the left margin beside the main headings on this page. Each line runs from a main heading to the end of its section. Smaller headings, like the one above, belong to the same section and share its line. In focus mode the line stays sharp even when nearby text softens. The default sequence is blue, green, purple, orange, pink, and brown, then blue again. This page uses the site’s tip role on the next main heading to show a single override. That heading still takes its place in the sequence, so the section after it gets orange."
+          "text": "Look along the left margin beside the main headings on this page. Each line runs from a main heading to the end of its section. Smaller headings, like the one above, belong to the same section and share its line. In focus mode the line stays sharp even when nearby text softens. Pages in this group use purple section lines. The next main heading marks a tip, so its line is green. Related sections can share a colour across pages."
         },
         {
           "id": "pane-shares",
@@ -5167,19 +5394,25 @@ window.OffPrintSearch = {
           "id": "content-cards",
           "title": "Content cards",
           "level": 3,
-          "text": "Before you present Open your slides from disk and check that every chart has a readable caption. Add class=\"op-content-card\" to group a short note, checklist, or figure on a page, slide, or infographic. The soft border makes the group a Quiet signal. On an infographic portal, the card makes room for the Open button below the summary. Cards stay visible with scripts off and stay together in print and Reader handouts when they fit on a page."
+          "text": "Before you present Open your slides from disk and check that every chart has a readable caption. Add class=\"op-content-card\" to group a short note, checklist, or figure on a page, slide, or infographic. The soft border makes the group a Quiet signal. On an infographic portal, the card makes room for the Open button below the summary. Cards stay visible with scripts off and stay together in print and Reader handouts when they fit on a page. Tip Replay each slide in page view before you present it. Give a card a colour role to mark the one block a slide or section is about, such as a tip, the recommendation, or the answer to a question. The coloured edge and tint make it a Loud signal, so use at most one per slide or section."
+        },
+        {
+          "id": "stacks",
+          "title": "Stacks on slides",
+          "level": 3,
+          "text": "A stack places several blocks in the same spot on a slide. When one step hides a question and shows its answer, the answer appears where the question was and nothing else on the slide moves. See it on the spread slide of the Slide:ology demo. A stack is a Quiet signal: the audience sees only the swap. In print, in Reader handouts, and with scripts off, the stacked blocks are listed one after another, so write each so that it still reads well before the next."
         },
         {
           "id": "when-to-use",
           "title": "When to reach for it",
           "level": 2,
-          "text": "Use section lines on long pages where readers need to see where one idea ends and the next begins. Give a heading its own role colour when the words also explain what the reader should notice. Use a split when readers need to see two related blocks together, such as a diagram and its explanation. Keep both panes short enough to take in at a glance, and give extra width to the pane that needs it."
+          "text": "Give related pages a shared line colour. Use a different colour for a section when it signals a distinct kind of content, such as a tip or a data section. Use a split when readers need to see two related blocks together, such as a diagram and its explanation. Keep both panes short enough to take in at a glance, and give extra width to the pane that needs it."
         },
         {
           "id": "for-every-reader",
           "title": "For every reader",
           "level": 2,
-          "text": "On a narrow screen the panes stack in reading order. The numbered section rail takes priority if it overlaps the section lines. In print the lines shorten to marks beside headings and the panes print fully visible. With scripts off, the section marks stay at heading height and the panes stay visible in equal columns or stack on a narrow screen."
+          "text": "On a narrow screen the panes stack in reading order. The coloured lines move clear of the numbered section rail. In print the lines shorten to marks beside headings and the panes print fully visible. With scripts off, the section marks stay at heading height and the panes stay visible in equal columns or stack on a narrow screen."
         },
         {
           "id": "related",
@@ -5225,11 +5458,6 @@ window.OffPrintSearch = {
           "section": "section-lines"
         },
         {
-          "text": "role",
-          "term": "role",
-          "section": "section-lines"
-        },
-        {
           "text": "sidebar",
           "term": "sidebar",
           "section": "pane-shares"
@@ -5262,7 +5490,7 @@ window.OffPrintSearch = {
         {
           "text": "role",
           "term": "role",
-          "section": "when-to-use"
+          "section": "content-cards"
         },
         {
           "text": "section rail",
@@ -5301,6 +5529,13 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "The wider pane holds the steps. The shorter pane is centred vertically beside them."
+        }
       ]
     },
     {
@@ -5311,7 +5546,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Colour, roles, and theme",
           "level": 1,
-          "text": "Shape pages and sites OffPrint uses nine named colours, and roles give each colour a single meaning across a whole site. Readers can switch between light and dark themes, and the page remembers their choice. Official name Colour roles · Theme Turned on On by default Signal strength Medium (legends and accents) · Quiet (the theme switch) Works with Tags, callouts, headings, and charts, which take on role colours Good for Colour that means the same thing everywhere"
+          "text": "OffPrint uses nine named colours, and roles give each colour a single meaning across a whole site. Readers can switch between light and dark themes, and the page remembers their choice. Official name Colour roles · Theme Turned on On by default Signal strength Medium (legends and accents) · Quiet (the theme switch) Works with Tags, callouts, headings, and charts, which take on role colours Good for Colour that means the same thing everywhere"
         },
         {
           "id": "see-it",
@@ -5338,6 +5573,12 @@ window.OffPrintSearch = {
           "text": "A theme sets the appearance of the page, including its background and text shades. On a first visit, OffPrint can follow your device’s light or dark setting, called the system preference. A site can also choose a light or dark starting theme. Once you use a theme button, your saved choice comes first if the browser allows the page to remember it."
         },
         {
+          "id": "pinned-theme",
+          "title": "Keep one block in one theme",
+          "level": 3,
+          "text": "Always light Tip Role colours, links like this one, and bold words use their light shades here. Always dark Tip Role colours, links like this one, and bold words use their dark shades here. Each card keeps its own theme. Switch the page theme and only the page around them changes. A block can pin a theme, so it keeps light or dark colours whatever theme the reader picks. Use it for a sample that must look one way, such as a screenshot frame or a dark terminal panel. Everything inside the block follows it, including tooltips and the enlarged view of a figure."
+        },
+        {
           "id": "when-to-use",
           "title": "When to reach for it",
           "level": 2,
@@ -5347,7 +5588,7 @@ window.OffPrintSearch = {
           "id": "for-every-reader",
           "title": "For every reader",
           "level": 2,
-          "text": "Reach the theme button with Tab and press Enter to switch. The swatches wrap on narrow screens and keep their names in print. With scripts off, the palette still follows the device’s appearance and the legend above has a text version."
+          "text": "Reach the theme button with Tab and press Enter to switch. The swatches wrap on narrow screens and keep their names in print. With scripts off, the palette still follows the device’s appearance, pinned blocks keep their theme, and the legend above has a text version. A pinned dark block prints with its dark background so its light text stays readable."
         },
         {
           "id": "related",
@@ -5428,6 +5669,16 @@ window.OffPrintSearch = {
           "section": "theme-preference"
         },
         {
+          "text": "Role",
+          "term": "role",
+          "section": "pinned-theme"
+        },
+        {
+          "text": "theme",
+          "term": "theme",
+          "section": "pinned-theme"
+        },
+        {
           "text": "legend",
           "term": "legend",
           "section": "when-to-use"
@@ -5479,6 +5730,13 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "Each named colour pairs a text shade with a softer background tint. Both shades adapt when you switch themes."
+        }
       ]
     },
     {
@@ -5489,13 +5747,13 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Navigation and reading controls",
           "level": 1,
-          "text": "Shape pages and sites The sidebar, outline, and pager help readers find their place and move through a site in order. A small control pill adds reading progress, focus mode, and quick switches. Official name Navigation · Reading controls Turned on On by default Signal strength Quiet Works with Search, which supplies other pages' outlines Good for Sites with more than one page"
+          "text": "The sidebar, outline, and pager help readers find their place and move through a site in order. A small control pill adds reading progress, focus mode, and quick switches. Official name Navigation · Reading controls Turned on On by default Signal strength Quiet Works with Search, which supplies other pages' outlines Good for Sites with more than one page"
         },
         {
           "id": "see-it",
           "title": "See it",
           "level": 2,
-          "text": "Find a page Choose a group in the sidebar to see the pages it contains. Find a section Choose Navigation and reading controls in the outline below this page’s name to jump to its main heading. Keep your place Scroll and watch the top-left progress ring fill while the outline marks your current section. The sidebar tracks your place in the site and on the page. The ring tracks how far you’ve scrolled. Try it In the sidebar, choose the arrow beside Write clearly to open that group, then choose it again to close it. On a phone, open the sidebar with the navigation button first."
+          "text": "Find a page Choose a group in the sidebar to see the pages it contains. Find a slide Open Design with hierarchy, then use the arrow beside Help the audience see what matters to choose a slide. Keep your place Scroll and watch the top-left progress ring fill. The sidebar tracks your place in the site and on the page. The ring tracks how far you’ve scrolled. Try it In the sidebar, choose the arrow beside Write clearly to open that group, then choose it again to close it. On a phone, open the sidebar with the navigation button first."
         },
         {
           "id": "what-it-does",
@@ -5507,7 +5765,7 @@ window.OffPrintSearch = {
           "id": "page-tree",
           "title": "Page groups and outlines",
           "level": 3,
-          "text": "A thin line and a heavier label mark the start of each page group. A group can start collapsed, with only its name showing. The group containing the page you’re reading opens so you can see your place. The outline lists the page’s first-level headings and highlights your current section as you scroll. On a wide screen, drag the sidebar divider to resize it, or reach the divider with Tab and use the arrow keys. Double-click the divider to reset it."
+          "text": "A thin line and a heavier label mark each page group. The group containing the page you’re reading opens so you can see your place. A page gets an outline arrow when it has two or more main headings, slides, or canvases. On a wide screen, drag the sidebar divider to resize it, or reach the divider with Tab and use the arrow keys. Double-click the divider to reset it. List pages in your site settings and OffPrint builds this sidebar for you. The group name also appears above the page heading unless you supply your own label or turn it off. The browser tab shows the page title followed by the site name."
         },
         {
           "id": "sidebar-modes",
@@ -5582,13 +5840,18 @@ window.OffPrintSearch = {
           "section": "page-tree"
         },
         {
-          "text": "scroll",
-          "term": "scroll",
+          "text": "sidebar",
+          "term": "sidebar",
           "section": "page-tree"
         },
         {
-          "text": "sidebar",
-          "term": "sidebar",
+          "text": "site settings",
+          "term": "site settings",
+          "section": "page-tree"
+        },
+        {
+          "text": "browser tab",
+          "term": "browser tab",
           "section": "page-tree"
         },
         {
@@ -5698,6 +5961,13 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "The sidebar tracks your place in the site and on the page. The ring tracks how far you’ve scrolled."
+        }
       ]
     },
     {
@@ -5708,7 +5978,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Search",
           "level": 1,
-          "text": "Shape pages and sites Pressing S opens a search box that finds words on the current page straight away. With a prepared search index it also searches every page of the site, even offline. Official name Search Turned on On by default Signal strength Quiet Works with The offline asset tool, which prepares the site-wide index Good for Sites with more than a few pages"
+          "text": "Pressing S opens a search box that finds words on the current page straight away. With a prepared search index it also searches every page of the site, even offline. Official name Search Turned on On by default Signal strength Quiet Works with The offline asset tool, which prepares the site-wide index Good for Sites with more than a few pages"
         },
         {
           "id": "see-it",
@@ -5847,6 +6117,18 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "This sentence is part of the live page. Its words can turn up in a search as soon as the page opens."
+        },
+        {
+          "id": "excluded-demo",
+          "label": "Figure 2",
+          "text": "Authors can skip a visible block, for example when an exercise repeats the same text several times."
+        }
       ]
     },
     {
@@ -5857,7 +6139,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Design tokens",
           "level": 1,
-          "text": "Shape pages and sites Design tokens are named settings for details like text colour, spacing, and width. Change a shared token and the parts of the site that use it change together. Official name Design tokens Turned on On by default Signal strength Every rung (tokens tune every rung) Works with Every other feature, since all of them read the tokens Good for Fitting a site to a brand or an audience"
+          "text": "Design tokens are named settings for details like text colour, spacing, and width. Change a shared token and the parts of the site that use it change together. Official name Design tokens Turned on On by default Signal strength Every rung (tokens tune every rung) Works with Every other feature, since all of them read the tokens Good for Fitting a site to a brand or an audience"
         },
         {
           "id": "see-it",
@@ -5885,15 +6167,27 @@ window.OffPrintSearch = {
         },
         {
           "id": "section-cycle",
-          "title": "Section cycle and line",
+          "title": "Section line styling",
           "level": 3,
-          "text": "Default cycle Blue Green Purple Orange Pink Brown This page’s cycle Purple Blue Green The default takes six sections to repeat. This page repeats every three, with slightly thicker lines. Try it Trace the lines beside the main headings on this page, then compare them with the section lines guide. The cycle picks the order. Separate settings control how thick the line is, how strong its colour looks, and how far it sits from the text."
+          "text": "The lines on this page use the group’s purple and are slightly thicker. The site manifest assigns the colour by page group or section role. Style settings control how thick the line is, how strong its colour looks, and how far it sits from the text. See the section lines guide for an example."
         },
         {
           "id": "other-swatches",
           "title": "Surfaces, links, and chart colours",
           "level": 3,
           "text": "Page Sidebar Subtle fill Ordinary link · Figure link 1 2 3 4 5 6 Neutral fills are close in shade. Links use their own text colours. The six brighter swatches show the default colours for sets of values in a chart. The colour guide shows the nine named text-and-background pairs that roles use. Text, borders, and interactive details like the outline around a focused control have their own settings too."
+        },
+        {
+          "id": "diagram-styles",
+          "title": "Diagram styles",
+          "level": 3,
+          "text": "Pipelines have their own tokens for block size, gaps, corners, text size, line width, and line colour. A preset sets many of them at once: data-op-pipe-style=\"paper\" gives a pipeline the compact, thin-lined look of a figure in a paper. Override any single token to adjust it further. The pipelines guide shows the preset."
+        },
+        {
+          "id": "local-tokens",
+          "title": "Change tokens for one block",
+          "level": 3,
+          "text": "A shared stylesheet suits settings for the whole site. To change one sample or section, set tokens in that block’s style attribute, as the tuned samples above do. Everything inside the block uses the new values. Keep that attribute to tokens only. OffPrint records a problem report when it sets anything else, such as a plain colour or font size, or names a token that does not exist. Use a library class, a pinned theme, or your own stylesheet for the rest."
         },
         {
           "id": "when-to-use",
@@ -5981,9 +6275,29 @@ window.OffPrintSearch = {
           "section": "reading-and-figure-widths"
         },
         {
+          "text": "role",
+          "term": "role",
+          "section": "section-cycle"
+        },
+        {
           "text": "outline",
           "term": "outline",
           "section": "other-swatches"
+        },
+        {
+          "text": "preset",
+          "term": "preset",
+          "section": "diagram-styles"
+        },
+        {
+          "text": "stylesheet",
+          "term": "stylesheet",
+          "section": "local-tokens"
+        },
+        {
+          "text": "problem report",
+          "term": "problem report",
+          "section": "local-tokens"
         },
         {
           "text": "role",
@@ -6027,6 +6341,13 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "The second sample sets colours for the heading, bold word, and italic word separately."
+        }
       ]
     },
     {
@@ -6037,7 +6358,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Infographics",
           "level": 1,
-          "text": "Shape pages and sites An infographic page shows one wide poster that fills the screen. Readers see the main claim, a few headline numbers, and a live chart at a glance, without scrolling. Official name Infographic pages Turned on Per page, in its page settings Signal strength Loud Works with Grids and stat tiles, title banners and billboards, charts, navigation, search, theme Good for Product pitches and research posters with detail one click away"
+          "text": "An infographic page shows one wide poster that fills the screen. Readers see the main claim, a few headline numbers, and a live chart at a glance, without scrolling. Official name Infographic pages Turned on Per page, in its page settings Signal strength Loud Works with Grids and stat tiles, title banners and billboards, charts, navigation, search, theme Good for Product pitches and research posters with detail one click away"
         },
         {
           "id": "what-it-is",
@@ -6067,7 +6388,7 @@ window.OffPrintSearch = {
           "id": "glow-and-tour",
           "title": "Glowing blocks and the tour",
           "level": 2,
-          "text": "Each block on the canvas you are looking at lights up when you point at it or tab into it: a band of colour travels around its edge, with a soft glow behind. Portal blocks also light up their Open button, so it is clear which blocks lead deeper. A guided tour walks a visitor through the poster in your order. Each step lights up one or more blocks, or zooms into or back out of a detail canvas, and nothing is ever hidden, so the whole poster stays in view. Start it with Tour in the toolbar, then use the pill at the bottom of the screen or press → and ← to move between steps. Press Escape or Exit to stop and look around freely at the level you are on. To write a tour, list its steps on the main canvas, separated by semicolons. A step names the blocks to light up, and can say enter with a detail canvas’s ID to zoom in, or leave to zoom back out. If a step names something that does not exist, the developer console explains what to fix."
+          "text": "Each block on the canvas you are looking at lights up when you point at it or tab into it: a band of colour travels around its edge, with a soft glow behind. Portal blocks also light up their Open button, so it is clear which blocks lead deeper. A guided tour walks a visitor through the poster in your order. Each step lights up one or more blocks, or zooms into or back out of a detail canvas, and nothing is ever hidden, so the whole poster stays in view. Start it with Tour in the toolbar, then use the pill at the bottom of the screen or press → and ← to move between steps. Press Escape or Exit to stop and look around freely at the level you are on. To write a tour, list its steps on the main canvas, separated by semicolons. A step names the blocks to light up. When a block sits on a detail canvas, the tour zooms there by itself, and back out again for a block on the main canvas. If two canvases use the same block name, put the canvas’s ID in front, as in results:runs. If a step names something that does not exist, or a name that needs its canvas, the developer console explains what to fix."
         },
         {
           "id": "the-toolbar",
@@ -6085,7 +6406,7 @@ window.OffPrintSearch = {
           "id": "related",
           "title": "Related",
           "level": 2,
-          "text": "Research poster demo, a conference poster with methods and results you can zoom into OffPrint pitch demo, a one-page product pitch with nested feature canvases Infographic template, an annotated poster to copy, and its pattern catalogue of six other layouts Slide:ology demo, which uses the same grids and stat tiles on slides Deck template, when your story needs several slides Feature directory"
+          "text": "Infographic tiles on a reading page, a scrolling demo with headline numbers, a chart, and expandable methods Research poster demo, a conference poster with methods and results you can zoom into OffPrint pitch demo, a one-page product pitch with nested feature canvases Infographic template, an annotated poster to copy, and its pattern catalogue of six other layouts Slide:ology demo, which uses the same grids and stat tiles on slides Deck template, when your story needs several slides Feature directory"
         }
       ],
       "terms": [
@@ -6175,6 +6496,11 @@ window.OffPrintSearch = {
           "section": "the-toolbar"
         },
         {
+          "text": "chart",
+          "term": "chart",
+          "section": "related"
+        },
+        {
           "text": "feature",
           "term": "feature",
           "section": "related"
@@ -6236,7 +6562,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Tabs",
           "level": 1,
-          "text": "Explain step by step Tabs stack several panels in one place and show one at a time. Tabs that share a group switch together everywhere on the page. Official name Tabs Turned on On request Signal strength Strong Works with Linked selection, to remember a reader's choice Good for Alternatives readers choose between, such as languages"
+          "text": "Tabs stack several panels in one place and show one at a time. Tabs that share a group switch together everywhere on the page. Official name Tabs Turned on On request Signal strength Strong Works with Linked selection, to remember a reader's choice Good for Alternatives readers choose between, such as languages"
         },
         {
           "id": "see-it",
@@ -6350,6 +6676,13 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "The reading choices above and their matching tips below switch together, even though their labels and order differ."
+        }
       ]
     },
     {
@@ -6360,25 +6693,43 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Card panels and figure steps",
           "level": 1,
-          "text": "Explain step by step Card panels let readers pick a card and read its details beside it. Figure steps change a picture one state at a time as the reader moves through a list. Official name Card panels · Figure steps Turned on On request Signal strength Strong Works with SVG animations, for figure steps that move Good for Comparing options or building up a diagram"
+          "text": "Card panels let readers pick a card and read its details beside it. Figure steps change a picture one state at a time as the reader moves through a list. Official name Card panels · Figure steps Turned on On request Signal strength Strong Works with SVG animations, for figure steps that move Good for Comparing options or building up a diagram"
         },
         {
           "id": "see-it",
           "title": "See it",
           "level": 2,
-          "text": "Reader tools Find your place Outline Search Read comfortably Focus mode Theme Outline On by default The outline lists the headings of the current page. Pick one to skip straight to that section. The marked heading follows your place as you scroll. Search On by default Press S, type a word, and pick a match to jump to it. Matches on this page come first. Other pages follow when the site has a search index. Use ↑ and ↓ to move through results and Esc to close. Focus mode Shortcut F Focus mode softens nearby sections so the one you are reading stands out. Rest the pointer on a blurred block to read it clearly without leaving focus mode. Theme Shortcut T Theme switches the page between light and dark colours. Your choice is remembered on every page of the site. The same words in each theme. The group titles organise the choices, and the selected card controls the detail pane. Try it Move your pointer over Search, then Theme. With a card focused, move with Up or Down and press Enter to open its detail. A detail can hold anything a page can: tags, emphasis, lists, keys, callouts, and small figures. Card panels can start on a chosen card or use the first one. On a wide screen, long card lists and long details scroll separately so the reader can keep their place in either pane."
+          "text": ""
+        },
+        {
+          "id": "reader-tools",
+          "title": "Reader tools",
+          "level": 3,
+          "text": "Find your place Outline On by default The outline lists the headings of the current page. Pick one to skip straight to that section. The marked heading follows your place as you scroll. Search On by default Press S, type a word, and pick a match to jump to it. Matches on this page come first. Other pages follow when the site has a search index. Use ↑ and ↓ to move through results and Esc to close. Read comfortably Focus mode Shortcut F Focus mode softens nearby sections so the one you are reading stands out. Rest the pointer on a blurred block to read it clearly without leaving focus mode. Theme Shortcut T Theme switches the page between light and dark colours. Your choice is remembered on every page of the site. Aa Light Aa Dark The same words in each theme. The group titles organise the choices, and the selected card controls the detail pane. Try it Move your pointer over Search, then Theme. With a card focused, move with Up or Down and press Enter to open its detail. A detail can hold anything a page can: tags, emphasis, lists, keys, callouts, and small figures. Card panels can start on a chosen card or use the first one. On a wide screen, long card lists and long details scroll separately so the reader can keep their place in either pane. To make a card panel, write one headed section per card. The panel heading names the list, and each card heading supplies its label and any tags. Add headings to groups when the cards cover several topics."
         },
         {
           "id": "numbers-tags-search",
           "title": "Numbers, tags, and search",
           "level": 2,
-          "text": "Long card lists can use three optional extras. You can turn each one on by itself: Numbers appear in a shaded circle on the left of each card and count through every group. You can give any card its own number, and later cards continue from it. Tags sit on the right of a card. A tag can use one of the site's colour roles, such as On by default, or be a custom tag with its own colour and tooltip, such as Chart add-on. Search adds a filter box above the list that matches card titles and their tags. Feature finder Write Callouts On by default Code On request TeX math On request Sidenotes and peek bubbles On by default Tooltips and glossary On by default Explain Tabs On request SVG animations On request Pipeline diagrams On request Scroll reveals On request Worked-example steppers On request Show data SVG charts On request Heatmaps Chart add-on Guided chart playback Chart add-on Concept tables On by default Data trees On request Coloured boxes for tips, warnings, and side remarks. See Callouts. Highlighted code with a copy button, marked lines, and numbered notes. See Code. Equations written in TeX, drawn without an internet connection. See TeX math. Side remarks in the margin, and short asides that open where you are reading. See Sidenotes and peek bubbles. Hover explanations for words, collected into a site glossary. See Tooltips and glossary. Several versions of the same content, one visible at a time. See Tabs. Diagrams that move through named moments with play controls. See SVG animations. Block diagrams of connected steps, with details for each block. See Pipeline diagrams. Blocks that ease into view as you scroll to them. See Scroll reveals. A worked example shown one step at a time with Previous and Next. See Worked-example steppers. Line, bar, scatter, and pie charts that respond to the pointer. See SVG charts. Grids of shaded cells with a colour scale and optional contour lines. See Heatmaps. A chart that plays through its states with notes along the way. See Guided chart playback. Plain tables for comparing ideas side by side. See Concept and results tables. Nested data shown as a tree you can open and close. See Data trees. Fifteen numbered feature cards. Each one carries a colour-role tag or a custom tag, and the filter box searches titles and tags. Try it Type chart or add-on in the filter box. Groups with no matches disappear. The open detail stays where it is until you point at a card that is still showing. Press Down to move from the box into the list, and press Esc to clear the filter. Rest the pointer on a tag to read its tooltip. Figure steps can use the same extras. The steps in the next section are numbered."
+          "text": "Long card lists can use three optional extras. You can turn each one on by itself: Numbers appear in a shaded circle on the left of each card and count through every group. You can give any card its own number, and later cards continue from it. Tags sit on the right of a card. A tag can use one of the site's colour roles, such as On by default, or be a custom tag with its own colour and tooltip, such as Chart add-on. Search adds a filter box above the list that matches card titles and their tags."
+        },
+        {
+          "id": "feature-finder",
+          "title": "Feature finder",
+          "level": 3,
+          "text": "Write Callouts On by default Coloured boxes for tips, warnings, and side remarks. See Callouts. Code On request Highlighted code with a copy button, marked lines, and numbered notes. See Code. TeX math On request Equations written in TeX, drawn without an internet connection. See TeX math. Sidenotes and peek bubbles On by default Side remarks in the margin, and short asides that open where you are reading. See Sidenotes and peek bubbles. Tooltips and glossary On by default Hover explanations for words, collected into a site glossary. See Tooltips and glossary. Explain Tabs On request Several versions of the same content, one visible at a time. See Tabs. SVG animations On request Diagrams that move through named moments with play controls. See SVG animations. Pipeline diagrams On request Block diagrams of connected steps, with details for each block. See Pipeline diagrams. Scroll reveals On request Blocks that ease into view as you scroll to them. See Scroll reveals. Worked-example steppers On request A worked example shown one step at a time with Previous and Next. See Worked-example steppers. Show data SVG charts On request Line, bar, scatter, and pie charts that respond to the pointer. See SVG charts. Heatmaps Chart add-on Grids of shaded cells with a colour scale and optional contour lines. See Heatmaps. Guided chart playback Chart add-on A chart that plays through its states with notes along the way. See Guided chart playback. Concept tables On by default Plain tables for comparing ideas side by side. See Concept and results tables. Data trees On request Nested data shown as a tree you can open and close. See Data trees. Fifteen numbered feature cards. Each one carries a colour-role tag or a custom tag, and the filter box searches titles and tags. Try it Type chart or add-on in the filter box. Groups with no matches disappear. The open detail stays where it is until you point at a card that is still showing. Press Down to move from the box into the list, and press Esc to clear the filter. Rest the pointer on a tag to read its tooltip. Figure steps can use the same extras. The steps in the next section are numbered."
         },
         {
           "id": "what-it-does",
           "title": "Figure steps",
           "level": 2,
-          "text": "Each figure step outlines a different part of the page and shows its explanation below. Parts of a page Whole page Outline Reading area The outline and the reading area give you two ways to move through the same page. Use the outline to locate a heading. Read the explanation under the heading you chose. Try it Move over a step, focus it with Tab, or tap it. A figure step can point to a named moment in the animation. Whole page returns to the opening view."
+          "text": "Each figure step outlines a different part of the page and shows its explanation below."
+        },
+        {
+          "id": "parts-of-a-page",
+          "title": "Parts of a page",
+          "level": 3,
+          "text": "Whole page Reading area The outline and the reading area give you two ways to move through the same page. Use the outline to locate a heading. Read the explanation under the heading you chose. Try it Move over a step, focus it with Tab, or tap it. A figure step can point to a named moment in the animation. Whole page returns to the opening view."
         },
         {
           "id": "side-layout",
@@ -6396,7 +6747,7 @@ window.OffPrintSearch = {
           "id": "for-every-reader",
           "title": "For every reader",
           "level": 2,
-          "text": "Point at or tap a card to select it. Up, Down, Home and End move keyboard focus, and Enter or Space selects the focused card. Figure steps select as soon as they receive focus. A filter box has its own label, and a short message announces when nothing matches. Up from the first card returns to the box. On a narrow screen, the panes stack. Print and pages opened with scripts off show all the written details. Without scripts, tags sit under each card title, and numbers and the filter box are left out."
+          "text": "Point at or tap a card to select it. Up, Down, Home and End move keyboard focus, and Enter or Space selects the focused card. Figure steps select as soon as they receive focus. A filter box has its own label, and a short message announces when nothing matches. Up from the first card returns to the box. On a narrow screen, the panes stack. Print and pages opened with scripts off show every card as a headed section. Reader export shows the detail selected at capture. Interactive export keeps the card selector and filter."
         },
         {
           "id": "related",
@@ -6427,44 +6778,44 @@ window.OffPrintSearch = {
           "section": ""
         },
         {
-          "text": "Outline",
-          "term": "outline",
-          "section": "see-it"
-        },
-        {
           "text": "On by default",
           "term": "on by default",
-          "section": "see-it"
+          "section": "reader-tools"
         },
         {
           "text": "outline",
           "term": "outline",
-          "section": "see-it"
+          "section": "reader-tools"
         },
         {
           "text": "search index",
           "term": "search index",
-          "section": "see-it"
+          "section": "reader-tools"
         },
         {
           "text": "Focus mode",
           "term": "focus mode",
-          "section": "see-it"
+          "section": "reader-tools"
         },
         {
           "text": "Theme",
           "term": "theme",
-          "section": "see-it"
+          "section": "reader-tools"
         },
         {
           "text": "emphasis",
           "term": "emphasis",
-          "section": "see-it"
+          "section": "reader-tools"
         },
         {
           "text": "scroll",
           "term": "scroll",
-          "section": "see-it"
+          "section": "reader-tools"
+        },
+        {
+          "text": "card panel",
+          "term": "card panel",
+          "section": "reader-tools"
         },
         {
           "text": "tag",
@@ -6487,74 +6838,89 @@ window.OffPrintSearch = {
           "section": "numbers-tags-search"
         },
         {
-          "text": "Feature",
-          "term": "feature",
-          "section": "numbers-tags-search"
+          "text": "On by default",
+          "term": "on by default",
+          "section": "feature-finder"
         },
         {
           "text": "On request",
           "term": "on request",
-          "section": "numbers-tags-search"
+          "section": "feature-finder"
         },
         {
           "text": "TeX",
           "term": "tex",
-          "section": "numbers-tags-search"
+          "section": "feature-finder"
         },
         {
           "text": "margin",
           "term": "margin",
-          "section": "numbers-tags-search"
+          "section": "feature-finder"
         },
         {
           "text": "Hover",
           "term": "hover",
-          "section": "numbers-tags-search"
+          "section": "feature-finder"
         },
         {
           "text": "glossary",
           "term": "glossary",
-          "section": "numbers-tags-search"
+          "section": "feature-finder"
         },
         {
           "text": "scroll",
           "term": "scroll",
-          "section": "numbers-tags-search"
+          "section": "feature-finder"
         },
         {
           "text": "worked example",
           "term": "worked example",
-          "section": "numbers-tags-search"
+          "section": "feature-finder"
         },
         {
           "text": "colour scale",
           "term": "colour scale",
-          "section": "numbers-tags-search"
+          "section": "feature-finder"
         },
         {
           "text": "chart",
           "term": "chart",
-          "section": "numbers-tags-search"
+          "section": "feature-finder"
         },
         {
           "text": "tree",
           "term": "tree",
-          "section": "numbers-tags-search"
+          "section": "feature-finder"
+        },
+        {
+          "text": "filter",
+          "term": "filter",
+          "section": "feature-finder"
+        },
+        {
+          "text": "tag",
+          "term": "tag",
+          "section": "feature-finder"
+        },
+        {
+          "text": "tooltip",
+          "term": "tooltip",
+          "section": "feature-finder"
         },
         {
           "text": "outline",
           "term": "outline",
-          "section": "what-it-does"
+          "section": "parts-of-a-page"
         },
         {
           "text": "figure step",
           "term": "figure step",
-          "section": "what-it-does"
+          "section": "parts-of-a-page"
         },
         {
           "text": "animation",
           "term": "animation",
-          "section": "what-it-does"
+          "section": "parts-of-a-page"
         },
         {
           "text": "keyboard focus",
@@ -6608,6 +6974,28 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "The group titles organise the choices, and the selected card controls the detail pane."
+        },
+        {
+          "id": "extras-demo",
+          "label": "Figure 2",
+          "text": "Fifteen numbered feature cards. Each one carries a colour-role tag or a custom tag, and the filter box searches titles and tags."
+        },
+        {
+          "id": "page-parts",
+          "label": "Figure 3",
+          "text": "Each figure step outlines a different part of the page and shows its explanation below."
+        },
+        {
+          "id": "reading-route",
+          "label": "Figure 4",
+          "text": "Choose Jump to heading to draw the route. This compact layout places the titles beside the figure on a wide screen."
+        }
       ]
     },
     {
@@ -6618,7 +7006,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Pipeline diagrams",
           "level": 1,
-          "text": "Explain step by step A pipeline diagram shows the stages of a process as blocks joined by lines. Point at a block to trace where it comes from and where it leads, and read more about it in a detail pane. Official name Pipeline diagrams · Detail panes Turned on On request Signal strength Strong Works with Card panels, steppers, and linked selection Good for Data flows, build steps, and decision paths"
+          "text": "A pipeline diagram shows the stages of a process as blocks joined by lines. Point at a block to trace where it comes from and where it leads, and read more about it in a detail pane. Official name Pipeline diagrams · Detail panes Turned on On request Signal strength Strong Works with Card panels, steppers, and linked selection Good for Data flows, build steps, decision paths, and model layouts"
         },
         {
           "id": "see-it",
@@ -6633,6 +7021,30 @@ window.OffPrintSearch = {
           "text": "Open the page Check the cache Choose the source Show the page Step 1 A reader opens a page Step 2 Is it saved already? Yes: show the saved copy No: load the files Use the saved copy Load the files From the same folder. Step 4 Show the page Press Next to add one stage at a time, or Play to watch the whole flow. A pipeline and a worked-example stepper move together when they share a selection group and use matching step keys."
         },
         {
+          "id": "groups",
+          "title": "Group blocks into a unit",
+          "level": 2,
+          "text": "Put blocks inside a group to show that they belong together, such as the layers of one model part. A group draws a labelled box around its blocks and keeps them together, and a count like ×6 says the unit repeats. Groups can hold other groups, and lines can start or end on a whole group. Input Tokens Encoder layer Attention Sublayer Feed forward Normalize Output Prediction The text, split into small pieces. One encoder layer. The model stacks six of them, one after another. Each piece looks at the others to pick up context. A dashed box marks a smaller unit inside the layer. Each piece is transformed on its own. Values are rescaled to keep training steady. The last layer's result becomes the prediction. An encoder layer repeated six times, with a dashed sublayer inside it. Try it Select the Encoder layer box by pointing at its label, or select a block inside it. Tab to the group and press Enter to step inside it, then Escape to step back out."
+        },
+        {
+          "id": "operators",
+          "title": "Show operations and block shapes",
+          "level": 2,
+          "text": "Small symbols mark where values meet: add (⊕), multiply (⊗), concatenate, sigmoid, and softmax, plus a row of tokens. They connect like blocks and can be selected for their own detail. Blocks can also take a shape: a trapezoid for a part that shrinks or grows its input, a 3D box, or a stack of feature maps. A small corner mark shows whether a part is frozen or still trained. Backbone Positions Feature maps The image, cut into four small patches. A pretrained part that narrows the input. Its weights stay fixed. A table of learned position codes, one per patch. Each patch's position code is added to the backbone's result. A stack of feature maps, still being trained. Softmax turns the scores into probabilities. Patches pass through a frozen backbone, gain position codes, and end in a softmax. Try it Point at the ⊕ symbol to trace what feeds it. With scripts off, each symbol is listed by name."
+        },
+        {
+          "id": "routing",
+          "title": "Draw right angles and skip connections",
+          "level": 2,
+          "text": "Lines curve by default. Switch a whole diagram, or a single line, to right angles for the squared-off look of a paper figure; right-angled lines steer around blocks and groups. A skip connection bends around the blocks it jumps over, the way a residual path rejoins the main line. A line can also end partway along another line, and small labels at either end of a line can give the shape of the data it carries. Input Leads to Attention and the sum Attention Norm Leads to Output Output Mask Joins the line from Input to Attention A sequence of n pieces, each described by d numbers. Each piece looks at the others to pick up context. The input skips past Attention and is added back to its result. Values are rescaled to keep training steady. The same shape as the input, ready for the next layer. The mask joins the input on its way into Attention. A residual layer drawn with right angles: the input skips past Attention to the sum, and a mask joins the line into Attention. Try it Point at Mask to trace where its line leads once it joins the main line. With scripts off, the skip connection is marked in the list."
+        },
+        {
+          "id": "paper-style",
+          "title": "Draw in a paper style",
+          "level": 2,
+          "text": "Figures in papers are small and plain: tight boxes, thin dark lines, small text, and flat colour. Add data-op-pipe-style=\"paper\" to a pipeline for that look, in light and dark themes alike. Selection, tracing, steps, and details work as before. Each part of the look is a design token, so you can still change any one of them. Encoder layer Norm Leads to Attention and the first sum Attention Leads to Feed forward and the second sum Feed forward Head The input, split into tokens. One encoder layer, repeated N times. Values are rescaled before Attention. Each token looks at the others to pick up context. The layer's input skips past Attention and is added back. A small network applied to each token on its own. The sum skips past Feed forward and is added back again. A trained layer that turns the result into scores. Softmax turns the scores into probabilities. An encoder drawn in the paper style, with the same markup a default pipeline would use. Try it Switch themes with T and watch the lines stay dark on light and light on dark. Remove the attribute and the same figure returns to the roomier default look."
+        },
+        {
           "id": "adjust",
           "title": "Adjust a block by hand",
           "level": 2,
@@ -6642,7 +7054,13 @@ window.OffPrintSearch = {
           "id": "detail-panes",
           "title": "Detail panes elsewhere on the page",
           "level": 2,
-          "text": "The detail pane is not tied to a diagram. Place one anywhere and point it at a pipeline, a card panel, or a figure with steps. It shows the detail whose name matches the selected item. Tools Asset checker Data viewer Lists every file a site needs and whether it is present. Opens a data file and shows it as a table. Where to find it: the tools folder, file assets.html. Where to find it: any page with a data block shows a raw view."
+          "text": "The detail pane is not tied to a diagram. Place one anywhere and point it at a pipeline, a card panel, or a figure with steps. It shows the detail whose name matches the selected item."
+        },
+        {
+          "id": "tools",
+          "title": "Tools",
+          "level": 3,
+          "text": "Asset checker Lists every file a site needs and whether it is present. Data viewer Opens a data file and shows it as a table. Where to find it: the tools folder, file assets.html. Where to find it: any page with a data block shows a raw view."
         },
         {
           "id": "when-to-use",
@@ -6654,13 +7072,13 @@ window.OffPrintSearch = {
           "id": "for-every-reader",
           "title": "For every reader",
           "level": 2,
-          "text": "Point at, tap, or focus a block to select it. Arrow keys follow the lines forward and back, or move between blocks in the same column. Each block also says where it leads for screen readers. With scripts off, or when printed, the diagram becomes a numbered list and every detail is shown."
+          "text": "Point at, tap, or focus a block, symbol, or group to select it. Arrow keys follow the lines forward and back, or move between blocks in the same column. Enter steps into a group and Escape steps back out. Each block also says where it leads for screen readers, including which lines are skip connections and which line another line joins; each symbol says which operation it is, and each group says its name and how many times it repeats. With scripts off, or when printed, the diagram becomes a numbered list, groups become labelled nested sections with their count, symbols and marks are named in words, skip connections are marked, and every detail is shown."
         },
         {
           "id": "related",
           "title": "Related",
           "level": 2,
-          "text": "Card panels and figure steps Worked-example steppers Feature directory"
+          "text": "Card panels and figure steps Worked-example steppers Draw model architecture figures Feature directory"
         }
       ],
       "terms": [
@@ -6735,6 +7153,26 @@ window.OffPrintSearch = {
           "section": "steps"
         },
         {
+          "text": "feature",
+          "term": "feature",
+          "section": "operators"
+        },
+        {
+          "text": "Feature",
+          "term": "feature",
+          "section": "operators"
+        },
+        {
+          "text": "residual",
+          "term": "residual",
+          "section": "routing"
+        },
+        {
+          "text": "path",
+          "term": "path",
+          "section": "routing"
+        },
+        {
           "text": "eyebrow",
           "term": "eyebrow",
           "section": "adjust"
@@ -6752,12 +7190,12 @@ window.OffPrintSearch = {
         {
           "text": "file",
           "term": "file",
-          "section": "detail-panes"
+          "section": "tools"
         },
         {
           "text": "folder",
           "term": "folder",
-          "section": "detail-panes"
+          "section": "tools"
         },
         {
           "text": "pipeline diagram",
@@ -6779,6 +7217,26 @@ window.OffPrintSearch = {
         {
           "id": "steps",
           "title": "Reveal a pipeline in steps",
+          "level": 2
+        },
+        {
+          "id": "groups",
+          "title": "Group blocks into a unit",
+          "level": 2
+        },
+        {
+          "id": "operators",
+          "title": "Show operations and block shapes",
+          "level": 2
+        },
+        {
+          "id": "routing",
+          "title": "Draw right angles and skip connections",
+          "level": 2
+        },
+        {
+          "id": "paper-style",
+          "title": "Draw in a paper style",
           "level": 2
         },
         {
@@ -6806,6 +7264,48 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "publish-flow",
+          "label": "Figure 1",
+          "text": "Two checks run side by side, meet at a junction, then split again. The dotted line loops back for the next round of edits."
+        },
+        {
+          "id": "request-flow",
+          "label": "Figure 2",
+          "text": "Press Next to add one stage at a time, or Play to watch the whole flow."
+        },
+        {
+          "id": "model-flow",
+          "label": "Figure 3",
+          "text": "An encoder layer repeated six times, with a dashed sublayer inside it."
+        },
+        {
+          "id": "residual-flow",
+          "label": "Figure 4",
+          "text": "Patches pass through a frozen backbone, gain position codes, and end in a softmax."
+        },
+        {
+          "id": "skip-flow",
+          "label": "Figure 5",
+          "text": "A residual layer drawn with right angles: the input skips past Attention to the sum, and a mask joins the line into Attention."
+        },
+        {
+          "id": "paper-flow",
+          "label": "Figure 6",
+          "text": "An encoder drawn in the paper style, with the same markup a default pipeline would use."
+        },
+        {
+          "id": "hand-tuned",
+          "label": "Figure 7",
+          "text": "Pinned rows force the two lines to cross. The Text block uses its own one-line look."
+        },
+        {
+          "id": "hand-routed",
+          "label": "Figure 8",
+          "text": "A two-way line between Ask and Answer, and a dotted line that leaves Ask from below and bends into Archive from the left."
+        }
       ]
     },
     {
@@ -6816,7 +7316,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Timeline diagrams",
           "level": 1,
-          "text": "Explain step by step A timeline puts milestones and durations on one time axis, with a lane for each team or workstream so readers can see where work overlaps. Official name Timeline diagrams · Detail panes Turned on On request Signal strength Strong Works with Linked selection, named data sources, and zoom tools Good for Schedules, project plans, histories, and experiment runs"
+          "text": "A timeline puts milestones and durations on one time axis, with a lane for each team or workstream so readers can see where work overlaps. Official name Timeline diagrams · Detail panes Turned on On request Signal strength Strong Works with Linked selection, named data sources, and zoom tools Good for Schedules, project plans, histories, and experiment runs"
         },
         {
           "id": "see-it",
@@ -6948,6 +7448,18 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "release-dates",
+          "label": "Figure 1",
+          "text": "Chapter release schedule by date. It starts on the review so the overlap with writing is easy to spot."
+        },
+        {
+          "id": "release-days",
+          "label": "Figure 2",
+          "text": "Chapter release schedule in days from kickoff."
+        }
       ]
     },
     {
@@ -6958,7 +7470,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Gantt charts",
           "level": 1,
-          "text": "Explain step by step A Gantt chart gives every task its own row on one time axis, with arrows for the task dependencies between them. It works out which tasks set the finish date, so readers can see what may slip and what may not. Official name Gantt charts · Detail panes Turned on On request Signal strength Strong Works with Linked selection, worked-example steppers, named data sources, and zoom tools Good for Project plans, release schedules, experiment campaigns, and status reports"
+          "text": "A Gantt chart gives every task its own row on one time axis, with arrows for the task dependencies between them. It works out which tasks set the finish date, so readers can see what may slip and what may not. Official name Gantt charts · Detail panes Turned on On request Signal strength Strong Works with Linked selection, worked-example steppers, named data sources, and zoom tools Good for Project plans, release schedules, experiment campaigns, and status reports"
         },
         {
           "id": "see-it",
@@ -7204,6 +7716,28 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "chapter-plan",
+          "label": "Figure 1",
+          "text": "Chapter plan, with progress reported as of 10 June. Weekends are shaded."
+        },
+        {
+          "id": "dependency-kinds",
+          "label": "Figure 2",
+          "text": "The four kinds of dependency, in days from the start of work. Painting starts before the inspection ends, so its dependency is not met."
+        },
+        {
+          "id": "stepped-plan",
+          "label": "Figure 3",
+          "text": "The chapter’s main path, revealed one step at a time."
+        },
+        {
+          "id": "chapter-days",
+          "label": "Figure 4",
+          "text": "The same plan in days from kickoff. The Writing group starts collapsed."
+        }
       ]
     },
     {
@@ -7214,7 +7748,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Sequence diagrams",
           "level": 1,
-          "text": "Explain step by step A sequence diagram shows who sends what to whom, and in what order. Official name Sequence diagrams · Detail panes Turned on On request Signal strength Strong Works with Linked selection, named data sources, and zoom tools Good for Requests and replies between people, services, or parts of a program"
+          "text": "A sequence diagram shows who sends what to whom, and in what order. Official name Sequence diagrams · Detail panes Turned on On request Signal strength Strong Works with Linked selection, named data sources, and zoom tools Good for Requests and replies between people, services, or parts of a program"
         },
         {
           "id": "see-it",
@@ -7329,6 +7863,18 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "payment",
+          "label": "Figure 1",
+          "text": "One successful checkout, from order to confirmation."
+        },
+        {
+          "id": "declined",
+          "label": "Figure 2",
+          "text": "The same checkout when the payment is declined, read from a data source."
+        }
       ]
     },
     {
@@ -7339,7 +7885,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Tree diagrams",
           "level": 1,
-          "text": "Explain step by step A tree diagram shows how a topic, plan, or set of categories breaks into smaller parts, and readers can close branches to focus on one part at a time. Official name Tree diagrams · Detail panes Turned on On request Signal strength Strong Works with Linked selection, named data sources, and zoom tools Good for Work breakdowns, outlines, category systems, and decision options"
+          "text": "A tree diagram shows how a topic, plan, or set of categories breaks into smaller parts, and readers can close branches to focus on one part at a time. Official name Tree diagrams · Detail panes Turned on On request Signal strength Strong Works with Linked selection, named data sources, and zoom tools Good for Work breakdowns, outlines, category systems, and decision options"
         },
         {
           "id": "see-it",
@@ -7499,6 +8045,18 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "release-plan",
+          "label": "Figure 1",
+          "text": "Work needed for a documentation release. The Verify branch starts closed."
+        },
+        {
+          "id": "reader-tree",
+          "label": "Figure 2",
+          "text": "Reading features grouped by purpose, read from a data source."
+        }
       ]
     },
     {
@@ -7509,7 +8067,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "SVG animations",
           "level": 1,
-          "text": "Explain step by step SVG animations draw, fade, and move parts of a picture in timed steps. Readers can play, pause, step, or drag along the timeline to any moment. Official name SVG animations Turned on On request Signal strength Strong Works with Figure steps, which can play an animation step by step Good for Showing how a process unfolds"
+          "text": "SVG animations draw, fade, and move parts of a picture in timed steps. Readers can play, pause, step, or drag along the timeline to any moment. Official name SVG animations Turned on On request Signal strength Strong Works with Figure steps, which can play an animation step by step Good for Showing how a process unfolds"
         },
         {
           "id": "see-it",
@@ -7651,6 +8209,18 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "Follow a search from the place you type a word to the heading you can open."
+        },
+        {
+          "id": "autoplay-outline",
+          "label": "Figure 2",
+          "text": "The arrow appears when this figure enters view. Its playback controls stay available afterwards."
+        }
       ]
     },
     {
@@ -7661,7 +8231,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Worked-example steppers",
           "level": 1,
-          "text": "Explain step by step A stepper walks through an example one step at a time with Previous and Next buttons. Linked text, chart points, and table rows follow along with each step. Official name Worked-example steppers Turned on On request Signal strength Strong Works with Linked selection, SVG charts, and results tables Good for Worked calculations and procedures"
+          "text": "A stepper walks through an example one step at a time with Previous and Next buttons. Linked text, chart points, and table rows follow along with each step. Official name Worked-example steppers Turned on On request Signal strength Strong Works with Linked selection, SVG charts, and results tables Good for Worked calculations and procedures"
         },
         {
           "id": "see-it",
@@ -7823,6 +8393,13 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "The worked example adds counts from three groups of OffPrint’s reference library. The chart shows the running total, while the table shows each group’s contribution."
+        }
       ]
     },
     {
@@ -7833,7 +8410,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Quizzes",
           "level": 1,
-          "text": "Explain step by step A quiz starts as a small card with its number, a short description, and tags. Readers open it when they are ready and answer one question at a time. A results card then shows how they did. Official name Quizzes Turned on On request Signal strength Strong Works with Named data sources, SVG charts, code highlighting, and math Good for Checking understanding, revision sets, and self-timed practice"
+          "text": "A quiz starts as a small card with its number, a short description, and tags. Readers open it when they are ready and answer one question at a time. A results card then shows how they did. Official name Quizzes Turned on On request Signal strength Strong Works with Named data sources, SVG charts, code highlighting, and math Good for Checking understanding, revision sets, and self-timed practice"
         },
         {
           "id": "see-it",
@@ -7857,7 +8434,7 @@ window.OffPrintSearch = {
           "id": "author",
           "title": "Write a quiz",
           "level": 2,
-          "text": "Put a small quiz straight in the page inside the quiz block. For larger sets, keep each stack in its own .json or .yaml file so you can edit the questions without touching the page. Save the stack, for example as assets/data/week-1.json. Add it to the site manifest under assets.data, with a name and a generated output file. Run the offline asset tools to create the wrapper script. Turn on the quiz and data features and write <div data-op-quiz=\"Week 1\"></div> where it should appear. { \"title\": \"Week 1\", \"feedback\": \"end\", \"stopwatch\": true, \"quizzes\": [ {\"title\": \"Lenses\", \"tags\": [\"domain:optics\"], \"draw\": 5, \"questions\": [ … ]} ] } Settings set on the stack apply to every quiz, and a quiz or question can override them: feedback \"end\" shows answers in the results, \"question\" shows them after each question, and \"none\" never shows them stopwatch Shows a timer that counts up but never stops anyone answering hint, hintPenalty One or more hints per question, and how much each one used lowers the score shuffle, draw Mix up questions or options, and pick a few questions from a larger bank on each try scoring \"partial\" gives part marks; \"all\" needs every part right"
+          "text": "Put a small quiz straight in the page inside the quiz block. For larger sets, keep each stack in its own .json or .yaml file so you can edit the questions without touching the page. Save the stack, for example as assets/data/week-1.json. Add it to the site manifest under assets.data, with a name and a generated output file. Run the offline asset tools to create the wrapper script. Write <div data-op-quiz=\"Week 1\"></div> where the quiz should appear. OffPrint detects the quiz and its named source. { \"title\": \"Week 1\", \"feedback\": \"end\", \"stopwatch\": true, \"quizzes\": [ {\"title\": \"Lenses\", \"tags\": [\"domain:optics\"], \"draw\": 5, \"questions\": [ … ]} ] } Settings set on the stack apply to every quiz, and a quiz or question can override them: feedback \"end\" shows answers in the results, \"question\" shows them after each question, and \"none\" never shows them stopwatch Shows a timer that counts up but never stops anyone answering hint, hintPenalty One or more hints per question, and how much each one used lowers the score shuffle, draw Mix up questions or options, and pick a few questions from a larger bank on each try scoring \"partial\" gives part marks; \"all\" needs every part right"
         },
         {
           "id": "for-every-reader",
@@ -7960,6 +8537,18 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "quiz-demo",
+          "label": "Figure 1",
+          "text": "A single quiz with a stopwatch, a hint, and feedback after each question."
+        },
+        {
+          "id": "quiz-stack-demo",
+          "label": "Figure 2",
+          "text": "Two quizzes with fill-in code, matching, tags, shuffled options, and answers shown at the end."
+        }
       ]
     },
     {
@@ -7970,7 +8559,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Scroll reveals",
           "level": 1,
-          "text": "Explain step by step Scroll reveals let blocks glide or fade in as they near the middle of the screen, and again each time you scroll back to them. Printed pages and pages without scripts still show every block. Official name Scroll reveals Turned on On request Signal strength Medium Works with Callouts and split views Good for Gentle pacing on long pages"
+          "text": "Scroll reveals let blocks glide or fade in as they near the middle of the screen, and again each time you scroll back to them. Printed pages and pages without scripts still show every block. Official name Scroll reveals Turned on On request Signal strength Medium Works with Callouts and split views Good for Gentle pacing on long pages"
         },
         {
           "id": "how-it-works",
@@ -8092,6 +8681,13 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "Four entrances show the available directions and how a short delay can stagger neighbouring items."
+        }
       ]
     },
     {
@@ -8102,7 +8698,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Linked selection",
           "level": 1,
-          "text": "Explain step by step Linked selection highlights matching items across text, charts, and tables when a reader picks one. It can remember the choice from page to page. Official name Linked selection Turned on On request Signal strength Loud (the active selection) Works with Charts, tables, tabs, steppers, and code notes Good for Connecting several views of the same thing"
+          "text": "Linked selection highlights matching items across text, charts, and tables when a reader picks one. It can remember the choice from page to page. Official name Linked selection Turned on On request Signal strength Loud (the active selection) Works with Charts, tables, tabs, steppers, and code notes Good for Connecting several views of the same thing"
         },
         {
           "id": "see-it",
@@ -8240,6 +8836,13 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "Three sets of tabs share a group. The two lines below stay in view and highlight the group’s current choice."
+        }
       ]
     },
     {
@@ -8250,7 +8853,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Parameters and presets",
           "level": 1,
-          "text": "Explain step by step Parameters are values readers can change with sliders, menus, and switches. Presets set several of them at once with one click. Official name Parameters Turned on On request Signal strength Medium Works with Charts, results tables, linked selection, and any block that should appear only for certain choices Good for Letting readers explore what-ifs"
+          "text": "Parameters are values readers can change with sliders, menus, and switches. Presets set several of them at once with one click. Official name Parameters Turned on On request Signal strength Medium Works with Charts, results tables, linked selection, and any block that should appear only for certain choices Good for Letting readers explore what-ifs"
         },
         {
           "id": "see-it",
@@ -8508,6 +9111,13 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "Controls change an illustrative reading plan. Each preset sets several choices at once and the plan updates to match."
+        }
       ]
     },
     {
@@ -8518,7 +9128,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Figure zoom and zoom tools",
           "level": 1,
-          "text": "Explain step by step Figure zoom opens a picture or chart in a full-screen view and returns it to its place afterwards. Zoom tools add a magnifier, a laser pointer, pens, and a ruler for presenting. Official name Figure zoom · Zoom tools Turned on On request Signal strength Quiet (zooming) · Loud (pen, highlighter, and laser marks) Works with SVG charts, which gain a crosshair in the zoom view Good for Presenting and studying detailed figures"
+          "text": "Figure zoom opens a picture or chart in a full-screen view, can save it as a PNG picture, and returns it to its place afterwards. Zoom tools add a magnifier, a laser pointer, pens, and a ruler for presenting. Official name Figure zoom · Zoom tools Turned on On request Signal strength Quiet (zooming) · Loud (pen, highlighter, and laser marks) Works with SVG charts, which gain a crosshair in the zoom view Good for Presenting and studying detailed figures"
         },
         {
           "id": "see-it",
@@ -8545,6 +9155,12 @@ window.OffPrintSearch = {
           "text": "Groups counted References 1 3 2 10 3 23 The cumulative reference counts cover Setup, Layout and Reading. The crosshair reads the horizontal and vertical values at the pointer. Try it Open the chart and press 6. Move the pointer over the plotted line to read its coordinates. Try 6 on the sketch above to drag a ruler, which reports distance in picture units or image pixels."
         },
         {
+          "id": "save-png",
+          "title": "Save a figure as a picture",
+          "level": 3,
+          "text": "The download button beside Close saves the enlarged figure as a PNG picture for slides, posters, or papers. Pick 2×, 3×, or 4× for a sharper picture, and keep the theme as shown or switch to light or dark. The picture matches the figure you see, without pen marks or the lens. If the figure shows pictures from the site folder, the browser may ask you to choose that folder once so they can be included. Exported Interactive files save the picture too. Safari blocks this kind of picture, and the menu says so. Try it Open the sketch at the top, choose the download button, pick 3× and Dark, then press Save PNG."
+        },
+        {
           "id": "when-to-use",
           "title": "When to reach for it",
           "level": 2,
@@ -8554,7 +9170,7 @@ window.OffPrintSearch = {
           "id": "for-every-reader",
           "title": "For every reader",
           "level": 2,
-          "text": "Tab moves through controls inside the enlarged view. Escape, the Close button or clicking outside the figure closes it and returns focus. The same live figure moves back to the page with its own settings, such as the chart’s table view. Drawings and the ruler use a pointer. The controls follow the theme, and the figure fits the available space. Close the enlarged view before printing the page. With scripts off, the figures stay in the reading column."
+          "text": "Tab moves through controls inside the enlarged view. Escape closes the Save PNG menu first. Escape, the Close button or clicking outside the figure closes it and returns focus. The same live figure moves back to the page with its own settings, such as the chart’s table view. Drawings and the ruler use a pointer. The controls follow the theme, and the figure fits the available space. Close the enlarged view before printing the page. With scripts off, the figures stay in the reading column."
         },
         {
           "id": "related",
@@ -8613,6 +9229,26 @@ window.OffPrintSearch = {
           "text": "chart",
           "term": "chart",
           "section": "chart-crosshair"
+        },
+        {
+          "text": "download",
+          "term": "download",
+          "section": "save-png"
+        },
+        {
+          "text": "theme",
+          "term": "theme",
+          "section": "save-png"
+        },
+        {
+          "text": "folder",
+          "term": "folder",
+          "section": "save-png"
+        },
+        {
+          "text": "browser",
+          "term": "browser",
+          "section": "save-png"
         },
         {
           "text": "figure zoom",
@@ -8676,6 +9312,18 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "Open the page sketch to inspect or mark its three reading areas. Figures like this are zoomable automatically."
+        },
+        {
+          "id": "excluded-sketch",
+          "label": "Figure 2",
+          "text": "This small outline sketch opts out. Clicking it leaves it in place."
+        }
       ]
     },
     {
@@ -8686,7 +9334,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Named data sources and data views",
           "level": 1,
-          "text": "Show data A named data source holds a table or list of values once and feeds it to many views on a page. Data views show those raw values as a table, as text, or as a tree. Official name Named sources and data views Turned on On request Signal strength Strong Works with SVG charts, results tables, evaluation matrices, and dropzones Good for One dataset shown several ways"
+          "text": "A named data source holds a table or list of values once and feeds it to many views on a page. Data views show those raw values as a table, as text, or as a tree. Official name Named sources and data views Turned on On request Signal strength Strong Works with SVG charts, results tables, evaluation matrices, and dropzones Good for One dataset shown several ways"
         },
         {
           "id": "see-it",
@@ -8699,6 +9347,12 @@ window.OffPrintSearch = {
           "title": "Three ways to read the same data",
           "level": 2,
           "text": "A named source holds the records, or individual entries. Each view reads that source and chooses how to display it. A table lines up fields for comparison. A code view keeps the original text, including commas and line breaks. A tree opens each record to show its fields. The plain-text view opens with scripts on. The record tree opens with scripts on. The same counts in their original CSV text and as a list of expandable records. Try it Open the first branch in the tree and find the group name and count in both views. Sources can come from CSV or TSV (a table stored as text, split by commas or tabs), JSON, YAML, or XML (text that can hold lists and nested fields), Markdown (formatted notes), or values supplied directly to the page. In automatic mode, Markdown appears formatted and rows with matching fields appear as a table. Nested values appear as text unless the author asks for a tree."
+        },
+        {
+          "id": "shared-fields",
+          "title": "Describe a field once",
+          "level": 3,
+          "text": "Put a field's label, unit, precision, and interval bounds in the sources section of your site manifest or page settings. When a chart or results table names that field, it can use the same description. A view can still set a label of its own. Declare categories to give them a display order and readable names. The Groups to show control in Report results takes its choices from the Reference counts source. A control can also use the distinct values it finds when the page opens."
         },
         {
           "id": "formats",
@@ -8804,6 +9458,36 @@ window.OffPrintSearch = {
           "section": "what-it-does"
         },
         {
+          "text": "field",
+          "term": "field",
+          "section": "shared-fields"
+        },
+        {
+          "text": "precision",
+          "term": "precision",
+          "section": "shared-fields"
+        },
+        {
+          "text": "interval",
+          "term": "interval",
+          "section": "shared-fields"
+        },
+        {
+          "text": "page settings",
+          "term": "page settings",
+          "section": "shared-fields"
+        },
+        {
+          "text": "chart",
+          "term": "chart",
+          "section": "shared-fields"
+        },
+        {
+          "text": "results table",
+          "term": "results table",
+          "section": "shared-fields"
+        },
+        {
           "text": "TSV",
           "tip": "Tab-separated values: a table stored as text, with tabs between the columns.",
           "tags": [
@@ -8896,6 +9580,13 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Table 1",
+          "text": "Repository reference counts by group. The table starts with two rows."
+        }
       ]
     },
     {
@@ -8906,13 +9597,13 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Data trees",
           "level": 1,
-          "text": "Show data A data tree shows nested information as branches that open and close. Readers can expand everything at once or explore one branch at a time. Official name Data trees Turned on On request Signal strength Strong Works with Named data sources and data views Good for Settings, nested records, and folder-like structures"
+          "text": "A data tree shows nested information as branches that open and close. Readers can expand everything at once or explore one branch at a time. Official name Data trees Turned on On request Signal strength Strong Works with Named data sources and data views Good for Settings, nested records, and folder-like structures"
         },
         {
           "id": "see-it",
           "title": "See it",
           "level": 2,
-          "text": "The reading profile starts with 12 feature requests and loads 15 features, including ones those requests need. The empty profile starts with an empty list. A snapshot of the reading and empty profiles from OffPrint’s repository. Open the reading profile’s lists to see what it requests and what it loads. Try it Open loads under reading, then choose Show more inside that list to reveal the next group of features."
+          "text": "The tree shows the starting features for each profile and the dependencies they bring in. Each page can also load features that OffPrint finds in its content. A snapshot of the reading and empty profiles from OffPrint’s repository. Open the reading profile’s lists to see what it requests and what it loads. Try it Open loads under reading, then choose Show more inside that list to reveal the next group of features."
         },
         {
           "id": "what-it-does",
@@ -8951,13 +9642,13 @@ window.OffPrintSearch = {
           "section": ""
         },
         {
-          "text": "profile",
-          "term": "profile",
+          "text": "tree",
+          "term": "tree",
           "section": "see-it"
         },
         {
-          "text": "feature",
-          "term": "feature",
+          "text": "profile",
+          "term": "profile",
           "section": "see-it"
         },
         {
@@ -9042,6 +9733,13 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "A snapshot of the reading and empty profiles from OffPrint’s repository. Open the reading profile’s lists to see what it requests and what it loads."
+        }
       ]
     },
     {
@@ -9052,7 +9750,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "SVG charts",
           "level": 1,
-          "text": "Show data OffPrint draws line, bar, scatter, and pie charts that work offline, fit the reading column, and move smoothly when their data changes. Bars can stand upright, lie sideways, or stack, and readers can always see exact values in a table. Official name SVG charts Turned on On request Signal strength Strong Works with Named data sources, linked selection, parameters, and playback Good for Trends, comparisons, and relationships in numbers"
+          "text": "OffPrint draws line, bar, scatter, and pie charts that work offline, fit the reading column, and move smoothly when their data changes. Bars can stand upright, lie sideways, or stack, and readers can always see exact values in a table. Official name SVG charts Turned on On request Signal strength Strong Works with Named data sources, linked selection, parameters, and playback Good for Trends, comparisons, and relationships in numbers"
         },
         {
           "id": "see-it",
@@ -9137,6 +9835,12 @@ window.OffPrintSearch = {
           "title": "Share a position between charts",
           "level": 2,
           "text": "Charts with a common linear horizontal scale can share an inspection cursor while keeping their own vertical scales and visible ranges. Try the two charts in Guided chart playback."
+        },
+        {
+          "id": "table-data",
+          "title": "Use a table as the chart’s source",
+          "level": 2,
+          "text": "Put a table inside the chart. Its first column gives the dates or categories, and each other column gives a series. Keep settings such as axis units and reference lines in the chart’s JSON, and leave out series and data. The same table gives readers the values with scripts off. In the commit chart above, a date such as 2026-11-17 means midnight UTC. The words “Omitted for demo” appear in a cell with data-op-value=\"\", so the line breaks at that reading. Use a nonempty data-op-value to supply a raw number under a formatted label. Use data-op-key on a series header for a stable key and data-op-marked on the first cell of a category row to add an asterisk. When a chart needs its own JSON data, keep the fallback readings in sync. If they differ, the chart diagnostic identifies the first differing row and column."
         },
         {
           "id": "when-to-use",
@@ -9487,6 +10191,31 @@ window.OffPrintSearch = {
         {
           "text": "chart",
           "term": "chart",
+          "section": "table-data"
+        },
+        {
+          "text": "series",
+          "term": "series",
+          "section": "table-data"
+        },
+        {
+          "text": "axis",
+          "term": "axis",
+          "section": "table-data"
+        },
+        {
+          "text": "JSON",
+          "term": "json",
+          "section": "table-data"
+        },
+        {
+          "text": "commit",
+          "term": "commit",
+          "section": "table-data"
+        },
+        {
+          "text": "chart",
+          "term": "chart",
           "section": "when-to-use"
         },
         {
@@ -9582,6 +10311,11 @@ window.OffPrintSearch = {
           "level": 2
         },
         {
+          "id": "table-data",
+          "title": "Use a table as the chart’s source",
+          "level": 2
+        },
+        {
           "id": "when-to-use",
           "title": "When to reach for it",
           "level": 2
@@ -9596,6 +10330,18 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "Repository commits by date. Dates use UTC. One daily count is deliberately omitted to show a gap."
+        },
+        {
+          "id": "module-table",
+          "label": "Table 1",
+          "text": "Files shown by the shared filter (four examples with scripts off)"
+        }
       ]
     },
     {
@@ -9606,7 +10352,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Heatmaps",
           "level": 1,
-          "text": "Show data A heatmap colours every cell of a grid by its value, so high and low regions stand out before you read a number. It can also draw contour lines through equal values, like the height lines on a hiking map. Official name Heatmaps Turned on On request Signal strength Loud Works with SVG charts, named data sources, parameters, linked selection, and playback Good for Finding peaks, valleys, and patterns across two settings at once"
+          "text": "A heatmap colours every cell of a grid by its value, so high and low regions stand out before you read a number. It can also draw contour lines through equal values, like the height lines on a hiking map. Official name Heatmaps Turned on On request Signal strength Loud Works with SVG charts, named data sources, parameters, linked selection, and playback Good for Finding peaks, valleys, and patterns across two settings at once"
         },
         {
           "id": "see-it",
@@ -9800,6 +10546,13 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "Illustrative reading comfort for each mix of text size and line length. Darker green means more comfortable. Contour lines join equal scores of 60, 75, and 90."
+        }
       ]
     },
     {
@@ -9810,7 +10563,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Risk and confusion grids",
           "level": 1,
-          "text": "Show data A grid chart lays out two ordered lists as rows and columns, such as a risk matrix that places each risk by how bad and how likely it is, or a confusion matrix that counts how often each true class was predicted as each class. Each cell can hold a value, a coloured zone, and the items that sit there. Official name Categorical grids Turned on On request Signal strength Loud · Strong Works with Named data sources, linked selection, detail panes, annotations, and reveal steps Good for Risk registers, and the results of a classifier or any sorting task"
+          "text": "A grid chart lays out two ordered lists as rows and columns, such as a risk matrix that places each risk by how bad and how likely it is, or a confusion matrix that counts how often each true class was predicted as each class. Each cell can hold a value, a coloured zone, and the items that sit there. Official name Categorical grids Turned on On request Signal strength Loud · Strong Works with Named data sources, linked selection, detail panes, annotations, and reveal steps Good for Risk registers, and the results of a classifier or any sorting task"
         },
         {
           "id": "see-it",
@@ -9964,6 +10717,13 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "An illustrative risk register. Each numbered dot is a risk. A dashed line shows where a risk sat before its fix took effect."
+        }
       ]
     },
     {
@@ -9974,7 +10734,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Sankey diagrams",
           "level": 1,
-          "text": "Show data A Sankey diagram shows how an amount splits and merges as it moves through stages. Wider ribbons carry more. Official name Sankey diagrams Turned on On request Signal strength Strong Works with Named data sources, linked selection, and table view Good for Energy, materials, budgets, or any measured flow through stages"
+          "text": "A Sankey diagram shows how an amount splits and merges as it moves through stages. Wider ribbons carry more. Official name Sankey diagrams Turned on On request Signal strength Strong Works with Named data sources, linked selection, and table view Good for Energy, materials, budgets, or any measured flow through stages"
         },
         {
           "id": "see-it",
@@ -10070,6 +10830,13 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "energy-demo",
+          "label": "Figure 1",
+          "text": "Illustrative energy readings. Solar and grid power feed direct supply and storage."
+        }
       ]
     },
     {
@@ -10080,7 +10847,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Venn diagrams",
           "level": 1,
-          "text": "Show data A Venn diagram shows which items belong to two or three groups. Each number counts the items in just that region, and circle size is schematic. Turned on On request Signal strength Strong Works with Named data sources, linked selection, reveal steps, and table view"
+          "text": "A Venn diagram shows which items belong to two or three groups. Each number counts the items in just that region, and circle size is schematic. Turned on On request Signal strength Strong Works with Named data sources, linked selection, reveal steps, and table view"
         },
         {
           "id": "see-it",
@@ -10160,7 +10927,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Fits and residuals",
           "level": 1,
-          "text": "Show data A fit curve shows the trend a model found in your data, drawn over the points it was fitted to. A shaded band can show its uncertainty, and a small panel under the plot shows each residual: how far each point sits from its fitted value. Official name Supplied fits and residuals Turned on On request Signal strength Strong Works with Line and scatter charts, named data sources, linked selection, and annotations Good for Showing a model next to the measurements it explains, and how well it fits them"
+          "text": "A fit curve shows the trend a model found in your data, drawn over the points it was fitted to. A shaded band can show its uncertainty, and a small panel under the plot shows each residual: how far each point sits from its fitted value. Official name Supplied fits and residuals Turned on On request Signal strength Strong Works with Line and scatter charts, named data sources, linked selection, and annotations Good for Showing a model next to the measurements it explains, and how well it fits them"
         },
         {
           "id": "see-it",
@@ -10359,6 +11126,13 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "Illustrative calibration of a sensor against known concentrations. The straight-line fit, its band, and its R² were worked out beforehand and written into the page. The panel underneath shows each reading minus its fitted value."
+        }
       ]
     },
     {
@@ -10369,7 +11143,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Small multiples and scatter-plot matrices",
           "level": 1,
-          "text": "Show data Small multiples split one chart into a grid of little charts, one per group, all drawn on the same scales so you can compare them at a glance. A scatter-plot matrix does the same for several measurements at once: it plots every pair of them against each other. Official name Facets and scatter-plot matrices Turned on On request Signal strength Strong Works with Every SVG chart type, named data sources, linked selection, and figure zoom Good for Comparing the same picture across groups, and spotting how several measurements relate"
+          "text": "Small multiples split one chart into a grid of little charts, one per group, all drawn on the same scales so you can compare them at a glance. A scatter-plot matrix does the same for several measurements at once: it plots every pair of them against each other. Official name Facets and scatter-plot matrices Turned on On request Signal strength Strong Works with Every SVG chart type, named data sources, linked selection, and figure zoom Good for Comparing the same picture across groups, and spotting how several measurements relate"
         },
         {
           "id": "see-it",
@@ -10578,6 +11352,18 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Table 1",
+          "text": "Illustrative weekly visitors at three sites over ten weeks. Every panel uses the same axes, so a taller line really is more visitors."
+        },
+        {
+          "id": "matrix-demo",
+          "label": "Table 2",
+          "text": "Illustrative measurements of 36 plants of three varieties. Each small plot pairs two measurements; the diagonal shows how each one is spread out."
+        }
       ]
     },
     {
@@ -10588,7 +11374,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Guided chart playback",
           "level": 1,
-          "text": "Show data Playback reveals a line chart in stages, or steps any other chart through a series of prepared views. A short note at each stop explains what changed. Official name Guided chart playback Turned on On request Signal strength Strong Works with SVG charts, chart annotations, Gantt charts, linked selection, and parameters Good for Narrating how a result unfolded: training runs, experiments, projects, and before-and-after comparisons"
+          "text": "Playback reveals a line chart in stages, or steps any other chart through a series of prepared views. A short note at each stop explains what changed. Official name Guided chart playback Turned on On request Signal strength Strong Works with SVG charts, chart annotations, Gantt charts, linked selection, and parameters Good for Narrating how a result unfolded: training runs, experiments, projects, and before-and-after comparisons"
         },
         {
           "id": "see-it",
@@ -10612,7 +11398,7 @@ window.OffPrintSearch = {
           "id": "training-run",
           "title": "Replay a training run",
           "level": 2,
-          "text": "A model’s training log is a story told in order: the loss falls, the settings change on a schedule, and at some point the model starts to memorise rather than learn. Playback lets readers watch that happen instead of reading the finished curve backwards. Here one tour drives two charts that share the same epochs, and chart annotations appear on the loss chart as each stop is reached. Warm-up ends The learning rate climbs to its full value over three epochs, so early updates stay small while the model settles. The learning rate starts to fall Both losses are still dropping. From here the schedule eases the learning rate down towards zero. Best validation loss Validation loss bottoms out at 0.46 in epoch 22. This is the checkpoint worth keeping. Training keeps going Training loss keeps creeping down, but validation loss climbs back to 0.66: the model is fitting noise in the training data. Epoch Training loss Validation loss 0 2.26 2.33 5 1.11 1.30 10 0.64 0.85 15 0.41 0.59 20 0.32 0.53 22 0.30 0.46 25 0.28 0.51 30 0.26 0.66 Training and validation loss for an illustrative 30-epoch run. Annotations appear as the tour reaches each stop. The table without scripts lists every fifth epoch and the best one. Epochs Learning rate (× 0.001) 0–3 Rises from 0 to 1 3–15 Holds at 1 15–30 Eases from 1 back to 0 The learning-rate schedule for the same run, on the same epochs. It advances with the loss chart above. Try it Press Play and watch both charts grow together. Pause between stops and move over either chart: the readouts only show epochs the tour has reached."
+          "text": "A model’s training log is a story told in order: the loss falls, the settings change on a schedule, and at some point the model starts to memorise rather than learn. Playback lets readers watch that happen instead of reading the finished curve backwards. Here one tour drives two charts that share the same epochs, and chart annotations appear on the loss chart as each stop is reached. Warm-up ends The learning rate climbs to its full value over three epochs, so early updates stay small while the model settles. The learning rate starts to fall Both losses are still dropping. From here the schedule eases the learning rate down towards zero. Best validation loss Validation loss bottoms out at 0.46 in epoch 22. This is the checkpoint worth keeping. Training keeps going Training loss keeps creeping down, but validation loss climbs back to 0.66: the model is fitting noise in the training data. Epoch Training loss Validation loss 0 2.26 2.33 1 1.93 2.06 2 1.67 1.85 3 1.45 1.62 4 1.28 1.44 5 1.11 1.3 6 0.99 1.16 7 0.87 1.07 8 0.77 0.97 9 0.71 0.89 10 0.64 0.85 11 0.55 0.76 12 0.53 0.72 13 0.48 0.68 14 0.45 0.65 15 0.41 0.59 16 0.38 0.57 17 0.35 0.54 18 0.35 0.54 19 0.32 0.52 20 0.32 0.53 21 0.34 0.48 22 0.3 0.46 23 0.31 0.47 24 0.28 0.52 25 0.28 0.51 26 0.27 0.52 27 0.27 0.54 28 0.29 0.6 29 0.28 0.61 30 0.26 0.66 Training and validation loss for an illustrative 30-epoch run. Annotations appear as the tour reaches each stop. The table without scripts lists every fifth epoch and the best one. Epochs Learning rate (× 0.001) 0 0 1 0.33 2 0.67 3 1 4 1 5 1 6 1 7 1 8 1 9 1 10 1 11 1 12 1 13 1 14 1 15 1 16 0.99 17 0.96 18 0.9 19 0.83 20 0.75 21 0.65 22 0.55 23 0.45 24 0.35 25 0.25 26 0.17 27 0.1 28 0.04 29 0.01 30 0 The learning-rate schedule for the same run, on the same epochs. It advances with the loss chart above. Try it Press Play and watch both charts grow together. Pause between stops and move over either chart: the readouts only show epochs the tour has reached."
         },
         {
           "id": "estimate-settles",
@@ -10624,7 +11410,7 @@ window.OffPrintSearch = {
           "id": "follow-along",
           "title": "Let other figures follow along",
           "level": 2,
-          "text": "Any figure that can reveal parts of itself step by step can follow a playback tour, not only charts. Here the tour plays a burn-up line of finished tasks, and the Gantt chart below it fills in with the tasks finished by each stop. At the last stop it also outlines the critical path, the chain that set the launch date. Design done The brief and the sketches are finished by day 5, right on plan. Build done The service is ready on day 10, but the screens take until day 12. Everything after them now waits on the screens. Tests pass Testing the service finishes on day 15, with two days to spare. Launch The last fixes land on day 17 and the project launches. The red outline traces the tasks that set that date. Day Tasks finished 2 1 5 2 10 3 12 4 15 5 17 6 Tasks finished so far in an illustrative 17-day project. Days 0–2 · Write the brief Days 2–5 · Sketch the screens Days 5–10 · Build the service Days 5–12 · Build the screens Days 10–15 · Test the service Days 12–17 · Fix screen issues Day 17 · Launch The same project as a Gantt chart. Each task appears once the tour reaches the stop where it was finished. Try it Play the tour and watch the plan fill in under the line. Press Previous to hide the latest tasks again. The same works for anything else that reveals step by step, such as chart annotations, Venn diagram regions, and risk matrix items. Exported Reader copies give each following figure its own step buttons."
+          "text": "Any figure that can reveal parts of itself step by step can follow a playback tour, not only charts. Here the tour plays a burn-up line of finished tasks, and the Gantt chart below it fills in with the tasks finished by each stop. At the last stop it also outlines the critical path, the chain that set the launch date. Design done The brief and the sketches are finished by day 5, right on plan. Build done The service is ready on day 10, but the screens take until day 12. Everything after them now waits on the screens. Tests pass Testing the service finishes on day 15, with two days to spare. Launch The last fixes land on day 17 and the project launches. The red outline traces the tasks that set that date. Day Tasks finished 0 0 1 0 2 1 3 1 4 1 5 2 6 2 7 2 8 2 9 2 10 3 11 3 12 4 13 4 14 4 15 5 16 5 17 6 Tasks finished so far in an illustrative 17-day project. Days 0–2 · Write the brief Days 2–5 · Sketch the screens Days 5–10 · Build the service Days 5–12 · Build the screens Days 10–15 · Test the service Days 12–17 · Fix screen issues Day 17 · Launch The same project as a Gantt chart. Each task appears once the tour reaches the stop where it was finished. Try it Play the tour and watch the plan fill in under the line. Press Previous to hide the latest tasks again. The same works for anything else that reveals step by step, such as chart annotations, Venn diagram regions, and risk matrix items. Exported Reader copies give each following figure its own step buttons."
         },
         {
           "id": "distribution-tour",
@@ -10636,7 +11422,7 @@ window.OffPrintSearch = {
           "id": "scatter-tour",
           "title": "Tour a cloud of points",
           "level": 2,
-          "text": "A scatter chart with many points can be hard to read cold. A tour can introduce one group at a time, point at the result that matters, and then zoom in on the part of the chart the conclusion rests on. Small models Seven runs of the small model answer in 16 to 20 milliseconds and score 71 to 74 percent. Add the medium models Medium runs take about twice as long and gain around six points of accuracy. Add the large models Large runs double the time again for a smaller gain of about five points. One run stands out This medium run scores 85.6 percent, better than every large run, at half their time. It was trained with help from a large model. The fast end Zoomed in on runs under 60 milliseconds, the standout sits well above the other medium runs. Model size Time per answer (ms) Accuracy (%) Small, 7 runs 16–20 70.8–73.7 Medium, 6 runs 35–47 77.8–79.8 Medium, standout run 47 85.6 Large, 7 runs 83–103 81.8–85.0 Accuracy against answer time for 21 illustrative model runs in three sizes. Try it Play to the fourth stop, then hide Large in the legend yourself. The tour only changes what each stop names, so your choice stays until a later stop sets the series again."
+          "text": "A scatter chart with many points can be hard to read cold. A tour can introduce one group at a time, point at the result that matters, and then zoom in on the part of the chart the conclusion rests on. Small models Seven runs of the small model answer in 16 to 20 milliseconds and score 71 to 74 percent. Add the medium models Medium runs take about twice as long and gain around six points of accuracy. Add the large models Large runs double the time again for a smaller gain of about five points. One run stands out This medium run scores 85.6 percent, better than every large run, at half their time. It was trained with help from a large model. The fast end Zoomed in on runs under 60 milliseconds, the standout sits well above the other medium runs. Time per answer (ms) Small Medium Large 17 73 20 73.7 19 73.1 19 70.8 18 72.3 18 71.9 16 72.4 38 79.8 38 77.8 35 79 47 78.9 47 85.6 39 79.4 40 79.3 103 81.8 83 82.9 96 84.3 98 85 94 83.5 97 84.6 97 84.3 Accuracy against answer time for 21 illustrative model runs in three sizes. Try it Play to the fourth stop, then hide Large in the legend yourself. The tour only changes what each stop names, so your choice stays until a later stop sets the series again."
         },
         {
           "id": "when-to-use",
@@ -10990,6 +11776,18 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "A cumulative count of repository commits. Each checkpoint reveals another part of the line."
+        },
+        {
+          "id": "project-plan",
+          "label": "Figure 8",
+          "text": "The same project as a Gantt chart. Each task appears once the tour reaches the stop where it was finished."
+        }
       ]
     },
     {
@@ -11000,7 +11798,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Concept tables and results tables",
           "level": 1,
-          "text": "Show data Concept tables compare ideas in words, and results tables sort, shade, and filter numbers. Both keep the reader's eye on what matters most. Official name Concept tables · Results tables Turned on Concept table styling On by default · Results tables On request Signal strength Strong (tables) · Loud (heatmap cells and pass or fail marks) Works with Named data sources and parameters Good for Comparing items side by side"
+          "text": "Concept tables compare ideas in words, and results tables sort, shade, and filter numbers. Both keep the reader's eye on what matters most. Official name Concept tables · Results tables Turned on Concept table styling On by default · Results tables On request Signal strength Strong (tables) · Loud (heatmap cells and pass or fail marks) Works with Named data sources and parameters Good for Comparing items side by side"
         },
         {
           "id": "see-it",
@@ -11163,6 +11961,13 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "group-results",
+          "label": "Table 2",
+          "text": "Repository reference counts with an example cutoff of nine"
+        }
       ]
     },
     {
@@ -11173,7 +11978,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Evaluation matrices and scenario comparisons",
           "level": 1,
-          "text": "Show data An evaluation matrix lays results out as a grid with a shared colour scale. A scenario comparison sets variants beside a fixed baseline so changes stand out. Official name Evaluation matrices · Scenario comparisons Turned on On request Signal strength Strong · Loud (heatmap cells) Works with Named data sources; SVG charts for scenarios Good for Comparing many conditions fairly"
+          "text": "An evaluation matrix lays results out as a grid with a shared colour scale. A scenario comparison sets variants beside a fixed baseline so changes stand out. Official name Evaluation matrices · Scenario comparisons Turned on On request Signal strength Strong · Loud (heatmap cells) Works with Named data sources; SVG charts for scenarios Good for Comparing many conditions fairly"
         },
         {
           "id": "see-it",
@@ -11380,6 +12185,18 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "size-matrix",
+          "label": "Table 1",
+          "text": "Repository files by kind and size"
+        },
+        {
+          "id": "reading-scenario",
+          "label": "Table 2",
+          "text": "Illustrative reading times with different navigation settings"
+        }
       ]
     },
     {
@@ -11390,7 +12207,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Local file dropzones",
           "level": 1,
-          "text": "Show data A dropzone lets a reader open a file from their own computer and see it inside the page. Nothing is uploaded, so the file never leaves their computer. Official name File dropzones Turned on On request Signal strength Medium Works with Named data sources and data views Good for Readers checking their own data"
+          "text": "A dropzone lets a reader open a file from their own computer and see it inside the page. Nothing is uploaded, so the file never leaves their computer. Official name File dropzones Turned on On request Signal strength Medium Works with Named data sources and data views Good for Readers checking their own data"
         },
         {
           "id": "see-it",
@@ -11563,6 +12380,13 @@ window.OffPrintSearch = {
           "title": "Related",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "see-it-demo",
+          "label": "Figure 1",
+          "text": "This dropzone owns its preview. Choosing another file replaces that preview, and Reset removes it."
+        }
       ]
     },
     {
@@ -11573,7 +12397,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Teach a concept",
           "level": 1,
-          "text": "Recipes Explain one idea so a newcomer can follow it from first sight to full detail. This recipe combines formulas, explained terms, layered detail, and stepped figures. Goal Help a newcomer understand one idea Combines TeX math, tooltips, peek bubbles, sidenotes, figure steps, SVG animations, cross-references, citations Reading time About 10 minutes"
+          "text": "Explain one idea so a newcomer can follow it from first sight to full detail. This recipe combines formulas, explained terms, layered detail, and stepped figures. Goal Help a newcomer understand one idea Combines TeX math, tooltips, peek bubbles, sidenotes, figure steps, SVG animations, cross-references, citations Reading time About 10 minutes"
         },
         {
           "id": "the-goal",
@@ -11585,7 +12409,13 @@ window.OffPrintSearch = {
           "id": "build-it-up",
           "title": "Show where the entries come from",
           "level": 2,
-          "text": "This illustrative outline has two section headings and one smaller heading tucked under its parent. Build the outline Count sections Add the smaller heading Two section headings make two outline entries. “Find a section” belongs under “Read a page” and makes a third entry. Try it Move over the figure steps, focus them with Tab, or tap them. Watch the little heading appear under its parent. Use Play on the figure to see the reveal in motion. Use Figure steps to let readers pause on either state. The SVG animation, a moving drawing made from shapes and text, shows exactly where the new entry goes."
+          "text": "This illustrative outline has two section headings and one smaller heading tucked under its parent."
+        },
+        {
+          "id": "build-the-outline",
+          "title": "Build the outline",
+          "level": 3,
+          "text": "Count sections Add the smaller heading Two section headings make two outline entries. “Find a section” belongs under “Read a page” and makes a third entry. Try it Move over the figure steps, focus them with Tab, or tap them. Watch the little heading appear under its parent. Use Play on the figure to see the reveal in motion. Use Figure steps to let readers pause on either state. The SVG animation, a moving drawing made from shapes and text, shows exactly where the new entry goes."
         },
         {
           "id": "count-the-entries",
@@ -11650,22 +12480,22 @@ window.OffPrintSearch = {
         {
           "text": "outline",
           "term": "outline",
-          "section": "build-it-up"
+          "section": "build-the-outline"
         },
         {
           "text": "figure steps",
           "term": "figure step",
-          "section": "build-it-up"
+          "section": "build-the-outline"
         },
         {
           "text": "SVG",
           "term": "svg",
-          "section": "build-it-up"
+          "section": "build-the-outline"
         },
         {
           "text": "animation",
           "term": "animation",
-          "section": "build-it-up"
+          "section": "build-the-outline"
         },
         {
           "text": "outline",
@@ -11749,6 +12579,18 @@ window.OffPrintSearch = {
           "title": "Hierarchy walkthrough",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "build-it-up-demo",
+          "label": "Figure 1",
+          "text": "This illustrative outline has two section headings and one smaller heading tucked under its parent."
+        },
+        {
+          "id": "outline-total",
+          "label": "Equation (1)",
+          "text": ""
+        }
       ]
     },
     {
@@ -11759,7 +12601,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Walk through a process",
           "level": 1,
-          "text": "Recipes Guide a reader through a procedure one step at a time. This recipe combines steppers, card panels, tabs, annotated code, and linked selection. Goal Take a reader through a procedure in order Combines Worked-example steppers, card panels, tabs, code, linked selection Reading time About 10 minutes"
+          "text": "Guide a reader through a procedure one step at a time. This recipe combines steppers, card panels, tabs, annotated code, and linked selection. Goal Take a reader through a procedure in order Combines Worked-example steppers, card panels, tabs, code, linked selection Reading time About 10 minutes"
         },
         {
           "id": "the-goal",
@@ -11777,7 +12619,13 @@ window.OffPrintSearch = {
           "id": "review-checks",
           "title": "Keep reusable checks nearby",
           "level": 2,
-          "text": "Checks for any heading Name the action Check the order Say what the reader will do or find under the heading. “Move around the site” gives a clearer promise than “More things”. Read the headings as a list. Put “Open a site” ahead of any action that needs the site to be open. These checks apply to any draft, so the card panel stays available at every stage. Try it Choose Check the order and compare it with the finished outline above. The procedure stays where you left it."
+          "text": ""
+        },
+        {
+          "id": "checks-for-any-heading",
+          "title": "Checks for any heading",
+          "level": 3,
+          "text": "Name the action Say what the reader will do or find under the heading. “Move around the site” gives a clearer promise than “More things”. Check the order Read the headings as a list. Put “Open a site” ahead of any action that needs the site to be open. These checks apply to any draft, so the card panel stays available at every stage. Try it Choose Check the order and compare it with the finished outline above. The procedure stays where you left it."
         },
         {
           "id": "features-used",
@@ -11851,7 +12699,7 @@ window.OffPrintSearch = {
         {
           "text": "outline",
           "term": "outline",
-          "section": "review-checks"
+          "section": "checks-for-any-heading"
         },
         {
           "text": "diff",
@@ -11895,6 +12743,13 @@ window.OffPrintSearch = {
           "title": "Hierarchy walkthrough",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "build-it-up-demo",
+          "label": "Figure 1",
+          "text": "Each step opens the matching view of an illustrative OffPrint outline. The draft has numbered notes, and Changes marks the heading that was replaced."
+        }
       ]
     },
     {
@@ -11905,7 +12760,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Report results",
           "level": 1,
-          "text": "Recipes Present measured results so readers can check them and explore them. This recipe combines named data, charts, playback, results tables, comparisons, parameters, and dropzones. Goal Share results readers can check and explore Combines Named data sources, SVG charts, guided chart playback, results tables, evaluation matrices, scenario comparisons, parameters, file dropzones Reading time About 10 minutes"
+          "text": "Present measured results so readers can check them and explore them. This recipe combines named data, charts, playback, results tables, comparisons, parameters, and dropzones. Goal Share results readers can check and explore Combines Named data sources, SVG charts, guided chart playback, results tables, evaluation matrices, scenario comparisons, parameters, file dropzones Reading time About 10 minutes"
         },
         {
           "id": "the-goal",
@@ -12123,6 +12978,23 @@ window.OffPrintSearch = {
           "title": "Hierarchy walkthrough",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "build-it-up-demo",
+          "label": "Figure 1",
+          "text": "Interaction had the most references in this snapshot, 18, while Reading and Data were tied at 11. The chart shows relative size, and the table gives exact values."
+        },
+        {
+          "id": "coverage-matrix",
+          "label": "Table 1",
+          "text": "References included and remaining for each reading plan"
+        },
+        {
+          "id": "report-scenarios",
+          "label": "Table 2",
+          "text": "What each reading plan includes and how many references it covers"
+        }
       ]
     },
     {
@@ -12133,7 +13005,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Share experiment results",
           "level": 1,
-          "text": "Recipes Turn the results of an experiment into a page that colleagues can explore, check, and keep as a standalone copy. This recipe combines named data, intervals, results tables, scenario comparisons, TeX math, and Interactive export. Goal Share results with their uncertainty, a clear baseline, and a copy readers can keep Combines Named data sources, dot and interval plots, parameters, results tables, scenario comparisons, TeX math, standalone export Reading time About 10 minutes"
+          "text": "Turn the results of an experiment into a page that colleagues can explore, check, and keep as a standalone copy. This recipe combines named data, intervals, results tables, scenario comparisons, TeX math, and Interactive export. Goal Share results with their uncertainty, a clear baseline, and a copy readers can keep Combines Named data sources, dot and interval plots, parameters, results tables, scenario comparisons, TeX math, standalone export Reading time About 10 minutes"
         },
         {
           "id": "the-goal",
@@ -12357,6 +13229,241 @@ window.OffPrintSearch = {
           "title": "Hierarchy walkthrough",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "seedling-figure",
+          "label": "Figure 1",
+          "text": "Mean shoot height for each light condition, ranked from tallest. Whiskers show the 95% interval around each mean."
+        },
+        {
+          "id": "seedling-table",
+          "label": "Table 1",
+          "text": "Every measured combination of light condition and harvest"
+        },
+        {
+          "id": "seedling-scenarios",
+          "label": "Table 2",
+          "text": "Day 21 shoot height for each treatment compared with the control"
+        }
+      ]
+    },
+    {
+      "path": "../pages/recipes/model-architecture-gallery.html",
+      "title": "Draw model architecture figures",
+      "sections": [
+        {
+          "id": "",
+          "title": "Draw model architecture figures",
+          "level": 1,
+          "text": "Rebuild the kind of architecture figure found in machine learning papers from plain markup. Every figure on this page is a pipeline diagram in the paper style, with no hand-drawn pictures and no scripts of its own. Goal Show how a model is built, at the quality of a paper figure Combines Pipeline diagrams, cross-references, detail panes, figure zoom Reading time About 10 minutes"
+        },
+        {
+          "id": "the-goal",
+          "title": "The goal",
+          "level": 2,
+          "text": "Draw four well-known model designs the way papers draw them: a Transformer, a U-Net, a Vision Transformer, and a latent diffusion model. Each figure uses the same building blocks: boxed groups that repeat, small symbols where values meet, skip connections, and labels for the shape of the data. Readers can still point at any part to trace it and read about it, and you can save any figure as a picture for slides or a paper."
+        },
+        {
+          "id": "transformer",
+          "title": "Transformer",
+          "level": 2,
+          "text": "Embed the tokens Encode the input Decode the output Predict the next token Input embedding Encoder Leads to the decoder’s cross-attention Leads to Multi-head attention and the first Add & Norm Multi-head attention Add & Norm Leads to Feed forward and the second Add & Norm Feed forward Add & Norm Output embedding Decoder Leads to Masked attention and the first Add & Norm Masked multi-head attention Add & Norm Leads to Cross-attention and the second Add & Norm Multi-head attention Add & Norm Leads to Feed forward and the third Add & Norm Feed forward Add & Norm Linear The sentence to translate, split into tokens. Each token becomes a vector of numbers. A positional encoding is added, so the model knows the order of the tokens. One encoder layer, stacked N times. The original paper uses six. Every token looks at every other token. shows what happens inside. The layer’s input skips past attention and is added back, then the values are rescaled. A small network applied to each token on its own. The translation so far, shifted one place to the right. One decoder layer, stacked N times. Each token looks only at the tokens before it, so the model cannot peek ahead. Cross-attention: the decoder’s queries meet the encoder’s keys and values. Turns each vector into one score per word in the vocabulary. Softmax turns the scores into probabilities for the next token. A Transformer in the style of the original paper: an encoder and a decoder side by side, each repeated N times, with a skip connection around every sublayer. Try it Press Next to build the figure one stage at a time. Then point at Cross-attention in the decoder: the line from the encoder lights up, and the pane explains the block."
+        },
+        {
+          "id": "attention",
+          "title": "Attention, in two panels",
+          "level": 2,
+          "text": "Papers often put related diagrams side by side as lettered panels inside one figure. Place two figures inside a figure and give each a caption: OffPrint letters them (a) and (b), and links to them read like “Figure 2(a)”. Here, each head in runs the steps in . Q K V MatMul Scale Optional Mask Leads to Softmax MatMul Scaled dot-product attention. V K Q Linear Linear Linear Heads Scaled dot-product attention Linear Multi-head attention runs h heads side by side and joins their results. Attention, drawn as two panels of one figure. Try it Pause over the two links above the figure to preview each panel. Then point at the ⊕ and other symbols: each one names its operation."
+        },
+        {
+          "id": "u-net",
+          "title": "U-Net",
+          "level": 2,
+          "text": "A U-Net shrinks an image step by step, then grows it back, copying each level across to the matching level on the way up. Pinning each block to a row draws the U; right-angled lines keep the copies straight. Image 64 Conv ×2 Leads to the next level down and the last level up 128 Conv ×2 Leads to the next level down and the matching level up 256 Conv ×2 Leads to the bottom and the first level up 512 Conv ×2 Leads to the first level up 256 Conv ×2 Leads to the next level up 128 Conv ×2 Leads to the last level up 64 Conv ×2 Mask The image to label, one pixel at a time. Two convolutions find 64 kinds of small detail. A copy is kept for the way back up. Pooling halves the image size; the next convolutions find 128 kinds of larger pattern. Smaller again, with 256 kinds of pattern. The smallest, most abstract view of the image. Upsampling doubles the size, and the copy from the same level brings back fine detail. Larger again, joined with the copy from its level. Back at full size, with the finest copied detail. One label for every pixel, such as cell or background. A U-Net: each level down halves the image, each level up doubles it, and dashed copies carry detail across. The small numbers count feature maps. Try it Point at the deepest block to see the whole U light up through it, then at a dashed copy line’s end to follow one level across."
+        },
+        {
+          "id": "vision-transformer",
+          "title": "Vision Transformer",
+          "level": 2,
+          "text": "A Vision Transformer cuts an image into patches and treats them like words. The paper shows an overview and a close-up of one encoder layer, so this figure does the same with two panels: and . Linear projection Class token Position embeddings Leads to the Transformer encoder ×L Transformer encoder MLP head The image, cut into small square patches and flattened. Each patch becomes a vector of d numbers. An extra learned token whose final value describes the whole image. The class token goes in front of the n patch vectors. A learned table of position codes, one per token. Each token’s position code is added to it. L encoder layers in a row. Panel (b) shows one of them. Reads the class token and gives one score per class. Softmax turns the scores into class probabilities. Overview: patches, class token, and positions go into the encoder. Encoder layer Leads to Norm and the first sum Norm Multi-head attention Leads to Norm and the second sum Norm MLP One encoder layer, normalizing before each sublayer. A Vision Transformer, as an overview and a close-up. Try it Point at the ⊕ in the overview to see the patch vectors and position codes meet. In the close-up, Tab to the layer box and press Enter to step inside it."
+        },
+        {
+          "id": "latent-diffusion",
+          "title": "Latent diffusion",
+          "level": 2,
+          "text": "A latent diffusion model learns to remove noise step by step, working on a compressed version of the image. A text prompt steers each step through cross-attention. Trapezoids show the encoder and decoder squeezing and restoring the image, and the snowflake marks a part that stays frozen. Image Encoder Leads to Add noise Forward Add noise Leads to the denoising U-Net Text encoder Leads to Cross-attention Denoising U-Net Leads to the decoder Down Cross-attention Up Decoder Image A training image. A pretrained encoder squeezes the image into a small latent z. It stays frozen. Noise is added over T steps until z is pure noise. Nothing here is learned. The prompt that describes the picture, split into tokens. A frozen text encoder turns the prompt into keys and values. The trained part: it predicts the noise to remove, and runs once per step, T times. The U-Net’s way down, shrinking the latent. The latent looks at the prompt, so each step moves towards the description. The U-Net’s way back up. The pretrained decoder turns the clean latent back into an image. The generated image. A latent diffusion model: frozen encoder and decoder around a denoising U-Net that runs T times, steered by a frozen text encoder. Try it Point at Cross-attention to trace both inputs that meet there: the noisy latent and the encoded prompt."
+        },
+        {
+          "id": "save-for-a-paper",
+          "title": "Save a figure for a paper",
+          "level": 2,
+          "text": "Choose any figure on this page to enlarge it, then use the download button beside Close to save it as a PNG picture. Pick 3× or 4× for print, and Light for a white page whatever theme you are reading in. To save both panels of a figure together, choose its bottom caption; to save one panel, choose inside that panel. Try it Enlarge the U-Net, open the download menu, choose 4× and Light, and press Save PNG."
+        },
+        {
+          "id": "build-your-own",
+          "title": "Build your own",
+          "level": 2,
+          "text": "Start from the figure closest to your model and change the words. A few habits keep the result close to a paper figure: Add data-op-pipe-style=\"paper\" and data-op-route=\"orthogonal\" to the figure for small type, thin lines, and right angles. Wrap a repeated layer in a group with a count such as N or L, rather than drawing it several times. Use the ⊕, ⊗, concatenate, and softmax symbols where values meet, and skip connections for residual paths. Pin rows when the shape matters, as in the U-Net, and let the layout place everything else. Split a large model into lettered panels: an overview and a close-up read better than one crowded figure. The pipeline diagrams guide explains each building block in turn."
+        },
+        {
+          "id": "for-every-reader",
+          "title": "For every reader",
+          "level": 2,
+          "text": "Every figure here is also a readable list. Screen readers hear each block, its group and count, the symbols by name, and which lines are skip connections. With scripts off or in print, each figure becomes a numbered outline with every detail shown."
+        },
+        {
+          "id": "related",
+          "title": "Related",
+          "level": 2,
+          "text": "Pipeline diagrams Panels inside a figure Save a figure as a picture"
+        }
+      ],
+      "terms": [
+        {
+          "text": "markup",
+          "term": "markup",
+          "section": ""
+        },
+        {
+          "text": "pipeline diagram",
+          "term": "pipeline diagram",
+          "section": ""
+        },
+        {
+          "text": "caption",
+          "term": "caption",
+          "section": "attention"
+        },
+        {
+          "text": "download",
+          "term": "download",
+          "section": "save-for-a-paper"
+        },
+        {
+          "text": "theme",
+          "term": "theme",
+          "section": "save-for-a-paper"
+        },
+        {
+          "text": "caption",
+          "term": "caption",
+          "section": "save-for-a-paper"
+        },
+        {
+          "text": "residual",
+          "term": "residual",
+          "section": "build-your-own"
+        },
+        {
+          "text": "outline",
+          "term": "outline",
+          "section": "for-every-reader"
+        }
+      ],
+      "outline": [
+        {
+          "id": "draw-model-architecture-figures",
+          "title": "Draw model architecture figures",
+          "level": 1
+        },
+        {
+          "id": "the-goal",
+          "title": "The goal",
+          "level": 2
+        },
+        {
+          "id": "transformer",
+          "title": "Transformer",
+          "level": 2
+        },
+        {
+          "id": "attention",
+          "title": "Attention, in two panels",
+          "level": 2
+        },
+        {
+          "id": "u-net",
+          "title": "U-Net",
+          "level": 2
+        },
+        {
+          "id": "vision-transformer",
+          "title": "Vision Transformer",
+          "level": 2
+        },
+        {
+          "id": "latent-diffusion",
+          "title": "Latent diffusion",
+          "level": 2
+        },
+        {
+          "id": "save-for-a-paper",
+          "title": "Save a figure for a paper",
+          "level": 2
+        },
+        {
+          "id": "build-your-own",
+          "title": "Build your own",
+          "level": 2
+        },
+        {
+          "id": "for-every-reader",
+          "title": "For every reader",
+          "level": 2
+        },
+        {
+          "id": "related",
+          "title": "Related",
+          "level": 2
+        }
+      ],
+      "refs": [
+        {
+          "id": "transformer-figure",
+          "label": "Figure 1",
+          "text": "A Transformer in the style of the original paper: an encoder and a decoder side by side, each repeated N times, with a skip connection around every sublayer."
+        },
+        {
+          "id": "attention-panels",
+          "label": "Figure 2",
+          "text": "Attention, drawn as two panels of one figure."
+        },
+        {
+          "id": "scaled-attention",
+          "label": "Figure 2(a)",
+          "text": "Scaled dot-product attention."
+        },
+        {
+          "id": "multi-head-attention",
+          "label": "Figure 2(b)",
+          "text": "Multi-head attention runs h heads side by side and joins their results."
+        },
+        {
+          "id": "u-net-figure",
+          "label": "Figure 3",
+          "text": "A U-Net: each level down halves the image, each level up doubles it, and dashed copies carry detail across. The small numbers count feature maps."
+        },
+        {
+          "id": "vit-figure",
+          "label": "Figure 4",
+          "text": "A Vision Transformer, as an overview and a close-up."
+        },
+        {
+          "id": "vit-overview",
+          "label": "Figure 4(a)",
+          "text": "Overview: patches, class token, and positions go into the encoder."
+        },
+        {
+          "id": "vit-encoder",
+          "label": "Figure 4(b)",
+          "text": "One encoder layer, normalizing before each sublayer."
+        },
+        {
+          "id": "diffusion-figure",
+          "label": "Figure 5",
+          "text": "A latent diffusion model: frozen encoder and decoder around a denoising U-Net that runs T times, steered by a frozen text encoder."
+        }
       ]
     },
     {
@@ -12367,7 +13474,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Present and publish a site",
           "level": 1,
-          "text": "Recipes Turn a set of pages into a site people can find their way around, present from, and use offline. This recipe combines navigation, search, the glossary, themes, roles, and zoom tools. Goal Share a finished multi-page site Combines Navigation, search, glossary, theme, colour roles, figure zoom, zoom tools, the offline asset tool Reading time About 10 minutes"
+          "text": "Turn a set of pages into a site people can find their way around, present from, and use offline. This recipe combines navigation, search, the glossary, themes, roles, and zoom tools. Goal Share a finished multi-page site Combines Navigation, search, glossary, theme, colour roles, figure zoom, zoom tools, the offline asset tool Reading time About 10 minutes"
         },
         {
           "id": "the-goal",
@@ -12397,7 +13504,7 @@ window.OffPrintSearch = {
           "id": "present-a-deck",
           "title": "Present a deck",
           "level": 2,
-          "text": "Open the Slide:ology demo. It opens in page view, where you can scroll through the slides like a normal page. Each slide shows how it looks after its last step. Use the small step control under a slide to replay its steps in place. Choose Present to start at the beginning or Present from here under a slide. On the stage, choose Fullscreen for the whole screen. Use → and ← or Next and Previous to move through each slide’s steps and on to the next slide. Choose Page view or press Esc to return to the current slide on the page. A step can do more than show the next item. It can fade earlier points so the new one stands out, lift one item for a moment, or enlarge a chart in the middle of the slide while you talk about it. The demo uses each of these, together with side-by-side columns, a row of headline numbers, and full-width charts. To start your own deck, copy the deck template from the library’s templates folder. Every slide headline states a claim, the evidence builds one idea at a time, and notes inside the file explain each choice. Fix the file paths at the top of the copy, then replace the words and data. Replay every slide in page view before you present. When the whole story fits on one screen, copy the infographic template instead. It puts one main finding in the centre, with headline numbers below it and two blocks that zoom into method and evidence canvases, plus a tour. The same folder has a template for reading pages and a catalogue of extra layouts for each kind of page. See Infographics for how posters work. An Interactive export opens in page view and lets readers present the deck. A Reader export is a continuous handout with every step’s content visible."
+          "text": "Open the Slide:ology demo. It opens in page view, where you can scroll through the slides like a normal page. Each slide shows how it looks after its last step. Use the small step control under a slide to replay its steps in place. Choose Present to start at the beginning or Present from here under a slide. On the stage, choose Fullscreen for the whole screen. Use → and ← or Next and Previous to move through each slide’s steps and on to the next slide. Choose Page view or press Esc to return to the current slide on the page. A step can do more than show the next item. It can fade earlier points so the new one stands out, lift one item for a moment, or enlarge a chart in the middle of the slide while you talk about it. The demo uses each of these, together with side-by-side columns, a row of headline numbers, and full-width charts. The demo also uses the bold slide style, which makes every headline, opening line, and claim larger for a big room. Its question and recommendation cards carry one colour each, and the question on the spread slide is replaced by its answer in the same place. See Leads and claims and Stacks on slides. To start your own deck, copy the deck template from the library’s templates folder. Every slide headline states a claim, the evidence builds one idea at a time, and notes inside the file explain each choice. Fix the file paths at the top of the copy, then replace the words and data. Replay every slide in page view before you present. When the whole story fits on one screen, copy the infographic template instead. It puts one main finding in the centre, with headline numbers below it and two blocks that zoom into method and evidence canvases, plus a tour. The same folder has a template for reading pages and a catalogue of extra layouts for each kind of page. See Infographics for how posters work. An Interactive export opens in page view and lets readers present the deck. A Reader export is a continuous handout with every step’s content visible."
         },
         {
           "id": "presenter-view",
@@ -12642,6 +13749,13 @@ window.OffPrintSearch = {
           "title": "Hierarchy walkthrough",
           "level": 2
         }
+      ],
+      "refs": [
+        {
+          "id": "build-it-up-demo",
+          "label": "Figure 2",
+          "text": "Three stops in the docs’ reading order. Open the figure to point out where a new reader should begin."
+        }
       ]
     },
     {
@@ -12652,7 +13766,7 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Feature directory",
           "level": 1,
-          "text": "Reference Every OffPrint feature on one page, listed by its official name. Each entry says whether it is on by default, how loud it is, and where to read more. Use it to Find any feature by name Reading time A quick lookup"
+          "text": "Every OffPrint feature on one page, listed by its official name. Each entry describes the reading defaults, the strength of the visual signal, and where to read more. Use it to Find any feature by name Reading time A quick lookup"
         },
         {
           "id": "how-to-read",
@@ -12664,7 +13778,7 @@ window.OffPrintSearch = {
           "id": "all-features",
           "title": "All features",
           "level": 2,
-          "text": "Find features by the same groups as the sidebar. The last group covers tools and settings that work behind the scenes."
+          "text": "“On request” marks tools you can ask to include. OffPrint detects features such as charts and tabs from the page and loads the other parts they need. The last group covers tools and settings that work behind the scenes."
         },
         {
           "id": "write-clearly",
@@ -12676,7 +13790,7 @@ window.OffPrintSearch = {
           "id": "shape-pages-and-sites",
           "title": "Shape pages and sites",
           "level": 3,
-          "text": "Feature Availability Signal strength Needs Purpose Colour roles On by default Medium Base layout and named colour meanings Give the same colour the same meaning across pages. Design tokens On by default Every rung A design value to share across the page Set shared colours, type sizes, and spacing. Navigation On by default Quiet Base layout and site settings for page links Move among pages and jump to their sections. Reading controls On by default Quiet Base layout; Navigation, Theme, and Search for their buttons Show reading progress and keep common controls close. Search On by default Quiet Base layout; Search index for other pages Find words in this page or across the site. Section lines On by default Strong Base layout Mark the start and length of sections in the margin. Split views On request Strong Base layout; Scroll reveals for movement Place related blocks side by side when there is room. Theme On by default Quiet Design tokens Switch between light and dark and remember the choice."
+          "text": "Feature Availability Signal strength Needs Purpose Colour roles On by default Medium Base layout and named colour meanings Give the same colour the same meaning across pages. Design tokens On by default Every rung A design value to share across the page Set shared colours, type sizes, and spacing. Navigation On by default Quiet Base layout and site settings for page links Move among pages and jump to their sections. Reading controls On by default Quiet Base layout; Navigation, Theme, and Search for their buttons Show reading progress and keep common controls close. Search On by default Quiet Base layout; Search index for other pages Find words in this page or across the site. Section lines Part of base layout Strong Base layout Mark the start and length of sections in the margin. Split views On request Strong Base layout; Scroll reveals for movement Place related blocks side by side when there is room. Theme On by default Quiet Design tokens Switch between light and dark and remember the choice."
         },
         {
           "id": "explain-step-by-step",
@@ -12704,11 +13818,6 @@ window.OffPrintSearch = {
           "section": ""
         },
         {
-          "text": "on by default",
-          "term": "on by default",
-          "section": ""
-        },
-        {
           "text": "On by default",
           "term": "on by default",
           "section": "how-to-read"
@@ -12729,8 +13838,8 @@ window.OffPrintSearch = {
           "section": "how-to-read"
         },
         {
-          "text": "sidebar",
-          "term": "sidebar",
+          "text": "On request",
+          "term": "on request",
           "section": "all-features"
         },
         {
@@ -12795,19 +13904,19 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Behind the scenes",
           "level": 1,
-          "text": "Reference A plain-words look at what happens when an OffPrint page opens. It covers the settings and checks an agent works with on your behalf. Use it to Understand what an agent sets up for you Reading time About 10 minutes"
+          "text": "A plain-words look at what happens when an OffPrint page opens. It covers the settings and checks an agent works with on your behalf. Use it to Understand what an agent sets up for you Reading time About 10 minutes"
         },
         {
           "id": "profiles",
           "title": "Profiles and dependencies",
           "level": 2,
-          "text": "A profile is a starting set of features. Starting choice What the reader gets Reading profile The standard reading features, including the sidebar, search, and theme switch on this page. Empty profile A starting point with no features selected. The agent chooses what to add. Empty profile with Zoom tools requested Zoom tools, Figure zoom, and the basic page styles they need. Two starting choices and an example of one request bringing in several features. The reading profile is the usual choice. Your agent can add or turn off features to suit a page. A feature that another one needs is called a dependency. OffPrint automatically includes dependencies, so asking for Zoom tools also brings in Figure zoom. See the feature directory for the reading defaults and what each feature needs."
+          "text": "A profile supplies the starting features. OffPrint also looks at what you put on the page. Add a chart, a set of tabs, or a formula, and OffPrint loads the tools it needs. Starting choice What the reader gets Reading profile The standard reading features, including the sidebar, search, and theme switch on this page. Empty profile The features OffPrint finds in the page and its settings, plus the tools they need. Empty profile on a page with a chart The chart, its controls, and the basic styles they share. An empty profile starts without the reading defaults and still loads features it finds. The reading profile is the usual choice. A feature that another one needs is called a dependency. For example, Zoom tools bring in Figure zoom. You can ask your agent to turn a feature off. If part of the page needs it, OffPrint reports which feature was turned off. See the feature directory for the reading defaults and what each feature needs."
         },
         {
           "id": "settings",
           "title": "Site and page settings",
           "level": 2,
-          "text": "The site settings, also called the manifest, hold shared choices. They give the site its title and page order, choose a glossary page, and keep lists of terms, sources, and reusable controls. They also describe which prepared search and data files the site uses and where those files belong. Page settings apply to a single page. This page adds TeX math for the formula below. The other reference pages use the same site settings and keep their own feature choices."
+          "text": "The site settings, also called the manifest, hold shared choices. They give the site its title and page order, choose a glossary page, and keep lists of terms, sources, and reusable controls. They also describe which prepared search and data files the site uses and where those files belong. The root setting names the folder from which OffPrint finds those pages and files. It defaults to the settings file's own folder. When the settings file lives at assets/site.js, use \"root\": \"..\" to start from the site folder. Write paths such as index.html and assets/generated/search.js from there. Page settings apply to a single page. OffPrint detects TeX math from the formula below. Page settings can change how a feature works or turn it off for just that page."
         },
         {
           "id": "keyboard-shortcuts",
@@ -12825,7 +13934,7 @@ window.OffPrintSearch = {
           "id": "startup",
           "title": "Startup and ready stages",
           "level": 2,
-          "text": "Load. OffPrint reads the settings and opens the selected features and prepared data from the site folder. Set up. The page can supply its own material, such as the values that will feed a chart. Build. OffPrint applies the features to the page, for instance by drawing the chart and adding its controls. Ready. The page can now use the finished chart, for example to read which series it displays. OffPrint reaches this stage even when it can recover from a problem along the way."
+          "text": "Load. OffPrint reads the settings and page markup, then opens the features it finds and their prepared data from the site folder. Set up. The page can supply its own material, such as the values that will feed a chart. Build. OffPrint applies the features to the page, for instance by drawing the chart and adding its controls. Ready. The page can now use the finished chart, for example to read which series it displays. OffPrint reaches this stage even when it can recover from a problem along the way."
         },
         {
           "id": "problem-reports",
@@ -12858,8 +13967,13 @@ window.OffPrintSearch = {
           "section": "profiles"
         },
         {
-          "text": "agent",
-          "term": "agent",
+          "text": "chart",
+          "term": "chart",
+          "section": "profiles"
+        },
+        {
+          "text": "formula",
+          "term": "formula",
           "section": "profiles"
         },
         {
@@ -12878,6 +13992,11 @@ window.OffPrintSearch = {
           "section": "profiles"
         },
         {
+          "text": "agent",
+          "term": "agent",
+          "section": "profiles"
+        },
+        {
           "text": "site settings",
           "term": "site settings",
           "section": "settings"
@@ -12890,6 +14009,16 @@ window.OffPrintSearch = {
         {
           "text": "glossary",
           "term": "glossary",
+          "section": "settings"
+        },
+        {
+          "text": "folder",
+          "term": "folder",
+          "section": "settings"
+        },
+        {
+          "text": "file",
+          "term": "file",
           "section": "settings"
         },
         {
@@ -12971,6 +14100,11 @@ window.OffPrintSearch = {
           "text": "legend",
           "term": "legend",
           "section": "extend"
+        },
+        {
+          "text": "markup",
+          "term": "markup",
+          "section": "startup"
         },
         {
           "text": "folder",
@@ -13107,13 +14241,13 @@ window.OffPrintSearch = {
           "id": "",
           "title": "Offline tools",
           "level": 1,
-          "text": "Reference OffPrint includes a tool that prepares a site's search index and data files without the internet. This page explains what it checks and when to run it again. Use it to Keep search and data files up to date Reading time About 5 minutes"
+          "text": "OffPrint includes a tool that prepares a site's search index and data files without the internet. This page explains what it checks and when to run it again. Use it to Keep search and data files up to date Reading time About 5 minutes"
         },
         {
           "id": "what-it-does",
           "title": "What the asset tool does",
           "level": 2,
-          "text": "Open the offline asset tool, a page for checking and rebuilding your prepared files. Choose the folder containing your site. The tool reads the site settings, finds the pages and data they name, and compares each prepared file with the version it would make from those inputs today. Current The prepared file matches the current inputs. Missing The prepared file has yet to be saved where the site expects it. Stale The saved file is out of date and can be rebuilt. Blocked The tool needs a correction first, such as restoring a missing source file. Choose the files to regenerate. Where the browser offers save access, the tool can save them into the site folder. Otherwise it downloads them and shows where each belongs. The files stay on your device."
+          "text": "Open the offline asset tool, a page for checking and rebuilding your prepared files. Choose the site folder, the one containing your starting page and the assets folder in the starter layout. The tool reads the site settings, finds the pages and data from the configured root, and compares each prepared file with the version it would make today. Current The prepared file matches the current inputs. Missing The prepared file has yet to be saved where the site expects it. Stale The saved file is out of date and can be rebuilt. Blocked The tool needs a correction first, such as restoring a missing source file. Choose the files to regenerate. Where the browser offers save access, the tool can save them into the site folder. Otherwise it downloads them and shows where each belongs. The files stay on your device."
         },
         {
           "id": "search-index",
@@ -13131,7 +14265,7 @@ window.OffPrintSearch = {
           "id": "refresh-from-terminal",
           "title": "Refresh from the terminal",
           "level": 2,
-          "text": "The Terminal asset refresh script does the asset tool's job without opening a browser. From the OffPrint checkout, run it with Python 3.9 or later. It rebuilds every prepared file that is out of date, both the search index and the data file wrappers, and leaves current files untouched. Then reload the open page. python3 docs/refresh-assets.py Add --check to only report each file as Current, Missing, Stale, or Blocked, without changing anything. If anything is blocked, nothing is written until it is fixed. The search index needs Node.js. Without it, the script still refreshes data and reports the index as skipped, so use the asset tool for the index. YAML data files also need the PyYAML package. The script reads pages more strictly than a browser. If it reports a page and line, fix the markup there, such as a tag left open or a & that should be written &amp;. For your own site, copy the project launcher next to your pages. Adjust the paths to OffPrint's tools/refresh_assets.py and your site.js."
+          "text": "The Terminal asset refresh script does the asset tool's job without opening a browser. From the OffPrint checkout, run it with Python 3.9 or later. It rebuilds every prepared file that is out of date, both the search index and the data file wrappers, and leaves current files untouched. Then reload the open page. python3 docs/refresh-assets.py Add --check to only report each file as Current, Missing, Stale, or Blocked, without changing anything. If anything is blocked, nothing is written until it is fixed. The search index needs Node.js. Without it, the script still refreshes data and reports the index as skipped, so use the asset tool for the index. YAML data files also need the PyYAML package. The script reads pages more strictly than a browser. If it reports a page and line, fix the markup there, such as a tag left open or a & that should be written &amp;. For your own site, copy the project launcher next to your starting page. Adjust the paths to OffPrint's tools/refresh_assets.py and your site.js. The launcher finds your pages and data using the same root setting as the offline asset tool."
         },
         {
           "id": "when-to-rerun",
@@ -13247,6 +14381,11 @@ window.OffPrintSearch = {
           "section": "refresh-from-terminal"
         },
         {
+          "text": "offline asset tool",
+          "term": "offline asset tool",
+          "section": "refresh-from-terminal"
+        },
+        {
           "text": "search index",
           "term": "search index",
           "section": "when-to-rerun"
@@ -13303,13 +14442,13 @@ window.OffPrintSearch = {
           "id": "",
           "title": "When something looks wrong",
           "level": 1,
-          "text": "Reference Find a symptom you recognise and see what you or your agent can check. Use it to Match a symptom to its fix Reading time About 5 minutes"
+          "text": "Find a symptom you recognise and see what you or your agent can check. Use it to Match a symptom to its fix Reading time About 5 minutes"
         },
         {
           "id": "symptoms",
           "title": "Common symptoms",
           "level": 2,
-          "text": "Start with what you can see. If you have the page as a file, open it in a browser from the original site folder so it can find the files beside it. What you see What to check Plain text and default-looking headings Make sure the site folder has been unpacked and the OffPrint library folder came with it. See opening a site. Text looks right, but the controls do nothing Open the original page in a browser rather than a file preview. Ask the agent to check whether the browser ran the page's scripts. A single feature is missing Check the feature directory to see whether the feature is on request and what it needs. Ask the agent to check the page settings. A chart or figure is blank Ask the agent to check that its image or data is present, the data can be read, and any prepared copy is current. If a file dropzone changed the view, try Reset."
+          "text": "Start with what you can see. If you have the page as a file, open it in a browser from the original site folder so it can find the files beside it. What you see What to check Plain text and default-looking headings Make sure the site folder has been unpacked and the OffPrint library folder came with it. See opening a site. Text looks right, but the controls do nothing Open the original page in a browser rather than a file preview. Ask the agent to check whether the browser ran the page's scripts. A single feature is missing Check what the feature needs in the feature directory. Ask your agent to check the markup, the site and page settings, and the problem reports. A chart or figure is blank Ask the agent to check that its image or data is present, the data can be read, and any prepared copy is current. If a file dropzone changed the view, try Reset."
         },
         {
           "id": "reading-problem-reports",

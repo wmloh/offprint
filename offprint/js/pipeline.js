@@ -1072,6 +1072,8 @@
         return;
       }
       kept.add(edge);
+      edge.container = link.container;
+      edge.span = [rank[link.a], rank[link.b]];
       var backward = rank[link.b] < rank[link.a] || graph.back.has(i);
       var same = rank[link.b] === rank[link.a];
       if (edge.skip && (backward || same)) {
@@ -1141,6 +1143,7 @@
       if (node.height) node.el.style.height = node.height;
       if (node.kind === 'block') refreshFields(node.el);
       if (node.group) {
+        if (node.list) node.list.setAttribute('role', 'list');
         if (node.repeat) {
           node.marker = document.createElement('span');
           node.marker.className = 'op-pipe-repeat';
@@ -1155,7 +1158,7 @@
 
     var state = {
       host: host, nodes: nodes, edges: edges, rank: rank, h: h, down: down, containers: containers,
-      stage: stage, lines: lines, labels: labels, paths: [], stems: [], frames: [], tags: [],
+      scroll: scroll, stage: stage, lines: lines, labels: labels, paths: [], stems: [], frames: [], tags: [],
       trace: null, step: 0, total: model.stepDomain ? model.stepDomain.keys.length : 0
     };
 
@@ -1223,7 +1226,11 @@
         preview(state, i);
         if (selection.controller.snapshot().index !== b) selection.choose(b, 'user');
       });
-      button.addEventListener('click', function (event) { if (!hidden(i) && own(event)) selection.choose(b, 'user'); });
+      button.addEventListener('click', function (event) {
+        if (hidden(i) || !own(event)) return;
+        event.preventDefault();
+        selection.choose(b, 'user');
+      });
       button.addEventListener('focus', function () {
         preview(state, i);
         if (selection.controller.snapshot().index !== b) selection.choose(b, 'user');
@@ -1310,7 +1317,12 @@
           return sequence.label(domain.items[current.index]) || 'Step ' + (current.index + 1) + ' of ' + current.count;
         }
       });
-      if (domain.keys.length > 1) host.insertBefore(pill.element, scroll);
+      if (domain.keys.length > 1) {
+        var toolbar = document.createElement('div');
+        toolbar.className = 'op-pipe-toolbar';
+        toolbar.appendChild(pill.element);
+        host.insertBefore(toolbar, scroll);
+      }
       model.steps.hidden = true;
     }
 
@@ -1490,7 +1502,7 @@
 
     var main = down ? 1 : 0;
     var crossAxis = 1 - main;
-    var pad = 32;
+    var pad = state.host.getAttribute('data-op-pipe-style') === 'paper' ? 24 : 32;
     var local = [];
     // Lines that bend past the top or left edge shift everything by state.shift.
     var shift = state.shift || [0, 0];
@@ -1507,6 +1519,10 @@
       var size = members.map(function (v) { return sizes[v]; });
       var bands = diagram.bands(rank, size.map(function (s) { return s[main]; }), down ? gapY : gapX);
       var c = diagram.centers(h, rank, size.map(function (s) { return s[crossAxis]; }), down ? gapX : gapY);
+      var groupHeights = {};
+      if (down) members.forEach(function (v, i) {
+        if (nodes[v].group) groupHeights[rank[i]] = Math.max(groupHeights[rank[i]] || 0, size[i][1]);
+      });
       var content = [];
       content[main] = bands.total;
       content[crossAxis] = Math.max.apply(null, h.map(function (row, i) { return c[row] + size[i][crossAxis] / 2; }));
@@ -1514,13 +1530,14 @@
         var center = [];
         center[main] = bands.center[rank[i]];
         center[crossAxis] = c[h[i]];
+        if (down && nodes[v].group) center[1] -= (groupHeights[rank[i]] - size[i][1]) / 2;
         local[v] = { x: center[0] - size[i][0] / 2, y: center[1] - size[i][1] / 2 };
       });
       if (container === -1) {
         top = { content: content, bands: bands.center, c: c };
         return;
       }
-      sizes[container] = groupBox(nodes[container], content, offset, container);
+      sizes[container] = groupBox(nodes[container], content, offset, container, skipPadding(state, container));
     });
 
     // Then place every item inside its container, top-down, in absolute stage coordinates too.
@@ -1553,13 +1570,14 @@
     stage.style.width = total[0] + 'px';
     stage.style.height = total[1] + 'px';
     state.grid = { main: main, bands: top.bands, c: top.c, pad: [pad + shift[0], pad + shift[1]] };
+    state.gaps = [gapX, gapY];
     // Right-angled lines keep under half the narrower gap from items, so every gap stays a channel.
     state.margin = Math.min(MARGIN, Math.max(4, Math.min(gapX, gapY) / 2 - 2));
     draw(state, total);
   }
 
   // A group's box: its padding, a header row for the label and repeat marker, and its members centred below.
-  function groupBox(node, content, offset, index) {
+  function groupBox(node, content, offset, index, lanes) {
     var style = root.getComputedStyle(node.el);
     function px(value) { return parseFloat(value) || 0; }
     var padding = [px(style.paddingTop), px(style.paddingRight), px(style.paddingBottom), px(style.paddingLeft)];
@@ -1568,9 +1586,30 @@
     var markerWidth = node.marker ? node.marker.offsetWidth : 0;
     var header = Math.max(labelHeight, node.marker ? node.marker.offsetHeight : 0);
     var head = labelWidth + (markerWidth ? markerWidth + padding[1] : 0);
-    var inner = Math.max(content[0], head);
-    offset[index] = [padding[3] + (inner - content[0]) / 2, padding[0] + header];
-    return [inner + padding[1] + padding[3], padding[0] + header + content[1] + padding[2]];
+    var room = lanes || [0, 0, 0, 0];
+    var body = content[0] + room[1] + room[3];
+    var inner = Math.max(body, head);
+    offset[index] = [padding[3] + room[3] + (inner - body) / 2, padding[0] + header + room[0]];
+    return [inner + padding[1] + padding[3], padding[0] + header + room[0] + content[1] + room[2] + padding[2]];
+  }
+
+  // Keep residual routes inside their own frames, including room for overlapping skips on the same side.
+  function skipPadding(state, container) {
+    var spans = state.edges.filter(function (edge) { return edge.skip && edge.container === container; });
+    var sides = ['top', 'right', 'bottom', 'left'];
+    var padding = [0, 0, 0, 0];
+    for (var i = state.down ? 1 : 0; i < sides.length; i += 2) {
+      var side = sides[i];
+      var local = spans.filter(function (edge) { return edge.skip === side || edge.skip === 'auto'; });
+      var count = local.reduce(function (max, edge) {
+        return Math.max(max, local.filter(function (other) {
+          return other.span[0] <= edge.span[0] && other.span[1] > edge.span[0];
+        }).length);
+      }, 0);
+      if (count) padding[i] = CLEAR + (count - 1) * LANE;
+    }
+    if (state.down) padding[1] = padding[3] = Math.max(padding[1], padding[3]);
+    return padding;
   }
 
   function gridPoint(state, via) {
@@ -1687,7 +1726,9 @@
     groups.forEach(function (group, key) {
       if (group.edges.length < 2) return;
       var port = sidePoint(group.node, group.side, SIDES[group.side]);
-      var tip = diagram.add(port, diagram.mul(SIDES[group.side], STEM));
+      var gap = state.gaps[SIDES[group.side][0] ? 0 : 1];
+      var length = group.edges.every(function (i) { return edges[i].skip; }) ? STEM : Math.min(STEM, gap / 2);
+      var tip = diagram.add(port, diagram.mul(SIDES[group.side], length));
       stemAt[key] = tip;
       stems.push({ group: group, port: port, tip: tip });
     });
@@ -1719,14 +1760,14 @@
       for (var moved = true; moved;) {
         moved = false;
         lanes.forEach(function (lane) {
-          if (lane.sign !== sign || lane.hi <= lo + EPS || lane.lo >= hi - EPS) return;
+          if (lane.container !== edge.container || lane.sign !== sign || lane.hi <= lo + EPS || lane.lo >= hi - EPS) return;
           if (sign < 0 ? at > lane.at - LANE : at < lane.at + LANE) {
             at = lane.at + sign * LANE;
             moved = true;
           }
         });
       }
-      lanes.push({ sign: sign, lo: lo, hi: hi, at: at });
+      lanes.push({ container: edge.container, sign: sign, lo: lo, hi: hi, at: at });
       var p1 = p.slice();
       var q1 = q.slice();
       p1[c] = at;
@@ -1835,6 +1876,8 @@
     }, stageSize.slice());
     if (far[0] > stageSize[0]) state.stage.style.width = far[0] + 'px';
     if (far[1] > stageSize[1]) state.stage.style.height = far[1] + 'px';
+    state.scroll.style.setProperty('--op-pipe-canvas-width', far[0] + 'px');
+    fitCanvas(state, far[0]);
 
     // Gaps go into the later line wherever two unrelated lines cross.
     var gaps = edges.map(function () { return []; });
@@ -1846,29 +1889,73 @@
       }
     }
 
-    function tag(edge, text, at, end, transform) {
+    var occupied = [];
+    nodes.forEach(function (node) {
+      if (!node.group) {
+        occupied.push(node.rect);
+        return;
+      }
+      [node.label, node.marker].filter(Boolean).forEach(function (el) {
+        occupied.push({ x: node.rect.x + el.offsetLeft, y: node.rect.y + el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
+      });
+    });
+
+    function tag(edge, text, options, end) {
       var el = document.createElement('span');
       el.className = 'op-pipe-label';
       if (edge.color) el.setAttribute('data-op-color', edge.color);
       if (edge.role) el.setAttribute('data-op-role', edge.role);
       if (end) el.setAttribute('data-op-pipe-end', end);
       el.textContent = text;
-      el.style.left = at[0] + 'px';
-      el.style.top = at[1] + 'px';
-      if (transform) el.style.transform = transform;
       state.labels.appendChild(el);
+      var w = el.offsetWidth;
+      var h = el.offsetHeight;
+      function bounds(option) {
+        return { x: option.at[0] + option.align[0] * w, y: option.at[1] + option.align[1] * h, w: w, h: h };
+      }
+      var option = options.find(function (candidate) {
+        var r = bounds(candidate);
+        return r.x >= 1 && r.y >= 1 && r.x + w <= far[0] - 1 && r.y + h <= far[1] - 1 &&
+          occupied.every(function (b) {
+            return r.x + w <= b.x || r.x >= b.x + b.w || r.y + h <= b.y || r.y >= b.y + b.h;
+          });
+      }) || options[0];
+      el.style.left = option.at[0] + 'px';
+      el.style.top = option.at[1] + 'px';
+      if (end) el.style.transform = 'translate(' + (option.align[0] * 100) + '%, ' + (option.align[1] * 100) + '%)';
+      occupied.push(bounds(option));
       edge.tags.push(el);
     }
 
-    // End labels sit beside the line near that end, above a run across or right of a run down, and extend away from the end.
+    function midTag(edge, shape) {
+      var candidates = [shape.mid].concat([0.4, 0.6, 0.3, 0.7, 0.2, 0.8].map(function (fraction) {
+        return along(shape.poly, fraction, true).point;
+      }));
+      tag(edge, edge.label, candidates.map(function (at) { return { at: at, align: [-0.5, -0.5] }; }));
+    }
+
+    // End labels sit beside the line and extend away from the end toward the middle of the route.
     function endTag(edge, poly, which, text) {
       var total = along(poly, 0).total;
-      var hit = along(poly, which === 'end' ? total - 6 : 6);
-      var away = diagram.mul(hit.tangent, which === 'end' ? -1 : 1);
-      var flat = Math.abs(hit.tangent[0]) >= Math.abs(hit.tangent[1]);
-      var at = diagram.add(hit.point, flat ? [0, -2] : [4, 0]);
-      var transform = flat ? 'translate(' + (away[0] > 0 ? 0 : -100) + '%, -100%)' : 'translate(0, ' + (away[1] > 0 ? 0 : -100) + '%)';
-      tag(edge, text, at, which, transform);
+      var end = which === 'end';
+      var candidates = [];
+      [6, 2, 12, 18, 24].forEach(function (distance) {
+        if (distance > total / 2 && candidates.length) return;
+        var hit = along(poly, end ? total - distance : distance);
+        var away = diagram.mul(hit.tangent, end ? -1 : 1);
+        if (Math.abs(away[0]) >= Math.abs(away[1])) {
+          var x = away[0] > 0 ? 0 : -1;
+          candidates.push({ at: diagram.add(hit.point, [0, -2]), align: [x, -1] },
+            { at: diagram.add(hit.point, [0, 2]), align: [x, 0] },
+            { at: diagram.add(hit.point, [0, -12]), align: [x, -1] },
+            { at: diagram.add(hit.point, [0, 12]), align: [x, 0] });
+        } else {
+          var y = away[1] > 0 ? 0 : -1;
+          candidates.push({ at: diagram.add(hit.point, [4, 0]), align: [0, y] },
+            { at: diagram.add(hit.point, [-4, 0]), align: [-1, y] });
+        }
+      });
+      tag(edge, text, candidates, which);
     }
 
     state.paths = edges.map(function (edge, index) {
@@ -1886,7 +1973,7 @@
       diagram.svg('path', { class: 'op-pipe-path', d: diagram.pathData(shapes[index].segments), mask: mask && 'url(#' + mask + ')' }, g);
       shapes[index].arrows.forEach(function (arrow) { arrowHead(g, arrow[0], arrow[1], arrowSize); });
       edge.tags = [];
-      if (edge.label) tag(edge, edge.label, shapes[index].mid);
+      if (edge.label) midTag(edge, shapes[index]);
       if (edge.labelStart) endTag(edge, shapes[index].poly, 'start', edge.labelStart);
       if (edge.labelEnd) endTag(edge, shapes[index].poly, 'end', edge.labelEnd);
       return g;
@@ -1904,6 +1991,27 @@
       return { g: g, edges: stem.group.edges };
     });
     reveal(state);
+  }
+
+  function fitCanvas(state, width) {
+    var scroll = state.scroll;
+    var ratio = scroll.clientWidth / width;
+    if (!ratio) return;
+    // Fit compact paper diagrams where their text stays readable. Wide diagrams keep their native size and pan.
+    var fit = state.host.getAttribute('data-op-pipe-style') === 'paper' && ratio >= 0.72 && ratio < 1 &&
+      root.CSS?.supports('zoom', '1');
+    state.stage.style.zoom = fit ? String(Math.floor(ratio * 1000) / 1000) : '';
+    var overflow = !fit && scroll.clientWidth < Math.floor(width);
+    scroll.toggleAttribute('data-op-pipe-overflow', overflow);
+    if (overflow) {
+      scroll.setAttribute('tabindex', '0');
+      scroll.setAttribute('role', 'region');
+      scroll.setAttribute('aria-label', 'Pipeline diagram, scroll horizontally to see more');
+    } else {
+      scroll.removeAttribute('tabindex');
+      scroll.removeAttribute('role');
+      scroll.removeAttribute('aria-label');
+    }
   }
 
   function arrowHead(g, tip, dir, size) {

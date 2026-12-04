@@ -48,7 +48,7 @@
   }
 
   function describe(target) {
-    var cap = target.querySelector && target.querySelector('figcaption');
+    var cap = OffPrint._ownCaption(target) || target.querySelector('figcaption');
     var img = target.tagName === 'IMG' ? target : null;
     var svg = target.querySelector && target.querySelector('svg[aria-label]');
     var text = (img && img.alt) || (svg && svg.getAttribute('aria-label')) || (cap && cap.textContent.trim()) || '';
@@ -265,6 +265,7 @@
     placeholder.style.width = target.tagName === 'IMG' ? rect.width / scale + 'px' : '';
     placeholder.style.margin = styles.margin;
     placeholder.style.display = styles.display === 'inline' ? 'inline-block' : styles.display;
+    placeholder.style.gridArea = styles.gridArea;
 
     var overlay = document.createElement('div');
     overlay.className = 'op-zoom';

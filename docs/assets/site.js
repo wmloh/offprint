@@ -312,7 +312,10 @@ window.OffPrintSite = {
         "on-request": "blue",
         "try": "purple",
         "tip": "yellow",
-        "caution": "red"
+        "caution": "red",
+        "ml-attention": "blue",
+        "ml-transform": "purple",
+        "ml-normalization": "green"
       },
       "tips": {
         "default": "Green marks a feature that is on by default on a standard OffPrint page.",

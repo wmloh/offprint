@@ -454,11 +454,25 @@
     return 'both';
   }
 
-  function itemDomain(feature, host, items) {
-    var keys = items.map(function (el) { return selectionKey(data(el, 'key', null)); });
+  function itemDomain(feature, host, items, label) {
+    var derived = false;
+    var keys = items.map(function (el, index) {
+      var key = data(el, 'key', null);
+      if (key !== null || !label) return selectionKey(key);
+      var text = label(el, index);
+      if (!text) return null;
+      derived = true;
+      return slug(text);
+    });
     if (!keys.length || keys.includes(null) || new Set(keys).size !== keys.length) {
-      issue(feature, host, 'Each item needs a unique nonempty key.', 'Set a distinct data-op-key on every item.');
+      issue(feature, host, 'Each item needs a unique nonempty key.', label
+        ? 'Use distinct labels or set explicit data-op-key values.'
+        : 'Set a distinct data-op-key on every item.');
       return null;
+    }
+    if (derived && selectionKey(data(host, 'selection-group', null))) {
+      issue(feature, host, 'An item in a selection group uses a key derived from its label.',
+        'Set explicit data-op-key values so the items stay linked when labels change.');
     }
     var initial = items.findIndex(function (el) { return attributeFlag(el, 'initial', feature); });
     return { keys: keys, initial: Math.max(0, initial), items: items };

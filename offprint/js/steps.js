@@ -17,14 +17,29 @@
   var sequence = OffPrint._sequence;
   var cards = new WeakMap();
   var figures = new WeakMap();
+  var headings = 'h1, h2, h3, h4, h5, h6';
+  var cardBoundaries = '.op-card-panel, [data-op-card-group], section[data-op-card]';
 
   function detailsIn(box) {
     var pane = box.querySelector(':scope > .op-step-details');
     return pane ? Array.from(pane.children) : [];
   }
 
-  function detailById(details, id) {
-    return id && details.find(function (child) { return child.id === id; });
+  function detailTargets(feature, box, domain, details) {
+    var targets = [];
+    for (var index = 0; index < domain.items.length; index++) {
+      var id = OffPrint._data(domain.items[index], 'detail', null);
+      var matches = details.filter(function (child) {
+        return id === null ? items.key(OffPrint._data(child, 'key', null)) === domain.keys[index] : !!id && child.id === id;
+      });
+      if (matches.length > 1 || (id !== null && !matches.length)) {
+        items.issue(feature, box, 'A step links to a missing or ambiguous detail.',
+          'Match one direct child of .op-step-details by key or name its unique ID with data-op-detail.');
+        return null;
+      }
+      targets.push(matches[0]);
+    }
+    return targets;
   }
 
   function selectOnPointer(row, state, index) {
@@ -41,10 +56,66 @@
 
   var uniqueId = detail.uniqueId;
 
-  function span(className) {
-    var el = document.createElement('span');
+  function element(tag, className) {
+    var el = document.createElement(tag);
     el.className = className;
     return el;
+  }
+
+  function span(className) { return element('span', className); }
+
+  function labelText(source) {
+    if (!source) return '';
+    var extras = '.op-tag, .op-heading-link';
+    if (source.querySelectorAll(extras).length) {
+      source = source.cloneNode(true);
+      source.querySelectorAll(extras).forEach(function (node) { node.remove(); });
+    }
+    return (source.textContent || '').trim();
+  }
+
+  function stepLabel(button) {
+    return labelText(button.querySelector(':scope > [data-op-step-label]') || button);
+  }
+
+  function copyTag(tag) {
+    var copy = tag.cloneNode(true);
+    var originals = [tag].concat(OffPrint._all('*', tag));
+    [copy].concat(OffPrint._all('*', copy)).forEach(function (node, index) {
+      node.removeAttribute('id');
+      node.removeAttribute('tabindex');
+      OffPrint._tooltips?.mirror(originals[index], node);
+    });
+    return copy;
+  }
+
+  function labelList(box, panel, list, feature, name) {
+    var heading = panel.querySelector(':scope > .op-step-heading') || panel.querySelector(headings);
+    if (heading) heading.classList.add('op-step-heading');
+    if (list.getAttribute('aria-labelledby') || list.getAttribute('aria-label')) return;
+    if (!heading) {
+      list.setAttribute('aria-label', name);
+      return;
+    }
+    if (!heading.id) heading.id = uniqueId((box.id || 'op-' + feature) + '-heading');
+    list.setAttribute('aria-labelledby', heading.id);
+  }
+
+  function cardHeading(host) {
+    return OffPrint._all(headings, host).find(function (heading) {
+      return heading.closest(cardBoundaries) === host;
+    });
+  }
+
+  function identifySteps(box, domain, targets, feature) {
+    domain.items.forEach(function (button, index) {
+      var key = domain.keys[index];
+      if (!button.hasAttribute('data-op-key')) button.setAttribute('data-op-key', key);
+      var target = targets[index];
+      if (target && !target.id) {
+        target.id = uniqueId((box.id || 'op-' + feature) + '-' + OffPrint.util.slug(key) + '-detail');
+      }
+    });
   }
 
   // A hidden bold copy in the same grid cell reserves the label's selected width. Direct .op-tag children move to a
@@ -214,17 +285,11 @@
       return null;
     }
     var list = panel.querySelector(':scope > .op-step-list') || panel;
-    var domain = items.domain('figure-steps', box, OffPrint._all(':scope > button, :scope > li > button', list));
+    var domain = items.domain('figure-steps', box, OffPrint._all(':scope > button, :scope > li > button', list), stepLabel);
     if (!domain) return null;
     var details = detailsIn(box);
-    var targets = domain.items.map(function (button) {
-      return detailById(details, OffPrint._data(button, 'detail', null));
-    });
-    if (domain.items.some(function (button, i) { return button.hasAttribute('data-op-detail') && !targets[i]; })) {
-      items.issue('figure-steps', box, 'A figure step links to a missing detail.', 'Use the ID of a direct child of .op-step-details.');
-      return null;
-    }
-    return { domain: domain, figure: figure, panel: panel, list: list, details: details, targets: targets };
+    var targets = detailTargets('figure-steps', box, domain, details);
+    return targets && { domain: domain, figure: figure, panel: panel, list: list, details: details, targets: targets };
   }
 
   function setupFigure(box) {
@@ -234,11 +299,14 @@
     var figure = prepared.figure;
     var list = prepared.list;
     var buttons = domain.items;
+    if (list.tagName !== 'OL' && list.tagName !== 'UL' && !list.getAttribute('role')) list.setAttribute('role', 'group');
+    labelList(box, prepared.panel, list, 'figure-steps', 'Figure steps');
+    identifySteps(box, domain, prepared.targets, 'figure-step');
     var filter = setupFilter(box, prepared.panel, list, buttons, buttons.map(function (button) {
       return rowOf(button, list);
     }), 'step', function () { highlight.refresh(); });
     var labels = buttons.map(function (button, index) {
-      return sequence.label(button, button) || domain.keys[index];
+      return stepLabel(button) || domain.keys[index];
     });
     var highlight = trackSelection(list, buttons, numbersFor(box, buttons), filter && filter.shown);
     var panes = setupPanes(list, prepared.details);
@@ -289,31 +357,93 @@
     }
   }
 
+  function compactCards(box) {
+    var cards = [];
+    var children = Array.from(box.children);
+    children.forEach(function (node) {
+      if (node.matches('section[data-op-card]')) cards.push(node);
+      if (node.hasAttribute('data-op-card-group')) cards.push.apply(cards, OffPrint._all(':scope > section[data-op-card]', node));
+    });
+    var titles = cards.map(cardHeading);
+    var labels = titles.map(labelText);
+    if (!cards.length || labels.includes('')) {
+      items.issue('cards', box, 'A compact card panel needs headed card sections.',
+        'Add a heading to each section[data-op-card] inside the panel or its groups.');
+      return null;
+    }
+    var domain = items.domain('cards', box, cards, function (_, index) { return labels[index]; });
+    return domain && { domain: domain, details: cards, targets: cards, titles: titles, labels: labels };
+  }
+
+  function buildCompact(box, prepared) {
+    var panel = element('div', 'op-step-panel');
+    var list = element('div', 'op-step-list');
+    var content = element('div', 'op-step-details op-card-details');
+    var heading = cardHeading(box);
+    if (heading) panel.append(heading);
+    panel.append(list);
+    var groups = new Map([[box, list]]);
+    var buttons = prepared.details.map(function (card, index) {
+      var wrapper = card.parentElement;
+      if (!groups.has(wrapper)) {
+        var group = element('div', 'op-step-group');
+        var title = cardHeading(wrapper);
+        if (title) {
+          title.classList.add('op-card-group-title');
+          var groupHeading = element('p', 'op-step-group-heading');
+          groupHeading.textContent = labelText(title);
+          group.append(groupHeading);
+        }
+        list.append(group);
+        groups.set(wrapper, group);
+      }
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = prepared.labels[index];
+      OffPrint._all('.op-tag', prepared.titles[index]).forEach(function (tag) {
+        button.append(document.createTextNode(' '), copyTag(tag));
+      });
+      var number = OffPrint._data(card, 'number', null);
+      if (number !== null) button.setAttribute('data-op-number', number);
+      groups.get(wrapper).append(button);
+      return button;
+    });
+    content.append.apply(content, Array.from(box.childNodes));
+    box.append(panel, content);
+    prepared.domain.items = buttons;
+    prepared.panel = panel;
+    prepared.list = list;
+  }
+
   function prepareCards(box) {
     var panel = box.querySelector(':scope > .op-step-panel');
+    if (!panel && box.querySelector(':scope > section[data-op-card], :scope > [data-op-card-group]')) return compactCards(box);
     var list = panel && panel.querySelector(':scope > .op-step-list');
     var details = detailsIn(box);
     var buttons = list ? OffPrint._all(':scope > button, :scope > .op-step-group > button', list) : [];
-    var targets = buttons.map(function (button) {
-      return detailById(details, OffPrint._data(button, 'detail', null));
-    });
-    if (!buttons.length || !list.getAttribute('aria-labelledby') || targets.length !== details.length ||
-        !targets.every(Boolean) || new Set(targets).size !== details.length) {
-      items.issue('cards', box, 'A card panel needs a labelled list and one button per detail.',
-        'Set aria-labelledby and set data-op-detail to its corresponding detail ID.');
+    var domain = items.domain('cards', box, buttons, labelText);
+    if (!domain) return null;
+    var targets = detailTargets('cards', box, domain, details);
+    if (!targets) return null;
+    if (targets.length !== details.length || !targets.every(Boolean) || new Set(targets).size !== details.length) {
+      items.issue('cards', box, 'A card panel needs one button per detail.',
+        'Pair every button with a direct detail child by matching keys or using data-op-detail.');
       return null;
     }
-    var domain = items.domain('cards', box, buttons);
-    return domain && { domain: domain, panel: panel, list: list, details: details, targets: targets };
+    return { domain: domain, panel: panel, list: list, details: details, targets: targets };
   }
 
   function setupCards(box) {
+    if (cards.has(box)) return;
     var prepared = prepareCards(box);
     if (!prepared) return;
+    if (!prepared.panel) buildCompact(box, prepared);
     var domain = prepared.domain;
     var list = prepared.list;
     var buttons = domain.items;
     var targets = prepared.targets;
+    labelList(box, prepared.panel, list, 'cards', 'Cards');
+    identifySteps(box, domain, targets, 'card');
     var highlight;
     var panes;
     var filter = setupFilter(box, prepared.panel, list, buttons, buttons, 'card', function () {
@@ -352,7 +482,7 @@
       var groupHeading = group && group.querySelector(':scope > .op-step-group-heading');
       if (group) group.setAttribute('role', 'none');
       if (groupHeading) {
-        if (!groupHeading.id) groupHeading.id = uniqueId(list.getAttribute('aria-labelledby') + '-group');
+        if (!groupHeading.id) groupHeading.id = uniqueId((list.getAttribute('aria-labelledby') || box.id || 'op-cards') + '-group');
         groupHeading.setAttribute('aria-hidden', 'true');
         var describedBy = button.getAttribute('aria-describedby');
         button.setAttribute('aria-describedby', describedBy ? describedBy + ' ' + groupHeading.id : groupHeading.id);

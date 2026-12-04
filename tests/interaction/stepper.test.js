@@ -150,6 +150,19 @@ test('steppers with the same keys update only their own views', () => {
   assert.equal(secondView.getAttribute('hidden'), '');
 });
 
+test('steppers derive keys from labels and match companion views by the resulting key', () => {
+  const list = sequence('recipe', 'Measure inputs', 'Vérify output');
+  list.children.forEach(step => step.removeAttribute('data-op-key'));
+  const result = view('p', 'recipe', 'verify-output');
+  const { start, stepper, warnings } = setup([list], [result]);
+  start();
+  assert.equal(stepper.get(list).key, 'measure-inputs');
+  assert.equal(result.hidden, true);
+  assert.equal(stepper.get(list).select('verify-output'), true);
+  assert.equal(result.hidden, false);
+  assert.deepEqual(warnings, []);
+});
+
 test('a single step stays visible and an ambiguous sequence stays readable', () => {
   const single = sequence('single', 'Start');
   const invalid = sequence('invalid', 'Start', 'Start');

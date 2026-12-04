@@ -12,8 +12,12 @@
   var HOST = '.op-tabs, [data-op-tabs]';
   var count = 0;
 
+  function label(panel, index) {
+    return panel.getAttribute('data-op-tab').trim() || 'Tab ' + (index + 1);
+  }
+
   function prepare(el) {
-    return items.domain('tabs', el, OffPrint._all(':scope > [data-op-tab]', el));
+    return items.domain('tabs', el, OffPrint._all(':scope > [data-op-tab]', el), label);
   }
 
   function build(el) {
@@ -54,7 +58,7 @@
       tab.type = 'button';
       tab.className = 'op-tab';
       tab.id = id + '-tab-' + i;
-      tab.textContent = panel.getAttribute('data-op-tab') || 'Tab ' + (i + 1);
+      tab.textContent = label(panel, i);
       tab.setAttribute('role', 'tab');
       if (!panel.id) panel.id = id + '-panel-' + i;
       tab.setAttribute('aria-controls', panel.id);

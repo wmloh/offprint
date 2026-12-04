@@ -4,7 +4,7 @@ Worked-example steppers, figure steps, guided chart playback, SVG animations, st
 
 ## Markup
 
-- Use the component's host and item elements. Give each step a unique, nonempty `data-op-key` and put its label in a direct `[data-op-step-label]` child. Set optional `data-op-detail="plain-id"` to show authored HTML for that step. Mark the initial item with `data-op-initial`. Reset returns to that item or the component's default starting position.
+- Use the component's host and item elements. Keys must be unique and nonempty. Figure steps and worked-example steppers can derive keys from their labels. See each component for label markup and detail pairing. Mark the initial item with `data-op-initial`. Reset returns to that item or the component's default starting position.
 - Enable `selection` and set `data-op-selection-group` on each host. Use matching keys. A mounted sequence follows the group's initial key if it has that key. Matching changes jump to a step. Clear and unmatched keys leave the local step in place. `data-op-selection-mode="both|publish|follow"` controls direction. `data-op-selection-seed` offers the initial key at startup if the sequence starts on a keyed step.
 - The generated step pill keeps focus at boundaries. Timed sequences also offer Play/Pause. Native choices in figure steps or scenarios can select a step directly.
 

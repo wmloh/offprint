@@ -150,18 +150,16 @@
 
     <h2 id="detail-panes">Detail panes elsewhere on the page</h2>
     <p>The detail pane is not tied to a diagram. Place one anywhere and point it at a pipeline, a card panel, or a figure with steps. It shows the detail whose name matches the selected item.</p>
-    <div class="op-card-panel" id="tool-cards">
-      <div class="op-step-panel" data-op-role="on-request">
-        <p class="op-step-heading" id="tool-cards-title">Tools</p>
-        <div class="op-step-list" aria-labelledby="tool-cards-title">
-          <button type="button" data-op-key="checker" data-op-detail="tool-checker">Asset checker</button>
-          <button type="button" data-op-key="viewer" data-op-detail="tool-viewer">Data viewer</button>
-        </div>
-      </div>
-      <div class="op-step-details">
-        <div id="tool-checker"><p>Lists every file a site needs and whether it is present.</p></div>
-        <div id="tool-viewer"><p>Opens a data file and shows it as a table.</p></div>
-      </div>
+    <div class="op-card-panel" id="tool-cards" data-op-role="on-request">
+      <h3>Tools</h3>
+      <section data-op-card data-op-key="checker">
+        <h4>Asset checker</h4>
+        <p>Lists every file a site needs and whether it is present.</p>
+      </section>
+      <section data-op-card data-op-key="viewer">
+        <h4>Data viewer</h4>
+        <p>Opens a data file and shows it as a table.</p>
+      </section>
     </div>
     <div class="op-detail-pane" data-op-detail-for="tool-cards">
       <div data-op-key="checker"><p><strong>Where to find it:</strong> the <code>tools</code> folder, file <code>assets.html</code>.</p></div>

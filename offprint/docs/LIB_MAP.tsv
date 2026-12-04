@@ -33,7 +33,7 @@ Dropdowns	Open nested menus of links and actions	interact/dropdowns.md
 Editable text	Edit single-line or multiline text with optional syntax highlighting	interact/editable-text.md
 Tabs	Switch keyed panels and synchronize them by selection group	interact/tabs.md
 SVG animations	Play and scrub a keyed SVG timeline	interact/animations.md
-Card panels	Select details from cards with optional numbering, tags, and filtering	interact/card-panels.md
+Card panels	Build selectors from headed card sections with optional groups, numbering, tags, and filtering	interact/card-panels.md
 Detail panes	Display keyed details from cards, steps, diagrams, or selections	interact/detail-panes.md
 Figure steps	Select figure states and show their details	interact/figure-steps.md
 Scroll reveals	Animate blocks as they approach the viewport centre	interact/reveals.md

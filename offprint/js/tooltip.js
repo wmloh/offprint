@@ -577,6 +577,11 @@
   }
 
   OffPrint._tooltips = {
+    mirror: function (source, copy) {
+      attached.get(source)?.forEach(function (record) {
+        attach(copy, '', '', { card: record, hold: holdTime(source, OffPrint._site), focusable: false });
+      });
+    },
     snapshot: function (anchor, output) {
       return Array.from(attached.get(anchor) || [], function (record) {
         if (record.box.classList.contains('op-tooltip-hint')) return null;

@@ -26,25 +26,12 @@
 
     <h2 id="see-it">See it</h2>
     <figure id="see-it-demo">
-      <div class="op-card-panel">
-        <div class="op-step-panel" data-op-role="on-request">
-          <p class="op-step-heading" id="reader-tools-title">Reader tools</p>
-          <div class="op-step-list" aria-labelledby="reader-tools-title">
-            <div class="op-step-group">
-              <p class="op-step-group-heading">Find your place</p>
-              <button type="button" data-op-key="outline" data-op-detail="card-outline">Outline</button>
-              <button type="button" data-op-key="search" data-op-detail="card-search">Search</button>
-            </div>
-            <div class="op-step-group">
-              <p class="op-step-group-heading">Read comfortably</p>
-              <button type="button" data-op-key="focus" data-op-detail="card-focus">Focus mode</button>
-              <button type="button" data-op-key="theme" data-op-detail="card-theme">Theme</button>
-            </div>
-          </div>
-        </div>
-        <div class="op-step-details">
-          <div id="card-outline">
-            <p><strong>Outline</strong> <span class="op-tag" data-op-role="default">On by default</span></p>
+      <div class="op-card-panel" data-op-role="on-request">
+        <h3>Reader tools</h3>
+        <div data-op-card-group>
+          <h4>Find your place</h4>
+          <section data-op-card>
+            <h5>Outline <span class="op-tag" data-op-role="default">On by default</span></h5>
             <p>The <span data-op-term="outline">outline</span> lists the headings of the current page. Pick one to skip straight to that section.</p>
             <figure class="op-figure" data-op-no-number data-op-no-zoom>
               <svg viewBox="0 0 260 100" role="img" aria-label="An outline of three headings with the second one marked as the current section">
@@ -56,23 +43,26 @@
               </svg>
               <figcaption>The marked heading follows your place as you scroll.</figcaption>
             </figure>
-          </div>
-          <div id="card-search">
-            <p><strong>Search</strong> <span class="op-tag" data-op-role="default">On by default</span></p>
+          </section>
+          <section data-op-card>
+            <h5>Search <span class="op-tag" data-op-role="default">On by default</span></h5>
             <p>Press <kbd>S</kbd>, type a word, and pick a match to jump to it.</p>
             <ol>
               <li>Matches on <em>this page</em> come first.</li>
               <li>Other pages follow when the site has a search index.</li>
             </ol>
             <p>Use <kbd>↑</kbd> and <kbd>↓</kbd> to move through results and <kbd>Esc</kbd> to close.</p>
-          </div>
-          <div id="card-focus">
-            <p><strong>Focus mode</strong> <span class="op-tag" data-op-role="try" data-op-tip="Press F anywhere outside a text field to switch focus mode on or off.">Shortcut F</span></p>
+          </section>
+        </div>
+        <div data-op-card-group>
+          <h4>Read comfortably</h4>
+          <section data-op-card>
+            <h5>Focus mode <span class="op-tag" data-op-role="try" data-op-tip="Press F anywhere outside a text field to switch focus mode on or off.">Shortcut F</span></h5>
             <p><span data-op-term="focus mode">Focus mode</span> softens nearby sections so the one you are reading <strong>stands out</strong>.</p>
             <div class="op-callout" data-op-role="tip" data-op-icon="💡">Rest the pointer on a blurred block to read it clearly without leaving focus mode.</div>
-          </div>
-          <div id="card-theme">
-            <p><strong>Theme</strong> <span class="op-tag" data-op-role="try" data-op-tip="Press T anywhere outside a text field to switch between light and dark.">Shortcut T</span></p>
+          </section>
+          <section data-op-card>
+            <h5>Theme <span class="op-tag" data-op-role="try" data-op-tip="Press T anywhere outside a text field to switch between light and dark.">Shortcut T</span></h5>
             <p>Theme switches the page between <em>light</em> and <em>dark</em> colours. Your choice is remembered on every page of the site.</p>
             <figure class="op-figure" data-op-no-number data-op-no-zoom>
               <svg viewBox="0 0 260 74" role="img" aria-label="The same text shown on a light page and on a dark page">
@@ -85,7 +75,7 @@
               </svg>
               <figcaption>The same words in each theme.</figcaption>
             </figure>
-          </div>
+          </section>
         </div>
       </div>
       <figcaption>The group titles organise the choices, and the selected card controls the detail pane.</figcaption>
@@ -93,6 +83,7 @@
     <p class="op-eyebrow" data-op-role="try">Try it</p>
     <p>Move your pointer over Search, then Theme. With a card focused, move with Up or Down and press Enter to open its detail.</p>
     <p>A detail can hold anything a page can: <a href="../write/text.html">tags</a>, emphasis, lists, keys, <a href="../write/callouts.html">callouts</a>, and small figures. Card panels can start on a chosen card or use the first one. On a wide screen, long card lists and long details scroll separately so the reader can keep their place in either pane.</p>
+    <p>To make a card panel, write one headed section per card. The panel heading names the list, and each card heading supplies its label and any tags. Add headings to groups when the cards cover several topics.</p>
 
     <h2 id="numbers-tags-search">Numbers, tags, and search</h2>
     <p>Long card lists can use three optional extras. You can turn each one on by itself:</p>
@@ -102,52 +93,76 @@
       <li><strong>Search</strong> adds a filter box above the list that matches card titles and their tags.</li>
     </ul>
     <figure id="extras-demo">
-      <div class="op-card-panel" data-op-numbered data-op-search="Filter features">
-        <div class="op-step-panel" data-op-role="on-request">
-          <p class="op-step-heading" id="feature-finder-title">Feature finder</p>
-          <div class="op-step-list" aria-labelledby="feature-finder-title">
-            <div class="op-step-group">
-              <p class="op-step-group-heading">Write</p>
-              <button type="button" data-op-key="callouts" data-op-detail="find-callouts">Callouts <span class="op-tag" data-op-role="default">On by default</span></button>
-              <button type="button" data-op-key="code" data-op-detail="find-code">Code <span class="op-tag" data-op-role="on-request">On request</span></button>
-              <button type="button" data-op-key="math" data-op-detail="find-math">TeX math <span class="op-tag" data-op-role="on-request">On request</span></button>
-              <button type="button" data-op-key="notes" data-op-detail="find-notes">Sidenotes and peek bubbles <span class="op-tag" data-op-role="default">On by default</span></button>
-              <button type="button" data-op-key="terms" data-op-detail="find-terms">Tooltips and glossary <span class="op-tag" data-op-role="default">On by default</span></button>
-            </div>
-            <div class="op-step-group">
-              <p class="op-step-group-heading">Explain</p>
-              <button type="button" data-op-key="tabs" data-op-detail="find-tabs">Tabs <span class="op-tag" data-op-role="on-request">On request</span></button>
-              <button type="button" data-op-key="animations" data-op-detail="find-animations">SVG animations <span class="op-tag" data-op-role="on-request">On request</span></button>
-              <button type="button" data-op-key="pipelines" data-op-detail="find-pipelines">Pipeline diagrams <span class="op-tag" data-op-role="on-request">On request</span></button>
-              <button type="button" data-op-key="reveals" data-op-detail="find-reveals">Scroll reveals <span class="op-tag" data-op-role="on-request">On request</span></button>
-              <button type="button" data-op-key="steppers" data-op-detail="find-steppers">Worked-example steppers <span class="op-tag" data-op-role="on-request">On request</span></button>
-            </div>
-            <div class="op-step-group">
-              <p class="op-step-group-heading">Show data</p>
-              <button type="button" data-op-key="charts" data-op-detail="find-charts">SVG charts <span class="op-tag" data-op-role="on-request">On request</span></button>
-              <button type="button" data-op-key="heatmaps" data-op-detail="find-heatmaps">Heatmaps <span class="op-tag" data-op-color="orange" data-op-tip="Loads alongside SVG charts as an extra chart type.">Chart add-on</span></button>
-              <button type="button" data-op-key="playback" data-op-detail="find-playback">Guided chart playback <span class="op-tag" data-op-color="orange" data-op-tip="Loads alongside SVG charts to play a chart through its states.">Chart add-on</span></button>
-              <button type="button" data-op-key="tables" data-op-detail="find-tables">Concept tables <span class="op-tag" data-op-role="default">On by default</span></button>
-              <button type="button" data-op-key="trees" data-op-detail="find-trees">Data trees <span class="op-tag" data-op-role="on-request">On request</span></button>
-            </div>
-          </div>
+      <div class="op-card-panel" data-op-numbered data-op-search="Filter features" data-op-role="on-request">
+        <h3>Feature finder</h3>
+        <div data-op-card-group>
+          <h4>Write</h4>
+          <section data-op-card>
+            <h5>Callouts <span class="op-tag" data-op-role="default">On by default</span></h5>
+            <p>Coloured boxes for tips, warnings, and side remarks. See <a href="../write/callouts.html">Callouts</a>.</p>
+          </section>
+          <section data-op-card>
+            <h5>Code <span class="op-tag" data-op-role="on-request">On request</span></h5>
+            <p>Highlighted code with a copy button, marked lines, and numbered notes. See <a href="../write/code.html">Code</a>.</p>
+          </section>
+          <section data-op-card>
+            <h5>TeX math <span class="op-tag" data-op-role="on-request">On request</span></h5>
+            <p>Equations written in TeX, drawn without an internet connection. See <a href="../write/math.html">TeX math</a>.</p>
+          </section>
+          <section data-op-card>
+            <h5>Sidenotes and peek bubbles <span class="op-tag" data-op-role="default">On by default</span></h5>
+            <p>Side remarks in the margin, and short asides that open where you are reading. See <a href="../write/notes.html">Sidenotes and peek bubbles</a>.</p>
+          </section>
+          <section data-op-card>
+            <h5>Tooltips and glossary <span class="op-tag" data-op-role="default">On by default</span></h5>
+            <p>Hover explanations for words, collected into a site glossary. See <a href="../write/terms.html">Tooltips and glossary</a>.</p>
+          </section>
         </div>
-        <div class="op-step-details">
-          <div id="find-callouts"><p>Coloured boxes for tips, warnings, and side remarks. See <a href="../write/callouts.html">Callouts</a>.</p></div>
-          <div id="find-code"><p>Highlighted code with a copy button, marked lines, and numbered notes. See <a href="../write/code.html">Code</a>.</p></div>
-          <div id="find-math"><p>Equations written in TeX, drawn without an internet connection. See <a href="../write/math.html">TeX math</a>.</p></div>
-          <div id="find-notes"><p>Side remarks in the margin, and short asides that open where you are reading. See <a href="../write/notes.html">Sidenotes and peek bubbles</a>.</p></div>
-          <div id="find-terms"><p>Hover explanations for words, collected into a site glossary. See <a href="../write/terms.html">Tooltips and glossary</a>.</p></div>
-          <div id="find-tabs"><p>Several versions of the same content, one visible at a time. See <a href="tabs.html">Tabs</a>.</p></div>
-          <div id="find-animations"><p>Diagrams that move through named moments with play controls. See <a href="animations.html">SVG animations</a>.</p></div>
-          <div id="find-pipelines"><p>Block diagrams of connected steps, with details for each block. See <a href="pipelines.html">Pipeline diagrams</a>.</p></div>
-          <div id="find-reveals"><p>Blocks that ease into view as you scroll to them. See <a href="reveals.html">Scroll reveals</a>.</p></div>
-          <div id="find-steppers"><p>A worked example shown one step at a time with Previous and Next. See <a href="steppers.html">Worked-example steppers</a>.</p></div>
-          <div id="find-charts"><p>Line, bar, scatter, and pie charts that respond to the pointer. See <a href="../data/charts.html">SVG charts</a>.</p></div>
-          <div id="find-heatmaps"><p>Grids of shaded cells with a colour scale and optional contour lines. See <a href="../data/heatmaps.html">Heatmaps</a>.</p></div>
-          <div id="find-playback"><p>A chart that plays through its states with notes along the way. See <a href="../data/playback.html">Guided chart playback</a>.</p></div>
-          <div id="find-tables"><p>Plain tables for comparing ideas side by side. See <a href="../data/tables.html">Concept and results tables</a>.</p></div>
-          <div id="find-trees"><p>Nested data shown as a tree you can open and close. See <a href="../data/trees.html">Data trees</a>.</p></div>
+        <div data-op-card-group>
+          <h4>Explain</h4>
+          <section data-op-card>
+            <h5>Tabs <span class="op-tag" data-op-role="on-request">On request</span></h5>
+            <p>Several versions of the same content, one visible at a time. See <a href="tabs.html">Tabs</a>.</p>
+          </section>
+          <section data-op-card>
+            <h5>SVG animations <span class="op-tag" data-op-role="on-request">On request</span></h5>
+            <p>Diagrams that move through named moments with play controls. See <a href="animations.html">SVG animations</a>.</p>
+          </section>
+          <section data-op-card>
+            <h5>Pipeline diagrams <span class="op-tag" data-op-role="on-request">On request</span></h5>
+            <p>Block diagrams of connected steps, with details for each block. See <a href="pipelines.html">Pipeline diagrams</a>.</p>
+          </section>
+          <section data-op-card>
+            <h5>Scroll reveals <span class="op-tag" data-op-role="on-request">On request</span></h5>
+            <p>Blocks that ease into view as you scroll to them. See <a href="reveals.html">Scroll reveals</a>.</p>
+          </section>
+          <section data-op-card>
+            <h5>Worked-example steppers <span class="op-tag" data-op-role="on-request">On request</span></h5>
+            <p>A worked example shown one step at a time with Previous and Next. See <a href="steppers.html">Worked-example steppers</a>.</p>
+          </section>
+        </div>
+        <div data-op-card-group>
+          <h4>Show data</h4>
+          <section data-op-card>
+            <h5>SVG charts <span class="op-tag" data-op-role="on-request">On request</span></h5>
+            <p>Line, bar, scatter, and pie charts that respond to the pointer. See <a href="../data/charts.html">SVG charts</a>.</p>
+          </section>
+          <section data-op-card>
+            <h5>Heatmaps <span class="op-tag" data-op-color="orange" data-op-tip="Loads alongside SVG charts as an extra chart type.">Chart add-on</span></h5>
+            <p>Grids of shaded cells with a colour scale and optional contour lines. See <a href="../data/heatmaps.html">Heatmaps</a>.</p>
+          </section>
+          <section data-op-card>
+            <h5>Guided chart playback <span class="op-tag" data-op-color="orange" data-op-tip="Loads alongside SVG charts to play a chart through its states.">Chart add-on</span></h5>
+            <p>A chart that plays through its states with notes along the way. See <a href="../data/playback.html">Guided chart playback</a>.</p>
+          </section>
+          <section data-op-card>
+            <h5>Concept tables <span class="op-tag" data-op-role="default">On by default</span></h5>
+            <p>Plain tables for comparing ideas side by side. See <a href="../data/tables.html">Concept and results tables</a>.</p>
+          </section>
+          <section data-op-card>
+            <h5>Data trees <span class="op-tag" data-op-role="on-request">On request</span></h5>
+            <p>Nested data shown as a tree you can open and close. See <a href="../data/trees.html">Data trees</a>.</p>
+          </section>
         </div>
       </div>
       <figcaption>Fifteen numbered feature cards. Each one carries a colour-role tag or a custom tag, and the filter box searches titles and tags.</figcaption>
@@ -181,18 +196,18 @@
         </script>
         <figcaption>Each figure step outlines a different part of the page and shows its explanation below.</figcaption>
       </figure>
-      <div class="op-step-panel" role="group" aria-labelledby="page-parts-title" data-op-role="on-request">
-        <p class="op-step-heading" id="page-parts-title">Parts of a page</p>
+      <div class="op-step-panel" data-op-role="on-request">
+        <h3>Parts of a page</h3>
         <div class="op-step-list">
-          <button type="button" data-op-key="start" data-op-detail="whole-page-detail"><span data-op-step-label>Whole page</span></button>
-          <button type="button" data-op-key="outline" data-op-detail="outline-detail"><span data-op-step-label>Outline</span></button>
-          <button type="button" data-op-key="reading" data-op-detail="reading-detail"><span data-op-step-label>Reading area</span></button>
+          <button type="button" data-op-key="start">Whole page</button>
+          <button type="button">Outline</button>
+          <button type="button" data-op-key="reading">Reading area</button>
         </div>
       </div>
       <div class="op-step-details">
-        <div id="whole-page-detail"><p>The outline and the reading area give you two ways to move through the same page.</p></div>
-        <div id="outline-detail"><p>Use the outline to locate a heading.</p></div>
-        <div id="reading-detail"><p>Read the explanation under the heading you chose.</p></div>
+        <div data-op-key="start"><p>The outline and the reading area give you two ways to move through the same page.</p></div>
+        <div data-op-key="outline"><p>Use the outline to locate a heading.</p></div>
+        <div data-op-key="reading"><p>Read the explanation under the heading you chose.</p></div>
       </div>
     </div>
     <p class="op-eyebrow" data-op-role="try">Try it</p>
@@ -213,11 +228,11 @@
         </script>
         <figcaption>Choose Jump to heading to draw the route. This compact layout places the titles beside the figure on a wide screen.</figcaption>
       </figure>
-      <div class="op-step-panel" role="group" aria-labelledby="reading-route-title" data-op-role="on-request">
-        <p class="op-step-heading" id="reading-route-title">Reading route</p>
+      <div class="op-step-panel" data-op-role="on-request">
+        <p class="op-step-heading">Reading route</p>
         <div class="op-step-list">
-          <button type="button" data-op-key="start"><span data-op-step-label>Open the page</span></button>
-          <button type="button" data-op-key="jump"><span data-op-step-label>Jump to heading</span></button>
+          <button type="button" data-op-key="start">Open the page</button>
+          <button type="button" data-op-key="jump">Jump to heading</button>
         </div>
       </div>
     </div>
@@ -226,7 +241,7 @@
     <p>Use grouped card panels for related options with explanations of their own. Use figure steps when the same diagram should change as readers move from one labelled state to another. Short labels leave space for the picture and details.</p>
 
     <h2 id="for-every-reader">For every reader</h2>
-    <p>Point at or tap a card to select it. Up, Down, Home and End move keyboard focus, and Enter or Space selects the focused card. Figure steps select as soon as they receive focus. A filter box has its own label, and a short message announces when nothing matches. Up from the first card returns to the box. On a narrow screen, the panes stack. Print and pages opened with scripts off show all the written details. Without scripts, tags sit under each card title, and numbers and the filter box are left out.</p>
+    <p>Point at or tap a card to select it. Up, Down, Home and End move keyboard focus, and Enter or Space selects the focused card. Figure steps select as soon as they receive focus. A filter box has its own label, and a short message announces when nothing matches. Up from the first card returns to the box. On a narrow screen, the panes stack. Print and pages opened with scripts off show every card as a headed section. Reader export shows the detail selected at capture. Interactive export keeps the card selector and filter.</p>
 
 
     <h2 id="related">Related</h2>

@@ -21,6 +21,34 @@ test('Reader capture retains the manifest title, generated eyebrow, and heading 
   assert.equal(snapshot.issues.find(issue => issue.code === 'page-title-mismatch')?.target, 'heading');
 });
 
+test('Reader captures the selected compact card with its heading, group, and detail', async () => {
+  const p = stagePage(`<main class="op-page">
+    <div class="op-card-panel" id="cards" data-op-search data-op-numbered>
+      <h2>Plan options</h2>
+      <section data-op-card><h3>Overview</h3><p>Start here.</p></section>
+      <div data-op-card-group>
+        <h3>Scenarios</h3>
+        <section data-op-card><h4>Later start</h4><p>Move the start by one week.</p></section>
+      </div>
+    </div>
+  </main>`, 'file:///site/cards.html', {}, { reading: true, readerState: true, modules: ['detail', 'steps'] });
+  p.OP._cards.get('cards').select('later-start');
+  const input = p.document.querySelector('input');
+  input.value = 'later';
+  input.dispatchEvent(new Event('input'));
+
+  const { body, issues } = await captureHandout(p);
+  const cards = body.querySelector('#cards');
+  const selected = cards.querySelector('[data-op-card-group] > section[data-op-card]');
+  assert.equal(issues.length, 0);
+  assert.equal(cards.querySelector('h2').textContent, 'Plan options');
+  assert.equal(selected.querySelector('h4').textContent, 'Later start');
+  assert.equal(selected.querySelector('p').textContent, 'Move the start by one week.');
+  assert.equal(cards.querySelector('[data-op-snapshot-selected] .op-step-number').textContent, '2');
+  assert.equal(cards.querySelectorAll('section[data-op-card]').length, 1);
+  assert.equal(cards.querySelector('input, button, [inert]'), null);
+});
+
 test('declarative animations use the same SVG endpoints in the source and Reader', async () => {
   const p = page({ config: { profile: 'none', features: { animation: true } } });
   function declaration(id, options) {

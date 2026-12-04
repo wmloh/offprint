@@ -39,7 +39,8 @@
   flex-direction: column;
 }
 
-.op-step-panel > .op-step-heading {
+.op-step-panel > .op-step-heading,
+.op-step-panel > header > .op-step-heading {
   margin: 0;
   padding: var(--op-space-1) var(--op-space-3) var(--op-space-2);
   color: var(--op-text-label);
@@ -84,6 +85,15 @@
   padding: var(--op-space-2) var(--op-space-4);
 }
 
+.op-card-panel:not(.op-card-panel-ready):has(> section[data-op-card], > [data-op-card-group]) {
+  display: block;
+}
+
+.op-card-details > [data-op-card-group] > section[data-op-card] {
+  margin: 0;
+  padding: var(--op-space-2) var(--op-space-4);
+}
+
 @container (min-width: 33rem) {
   :is(.op-figure-steps, .op-card-panel) > .op-step-panel { flex-basis: 11rem; }
   :is(.op-figure-steps, .op-card-panel) > .op-step-details { flex-basis: 21rem; }
@@ -102,6 +112,9 @@
   }
 
   :is(.op-figure-steps-ready, .op-card-panel-ready) > .op-step-details > [inert] { visibility: hidden; }
+  .op-card-details > [data-op-card-group] { display: contents; }
+  .op-card-details .op-card-group-title { display: none; }
+  .op-card-details > [data-op-card-group] > section[data-op-card][inert] { visibility: hidden; }
 
   @container (width < 33rem) {
     .op-figure-steps-ready > .op-step-details > [inert] { display: none; }
@@ -109,7 +122,8 @@
     .op-card-panel-ready > .op-step-details { position: relative; }
 
     /* Keep inactive widgets measurable without adding their height to the page. */
-    .op-card-panel-ready > .op-step-details > [inert] {
+    .op-card-panel-ready > .op-step-details > [inert],
+    .op-card-details > [data-op-card-group] > section[data-op-card][inert] {
       position: absolute;
       inset: 0 0 auto;
       max-block-size: 100%;
@@ -125,7 +139,8 @@
     }
 
     /* Overlay details to size the pane from the longest one. Each detail scrolls on its own. */
-    :is(.op-figure-steps-ready, .op-card-panel-ready) > .op-step-details > * {
+    :is(.op-figure-steps-ready, .op-card-panel-ready) > .op-step-details > :not([data-op-card-group]),
+    .op-card-details > [data-op-card-group] > section[data-op-card] {
       grid-area: 1 / 1;
       min-width: 0;
       min-block-size: 0;
@@ -316,4 +331,12 @@
 @media print {
   :is(.op-figure-steps, .op-card-panel) { display: block; }
   .op-step-search { display: none; }
+  .op-card-panel-ready:has(> .op-card-details) > .op-step-panel {
+    display: block;
+    background: none;
+  }
+  .op-card-panel-ready:has(> .op-card-details) > .op-step-panel > :not(.op-step-heading) { display: none; }
+  .op-card-details { border: 0; }
+  .op-card-details > *,
+  .op-card-details > [data-op-card-group] > section[data-op-card] { padding: 0; }
 }

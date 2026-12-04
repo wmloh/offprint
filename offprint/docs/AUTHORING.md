@@ -118,7 +118,7 @@ Take the first rung that works. Moving down a rung requires that every rung abov
 - Keep section backgrounds neutral so accent colours can draw attention to specific content. Let OffPrint’s headings and section lines mark section boundaries. Reserve tinted backgrounds for small elements such as callouts and tags.
 - Use infographic tiles in regular reading pages to organize short, related blocks side by side and give key points more emphasis than surrounding prose. Vary the treatment where it helps readers scan or compare. Use short Markdown-formatted text, small graphs such as sparklines, or horizontal pill bars for comparisons and progress. Keep full charts and interactive card panels in their own page sections, outside the tiles. [Grids and stat tiles](layout/grid.md)
 - When a diagram, chart, or example makes a long explanation easier to grasp, lead with it and state the takeaway briefly. Keep essential context and caveats visible beside the visual.
-- Prefer [card panels](interact/card-panels.md) for options, cases, or steps with details readers can explore in any order. Enable `cards`, give each card a short label, and pair its `data-op-detail` with a unique detail ID. Keep the main takeaway visible above the panel. [Working pattern](../templates/reading-patterns.html#card-panel)
+- Prefer [card panels](interact/card-panels.md) for options, cases, or steps with details readers can explore in any order. Enable `cards` and write one headed `section[data-op-card]` per option. Keep the main takeaway visible above the panel. [Working pattern](../templates/reading-patterns.html#card-panel)
 - Use an interactive view when readers benefit from comparing cases, exploring data, or working through a process. Use a static visual when the point is visible at a glance. Give readers enough context to know what to look for or try.
 - Use motion to explain a change, show a sequence, or provide feedback after an action. Keep nearby elements quiet so the motion is easy to follow.
 - Mode specifics (answer-first reading pages, claim headlines and builds on slides, billboard-centred posters with portals) are in [Page templates](setup/templates.md#per-mode).
@@ -162,7 +162,7 @@ if __name__ == '__main__':
 - Keep content visible by default. Avoid collapsible disclosures (`<details>` and accordions) for ordinary prose, methods, evidence, and caveats. Use headings and short paragraphs on the page, or link to a dedicated section or page for longer supplementary material. Use [sidenotes](reading/sidenotes.md) for brief side remarks.
 - Use [peek bubbles](reading/peek-bubbles.md) sparingly for a single optional aside. Aim for one or two short sentences that fit without internal scrolling. Put longer explanations, tables, figures, and multi-step instructions in visible sections or on a linked page.
 - Quizzes: one stack per file, stable quiz and question `id`s, consistent `group:value` tags (they drive the score-by-tag views), at most 8 shown questions per quiz (`draw` for banks), and a short no-script `<p>` that does not reveal answers. [Quizzes](interact/quiz.md)
-- Interactive views: give hosts stable IDs and keys. Use one selection group or parameter scope per linked concept, and name each after the concept, not the widget.
+- Interactive views: give linked hosts stable IDs and explicit keys. Independent cards, figure steps, tabs, and worked-example steps can derive keys from labels. Use one selection group or parameter scope per linked concept and name it for the concept.
 
 ## Naming
 

@@ -42,11 +42,11 @@ test('page templates mount without diagnostics, keep chart and diagram fallbacks
       const timeline = p.document.getElementById('pattern-pilot-timeline');
       assert.ok(timeline.classList.contains('op-timeline-ready'));
       assert.equal(timeline.querySelectorAll('.op-timeline-events > li').length, 3);
-      const after = p.document.querySelector('[data-op-detail="pilot-after"]');
+      const after = p.document.querySelector('button[data-op-key="after-the-form"]');
       assert.equal(after.getAttribute('aria-selected'), 'false');
       after.click();
       assert.equal(after.getAttribute('aria-selected'), 'true');
-      assert.equal(p.document.getElementById('pilot-after').inert, false);
+      assert.equal(p.document.getElementById(after.getAttribute('aria-controls')).inert, false);
     }
     if (name === 'deck-patterns.html') {
       const pipeline = p.document.getElementById('pattern-flow');

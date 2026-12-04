@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { parseHTML } = require('../../offprint/tools/refresh-assets');
+const { stagePage } = require('../support/stage-page');
 
 const core = fs.readFileSync(path.join(__dirname, '../../offprint/js/core.js'), 'utf8');
 const detail = fs.readFileSync(path.join(__dirname, '../../offprint/js/detail.js'), 'utf8');
@@ -359,10 +361,112 @@ test('a card that targets a nested or missing detail leaves every authored detai
   outer.details[1].children = [inner.box];
   outer.buttons[1].setAttribute('data-op-detail', inner.details[0].id);
   const { warnings } = setupCards([outer, inner]);
-  assert.deepEqual(warnings, ['A card panel needs a labelled list and one button per detail.']);
+  assert.deepEqual(warnings, ['A step links to a missing or ambiguous detail.']);
   assert.equal(outer.box.classList.has('op-card-panel-ready'), false);
   assert.ok(outer.details.every((detail) => !detail.inert));
   assert.equal(inner.box.classList.has('op-card-panel-ready'), true);
+});
+
+test('compact cards keep their headed content and build a numbered, searchable selector', () => {
+  const markup = `<main class="op-page">
+    <div class="op-card-panel" id="cards" data-op-numbered data-op-search>
+      <h2>Run notes</h2>
+      <section data-op-card><h3>Overview</h3><p>Summary of the run.</p></section>
+      <div data-op-card-group>
+        <header><h3>Details</h3></header>
+        <section data-op-card data-op-number="5" data-op-initial>
+          <header><h4>Résumé <span id="motion-tag" class="op-tag" data-op-tip="Vector graphics">SVG</span></h4></header>
+          <p>Trace of the run.</p>
+        </section>
+        <section data-op-card><h4>Last frame</h4><p>The run ends here.</p></section>
+      </div>
+    </div>
+  </main>`;
+  const authored = parseHTML(markup);
+  const authoredCards = Array.from(authored.querySelectorAll('section[data-op-card]'));
+  assert.deepEqual(authoredCards.map(card => card.querySelector('h3, h4').textContent), ['Overview', 'Résumé SVG', 'Last frame']);
+  assert.ok(authoredCards.every(card => !card.hasAttribute('hidden') && !card.hasAttribute('inert')));
+  assert.equal(authored.querySelector('button'), null);
+
+  const { document, OP, diagnostics } = stagePage(markup, 'file:///site/cards.html', {}, {
+    reading: true, modules: ['tooltip', 'detail', 'steps'],
+    site: { tags: { classes: { format: { shape: 'square' } }, labels: { svg: 'format' }, glossary: {} } }
+  });
+  assert.deepEqual(diagnostics, []);
+  const box = document.getElementById('cards');
+  const list = box.querySelector('.op-step-list');
+  const cards = Array.from(box.querySelectorAll('section[data-op-card]'));
+  const buttons = Array.from(list.querySelectorAll('button'));
+  const group = list.querySelector('.op-step-group');
+  const input = box.querySelector('input');
+  assert.equal(document.getElementById(list.getAttribute('aria-labelledby')).textContent, 'Run notes');
+  assert.equal(document.getElementById(buttons[1].getAttribute('aria-describedby')).textContent, 'Details');
+  assert.deepEqual(buttons.map(button => button.getAttribute('data-op-key')), ['overview', 'resume', 'last-frame']);
+  assert.deepEqual(buttons.map(button => button.querySelector('.op-step-number').textContent), ['1', '5', '6']);
+  assert.equal(buttons[1].querySelector('.op-step-tags').textContent, 'SVG');
+  assert.equal(box.querySelectorAll('[id="motion-tag"]').length, 1);
+  const tag = buttons[1].querySelector('.op-tag');
+  const tagTip = OP._tooltips.snapshot(tag, { importNode: node => node.cloneNode(true) });
+  assert.equal(tagTip[0].querySelector('.op-tooltip-body').textContent, 'Vector graphics');
+  assert.equal(tag.hasAttribute('tabindex'), false);
+  assert.ok(cards.every((card, i) => card.id && buttons[i].getAttribute('aria-controls') === card.id && !card.hidden));
+  assert.deepEqual(cards.map(card => card.inert), [true, false, true]);
+  assert.ok(cards[1].parentElement.hasAttribute('data-op-card-group'));
+
+  input.value = 'overview';
+  input.dispatchEvent(new Event('input'));
+  assert.equal(group.classList.contains('op-step-filtered'), true);
+  assert.equal(OP._cards.get(box).snapshot().key, 'resume');
+  input.value = 'svg';
+  input.dispatchEvent(new Event('input'));
+  assert.deepEqual(buttons.map(button => button.classList.contains('op-step-filtered')), [true, false, true]);
+});
+
+test('authored cards and figure steps pair by key and label their lists without authored IDs', () => {
+  const { document, OP, diagnostics } = stagePage(`<main class="op-page">
+    <div class="op-card-panel" id="cards">
+      <div class="op-step-panel"><div class="op-step-list"><button>Local copy</button></div></div>
+      <div class="op-step-details"><div data-op-key="local-copy">Copy details.</div></div>
+    </div>
+    <div class="op-figure-steps" id="steps">
+      <figure id="trace"></figure>
+      <div class="op-step-panel">
+        <h2>Trace</h2><div class="op-step-list"><button>Start</button><button>Peak</button></div>
+      </div>
+      <div class="op-step-details"><div data-op-key="peak">Peak details.</div></div>
+    </div>
+  </main>`, 'file:///site/trace.html', {}, { reading: true, modules: ['detail', 'steps'] });
+  assert.deepEqual(diagnostics, []);
+  const cards = document.getElementById('cards');
+  const card = cards.querySelector('button');
+  assert.equal(cards.querySelector('.op-step-list').getAttribute('aria-label'), 'Cards');
+  assert.equal(OP._cards.get(cards).snapshot().key, 'local-copy');
+  assert.equal(document.getElementById(card.getAttribute('aria-controls')).textContent, 'Copy details.');
+
+  const steps = document.getElementById('steps');
+  assert.equal(document.getElementById(steps.querySelector('.op-step-list').getAttribute('aria-labelledby')).textContent, 'Trace');
+  const { buttons, notes } = OP._figureSteps.reader(steps);
+  assert.equal(buttons[1].getAttribute('aria-describedby'), notes[1].id);
+  assert.equal(notes[1].inert, true);
+  buttons[1].click();
+  assert.equal(notes[1].inert, false);
+});
+
+test('grouped tabs warn about derived keys, and duplicate effective keys prevent setup', () => {
+  const { document, OP, diagnostics } = stagePage(`<main class="op-page">
+    <div class="op-tabs" id="linked" data-op-selection-group="views">
+      <div data-op-tab="Short view"></div><div data-op-tab></div>
+    </div>
+    <div class="op-tabs" id="duplicate">
+      <div data-op-tab="Same key"></div><div data-op-tab="Another label" data-op-key="same-key"></div>
+    </div>
+  </main>`, 'file:///site/tabs.html', {}, { reading: true, modules: ['highlight', 'tabs'] });
+  assert.equal(OP._tabs.get('linked').snapshot().key, 'short-view');
+  assert.equal(document.getElementById('linked').querySelectorAll('button')[1].textContent, 'Tab 2');
+  assert.equal(OP._tabs.get('linked').select('tab-2'), true);
+  assert.equal(OP._tabs.get('duplicate'), null);
+  assert.ok(diagnostics.some(issue => issue.target.id === 'linked' && issue.message.includes('derived from its label')));
+  assert.ok(diagnostics.some(issue => issue.target.id === 'duplicate' && issue.message.includes('unique nonempty key')));
 });
 
 test('grouped cards keep one tab list, take their group title as a description, and slide one highlight', () => {

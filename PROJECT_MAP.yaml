@@ -30,7 +30,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     choices.css: Shared choice fieldsets with eyebrow legends, borderless tinted chips, a sliding single-choice highlight, check marks, the restyled combobox, and the press ripple
     params.css: Unboxed parameter wrappers, sliders, switches, preset buttons, bound values, and show-when fades
     reveal.css: Two-way scroll reveals with entrance-only delays, two-way callout slides, and split views with side-gliding panes
-    steps.css: Shared selector with a muted small-caps title, titled card groups, a sliding highlight, and animated bold labels, plus the side-by-side detail layout for standalone cards and figure steps, optional title-only side cards, number circles, right-aligned tags, and the inline filter box
+    steps.css: Shared card and figure-step selector with grouped labels, a sliding highlight, numbering, tags, filtering, side-by-side details, and a headed print layout for compact cards
     detail.css: Standalone detail panes with overlapping, independently scrolling details and the shared hover scrollbar
     pipeline.css: Pipeline blocks with collapsing fields, curved line styles, moving dashes, edge labels, path tracing, step reveals, side or below detail panes, and a numbered-list fallback
     sequence.css: Participant headers, message controls, arrows, and lifelines
@@ -91,12 +91,12 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     code.js: Code block copy buttons, a dependency-free JS, JSON, YAML, Python, HTML, CSS, shell, SQL, and C# highlighter, line highlights, annotation markers linked to list items, and diffs
     editable-text.js: Native text fields with optional live syntax highlighting
     dropdowns.js: Viewport-positioned native popovers for links, actions, and nested menu branches, with a shared positioning helper
-    tabs.js: Accessible keyed tab panels with keyboard navigation and selection groups
+    tabs.js: Accessible tab panels with label-derived keys, keyboard navigation, and selection groups
     anim.js: Declarative and programmatic SVG timelines with keyed steps, playback, scrubbing, and Reader endpoints
     choices.js: Shared builder for every single or multiple choice: authored or generated fieldset chips or a searchable combobox, keyboard support, and a press ripple
     params.js: Named parameter scopes with source-derived choices, fieldset controls, presets, bindings, visibility, selection links, and atomic updates
     reveal.js: Two-way callout slides, data-op-reveal entrances that replay around the viewport centre (or once), and split panes
-    steps.js: Standalone HTML cards and figure steps with hover selection, keyboard and tap support, keyed selection, inert details, optional numbering, tag slots, and label-and-tag filtering, both usable as detail-pane sources
+    steps.js: Compact headed cards, custom card lists, and figure steps with generated labels and keys, keyed details, keyboard and pointer selection, numbering, tags, and filtering
     detail.js: Shared detail panes keyed to card panels, figure steps, pipelines, or selection groups, plus inert-detail and scrollbar helpers
     diagram.js: Internal diagram geometry and SVG helpers, keyed node selection, detail-pane binding, and a record diagram adapter
     pipeline.js: Pipeline block diagrams with structured fields and overrides, ranked half-row layout, curved routing with fork and merge stems, junctions, crossing gaps, path tracing, keyboard navigation, shared keyed reveal steps, and detail panes
@@ -125,7 +125,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     results.js: Source-mapped or authored tables with supplied intervals, sorting, heatmaps, thresholds, column filters, saved state, and opt-in keyed row animation
     matrix.js: Named evaluation records pivoted into semantic tables with keyed axes, interchangeable measures, and static fallbacks
     highlight.js: Shared keyed selection controller with startup seeds, persistence, and passive HTML and SVG participants
-    stepper.js: Ordered worked examples with a Reset, Previous, and Next step pill, keyed selection groups, and linked step views
+    stepper.js: Ordered worked examples with a Reset, Previous, and Next step pill, label-derived keys, selection groups, and linked step views
     scenarios.js: Keyed scenario comparisons with a variant chooser and shared step pill, fixed baselines, shared chart scales by unit, and supplied outcome intervals and baseline-paired differences
     quiz.js: JSON quiz stacks from inline or named sources with single, multi, fill-in, and drag matching types plus registered custom types, a non-blocking stopwatch, hints with penalties, per-question or end feedback, shuffling and bank draws, a results card with chart views, and a questions-only Reader sheet
     data.js: Transactional named sources with shared field declarations, record transforms, scoped chart and results filters, and raw views

@@ -238,28 +238,22 @@
 
     <!-- ┌─ PATTERN: CARD PANEL ──────────────────────────────────────────────────────────────────────────────────┐
          JOB        Let readers browse options, cases, or steps with more detail than fits in the labels.
-         FEATURES   Card panel. Pair each data-op-detail with a unique id in .op-step-details.
+         FEATURES   Card panel. Write one headed section per card.
          TAGS       Use a named role per meaning so cards can be scanned by colour and label. Register each label
                     in options.tags.classes and give it a role tip or its own data-op-tip.
     └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
     <h2 id="card-panel">Browse the evidence</h2>
     <p>Resolution time fell by 8 hours across the pilot. Select a card to see how each period was measured.</p>
-    <div class="op-card-panel">
-      <div class="op-step-panel" data-op-color="blue">
-        <p id="period-cards-title" class="op-step-heading">Pilot periods</p>
-        <div class="op-step-list" aria-labelledby="period-cards-title">
-          <button type="button" data-op-key="before" data-op-detail="pilot-before">
-            Before the form <span class="op-tag" data-op-role="baseline">Baseline</span>
-          </button>
-          <button type="button" data-op-key="after" data-op-detail="pilot-after">
-            After the form <span class="op-tag" data-op-role="finding">Finding</span>
-          </button>
-        </div>
-      </div>
-      <div class="op-step-details">
-        <div id="pilot-before"><p>Median resolution time was 26 hours across 620 tickets received in the four weeks before launch.</p></div>
-        <div id="pilot-after"><p>Median resolution time was 18 hours across 620 tickets received in the four weeks after launch.</p></div>
-      </div>
+    <div class="op-card-panel" data-op-color="blue">
+      <h3>Pilot periods</h3>
+      <section data-op-card>
+        <h4>Before the form <span class="op-tag" data-op-role="baseline">Baseline</span></h4>
+        <p>Median resolution time was 26 hours across 620 tickets received in the four weeks before launch.</p>
+      </section>
+      <section data-op-card>
+        <h4>After the form <span class="op-tag" data-op-role="finding">Finding</span></h4>
+        <p>Median resolution time was 18 hours across 620 tickets received in the four weeks after launch.</p>
+      </section>
     </div>
 
     <!-- ┌─ PATTERN: LAYERED DETAIL (quiet rung) ────────────────────────────────────────────────────────────────┐

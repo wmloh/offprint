@@ -13,17 +13,13 @@
   var HOST = 'ol[data-op-stepper]';
 
   function prepare(list) {
-    var domain = items.domain('stepper', list, OffPrint._all(':scope > li', list));
-    if (!domain) return null;
-    domain.labels = domain.items.map(function (step) {
-      return sequence.label(step);
-    });
-    if (!list.id || domain.labels.includes('')) {
+    var steps = OffPrint._all(':scope > li', list);
+    if (!list.id || steps.some(function (step) { return !sequence.label(step); })) {
       items.issue('stepper', list, 'A worked example needs a list ID and a short label on each step.',
         'Set id on the list and data-op-step-label on a direct child of each item.');
       return null;
     }
-    return domain;
+    return items.domain('stepper', list, steps, function (step) { return sequence.label(step); });
   }
 
   function setup(list, views) {

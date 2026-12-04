@@ -136,7 +136,8 @@
     '[data-op-snapshot] .op-sidenote::before{content:" ("}' +
     '[data-op-snapshot] .op-sidenote::after{content:")"}' +
     '[data-op-snapshot] .op-detail-pane,[data-op-snapshot] .op-step-details,' +
-    '[data-op-snapshot] .op-detail-pane>*,[data-op-snapshot] .op-step-details>*{' +
+    '[data-op-snapshot] .op-detail-pane>*,[data-op-snapshot] .op-step-details>*,' +
+    '[data-op-snapshot] .op-card-details>[data-op-card-group]>section[data-op-card]{' +
     'max-block-size:none!important;overflow:visible!important}' +
     '[data-op-snapshot] [data-op-snapshot-bubble]>.op-bubble-sheet{max-height:none!important}' +
     '[data-op-snapshot] [data-op-snapshot-bubble] .op-bubble-body{filter:none!important;opacity:1!important}' +

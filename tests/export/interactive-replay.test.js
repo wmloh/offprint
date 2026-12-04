@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { parseHTML } = require('../../offprint/tools/refresh-assets');
 const { library, entryURL, trustedScripts, descendants, page, pageHeader } = require('../support/offline-page');
 
 test('Interactive frames use the original manifest page for titles and header eyebrows', async () => {
@@ -142,10 +143,12 @@ test('Interactive import replay restores local overrides and shared replacements
   await assert.rejects(visit(seed, [['runs', changedRuns]]), /committed view could not be restored/);
 });
 
-test('Interactive cards restore nested tabs, filters, and a paused SVG position across page visits', async () => {
-  const config = { profile: 'none', features: { cards: true, tabs: true, animation: true } };
-  const plan = page({ config }).OP._boot.exportPlan({}, config, null, false);
-  const shared = Array.from(plan.scripts, path => fs.readFileSync(new URL(path, library), 'utf8'));
+test('Interactive compact cards restore nested tabs, filters, and a paused SVG position across page visits', async () => {
+  const config = { profile: 'none', features: { tabs: true, animation: true } };
+  const compactMarkup = parseHTML('<div class="op-card-panel"><section data-op-card><h3>Overview</h3></section></div>');
+  const plan = page({ config }).OP._boot.exportPlan({}, config, null, false, compactMarkup);
+  assert.ok(plan.features.includes('cards'));
+  const shared = trustedScripts(plan);
   const url = 'file:///original/cards.html';
   const payload = { url, siteURL: url, entryURL: entryURL.href, site: null, profile: null,
     features: plan.features, styles: plan.styles, modules: Array.from(plan.scripts, (path, index) => [path, index]),
@@ -155,7 +158,7 @@ test('Interactive cards restore nested tabs, filters, and a paused SVG position 
     const observers = new Map();
     const frames = new Map();
     let nextFrame = 0;
-    const p = page({ config, interactive: true, globals: {
+    const p = page({ config, interactive: true, movedURL: 'file:///elsewhere/standalone.html', globals: {
       IntersectionObserver: class {
         constructor(callback) { this.callback = callback; }
         observe(node) { this.node = node; observers.set(node, this.callback); }
@@ -164,6 +167,18 @@ test('Interactive cards restore nested tabs, filters, and a paused SVG position 
       requestAnimationFrame(callback) { frames.set(++nextFrame, callback); return nextFrame; },
       cancelAnimationFrame(id) { frames.delete(id); }
     } });
+    const create = p.document.createElement;
+    p.document.createElement = tag => {
+      const node = create(tag);
+      const query = node.querySelector;
+      const queryAll = node.querySelectorAll;
+      const headings = 'h1, h2, h3, h4, h5, h6';
+      node.querySelector = selector => selector === headings
+        ? node.children.find(child => /^H[1-6]$/.test(child.tagName)) || null : query.call(node, selector);
+      node.querySelectorAll = selector => selector === headings
+        ? descendants(node).filter(child => /^H[1-6]$/.test(child.tagName)) : queryAll.call(node, selector);
+      return node;
+    };
     function add(parent, tag, attrs = {}) {
       const node = parent.appendChild(p.document.createElement(tag));
       for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
@@ -171,24 +186,23 @@ test('Interactive cards restore nested tabs, filters, and a paused SVG position 
       return node;
     }
     const cards = add(p.body, 'div', { id: 'cards', 'data-op-numbered': '', 'data-op-search': '' });
-    const panel = add(cards, 'div');
-    const list = add(panel, 'div', { 'aria-labelledby': 'card-heading' });
-    add(list, 'span', { id: 'card-heading' });
-    const details = add(cards, 'div');
-    const sections = ['overview', 'motion'].map(id => add(details, 'section', { id }));
-    const buttons = sections.map(section => add(list, 'button', {
-      'data-op-key': section.id, 'data-op-detail': section.id
-    }));
-    buttons[0].textContent = 'Overview';
-    buttons[1].textContent = 'Motion';
-    const tag = add(buttons[1], 'span');
-    tag.textContent = 'SVG';
-    buttons[1].querySelectorAll = selector => selector === ':scope > .op-tag' ? [tag] : [];
-    cards.querySelector = selector => ({ ':scope > .op-step-panel': panel, ':scope > .op-step-details': details })[selector];
-    panel.querySelector = selector => selector === ':scope > .op-step-list' ? list : null;
-    list.querySelectorAll = selector => selector === ':scope > button, :scope > .op-step-group > button' ? buttons : [];
+    cards.className = 'op-card-panel';
+    const title = add(cards, 'h2');
+    title.textContent = 'Example cards';
+    title.closest = () => cards;
+    const sections = ['Overview', 'Motion'].map(label => {
+      const section = add(cards, 'section', { 'data-op-card': '' });
+      section.matches = selector => selector === 'section[data-op-card]';
+      const heading = add(section, 'h3');
+      heading.textContent = label;
+      heading.closest = () => section;
+      return section;
+    });
+    const queryCard = cards.querySelector;
+    cards.querySelector = selector => selector.startsWith(':scope > section[data-op-card],')
+      ? sections[0] : queryCard.call(cards, selector);
     const tabs = add(sections[1], 'div', { id: 'tabs' });
-    const tabPanels = ['explain', 'draw'].map(key => add(tabs, 'section', { 'data-op-tab': key, 'data-op-key': key }));
+    const tabPanels = ['Explain', 'Draw'].map(label => add(tabs, 'section', { 'data-op-tab': label }));
     tabs.querySelectorAll = selector => selector === ':scope > [data-op-tab]' ? tabPanels : [];
     const figure = add(tabPanels[1], 'figure', { id: 'figure', 'data-op-animation-autoplay': '' });
     const svg = add(figure, 'svg');
@@ -208,9 +222,12 @@ test('Interactive cards restore nested tabs, filters, and a paused SVG position 
       'figure > script[data-op-animation]': [declaration], '[data-op-export-identity]': [cards, tabs, figure]
     })[selector] || [];
     const runtime = await p.hydrate(payload, shared, new AbortController().signal, saved);
+    const panel = cards.children[0];
+    const list = panel.children.find(child => child.className === 'op-step-list');
+    const buttons = list.children.filter(child => child.tagName === 'BUTTON');
     const controls = figure.children.find(child => child.className === 'op-anim-controls');
     return { runtime, buttons, sections, tabs, tabPanels, figure, circle, observers, frames, document: p.document,
-      filter: panel.firstChild.firstChild, animation: runtime.sequence.get(figure),
+      filter: panel.children.find(child => child.className === 'op-step-search').firstChild, animation: runtime.sequence.get(figure),
       scrub: controls.lastChild, play: controls.firstChild.children.find(button => button.className === 'op-pill-button op-pill-play') };
   }
 
@@ -219,10 +236,10 @@ test('Interactive cards restore nested tabs, filters, and a paused SVG position 
   first.buttons[1].dispatchEvent(Object.assign(new Event('pointermove'), { pointerType: 'touch' }));
   assert.equal(first.buttons[1].getAttribute('aria-selected'), 'false');
   first.buttons[1].click();
-  assert.equal(first.buttons[1].getAttribute('aria-controls'), 'motion');
+  assert.equal(first.buttons[1].getAttribute('aria-controls'), first.sections[1].id);
   assert.equal(first.sections[1].getAttribute('aria-labelledby'), first.buttons[1].id);
   assert.equal(first.buttons[1].firstChild.textContent, '2');
-  first.filter.value = 'SVG';
+  first.filter.value = 'Motion';
   first.filter.dispatchEvent(new Event('input'));
   assert.ok(first.buttons[0].classList.contains('op-step-filtered'));
   first.tabs.firstChild.lastChild.click();
@@ -240,7 +257,7 @@ test('Interactive cards restore nested tabs, filters, and a paused SVG position 
   assert.equal(restored.observers.size, 0);
   assert.deepEqual(restored.sections.map(section => section.inert), [true, false]);
   assert.deepEqual(restored.tabPanels.map(tab => tab.hidden), [true, false]);
-  assert.equal(restored.filter.value, 'svg');
+  assert.equal(restored.filter.value, 'motion');
   assert.equal(restored.animation.snapshot().playing, false);
   assert.equal(restored.scrub.getAttribute('aria-label'), 'Animation position');
   assert.equal(restored.scrub.value, '25');

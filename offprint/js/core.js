@@ -11,6 +11,36 @@
   var NAME_RE = /^[a-z0-9][a-z0-9_-]*$/;
   var SHAPES = ['circle', 'triangle', 'star', 'square', 'heart', 'spades', 'diamond', 'clubs'];
   var GLOSSARY_SHAPE = 'circle';
+  // Every --op-* custom property the library stylesheets declare or read; tests keep it in step with css/.
+  var TOKENS = (
+    'accent accent-bg annotation banner-logo-size bg bg-hover bg-sidebar bg-subtle billboard-accent ' +
+    'billboard-background billboard-padding billboard-size blue blue-bg border border-strong brown brown-bg ' +
+    'bubble-accent bubble-tint button-accent button-tint card-accent-tint card-accent-width card-border card-fill ' +
+    'card-padding card-radius card-surface chart-1 chart-2 chart-3 chart-4 chart-5 chart-6 chart-fill chip-h chip-w ' +
+    'chip-x chip-y claim-size claim-weight code-bg code-text col-tint content-width detail-pane-max dock-ease ' +
+    'dock-hold dock-target dropdown-shift em em-dark em-light eyebrow-case eyebrow-size eyebrow-tracking ' +
+    'eyebrow-weight facets-columns facets-height field-label-scale field-label-width fields-gap figure-max-width ' +
+    'focus font font-mono font-serif font-size gray gray-bg green green-bg grid-areas grid-collapse grid-cols ' +
+    'grid-dot grid-gap grid-head-space grid-high grid-low grid-narrow-areas grid-narrow-cols grid-narrow-rows ' +
+    'grid-order grid-rows h1 h1-dark h1-light h2 h2-dark h2-light h3 h3-dark h3-light h4 h4-dark h4-light heat ' +
+    'heat-color heatmap-high heatmap-low hold infographic-accent infographic-background infographic-font-size ' +
+    'infographic-frame-color infographic-padding laser-red lead-size line-height link list-tint list-tint-bg mark ' +
+    'matrix-strength max-width note-gap note-shift note-width orange orange-bg page-gutter page-max-width ' +
+    'page-width pane-delay pink pink-bg pipe-block-width pipe-gap-x pipe-gap-y pipe-line pipe-stroke pipe-surface ' +
+    'presenter-scale purple purple-bg quiz-bad quiz-bad-bg quiz-blank-width quiz-ok quiz-ok-bg quiz-part ' +
+    'quiz-part-bg quiz-tone quiz-tone-bg radius radius-lg radius-sm red red-bg reveal-delay ripple-size ripple-x ' +
+    'ripple-y row-tint section-color section-line section-line-strength section-line-width section-offset ' +
+    'section-panel-padding section-panel-width selection selection-color series sidebar-slot sidebar-width ' +
+    'slide-accent slide-background slide-body-size slide-claim-size slide-detail-max slide-dim-opacity ' +
+    'slide-focus-scale slide-glow slide-headline-size slide-headline-tracking slide-headline-weight slide-lead-size ' +
+    'slide-left slide-padding slide-scale slide-scrim slide-step-duration slide-step-ease slide-texture ' +
+    'slide-title-size slide-top slide-zoom-backdrop-opacity slide-zoom-duration slide-zoom-origin ' +
+    'slide-zoom-transform space-1 space-2 space-3 space-4 space-5 space-6 space-7 space-8 space-h2 space-h3 ' +
+    'split-cols split-count stat-bar-color stat-bar-size stat-padding stat-share stat-spark-color stat-spark-height ' +
+    'stat-track stat-value-size step-pane-max strong strong-dark strong-light swatch table-hover tag-shape ' +
+    'tag-shape-size text text-faint text-label text-muted tile-glow-angle tile-glow-duration tile-glow-offset ' +
+    'tile-glow-radius tile-glow-second tile-glow-width tooltip-bg venn-tint xref yellow yellow-bg'
+  ).split(' ').map(function (name) { return '--op-' + name; });
   var hasOwn = Object.prototype.hasOwnProperty;
   var modules = [];
   var warned = {};
@@ -1033,6 +1063,76 @@
     }
   }
 
+  // Splits a style attribute into declarations, ignoring semicolons inside brackets, strings, and comments.
+  function styleDeclarations(text) {
+    var out = [];
+    var depth = 0;
+    var quote = '';
+    var start = 0;
+    text = text.replace(/\/\*[\s\S]*?\*\//g, ' ');
+    for (var i = 0; i <= text.length; i++) {
+      var ch = text.charAt(i);
+      if (quote) {
+        if (ch === '\\') i++;
+        else if (ch === quote) quote = '';
+      } else if (ch === '"' || ch === '\'') quote = ch;
+      else if (ch === '(' || ch === '[') depth++;
+      else if ((ch === ')' || ch === ']') && depth) depth--;
+      else if ((ch === ';' && !depth) || i === text.length) {
+        var decl = text.slice(start, i);
+        var colon = decl.indexOf(':');
+        var name = (colon < 0 ? decl : decl.slice(0, colon)).trim();
+        if (name) out.push(name.slice(0, 2) === '--' ? name : name.toLowerCase());
+        start = i + 1;
+      }
+    }
+    return out;
+  }
+
+  // Authored style attributes may only override library tokens; other styling belongs in classes, pinned themes
+  // (data-op-theme), or a stylesheet.
+  function checkStyles(doc) {
+    var known = new Set(TOKENS);
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-op-theme]'), function (el) {
+      var value = el.getAttribute('data-op-theme');
+      if (el !== doc.documentElement && value !== 'light' && value !== 'dark') {
+        boot?.report('theme-value', null, el, 'Unknown block theme "' + value + '".', 'Use light or dark.', value);
+      }
+    });
+    Array.prototype.forEach.call(doc.querySelectorAll('[style]'), function (el) {
+      styleDeclarations(el.getAttribute('style') || '').forEach(function (name) {
+        if (name.slice(0, 5) !== '--op-') {
+          boot?.report('inline-style', null, el, 'Inline style sets "' + name + '", which is not an --op-* token.',
+            'Use a pinned theme (data-op-theme), a library class, or an --op-* token override, and move other ' +
+            'styling to a stylesheet.', name);
+        } else if (!known.has(name)) {
+          boot?.report('unknown-token', null, el, 'Inline style sets unknown token "' + name + '".',
+            'Use a token from the token reference, or drop the --op- prefix for an author property in a stylesheet.',
+            name);
+        }
+      });
+    });
+  }
+
+  // The theme an element is pinned to by itself or an ancestor other than <html>, or null when it follows the page.
+  function pinnedTheme(el) {
+    var host = el && el.closest ? el.closest('[data-op-theme]') : null;
+    while (host && host !== host.ownerDocument.documentElement) {
+      var value = host.getAttribute('data-op-theme');
+      if (value === 'light' || value === 'dark') return value;
+      host = host.parentElement && host.parentElement.closest('[data-op-theme]');
+    }
+    return null;
+  }
+
+  // Carries the pinned theme of `source` onto `target`, a layer shown outside the source's block.
+  function pinTheme(target, source) {
+    var theme = pinnedTheme(source);
+    if (theme) target.setAttribute('data-op-theme', theme);
+    else target.removeAttribute('data-op-theme');
+    return theme;
+  }
+
   function color(name) {
     var key = String(name).trim().toLowerCase();
     if (COLORS.indexOf(key) >= 0) return key;
@@ -1747,6 +1847,11 @@
     _searchHeadingIds: searchHeadingIds,
     _warnOnce: warnOnce,
     _prepareClone: prepareClone,
+    _tokens: TOKENS.slice(),
+    _styleDeclarations: styleDeclarations,
+    _checkStyles: checkStyles,
+    _pinnedTheme: pinnedTheme,
+    _pinTheme: pinTheme,
     _component: {
       target: elementTarget, flag: attributeFlag, closestFlag: closestFlag, number: attributeNumber, option: option, issue: issue,
       transaction: transaction, notify: notifyNow, signal: signal

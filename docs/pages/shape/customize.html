@@ -28,12 +28,12 @@
       <div class="op-split">
         <div>
           <p class="op-eyebrow">Default colours</p>
-          <p style="color: var(--op-h2); font-size: 1.5em; font-weight: 600">Find your place</p>
+          <p class="token-sample-heading">Find your place</p>
           <p>Scan the <strong>headings</strong> for the topic you <em>need</em>.</p>
         </div>
         <div style="--op-h2: light-dark(var(--op-blue), var(--op-purple)); --op-strong: light-dark(var(--op-green), var(--op-blue)); --op-em: light-dark(var(--op-brown), var(--op-green))">
           <p class="op-eyebrow">Tuned colours</p>
-          <p style="color: var(--op-h2); font-size: 1.5em; font-weight: 600">Find your place</p>
+          <p class="token-sample-heading">Find your place</p>
           <p>Scan the <strong>headings</strong> for the topic you <em>need</em>.</p>
         </div>
       </div>
@@ -55,7 +55,7 @@
         </div>
         <div style="--op-font: var(--op-font-serif); --op-font-size: 1.125rem; --op-line-height: 1.7; --op-space-4: 32px; --op-radius-lg: 24px">
           <p class="op-eyebrow">Roomier</p>
-          <details open style="font: var(--op-font-size)/var(--op-line-height) var(--op-font)">
+          <details open>
             <summary>Following a page</summary>
             <p>Use the outline to see the main ideas. Follow a heading link to jump to a section.</p>
           </details>
@@ -70,18 +70,18 @@
       <div class="op-split">
         <div>
           <p class="op-eyebrow">Full available width</p>
-          <div class="op-page" style="padding: var(--op-space-3); background: var(--op-bg-subtle)">
+          <div class="op-page token-sample-column">
             <p>A short lead tells readers what a page offers before they start scanning its sections.</p>
-            <figure style="max-width: min(100%, var(--op-figure-max-width)); margin-inline: auto; background: var(--op-bg-sidebar); border: 1px solid var(--op-border-strong)">
+            <figure>
               <figcaption>Sample figure</figcaption>
             </figure>
           </div>
         </div>
         <div style="--op-content-width: 16rem; --op-figure-max-width: 75%">
           <p class="op-eyebrow">Narrower reading column and figure</p>
-          <div class="op-page" style="padding: var(--op-space-3); background: var(--op-bg-subtle)">
+          <div class="op-page token-sample-column">
             <p>A short lead tells readers what a page offers before they start scanning its sections.</p>
-            <figure style="max-width: min(100%, var(--op-figure-max-width)); margin-inline: auto; background: var(--op-bg-sidebar); border: 1px solid var(--op-border-strong)">
+            <figure>
               <figcaption>Sample figure</figcaption>
             </figure>
           </div>
@@ -97,7 +97,7 @@
     <h3 id="other-swatches">Surfaces, links, and chart colours</h3>
     <figure>
       <p>
-        <span class="op-tag" data-op-tag-class="colour-sample" style="--op-accent-bg: var(--op-bg); box-shadow: inset 0 0 0 1px var(--op-border-strong)" data-op-tip="The page background.">Page</span>
+        <span class="op-tag" data-op-tag-class="colour-sample" style="--op-accent-bg: var(--op-bg)" data-op-tip="The page background.">Page</span>
         <span class="op-tag" data-op-tag-class="colour-sample" style="--op-accent-bg: var(--op-bg-sidebar)" data-op-tip="The sidebar background.">Sidebar</span>
         <span class="op-tag" data-op-tag-class="colour-sample" style="--op-accent-bg: var(--op-bg-subtle)" data-op-tip="A soft fill for quiet panels and code.">Subtle fill</span>
         <a href="colour.html">Ordinary link</a> · <a href="#see-it-demo">Figure link</a>
@@ -113,6 +113,9 @@
       <figcaption>Neutral fills are close in shade. Links use their own text colours. The six brighter swatches show the default colours for sets of values in a chart.</figcaption>
     </figure>
     <p>The <a href="colour.html#see-it">colour guide</a> shows the nine named text-and-background pairs that roles use. Text, borders, and interactive details like the outline around a focused control have their own settings too.</p>
+
+    <h3 id="local-tokens">Change tokens for one block</h3>
+    <p>A shared stylesheet suits settings for the whole site. To change one sample or section, set tokens in that block’s <code>style</code> attribute, as the tuned samples above do. Everything inside the block uses the new values. Keep that attribute to tokens only. OffPrint records a <span data-op-term="problem report">problem report</span> when it sets anything else, such as a plain colour or font size, or names a token that does not exist. Use a library class, a <a href="colour.html#pinned-theme">pinned theme</a>, or your own stylesheet for the rest.</p>
 
     <h2 id="when-to-use">When to reach for it</h2>
     <p>Tune tokens when several pages need to share one look, or when readers need more legible text or shorter lines. Make the change where it belongs. A shared setting suits the whole site, while a local setting suits a single sample or section. Keep the shades of headings, bold words, and italics close enough to the main text colour that role colours can still stand out.</p>

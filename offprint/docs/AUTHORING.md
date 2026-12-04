@@ -107,8 +107,9 @@ Take the first rung that works. Moving down a rung requires that every rung abov
 ## Styling
 
 - Order of preference: semantic classes and text roles (`.op-eyebrow`, `.op-fields`, `.op-lead`, `.op-claim`, callouts, tags), then `data-op-role` or `data-op-color`, then token overrides, then rules in `site.css`. [Tokens](layout/tokens.md) · [Roles](layout/roles.md) · [Text roles](layout/text-roles.md)
-- Restyle by overriding tokens on `:root` or a wrapper. Set `-light`/`-dark` inputs where a token has them.
-- One author stylesheet, `assets/site.css`. Its rules use token variables only (`var(--op-…)`): no literal colours, fonts, font sizes, or spacing. Do not restyle `.op-*` internals. Do not use `<style>` blocks or style-bearing `style=""` attributes in pages.
+- Restyle by overriding tokens on `:root` or a wrapper. Set `-light`/`-dark` inputs where a token has them. A wrapper's `style=""` may hold known `--op-*` overrides only; anything else reports `inline-style` or `unknown-token`. [Block overrides](layout/tokens.md#block-overrides)
+- Keep a block in one theme with `data-op-theme="light"` or `"dark"` on it, not hard-coded colours or `--op-bg`/`--op-text` overrides. [Pinned blocks](layout/theme.md#pinned-blocks)
+- One author stylesheet, `assets/site.css`. Its rules use token variables only (`var(--op-…)`): no literal colours, fonts, font sizes, or spacing. Do not restyle `.op-*` internals. Do not use `<style>` blocks.
 - Reserve accent colours for a small set of site-wide meanings. Define a role with a tip and reuse it across prose, tags, callouts, SVG, and legends. Tags with the same purpose can share a colour. Use explicit labels or grouping to distinguish them.
 - Check both themes. Size layouts for a 1920×1080 viewport, and confirm they still work in the narrow layout.
 
@@ -181,7 +182,8 @@ Every page must work in both **Reader** and **Interactive** standalone export. [
 ## Anti-patterns
 
 - Native `title` tooltips, untagged tips (red underline), unclassified tags (dashed outline), and a row of neutral tags for distinct meanings.
-- Literal hex, rgb, or px values in page markup or `site.css`, `<style>` blocks, and inline colour styles.
+- Literal hex, rgb, or px values in page markup or `site.css`, `<style>` blocks, and inline styles other than `--op-*` token overrides.
+- Light or dark sample panels built from fixed fills or swapped tokens instead of a pinned `data-op-theme`.
 - Custom lead, claim, callout-card, slide type-size, or overlap (`grid-area`) rules in `site.css` where `.op-lead`, `.op-claim`, card accents, slide tokens, or `.op-stack` apply.
 - Hand-built tabs, accordions, modals, tooltips, charts, diagrams, sortable tables, quizzes, or scroll animations.
 - `fetch`, ES modules, CDN links, `file://`, absolute or drive paths, and wrong-case paths.

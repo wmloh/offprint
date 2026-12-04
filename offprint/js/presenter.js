@@ -295,6 +295,7 @@
       host.classList.add('op-presenter-stage');
       if (source.getAttribute('style')) host.setAttribute('style', source.getAttribute('style'));
       ['--op-slide-scale', '--op-slide-left', '--op-slide-top'].forEach(function (name) { host.style.removeProperty(name); });
+      OP._pinTheme(host, slide.slide.parentElement);
       // Paint before sanitizing so the clone still mirrors the live slide's element order.
       var clone = OP._prepareClone(deck.paint(slide.slide.cloneNode(true), slide.index, step), '');
       clone.querySelectorAll('.op-chart-await').forEach(function (el) { el.classList.remove('op-chart-await'); });

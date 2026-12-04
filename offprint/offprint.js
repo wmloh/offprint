@@ -813,6 +813,7 @@
     }
     Object.defineProperty(OP, '_site', { value: siteConfig(config), writable: false });
     OP._pageChrome(doc, OP._site, pageURL);
+    if (!replaying) OP._checkStyles(doc);
     boot.configOptions = [config.site, config.page].map(function (layer) { return freeze(merge(layer.options)); });
     boot.themeDefault = config.enabled.has('theme') ? themeMode(config) : undefined;
     var readerState = new URL('js/reader-state.js', library).href;

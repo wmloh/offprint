@@ -7,9 +7,9 @@ Standalone export	Export selected pages to one offline Reader or Interactive HTM
 Page templates	Copy annotated reading, deck, and infographic skeletons and pattern catalogues that apply visual-hierarchy rules	setup/templates.md
 Base layout	Style the reading column, typography, lists, tables, and figure widths	layout/base.md
 Section lines	Accent sections with spacing, colour, and margin lines	layout/sections.md
-Design tokens	Customize colours, fonts, spacing, and widths	layout/tokens.md
+Design tokens	Customize colours, fonts, spacing, and widths site-wide or with token-only block overrides	layout/tokens.md
 Colour roles	Assign semantic colours and display a role legend	layout/roles.md
-Theme	Switch and save light or dark mode	layout/theme.md
+Theme	Switch and save light or dark mode, or pin one block to a theme	layout/theme.md
 Navigation	Navigate the page tree, heading outline, and adjacent pages	layout/navigation.md
 Reading controls	Track reading progress, toggle focus mode, and control the sidebar	layout/controls.md
 Presentation pages	Author addressable slides in page and stage view, title and grid layouts, a slide type scale with a bold preset, slide groups with non-linear show, hide, dim, focus, and zoom steps, rehearsal, a private presenter window with local notes, and Reader or Interactive exports	layout/presentation.md

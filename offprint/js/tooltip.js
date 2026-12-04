@@ -409,6 +409,7 @@
     if (active) hide(true);
     active = item;
     if (item.card.content) fill(item.card);
+    OffPrint._pinTheme(item.card.box, item.el);
     item.card.box.hidden = false;
     position(item);
     item.card.box.classList.add('is-visible');

@@ -141,6 +141,14 @@
   --op-slide-body-size: 28px;
 }
 
-/* Forced themes set by theme.js; without the attribute, the system preference applies. */
-:root[data-op-theme="light"] { color-scheme: light; }
-:root[data-op-theme="dark"] { color-scheme: dark; }
+/* Themes: data-op-theme on <html> is the page theme set by theme.js; without it, the system preference applies. On any
+   other element it pins that block to one theme, with that theme's page background and text, since every colour token
+   resolves through light-dark() where it is used. Module backgrounds still win over the pinned page background. */
+[data-op-theme="light"] { color-scheme: light; }
+[data-op-theme="dark"] { color-scheme: dark; }
+:where([data-op-theme="light"]:not(:root), [data-op-theme="dark"]:not(:root)) {
+  background-color: var(--op-bg);
+  color: var(--op-text);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}

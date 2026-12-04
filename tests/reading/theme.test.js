@@ -69,3 +69,58 @@ test('blocked storage still switches themes without throwing', () => {
   assert.equal(theme.set('light'), true);
   assert.equal(attrs['data-op-theme'], 'light');
 });
+
+// A parsed page with just enough layout and events for zoom.js and tooltip.js.
+function pinnedPage(pageTheme) {
+  const { parseHTML } = require('../../offprint/tools/refresh-assets');
+  const doc = parseHTML(`<!doctype html><html data-op-theme="${pageTheme}"><body><main class="op-page">
+    <section data-op-theme="dark"><figure id="dark-fig"></figure><span id="dark-tip">a</span>
+      <div data-op-theme="light"><figure id="light-fig"></figure></div></section>
+    <figure id="page-fig"></figure><span id="page-tip">b</span></main></body></html>`);
+  const proto = Object.getPrototypeOf(doc.body);
+  proto.getBoundingClientRect = () => ({ left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10 });
+  proto.getClientRects = () => [];
+  proto.focus = () => {};
+  Object.defineProperty(proto, 'style', { configurable: true, get() {
+    return this._style || (this._style = { setProperty() {}, removeProperty() {}, getPropertyValue: () => '' });
+  } });
+  for (const target of [proto, Object.getPrototypeOf(doc)]) {
+    for (const name of ['addEventListener', 'removeEventListener', 'dispatchEvent']) {
+      target[name] = function (...args) { return (this._events || (this._events = new EventTarget()))[name](...args); };
+    }
+  }
+  const context = vm.createContext({ document: doc, console, URL, Event, CustomEvent, EventTarget, AbortController,
+    setTimeout, clearTimeout, innerWidth: 1920, innerHeight: 1080, requestAnimationFrame: () => 0, cancelAnimationFrame() {},
+    getComputedStyle: () => ({ margin: '0', display: 'block', getPropertyValue: () => '' }) });
+  context.window = context;
+  for (const file of ['core.js', 'zoom.js', 'tooltip.js']) {
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '../../offprint/js', file), 'utf8'), context);
+  }
+  return { OP: context.OffPrint, doc, $: id => doc.getElementById(id) };
+}
+
+test('pinned blocks keep their theme in either page theme, and zoom views and tooltips follow the nearest one', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../../offprint/css/tokens.css'), 'utf8');
+  assert.match(css, /^\[data-op-theme="dark"\] \{ color-scheme: dark; \}/m, 'pins are not limited to the root');
+  assert.match(css, /:where\(\[data-op-theme="light"\]:not\(:root\), \[data-op-theme="dark"\]:not\(:root\)\) \{\s*background-color: var\(--op-bg\);\s*color: var\(--op-text\);/);
+  for (const pageTheme of ['light', 'dark']) {
+    const { OP, doc, $ } = pinnedPage(pageTheme);
+    assert.deepEqual(['dark-fig', 'light-fig', 'page-fig'].map(id => OP._pinnedTheme($(id))), ['dark', 'light', null]);
+
+    const zoomed = id => {
+      const other = pinnedPage(pageTheme);
+      assert.equal(other.OP._zoom.open(other.$(id)), true);
+      return other.doc.querySelector('.op-zoom');
+    };
+    assert.equal(zoomed('light-fig').getAttribute('data-op-theme'), 'light', 'the nearest pin wins');
+    assert.equal(zoomed('page-fig').hasAttribute('data-op-theme'), false, 'unpinned views follow the page');
+
+    const card = id => {
+      OP._tooltips.attach($(id), '', 'Tip ' + id, {});
+      $(id).dispatchEvent(new Event('focus'));
+      return doc.querySelector('.op-tooltip.is-visible');
+    };
+    assert.equal(card('dark-tip').getAttribute('data-op-theme'), 'dark');
+    assert.equal(card('page-tip').hasAttribute('data-op-theme'), false);
+  }
+});

@@ -19,6 +19,16 @@ Tokens load with `base` and are included in `offprint.css`. Override custom prop
 | Radii | `--op-radius-sm`, `--op-radius`, `--op-radius-lg` (3, 4, 8 px). |
 | Layout | `--op-content-width` (1120 px), `--op-figure-max-width` (`100%`; cap for outermost figures, tables, code, charts, and similar blocks, see [base](base.md)), `--op-page-gutter` (24 px), `--op-sidebar-width` (260 px). |
 
-`data-op-color="blue"` works with base CSS alone. `color-scheme: light dark` follows the browser preference until the root has an explicit `data-op-theme="light"` or `"dark"`.
+`data-op-color="blue"` works with base CSS alone. `color-scheme: light dark` follows the browser preference until the root has an explicit `data-op-theme="light"` or `"dark"`. The same attribute on a block [pins its theme](theme.md#pinned-blocks).
+
+## Block overrides
+
+```html
+<div style="--op-h2: light-dark(var(--op-blue), var(--op-purple)); --op-font: var(--op-font-serif)">…</div>
+```
+
+- Authored `style` attributes hold `--op-*` token overrides only. The entry checks every authored `[style]` at startup (not in export replay): any other property reports `inline-style`; an `--op-*` name the library CSS neither declares nor reads reports `unknown-token`. Known names: `OffPrint._tokens` (internal).
+- A block whose `style` sets `--op-font*`, `--op-line-height`, or `--op-text*` re-applies `font-family`, `font-size`, `line-height`, or `color` from them (zero specificity), so plain text inside follows. Other tokens apply where modules read them (headings, cards, tags, charts).
+- Use classes in `site.css` for non-token styling; use a pinned theme rather than overriding `--op-bg`/`--op-text` to force light or dark.
 
 [Token source](../../css/tokens.css) · [Roles](roles.md) · [Theme](theme.md)

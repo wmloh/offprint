@@ -19,19 +19,21 @@ const templates = {
     canvases: ['gallery', 'imrad', 'pitch', 'bento', 'kpi', 'process', 'routing', 'compare'], tour: 5 }
 };
 
-test('page templates mount without diagnostics, keep chart and diagram fallbacks, and use no inline styles', () => {
+test('page templates mount without diagnostics, keep chart and diagram fallbacks, and use token-only inline styles', () => {
   const exportPlan = page().OP._boot.exportPlan;
   assert.deepEqual(fs.readdirSync(folder).filter(name => name.endsWith('.html')).sort(), Object.keys(templates).sort());
   for (const [name, { modules, charts, slides, canvases, tour, ...options }] of Object.entries(templates)) {
     const url = new URL(name, folder);
     const source = fs.readFileSync(url, 'utf8');
-    assert.doesNotMatch(source, /<style|\sstyle="/, name);
+    assert.doesNotMatch(source, /<style/, name);
     const document = parseHTML(source);
     const pageConfig = JSON.parse(document.querySelector('script[data-op-page]').textContent);
     const plan = exportPlan({}, pageConfig, null, false, document);
     for (const module of modules) assert.ok(plan.scripts.includes('js/' + module + '.js'), name + ' detects ' + module);
     const p = stagePage(source, url.href, {}, { ...options, modules, pageConfig });
     assert.deepEqual(p.diagnostics.map(item => item.code + ': ' + item.message), [], name);
+    document.querySelectorAll('[style]').forEach(el => p.OP._styleDeclarations(el.getAttribute('style'))
+      .forEach(property => assert.ok(p.OP._tokens.includes(property), name + ' inline ' + property)));
     const hosts = p.document.querySelectorAll('[data-op-chart]');
     assert.equal(hosts.length, charts, name);
     hosts.forEach(host => {

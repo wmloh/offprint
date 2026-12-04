@@ -21,6 +21,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* A block that overrides type or text tokens in its style attribute re-reads them, since plain text otherwise inherits
+   the values resolved on <body>. Zero specificity lets any module rule win. */
+:where([style*="--op-font"]) { font-family: var(--op-font); }
+:where([style*="--op-font-size"]) { font-size: var(--op-font-size); }
+:where([style*="--op-line-height"]) { line-height: var(--op-line-height); }
+:where([style*="--op-text"]) { color: var(--op-text); }
+
 ::selection {
   background: var(--op-selection);
 }
@@ -145,18 +152,24 @@ body:is(:has(> .op-sidebar), :where(html[data-op-sidebar-expected] body)) {
   padding: var(--op-card-padding);
   border: 1px solid var(--op-card-border);
   border-radius: var(--op-card-radius);
-  background: var(--op-card-surface);
+  --op-card-fill: var(--op-card-surface);
+  background: var(--op-card-fill);
   overflow-wrap: anywhere;
   break-inside: avoid;
 }
 
 /* An accented card keeps body-coloured text and gains a coloured leading edge over a light tint of the accent. */
 .op-content-card:is([data-op-color], [data-op-role]) {
+  --op-card-fill: color-mix(in srgb, var(--op-accent-bg) var(--op-card-accent-tint), var(--op-card-surface));
   border-inline-start: var(--op-card-accent-width) solid var(--op-accent);
-  background: color-mix(in srgb, var(--op-accent-bg) var(--op-card-accent-tint), var(--op-card-surface));
   color: var(--op-text);
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
+}
+
+/* A card with a pinned theme lays its translucent fill over that theme's page background. */
+.op-content-card:is([data-op-theme="light"], [data-op-theme="dark"]) {
+  background: linear-gradient(var(--op-card-fill), var(--op-card-fill)) var(--op-bg);
 }
 
 .op-content-card > :first-child { margin-block-start: 0; }

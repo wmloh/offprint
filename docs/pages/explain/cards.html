@@ -65,14 +65,10 @@
             <h5>Theme <span class="op-tag" data-op-role="try" data-op-tip="Press T anywhere outside a text field to switch between light and dark.">Shortcut T</span></h5>
             <p>Theme switches the page between <em>light</em> and <em>dark</em> colours. Your choice is remembered on every page of the site.</p>
             <figure class="op-figure" data-op-no-number data-op-no-zoom>
-              <svg viewBox="0 0 260 74" role="img" aria-label="The same text shown on a light page and on a dark page">
-                <rect x="8" y="6" width="116" height="48" rx="6" style="fill: #ffffff; stroke: var(--op-border-strong)"/>
-                <rect x="136" y="6" width="116" height="48" rx="6" style="fill: #191919; stroke: var(--op-border-strong)"/>
-                <text x="66" y="35" text-anchor="middle" style="fill: #37352f">Aa</text>
-                <text x="194" y="35" text-anchor="middle" style="fill: #e3e2e0">Aa</text>
-                <text class="op-muted" x="66" y="70" text-anchor="middle" font-size="12">Light</text>
-                <text class="op-muted" x="194" y="70" text-anchor="middle" font-size="12">Dark</text>
-              </svg>
+              <div class="op-split">
+                <div class="op-content-card" data-op-theme="light"><p class="op-claim">Aa</p><p class="op-eyebrow">Light</p></div>
+                <div class="op-content-card" data-op-theme="dark"><p class="op-claim">Aa</p><p class="op-eyebrow">Dark</p></div>
+              </div>
               <figcaption>The same words in each theme.</figcaption>
             </figure>
           </section>

@@ -1433,6 +1433,12 @@
         active = null;
         stow();
         active = anchor;
+        // Cards follow a theme pinned on the anchor's block, as on the live page.
+        var pinned = anchor.closest('[data-op-theme="light"], [data-op-theme="dark"]');
+        cards.forEach(function (card) {
+          if (pinned && pinned !== doc.documentElement) card.setAttribute('data-op-theme', pinned.getAttribute('data-op-theme'));
+          else card.removeAttribute('data-op-theme');
+        });
         pop.append(...cards);
         pop.classList.toggle('is-wide', cards.some(function (card) { return card.querySelector('.op-tooltip-more'); }));
         pop.hidden = false;

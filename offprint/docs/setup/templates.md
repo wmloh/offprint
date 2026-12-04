@@ -16,7 +16,7 @@ Copyable, comment-heavy pages in [`templates/`](../../templates/) that show how 
 - Templates link `../offprint.css` and `../offprint.js` from `templates/`. In a site page (`<site>/pages/<group>/`), use the library path from [Authoring](../AUTHORING.md#page-skeleton) and add `script[data-op-site]` before the page JSON. With `"root": ".."` in `assets/site.js`, register the page as `pages/<group>/<page>.html`.
 - Match the manifest page title to the page's `h1`. OffPrint supplies the sidebar, the group eyebrow, and the site suffix in the browser title. Keep any authored eyebrow that carries information specific to the page.
 - Move page-JSON `options` used by several pages (roles, glossary tags, terms) to the manifest. Keep the component markup that lets OffPrint detect its features.
-- Data is fictional (a help-desk pilot); replace all words and numbers but keep the structure. No `<style>` or inline styles; per-slide accents and size tweaks go in `assets/site.css` with tokens.
+- Data is fictional (a help-desk pilot); replace all words and numbers but keep the structure. No `<style>`; inline `style` holds `--op-*` token overrides only (per-slide accent: `style="--op-slide-accent: …"`); pin a slide or card with `data-op-theme`; other tweaks go in `assets/site.css` with tokens.
 - Enclosure uses `.op-content-card` ([grid](../layout/grid.md#content-card)), with a `data-op-color` accent on the one card a slide is about; pictograms are inline SVG with `stroke="currentColor"`, `data-op-color` on the `svg`, `aria-hidden="true"` beside text that carries the meaning.
 
 ## Shared hierarchy rules

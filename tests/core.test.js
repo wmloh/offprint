@@ -269,3 +269,32 @@ test('hints share one tooltip card, replace native titles, and fall back to titl
   OffPrint.util.hint(b, '');
   assert.equal(attached[1].options.enabled(), false, 'an empty hint does not show');
 });
+
+test('the token list matches every --op-* name in the library stylesheets', () => {
+  const { OffPrint } = load();
+  const css = path.join(__dirname, '../offprint/css');
+  const names = new Set(fs.readdirSync(css).filter(file => file.endsWith('.css'))
+    .flatMap(file => fs.readFileSync(path.join(css, file), 'utf8').match(/--op-[a-z0-9-]*[a-z0-9]/g) || []));
+  assert.deepEqual([...OffPrint._tokens].sort(), [...names].sort());
+});
+
+test('authored style attributes may only set known tokens, and block themes must be light or dark', () => {
+  const { parseHTML } = require('../offprint/tools/refresh-assets');
+  const doc = parseHTML(`<!doctype html><html data-op-theme="system" style="--op-section-line-width: 3px"><body>
+    <div id="ok" style="--op-h2: light-dark(var(--op-blue), var(--op-purple)); --op-accent-bg: url(data:a;b)"></div>
+    <p id="mixed" style="color: var(--op-h2); FONT-SIZE: 1.5em; content: 'a;b'; /* x: 1 */"></p>
+    <span id="unknown" style="--op-hue: red; --brand: blue"></span>
+    <section id="bad" data-op-theme="sepia"></section><section data-op-theme="dark"></section>
+  </body></html>`);
+  const reports = [];
+  const window = { OffPrint: { _boot: { report: (code, feature, target, message, correction, input) =>
+    reports.push([code, target.getAttribute('id'), input]) } } };
+  vm.runInNewContext(source, { window, URL, console });
+  assert.deepEqual(plain(window.OffPrint._styleDeclarations('a: 1; --op-x: f(1;2) ; ;b:"c;d"')), ['a', '--op-x', 'b']);
+  window.OffPrint._checkStyles(doc);
+  assert.deepEqual(reports, [
+    ['theme-value', 'bad', 'sepia'],
+    ['inline-style', 'mixed', 'color'], ['inline-style', 'mixed', 'font-size'], ['inline-style', 'mixed', 'content'],
+    ['unknown-token', 'unknown', '--op-hue'], ['inline-style', 'unknown', '--brand']
+  ]);
+});

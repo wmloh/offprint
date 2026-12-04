@@ -122,6 +122,8 @@
     closeButton.setAttribute('aria-label', 'Close');
     closeButton.innerHTML = CLOSE_ICON;
 
+    // The view sits outside the figure's block, so it carries a theme pinned on the figure or its block.
+    OffPrint._pinTheme(overlay, target);
     target.parentNode.replaceChild(placeholder, target);
     target.classList.add('op-zoomed');
     stage.appendChild(target);

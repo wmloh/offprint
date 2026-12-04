@@ -57,8 +57,9 @@
   Groups first named by "show" start hidden. show/hide/dim persist; focus and zoom last one step.
   Wrap a widget AND its controls in one group. Name keys after content ("before", "chart"), not position.
 
-  PER-SLIDE ACCENT (optional, needs your site.css; no inline styles in pages)
-    section[data-op-slide]#title { --op-slide-accent: var(--op-green); }
+  PER-SLIDE LOOK (optional; inline styles may only set --op-* tokens)
+    <section data-op-slide id="title" style="--op-slide-accent: var(--op-green)">   accent for one slide
+    <section data-op-slide data-op-theme="dark">                                    keep one slide dark in either theme
   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
   -->
   <link rel="stylesheet" href="../offprint.css">

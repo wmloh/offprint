@@ -108,7 +108,6 @@
      The cycle lists named colours in order; sections.js reads it, and the no-script bars use the default order. */
   --op-space-h2: 56px;
   --op-space-h3: 32px;
-  --op-section-cycle: blue green purple orange pink brown;
   --op-section-offset: 14px;
   --op-section-line-width: 2px;
   --op-section-line-strength: 45%;

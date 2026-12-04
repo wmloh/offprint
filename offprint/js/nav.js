@@ -11,7 +11,6 @@
   var SPY_LINE = 0.3;
   var SVG = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" ' +
     'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
-  var CARET = SVG + ' width="12" height="12"><path d="M6 3.5l4.5 4.5L6 12.5"/></svg>';
   var MENU = SVG + ' width="18" height="18"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>';
 
   var WIDTH_KEY = 'offprint-nav-width';
@@ -23,22 +22,7 @@
   var slugify = OffPrint.util.slug;
   var uniqueSlug = OffPrint.util.uniqueSlug;
 
-  // Compares pages by location only, so "dir/" and "dir/index.html" match and query or hash are ignored.
-  function pageKey(href) {
-    var url;
-    try {
-      url = new URL(href);
-    } catch (e) {
-      return null;
-    }
-    var path = url.pathname;
-    try {
-      path = decodeURI(path);
-    } catch (e) {
-      // Keep the encoded path.
-    }
-    return url.protocol + '//' + url.host + path.replace(/\/index\.html?$/i, '/');
-  }
+  var pageKey = OffPrint._pageKey;
 
   function findCurrent(order, href) {
     var key = pageKey(href);
@@ -67,7 +51,8 @@
   }
 
   function outlineSections(items) {
-    return items.filter(function (item) { return item.level === 1 && item.id; });
+    var sections = items.filter(function (item) { return item.level === 1 && item.id; });
+    return sections.length > 1 ? sections : [];
   }
 
   function clampWidth(width, viewport) {
@@ -178,7 +163,7 @@
   function pageCaret(title, box, ctx) {
     var caret = make('button', 'op-nav-caret');
     caret.type = 'button';
-    caret.innerHTML = CARET;
+    caret.innerHTML = OffPrint._reading.outlineCaret;
     caret.setAttribute('aria-label', 'Toggle ' + title);
     box.id = 'op-nav-group-' + (++ctx.groups);
     caret.setAttribute('aria-controls', box.id);
@@ -192,6 +177,7 @@
       var li = make('li', 'op-nav-item');
       var row = make('div', 'op-nav-row');
       var isCurrent = page === ctx.current;
+      var outline = isCurrent && ctx.outline;
       var sub = page.pages.length ? renderPages(page.pages, ctx) : null;
       var entry = { page: page, li: li, row: row, box: null };
       var label;
@@ -206,11 +192,12 @@
         if (sub) label.type = 'button';
       }
 
-      if (sub) {
+      if (sub || outline) {
         entry.box = make('div', 'op-nav-group');
-        entry.box.appendChild(sub.list);
+        if (outline) entry.box.appendChild(outline);
+        if (sub) entry.box.appendChild(sub.list);
         var caret = pageCaret(page.title, entry.box, ctx);
-        var toggle = disclosure(caret, entry.box, !page.collapsed || isCurrent || sub.found);
+        var toggle = disclosure(caret, entry.box, !page.collapsed || isCurrent || sub?.found);
         if (!page.href) {
           li.classList.add('op-nav-page-group');
           label.addEventListener('click', toggle);
@@ -222,7 +209,6 @@
 
       row.appendChild(label);
       li.appendChild(row);
-      if (isCurrent && ctx.outline) li.appendChild(ctx.outline);
       if (entry.box) li.appendChild(entry.box);
       list.appendChild(li);
       found = found || isCurrent || sub && sub.found;
@@ -357,7 +343,7 @@
       if (link) {
         link.classList.add('is-active');
         link.setAttribute('aria-current', 'location');
-        reveal(link, sidebar);
+        if (link.getClientRects().length) reveal(link, sidebar);
       }
     }
 
@@ -652,11 +638,15 @@
     }) : outlineSections(anchorHeadings);
     var hasTree = site.provided && site.pages.length > 0;
     var sidebar = document.querySelector('.op-sidebar');
-    if (!hasTree && !sections.length && !sidebar) return;
-
-    var index = findCurrent(site.order, OffPrint._page);
+    var index = hasTree ? findCurrent(site.order, OffPrint._page) : -1;
     var links = Object.create(null);
-    var outline = sections.length ? renderOutline(sections, '', links) : null;
+    var outline = sections.length > 1 ? renderOutline(sections, '', links) : null;
+    var railHeadings = deck || infographic ? sections : anchorHeadings.filter(function (h) { return h.level < 3; });
+
+    if (!hasTree && !outline && !sidebar) {
+      if (railHeadings.length) spy(railHeadings, links, null, main, deck, infographic);
+      return;
+    }
 
     if (!sidebar) {
       sidebar = make('nav', 'op-sidebar');
@@ -688,8 +678,7 @@
     }
 
     OffPrint._navigation.drawer = drawer(sidebar, deck);
-    spy(deck || infographic ? sections : anchorHeadings.filter(function (h) { return h.level < 3; }), links, sidebar,
-      main, deck, infographic);
+    spy(railHeadings, links, sidebar, main, deck, infographic);
     OffPrint._navigation.pageLinks = renderPager(main, site.order, index, !!infographic);
     resizer(sidebar);
   });

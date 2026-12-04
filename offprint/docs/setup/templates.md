@@ -5,7 +5,7 @@ Copyable, comment-heavy pages in [`templates/`](../../templates/) that show how 
 | File | Mode | Contents |
 | --- | --- | --- |
 | `reading.html` | reading | Results report: answer-first header (lead claim, fields, stat tiles), claim-led evidence sections (annotated line, interval split view, stat pairs), method with peek bubbles, explorable results table, limits and next steps |
-| `reading-patterns.html` | reading | Guide header, key numbers + chart map, compare options (cards, pictograms), process list, layered detail, one warning, linked exploration (named source + parameter + chart + table), IMRaD order, chart-by-question table, checklist |
+| `reading-patterns.html` | reading | Guide header, key numbers + chart map, compare options, process list, interactive card panel with coloured tags, inline hover definitions and layered detail, one warning, linked exploration, IMRaD order, chart-by-question table, checklist |
 | `deck.html` | presentation | Assertion–evidence decision deck: title claim, decision, metrics, claim + chart + zoom, interval split, walk-through build, quality pairs, options, the ask, backup detail region |
 | `deck-patterns.html` | presentation | Agenda stagger, divider, one big number, prompt → answer, compare in turn, spotlight table, diagram evidence, billboard claim, bento status, quote, recap |
 | `infographic.html` | infographic | Billboard-centred poster: banner, central finding, stat tiles, method and evidence portals into child canvases, 10-step tour |

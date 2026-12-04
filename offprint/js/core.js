@@ -926,7 +926,27 @@
     }
   }
 
-  function normalizePages(list, base, order, where) {
+  // Compare page locations without queries or fragments, treating directory indexes as the directory itself.
+  function pageKey(href) {
+    var url;
+    try { url = new URL(href); } catch (error) { return null; }
+    var path = url.pathname;
+    try { path = decodeURI(path); } catch (error) { /* Keep the encoded path. */ }
+    return url.protocol + '//' + url.host + path.replace(/\/index\.html?$/i, '/');
+  }
+
+  function normalizeSectionColors(value, inherited, where) {
+    var source = plainObject(value, where);
+    if (source.default != null && typeof source.default !== 'string') {
+      warnOnce('section-color:' + where, 'Manifest "' + where + '.default" needs a named colour; ignoring it.');
+    }
+    return {
+      default: (typeof source.default === 'string' ? color(source.default) : null) || inherited.default,
+      roles: { ...inherited.roles, ...normalizeRoles(source.roles) }
+    };
+  }
+
+  function normalizePages(list, base, order, where, inheritedColors) {
     if (list == null) return [];
     if (!Array.isArray(list)) {
       warnOnce('pages:' + where, 'Manifest "' + where + '" must be an array; ignoring it.');
@@ -941,15 +961,19 @@
         return;
       }
       var path = typeof item.path === 'string' ? item.path : null;
+      var sectionColors = !Array.isArray(item.pages) || item.sectionColors == null ? inheritedColors :
+        normalizeSectionColors(item.sectionColors, inheritedColors, at + '.sectionColors');
       var node = {
         title: String(item.title || path || 'Untitled'),
         path: path,
         href: path === null ? null : resolvePath(path, base),
         collapsed: !!item.collapsed,
-        pages: []
+        pages: [],
+        sectionColors: sectionColors,
+        sectionRole: typeof item.sectionRole === 'string' ? item.sectionRole : null
       };
       if (node.href) order.push(node);
-      node.pages = normalizePages(item.pages, base, order, at + '.pages');
+      node.pages = normalizePages(item.pages, base, order, at + '.pages', sectionColors);
       out.push(node);
     });
     return out;
@@ -971,7 +995,7 @@
         warnOnce('role-name:' + name, 'Ignoring role "' + name + '": use letters, digits, hyphens, or underscores.');
         return;
       }
-      var mapped = color(source[name]);
+      var mapped = typeof source[name] === 'string' ? color(source[name]) : null;
       if (mapped) roles[key] = mapped;
       else warnOnce('role-color:' + key, 'Ignoring role "' + key + '" because its colour is unknown.');
     });
@@ -1078,7 +1102,7 @@
   }
 
   // glossaryPage: a path or { path, title } listed last in the page tree, unless the tree already has that page.
-  function addGlossaryPage(value, pages, base, order) {
+  function addGlossaryPage(value, pages, base, order, sectionColors) {
     if (value == null) return null;
     var item = typeof value === 'string' ? { path: value } : value;
     if (!isObject(item) || typeof item.path !== 'string' || !item.path) {
@@ -1091,7 +1115,7 @@
     var listed = order.some(function (page) { return page.href.split('#')[0] === key; });
     if (!listed) {
       var title = typeof item.title === 'string' && item.title ? item.title : 'Glossary';
-      pages.push.apply(pages, normalizePages([{ title: title, path: item.path }], base, order, 'glossaryPage'));
+      pages.push.apply(pages, normalizePages([{ title: title, path: item.path }], base, order, 'glossaryPage', sectionColors));
     }
     return href;
   }
@@ -1108,7 +1132,8 @@
     });
     var search = source.assets && source.assets.search && source.assets.search.output;
     var order = [];
-    var pages = normalizePages(source.pages, base, order, 'pages');
+    var sectionColors = normalizeSectionColors(source.sectionColors, { default: 'blue', roles: {} }, 'sectionColors');
+    var pages = normalizePages(source.pages, base, order, 'pages', sectionColors);
     var roles = normalizeRoles(options.roles && options.roles.colors);
     return {
       provided: provided,
@@ -1116,7 +1141,8 @@
       title: typeof source.title === 'string' ? source.title : '',
       pages: pages,
       order: order,
-      glossaryPage: addGlossaryPage(source.glossaryPage, pages, base, order),
+      glossaryPage: addGlossaryPage(source.glossaryPage, pages, base, order, sectionColors),
+      sectionColors: sectionColors,
       roles: roles,
       roleTips: normalizeRoleTips(options.roles && options.roles.tips, roles),
       tags: normalizeTags(options.tags, roles),
@@ -1484,6 +1510,16 @@
   var READING = {
     // Milliseconds within which another heading jump steps on from the last target, even mid-scroll.
     jumpChain: 1000,
+    outlineCaret: '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false" fill="none" ' +
+      'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M6 3.5l4.5 4.5L6 12.5"/></svg>',
+
+    sectionLineLeft: function sectionLineLeft(column, offset, width, rail) {
+      var left = column - offset - width / 2;
+      if (!rail || left >= rail.right + 8 || left + width <= rail.left) return left;
+      if (rail.right + 8 + width <= column) return rail.right + 8;
+      return Math.max(0, rail.left - 4 - width);
+    },
 
     // Sharp elements: the page title and anything overlapping the central band, whichever section they are in.
     dimmed: function dimmed(top, bottom, vh, title) {
@@ -1616,6 +1652,7 @@
     _roleColor: roleColor,
     _resolvePath: resolvePath,
     _normalizeSite: normalizeSite,
+    _pageKey: pageKey,
     _termKey: termKey,
     _tagShapes: SHAPES.slice(),
     _normalizeTags: normalizeTags,

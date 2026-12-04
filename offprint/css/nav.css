@@ -61,6 +61,10 @@ a.op-nav-title:hover {
   background: var(--op-bg-hover);
 }
 
+.op-nav-row:has(> .op-nav-caret) > .op-nav-caret-space {
+  display: none;
+}
+
 .op-nav-caret,
 .op-nav-caret-space {
   flex: none;

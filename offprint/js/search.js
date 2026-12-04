@@ -53,22 +53,26 @@
     list.push(record);
   }
 
-  function slideSections(doc, main) {
-    var presentation = doc === root.document && OffPrint._presentation;
-    if (presentation?.stage === main) return presentation.slides;
+  function pageMode(doc) {
     var config = doc.querySelector('script[data-op-page]');
-    if (!config || config.getAttribute('type') !== 'application/json') return [];
+    if (!config || config.getAttribute('type') !== 'application/json') return;
     try {
-      if (JSON.parse(config.textContent)?.mode === 'presentation') return OffPrint._deckSlides(doc, main);
+      return JSON.parse(config.textContent)?.mode;
     } catch (error) { /* Invalid configuration is diagnosed by the entry. */ }
-    return [];
   }
 
   // Splits a page into its intro and h2/h3 sections of plain text, plus the inline tips and glossary terms used in
   // them. Headings without ids get the ids nav.js would give them, so index links match the live page.
   function extract(doc, title) {
     var main = pageRoot(doc);
-    var slides = new Map(slideSections(doc, main).map(function (slide) {
+    var mode = pageMode(doc);
+    var presentation = doc === root.document && OffPrint._presentation;
+    var infographic = doc === root.document && OffPrint._infographic;
+    var slideNodes = presentation?.stage === main ? presentation.slides :
+      mode === 'presentation' ? OffPrint._deckSlides(doc, main) : [];
+    var canvases = infographic?.stage === main ? infographic.canvases : mode === 'infographic' ?
+      OffPrint._infographicCanvases(doc, main).map(function (item) { return item.canvas; }) : [];
+    var slides = new Map(slideNodes.map(function (slide) {
       return [slide, OffPrint._slideHeading(slide)];
     }));
     var used = OffPrint._searchHeadingIds(doc, main);
@@ -80,14 +84,20 @@
     if (component.closestFlag(main, 'no-search', 'search')) {
       return { title: pageTitle, sections: sections, terms: [], outline: outline };
     }
+    function includeInOutline(node) {
+      return !node.closest(SKIP) && !component.closestFlag(node, 'no-outline', 'search') &&
+        !component.closestFlag(node, 'no-search', 'search');
+    }
     slides.forEach(function (heading, slide) {
-      if (slide.closest(SKIP) || component.closestFlag(slide, 'no-outline', 'search') ||
-          component.closestFlag(slide, 'no-search', 'search')) return;
+      if (!includeInOutline(slide)) return;
       outline.push({ id: slide.id, title: clean(heading?.textContent || slide.id), level: 1 });
     });
-    if (!slides.size) Array.prototype.forEach.call(main.querySelectorAll('h1, h2'), function (h) {
-      if (h.closest(SKIP) || component.closestFlag(h, 'no-outline', 'search') ||
-          component.closestFlag(h, 'no-search', 'search')) return;
+    canvases.forEach(function (canvas) {
+      if (!includeInOutline(canvas)) return;
+      outline.push({ id: canvas.id, title: clean(OffPrint._canvasTitle(canvas)), level: 1 });
+    });
+    if (!slides.size && !canvases.length) Array.prototype.forEach.call(main.querySelectorAll('h1, h2'), function (h) {
+      if (!includeInOutline(h)) return;
       var text = clean(h.textContent);
       if (!text) return;
       if (!h.id) h.id = OffPrint.util.uniqueSlug(OffPrint.util.slug(h.textContent), used);

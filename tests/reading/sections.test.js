@@ -1,20 +1,47 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
+const { element, page } = require('../support/offline-page');
 
-const read = (file) => fs.readFileSync(path.join(__dirname, '../../offprint/js', file), 'utf8');
-const warnings = [];
-const context = vm.createContext({ URL, console: { warn: (message) => warnings.push(message) } });
-context.window = context;
-vm.runInContext(read('core.js'), context);
-vm.runInContext(read('sections.js'), context);
-const sections = context.OffPrint._sections;
+test('section lines use nested group mappings, page roles, and section role overrides', async () => {
+  const site = { sectionColors: { default: 'gray', roles: { overview: 'brown' } }, pages: [{
+    title: 'Reports', sectionColors: { default: 'purple', roles: { data: 'blue', procedure: 'orange' } }, pages: [{
+      title: 'Experiments', sectionColors: { default: {}, roles: { procedure: 'green', data: {} } }, pages: [
+        { path: 'pages/chapter.html', sectionRole: ' Data ' }, 'summary.html'
+      ]
+    }]
+  }] };
+  const p = page({ nested: true, site, config: { profile: 'none', features: { base: true, sections: false } },
+    globals: { getComputedStyle: node => ({ display: 'block', getPropertyValue: name => node.style.getPropertyValue(name) }) } });
+  const main = p.body.appendChild(element('main'));
+  const query = p.document.querySelector.bind(p.document);
+  p.document.querySelector = selector => selector === '.op-page:not(.op-bubble-body)' ? main : query(selector);
+  const roles = [null, 'procedure', 'overview', 'unmapped'];
+  const headings = roles.map((role, index) => {
+    const heading = main.appendChild(element('h2'));
+    if (role) heading.setAttribute('data-op-section-role', role);
+    heading.setAttribute('data-op-color', 'red');
+    heading.getBoundingClientRect = () => ({ left: 100, width: 100, top: index * 60, bottom: index * 60 + 20 });
+    const block = main.appendChild(element('p'));
+    block.getBoundingClientRect = () => ({ left: 100, width: 100, top: index * 60 + 20, bottom: index * 60 + 50 });
+    return heading;
+  });
+  await p.start();
+  const color = node => node.style.getPropertyValue('--op-section-color');
+  const expected = ['blue', 'green', 'brown', 'blue'].map(name => `var(--op-${name})`);
+  assert.equal(p.OP._site.order[1].sectionColors.default, 'purple');
+  assert.equal(p.OP._boot.enabled('sections'), true);
+  assert.deepEqual(headings.map(color), expected);
+  const lines = main.lastChild.children;
+  assert.deepEqual(lines.map(color), expected);
+  assert.deepEqual(lines.map(line => line.style.height), ['50px', '50px', '50px', '50px']);
+  assert.equal(main.lastChild.getAttribute('aria-hidden'), 'true');
+});
 
-test('the colour cycle keeps known named colours in order and falls back to the default', () => {
-  assert.deepEqual([...sections.cycle(' Green, red  teal blue ')], ['green', 'red', 'blue']);
-  assert.match(warnings.at(-1), /Unknown colour "teal"/);
-  assert.deepEqual([...sections.cycle('')], ['blue', 'green', 'purple', 'orange', 'pink', 'brown']);
-  assert.deepEqual([...sections.cycle('cyan')], [...sections.cycle('')]);
+test('line placement uses the gutter on either side of the numbered rail', async () => {
+  const p = page();
+  await p.start();
+  const left = p.OP._reading.sectionLineLeft;
+  assert.equal(left(100, 14, 2, null), 85);
+  assert.equal(left(100, 14, 2, { left: 10, right: 82 }), 90);
+  assert.equal(left(100, 14, 2, { left: 10, right: 110 }), 4);
 });

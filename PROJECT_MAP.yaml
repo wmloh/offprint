@@ -3,11 +3,11 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
   offprint.css: Optional static reading-profile styles
   site.template.js: Starter JSON site manifest to copy beside pages
   css/: Design tokens, base typography, and per-module styles
-    tokens.css: Notion-style named colours, chart series colours, neutrals, content card tokens, link and cross-reference colours, per-mode heading and emphasis colours, spacing, radii, fonts, reading-column and figure-cap widths, grid gap and collapse width, section spacing and colour cycle, and eyebrow and field-label text roles via light-dark()
+    tokens.css: Notion-style named colours, chart series colours, neutrals, content card tokens, link and cross-reference colours, per-mode heading and emphasis colours, spacing, radii, fonts, reading-column and figure-cap widths, grid gap and collapse width, section spacing and line styling, and eyebrow and field-label text roles via light-dark()
     grid.css: Named-area grids with narrow and print stacking, slide and infographic canvas header rows and fill-height cells, op-stat tiles with value, unit, label, delta, context, sparklines, before-and-after and progress bars, and title banner and billboard blocks
     base.css: Centered reading column, typography, neutral content cards, section heading spacing, links, figure and table width limits, concept tables, table hover, list markers, scrollbars, data-op-color accents, and reveal-step fades
     text.css: Muted small-caps eyebrows and aligned labelled-field lists for visual hierarchy
-    sections.css: Cycled h2 section colours and uniform left-margin section lines in an unblurred overlay layer
+    sections.css: Left-margin section lines and heading-height marks for print and static pages
     buttons.css: Shared soft tinted pill buttons with optional icons for author and module actions, and the frosted icon pill for step controls
     roles.css: Roles legend styles
     nav.css: Sidebar tree, expanding subsection and infographic breadcrumb rails, resize handle, heading links, prev/next links, and drawer
@@ -77,7 +77,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     export-dialog.js: Reader and Interactive mode selection, folder and page pickers, preview and consent for imports and author scripts, cancellation, download, and saved-data clearing
     core.js: OffPrint namespace, shared reading-control and theme icons, the shared clone sanitizer, self-contained focus-block, heading-jump, and disclosure-slide helpers also run by the export shell, module and shortcut registries, data-op-* and clipboard helpers, shared control hints in the tooltip card, data-op-max-width limits, the shared sequence registry, controller, events, group binding, and step pill, reveal-step followers, heading slugs, glossary term keys, tag shapes and the tag class registry, manifest normalization including the glossary page entry, and depth-first infographic canvas order and titles
     roles.js: Manifest role colours as CSS variables, role tips, and data-op-legend rendering with tooltips
-    nav.js: Sidebar tree and h1 outlines, subsection progress rail, resizing, heading and prev/next links, and a subscribable drawer
+    nav.js: Sidebar tree and disclosures for multi-destination pages, subsection progress rail, resizing, heading and prev/next links, and a subscribable drawer
     theme.js: Light and dark theme state, saved preferences, and mountable toggles
     controls.js: Reading controls, floating previous and next page links, saved sidebar modes with infographic auto-hide, and heading shortcuts
     grid.js: Named-area grid maps and presets (including billboard, IMRaD, pitch, and bento posters) with track lists and fill order, source-order cell assignment, diagnostics, slide and canvas header rows, reading-page narrow collapse, stat tile checks, sparklines, before-and-after and progress bars, and count-ups replayed on canvas and slide entry
@@ -132,8 +132,8 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     markdown.js: Safe Markdown renderer for data views with GFM tables, task lists, and filtered link targets
     tree.js: Collapsible, keyboard-navigable tree view of nested data with expand-all, collapse-all, and capped child lists
     dropzone.js: Local file pickers and dropzones for a standalone view, local override, or explicit shared source replacement and Reset
-    glossary.js: data-op-glossary site glossary merging manifest entries with indexed inline tips, with merged glossary tags, an any-tag filter, variant definitions, used-on back-links, letter jumps, and a manifest-only fallback
-    sections.js: h2 colour cycle from a token with attribute overrides, and continuous left-margin section lines in a separate layer that focus blur never reaches, kept clear of the section rail
+    glossary.js: Default reading-profile glossary for data-op-glossary blocks, merging manifest definitions and indexed tips with filters, variants, and use links
+    sections.js: Continuous left-margin section lines coloured by manifest page groups and semantic roles, kept clear of the numbered rail and focus blur
   templates/: Annotated copyable page templates applying visual-hierarchy rules, one skeleton and one pattern catalogue per page mode
     reading.html: Answer-first results report with stat row, claim-led evidence sections, method with peek bubbles, explorable table, and next steps
     reading-patterns.html: Reading section patterns plus chart-by-question table and hierarchy checklist

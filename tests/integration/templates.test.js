@@ -8,7 +8,7 @@ const folder = new URL('../../offprint/templates/', 'file://' + __filename);
 // Results tables need table.tHead, which the parsed test DOM lacks; results have their own suites.
 const templates = {
   'reading.html': { reading: true, modules: ['grid', 'chart', 'chart-annotations', 'chart-intervals', 'reveal', 'bubble'], charts: 2 },
-  'reading-patterns.html': { reading: true, modules: ['grid', 'chart', 'chart-intervals', 'choices', 'dropdowns', 'data', 'params', 'bubble'],
+  'reading-patterns.html': { reading: true, modules: ['grid', 'chart', 'chart-intervals', 'choices', 'dropdowns', 'data', 'params', 'bubble', 'detail', 'steps'],
     charts: 2 },
   'deck.html': { mode: 'presentation', modules: ['grid', 'chart', 'chart-annotations', 'chart-intervals'], charts: 3, slides: 10 },
   'deck-patterns.html': { mode: 'presentation', modules: ['grid', 'chart'], charts: 4, slides: 11 },
@@ -33,6 +33,13 @@ test('page templates mount without diagnostics, keep chart fallbacks, and use no
       assert.ok(p.OP._chart.get(host), name + ' ' + host.id);
       assert.ok(host.querySelector('table'), name + ' ' + host.id + ' keeps a fallback table');
     });
+    if (name === 'reading-patterns.html') {
+      const after = p.document.querySelector('[data-op-detail="pilot-after"]');
+      assert.equal(after.getAttribute('aria-selected'), 'false');
+      after.click();
+      assert.equal(after.getAttribute('aria-selected'), 'true');
+      assert.equal(p.document.getElementById('pilot-after').inert, false);
+    }
     if (slides) assert.equal(p.deck.slides.length, slides, name);
     if (canvases) {
       assert.deepEqual(Array.from(p.deck.canvases, canvas => canvas.id), canvases, name);

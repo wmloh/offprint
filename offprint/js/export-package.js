@@ -28,8 +28,8 @@
     ':root[data-op-theme=light]{color-scheme:light}:root[data-op-theme=dark]{color-scheme:dark}' +
     // An invisible stand-in for the shell's section rail, so sections.js keeps its lines clear of it.
     '.op-section-rail[data-export-rail-space]{display:none!important}' +
-    '[data-export-rail] .op-section-rail[data-export-rail-space]{display:block!important;position:fixed;top:0;left:0;' +
-    'width:var(--export-rail-right);height:0;margin:0;padding:0;border:0;visibility:hidden;pointer-events:none}';
+    '[data-export-rail] .op-section-rail[data-export-rail-space]{display:block!important;position:fixed;top:0;left:10px;' +
+    'width:calc(var(--export-rail-right) - 10px);height:0;margin:0;padding:0;border:0;visibility:hidden;pointer-events:none}';
   var readerCSS = `
     :root{color-scheme:light dark;--nav-width:260px;--nav-slot:0px;--bar:3.75rem;
       --line:light-dark(#d9dde2,#41464e);--accent:light-dark(#245f9f,#9bc8ff);
@@ -864,9 +864,7 @@
         var caret = create(doc, 'span');
         caret.className = 'op-nav-caret';
         caret.setAttribute('aria-hidden', 'true');
-        caret.innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12" focusable="false" fill="none" ' +
-          'stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
-          '<path d="M6 3.5l4.5 4.5L6 12.5"/></svg>';
+        caret.innerHTML = OP._reading.outlineCaret;
         var label = create(doc, 'span', node.title);
         label.className = 'op-nav-label';
         summary.append(caret, label);

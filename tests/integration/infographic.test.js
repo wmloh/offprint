@@ -109,11 +109,12 @@ test('infographics use the reading pill, auto-hide navigation, and a visible mat
   p.fire('pointermove', { clientX: 2, pointerType: 'mouse' });
   assert.equal(nav.getAttribute('aria-expanded'), 'true');
   assert.equal(sidebar.inert, false);
-  assert.equal(sidebar.querySelector('[aria-current="location"]').href, '#poster');
+  assert.equal(sidebar.querySelector('.op-nav-caret, .op-outline'), null);
+  assert.equal(sidebar.querySelector('[aria-current="page"]').href, entry.href);
   p.fire('pointermove', { clientX: 500, pointerType: 'mouse' });
   assert.equal(nav.getAttribute('aria-expanded'), 'false');
   nav.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }), { key: 'ArrowDown' }));
-  assert.equal(p.document.activeElement, sidebar.querySelector('[aria-current="location"]'));
+  assert.equal(p.document.activeElement, sidebar.querySelector('[aria-current="page"]'));
   assert.equal(p.key('Escape'), true);
   assert.equal(p.document.activeElement, nav);
   assert.equal(nav.getAttribute('aria-expanded'), 'false');

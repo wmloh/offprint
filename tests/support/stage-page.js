@@ -48,8 +48,15 @@ function stagePage(source, url, shortcuts, { reading, modules = [], site, global
     const closest = el.closest.bind(el);
     el.closest = selector => closest(selector.replace('dialog:modal', 'dialog[open]').replace(':popover-open', '[data-test-popover-open]'));
     const queryAll = el.querySelectorAll.bind(el);
-    el.querySelectorAll = selector => selector.startsWith(':scope > ') ?
-      el.children.filter(child => child.matches(selector.slice(9))) : queryAll(selector);
+    el.querySelectorAll = selector => {
+      if (!selector.includes(':scope')) return queryAll(selector);
+      el.setAttribute('data-test-scope', '');
+      try {
+        return queryAll(selector.replaceAll(':scope', '[data-test-scope]'));
+      } finally {
+        el.removeAttribute('data-test-scope');
+      }
+    };
     const matches = el.matches.bind(el);
     el.matches = selector => selector === ':hover' ? false : selector === ':focus-visible' ? el === document.activeElement :
       selector === ':focus-within' ? el.contains(document.activeElement) :
@@ -197,6 +204,7 @@ function stagePage(source, url, shortcuts, { reading, modules = [], site, global
   const load = file => vm.runInContext(fs.readFileSync(new URL('js/' + file + '.js', library), 'utf8'), context);
   load('core');
   const OP = context.OffPrint;
+  OP._page = location.href;
   OP._site = { ...site, ...(pageConfig && { parameterScopes: pageConfig.parameterScopes, selectionGroups: pageConfig.selectionGroups }),
     options: { shortcuts } };
   OP.sequence.get = host => playback.get(host);
@@ -210,7 +218,6 @@ function stagePage(source, url, shortcuts, { reading, modules = [], site, global
   if (readerState) {
     context.OffPrintExportContext = { interactive: true, identities: [] };
     load('reader-state');
-    OP._page = location.href;
     OP._readerState.prepare(document, location.href, location.href, {});
   }
   if (modules.includes('math')) {

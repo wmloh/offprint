@@ -7,7 +7,9 @@ window.OffPrintSite = {
   "title": "Field notes",
   "pages": [
     { "title": "Introduction", "path": "index.html" },
-    { "title": "Methods", "collapsed": true, "pages": ["methods/checks.html"] }
+    { "title": "Methods", "collapsed": true,
+      "sectionColors": { "default": "purple", "roles": { "data": "blue" } },
+      "pages": [{ "path": "methods/checks.html", "sectionRole": "data" }] }
   ],
   "glossaryPage": { "path": "glossary.html", "title": "Terms" },
   "features": { "chart": true },
@@ -21,6 +23,7 @@ Use one `window.OffPrintSite = <JSON object>;` assignment. The asset tool requir
 | --- | --- |
 | `title` | String shown in the sidebar when a page tree exists. Links to the first navigable page when available. |
 | `pages` | Array of path strings or objects with `title?`, `path?`, `pages?`, `collapsed?`. Path-bearing groups are links as well as groups. Reading order is depth-first, with each linked parent before its children. Omit a title to display the path or `Untitled`. `collapsed` starts a group closed unless it contains the current page. |
+| `sectionColors`, `pages[].sectionColors` | `{default?, roles?: {role: color}}` using named colours. Nested groups inherit the default and role mappings. A page entry can select a mapped role with `sectionRole`. [Section lines](../layout/sections.md) |
 | `glossaryPage` | Path or `{path, title?}`. Defaults to `Glossary` and appends a navigation entry unless an existing page has the same resolved URL ignoring its fragment. |
 | `profile`, `features` | `"reading"` or `"none"` starting profile and a map of feature IDs to booleans. Pages can override site settings. [Feature IDs and dependencies](include-order.md) |
 | `options.roles.colors` | Map of role names to named colours. Trimmed, lowercased keys must match `^[a-z0-9][a-z0-9_-]*$`. Invalid entries warn and are ignored. [Roles](../layout/roles.md) |

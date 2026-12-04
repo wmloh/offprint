@@ -254,10 +254,8 @@ test('Reader controls draw section lines, switch to a slide outline, and own dec
   assert.equal(p.html.hasAttribute('data-zoom'), false);
   assert.equal(pill.inert, false);
   assert.equal(first.getAttribute('aria-current'), 'page');
-  assert.deepEqual(toc.querySelectorAll().slice(2).map(link => link.href), ['#page-1/intro']);
-  assert.equal(toc.querySelectorAll().at(-1).getAttribute('aria-current'), 'location');
-  assert.equal(toc.querySelectorAll().at(-1).className, 'op-outline-link');
-  assert.equal(toc.querySelectorAll().at(-1).classList.contains('is-active'), true);
+  assert.deepEqual(toc.querySelectorAll().slice(2), []);
+  assert.equal(first.parentElement.children.some(node => node.className === 'op-nav-caret'), false);
   const layer = doc.body.lastChild;
   assert.equal(layer.className, 'op-section-lines');
   assert.deepEqual(layer.children.map(line => line.style.height), ['70px', '10px']);
@@ -330,15 +328,19 @@ test('Reader controls draw section lines, switch to a slide outline, and own dec
   assert.equal(secondDoc.documentElement.getAttribute('data-op-theme'), 'dark');
 
   chrome.page('page-1', [null, null]);
-  chrome.mountRemote({ theme: 'dark', headings: [['top', 'Top', 1], ['child', 'Child', 2], ['leaf', 'Leaf', 3]] },
+  chrome.mountRemote({ theme: 'dark', headings: [['top', 'Top', 1], ['child', 'Child', 2], ['leaf', 'Leaf', 3], ['end', 'End', 1]] },
     'page-1', () => {});
-  chrome.remoteProgress({ readings: [-30, -20, 10], height: 100, percent: 50, bottom: false, remaining: 50, end: 200 });
+  chrome.remoteProgress({ readings: [-30, -20, 10, 150], height: 100, percent: 50, bottom: false, remaining: 50, end: 200 });
   const remoteOutline = toc.querySelectorAll().slice(2);
-  assert.deepEqual(remoteOutline.map(link => link.href), ['#page-1/top']);
+  assert.deepEqual(remoteOutline.map(link => link.href), ['#page-1/top', '#page-1/end']);
   assert.equal(remoteOutline[0].getAttribute('aria-current'), 'location');
-  assert.deepEqual(ringLinks().map(link => link.href), ['#page-1/top', '#page-1/child']);
+  const caret = first.parentElement.children.find(node => node.className === 'op-nav-caret');
+  caret.click();
+  assert.equal(caret.getAttribute('aria-expanded'), 'false');
+  assert.equal(remoteOutline[0].parentElement.parentElement.hidden, true);
+  assert.deepEqual(ringLinks().map(link => link.href), ['#page-1/top', '#page-1/child', '#page-1/end']);
   assert.equal(ringLinks()[1].getAttribute('aria-current'), 'location');
-  assert.deepEqual(ringLinks().map(arc), ['0', '68']);
+  assert.deepEqual(ringLinks().map(arc), ['0', '59', null]);
   chrome.scrolled('#page-1/child');
   chrome.remoteKey('j');
   assert.deepEqual(route.at(-1), ['#page-1/leaf', true]);

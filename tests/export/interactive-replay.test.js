@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const { library, entryURL, trustedScripts, descendants, page } = require('../support/offline-page');
 
 test('the trusted Interactive loader initializes the feature closure from embedded assets at the original page URL', async () => {
-  const config = { profile: 'none', features: { tabs: true, data: true, sections: true } };
+  const config = { profile: 'none', features: { tabs: true, data: true, sections: false } };
   const site = { assets: { data: { runs: { output: 'data/runs.js' } } } };
   const normal = page({ config, site });
   const plan = normal.OP._boot.exportPlan(site, config, null, false);

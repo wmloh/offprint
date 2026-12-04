@@ -13,7 +13,7 @@ A project keeps one shared library copy in `showcase/offprint/` and one or more 
     sites/
       <site>/                        e.g. guide/ or sweep-results/ (select this root for export and refresh)
         index.html                   first manifest page
-        glossary.html                optional glossaryPage
+        glossary.html                glossaryPage, listed last by default
         refresh-assets.py            site launcher for data wrappers and search index (see Data)
         pages/<group>/<page>.html     one folder per manifest group, one level deep
         assets/
@@ -67,7 +67,7 @@ Start a new page from the matching annotated template in `templates/` (reading, 
 ```
 
 - Head order is fixed: stylesheets → manifest → page JSON → entry → author scripts. [Include order](setup/include-order.md)
-- One `h1` per page. Use `h2` for sections (they get colour cycling and section lines) and `h3`/`h4` below them. Do not skip levels.
+- Use one `h1` per reading page, `h2` for sections with margin lines, and `h3`/`h4` below them. Assign section-line colours by topic in the page group's `sectionColors`. [Section lines](layout/sections.md)
 
 ## Configuration
 
@@ -110,6 +110,7 @@ Take the first rung that works. Moving down a rung requires that every rung abov
 - Let heading size show the structure. Use bold for key words or action labels, and keep secondary labels subdued but readable. Keep labels and captions close to what they describe, give related items a consistent look, and leave more space between topics than within them.
 - Keep section backgrounds neutral so accent colours can draw attention to specific content. Let OffPrint’s headings and section lines mark section boundaries. Reserve tinted backgrounds for small elements such as callouts and tags.
 - When a diagram, chart, or example makes a long explanation easier to grasp, lead with it and state the takeaway briefly. Keep essential context and caveats visible beside the visual. Put optional depth in [peek bubbles](reading/peek-bubbles.md) or [sidenotes](reading/sidenotes.md).
+- Prefer [card panels](interact/card-panels.md) for options, cases, or steps with details readers can explore in any order. Enable `cards`, give each card a short label, and pair its `data-op-detail` with a unique detail ID. Keep the main takeaway visible above the panel. [Working pattern](../templates/reading-patterns.html#card-panel)
 - Use an interactive view when readers benefit from comparing cases, exploring data, or working through a process. Use a static visual when the point is visible at a glance. Give readers enough context to know what to look for or try.
 - Use motion to explain a change, show a sequence, or provide feedback after an action. Keep nearby elements quiet so the motion is easy to follow.
 - Mode specifics (answer-first reading pages, claim headlines and builds on slides, billboard-centred posters with portals) are in [Page templates](setup/templates.md#per-mode).
@@ -144,8 +145,8 @@ if __name__ == '__main__':
 
 ## Content conventions
 
-- Tooltips: use `data-op-tip` with `data-op-tip-tags`, or `data-op-term` backed by `options.tooltips.terms` with `tags`. Define a recurring term once in the manifest. Never use a native `title` attribute; hint custom icon buttons with `OffPrint.util.hint(el, text)`. [Tooltips](reading/tooltips.md)
-- Tags: every `.op-tag` has a class (registry label or `data-op-tag-class`) and a tooltip. Circle shapes are reserved for glossary tags. [Tags](reading/tags.md)
+- Add an inline hover/focus tooltip where readers first encounter an unfamiliar acronym, metric, or technical term. Wrap just the term. For a local definition, use `<span data-op-tip="Short definition." data-op-tip-tags="Measure">term</span>` and register `Measure` in `options.tags.glossary`. For recurring terms, define them once in the manifest under `options.tooltips.terms` with a `tags` array and mark their uses with `data-op-term`. Use `OffPrint.util.hint(el, text)` for custom icon buttons. [Tooltips](reading/tooltips.md)
+- Give each tag meaning a consistent colour. Set `data-op-role` with a role from `options.roles.colors`, or use a named palette colour such as `data-op-color="blue"` for a local case. Use distinct colours for distinct meanings and keep the labels explicit. Every `.op-tag` needs a tooltip and a class assigned by its registered label or `data-op-tag-class`. Give glossary tag entries a `color` or `role` in `options.tags.glossary`. [Tags](reading/tags.md)
 - References and citations: give figures, tables, and equations IDs and captions, and link with reference markup instead of typing "Figure 3". Cite manifest keys. [Cross-references](reading/references.md) · [Citations](reading/citations.md)
 - Give an explicit `id` to any heading that another page links to. Formulas use `.op-math` with shared macros. Side remarks use sidenotes, and optional depth uses peek bubbles or callouts, not long parentheticals.
 - Quizzes: one stack per file, stable quiz and question `id`s, consistent `group:value` tags (they drive the score-by-tag views), at most 8 shown questions per quiz (`draw` for banks), and a short no-script `<p>` that does not reveal answers. [Quizzes](interact/quiz.md)
@@ -166,7 +167,7 @@ Every page must work in both **Reader** and **Interactive** standalone export. [
 
 ## Anti-patterns
 
-- Native `title` tooltips, untagged tips (red underline), unclassified tags (dashed outline).
+- Native `title` tooltips, untagged tips (red underline), unclassified tags (dashed outline), and a row of neutral tags for distinct meanings.
 - Literal hex, rgb, or px values in page markup or `site.css`, `<style>` blocks, and inline colour styles.
 - Hand-built tabs, accordions, modals, tooltips, charts, sortable tables, quizzes, or scroll animations.
 - `fetch`, ES modules, CDN links, `file://`, absolute or drive paths, and wrong-case paths.

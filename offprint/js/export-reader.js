@@ -172,6 +172,8 @@
     var sections = [];
     var blocks = [];
     var outline;
+    var outlineCaret;
+    var activePageLink;
     var updateID = 0;
     var currentSection;
     var jumpOrigin;
@@ -594,18 +596,19 @@
     }
 
     function sectionLines(page) {
-      if (!page.matches('.op-page:not(.op-bubble-body)')) return null;
+      if (!page.matches('.op-page:not(.op-bubble-body)') && !page.hasAttribute('data-op-slide')) return null;
       var doc = page.ownerDocument;
       var frame = doc.defaultView;
       var layer = doc.createElement('div');
       layer.className = 'op-section-lines';
       layer.setAttribute('aria-hidden', 'true');
-      page.classList.remove('op-sections-covered');
       page.classList.add('op-sections-drawn');
       page.append(layer);
 
       return function () {
         var pageRect = page.getBoundingClientRect();
+        var space = doc.querySelector('[data-export-rail-space]');
+        var railRect = space?.getClientRects().length ? space.getBoundingClientRect() : null;
         var marks = [];
         var mark;
         for (var node of page.children) {
@@ -620,8 +623,9 @@
             var offset = parseFloat(style.getPropertyValue('--op-section-offset')) || 14;
             var width = parseFloat(style.getPropertyValue('--op-section-line-width')) || 2;
             line.className = 'op-section-line';
-            line.style.setProperty('--op-section-color', style.getPropertyValue('--op-section-color'));
-            line.style.left = (rect.left - pageRect.left - offset - width / 2) + 'px';
+            var color = style.getPropertyValue('--op-section-color').trim();
+            if (color) line.style.setProperty('--op-section-color', color);
+            line.style.left = (reading.sectionLineLeft(rect.left, offset, width, railRect) - pageRect.left) + 'px';
             line.style.top = (rect.top - pageRect.top + .15 * parseFloat(style.fontSize)) + 'px';
             mark = { line: line, top: rect.top, end: rect.bottom };
             marks.push(mark);
@@ -633,9 +637,6 @@
           entry.line.style.height = Math.max(0, entry.end - entry.top) + 'px';
           return entry.line;
         }));
-        var space = doc.querySelector('[data-export-rail-space]');
-        page.classList.toggle('op-sections-covered', !!marks.length && !!space?.getClientRects().length &&
-          space.getBoundingClientRect().right > pageRect.left + parseFloat(marks[0].line.style.left) - 8);
       };
     }
 
@@ -711,10 +712,10 @@
       updateProgress(percent);
     }
 
-    function addSection(id, label, level, page) {
+    function addSection(id, label, level, page, staged) {
       var hash = '#' + page + '/' + encodeURIComponent(id);
       var rail = !deck && level < 3 ? railItem(hash, label || id) : null;
-      if (level !== 1) return { hash: hash, rail: rail };
+      if (!outline || level !== 1 && !staged) return { hash: hash, rail: rail };
       var item = make('li');
       item.className = 'op-outline-item';
       var link = make('a', label || id);
@@ -722,8 +723,31 @@
       link.href = hash;
       link.setAttribute('data-export-destination', '');
       item.append(link);
-      outline?.append(item);
+      outline.append(item);
       return { hash: hash, item: item, link: link, rail: rail };
+    }
+
+    function mountSections(items, page, staged) {
+      if (activePageLink && items.filter(function (item) { return staged || item[2] === 1; }).length > 1) {
+        outline = make('ul');
+        outline.id = 'export-page-outline';
+        outline.className = 'op-outline';
+        var row = activePageLink.parentElement;
+        row.after(outline);
+        outlineCaret = make('button');
+        outlineCaret.className = 'op-nav-caret';
+        outlineCaret.type = 'button';
+        outlineCaret.innerHTML = reading.outlineCaret;
+        outlineCaret.setAttribute('aria-label', 'Toggle ' + activePageLink.textContent);
+        outlineCaret.setAttribute('aria-controls', outline.id);
+        outlineCaret.setAttribute('aria-expanded', 'true');
+        outlineCaret.addEventListener('click', function () {
+          outline.hidden = !outline.hidden;
+          outlineCaret.setAttribute('aria-expanded', String(!outline.hidden));
+        });
+        row.insertBefore(outlineCaret, activePageLink);
+      }
+      return items.map(function ([id, label, level]) { return addSection(id, label, level, page, staged); });
     }
 
     // Jumps glide like controls.js and chain from the last target while a quick run of presses is still scrolling.
@@ -826,6 +850,7 @@
       layout();
     }
     var observer = new ResizeObserver(refreshLayout);
+    new ResizeObserver(syncRail).observe(rail);
     setWidth(width);
     layout();
     requestAnimationFrame(function () {
@@ -851,19 +876,18 @@
         jumpOrigin = lastJump = null;
         currentSection = null;
         outline?.remove();
-        outline = null;
+        outlineCaret?.remove();
+        outline = outlineCaret = activePageLink = null;
         focusButton.hidden = true;
         setDeck(false);
         updateProgress(0);
         toc.querySelectorAll('.op-nav-link').forEach(function (link) {
           if (link.hash === '#' + page) {
+            activePageLink = link;
             link.setAttribute('aria-current', 'page');
             for (var group = link.closest('details'); group; group = group.parentElement.closest('details')) {
               group.open = true;
             }
-            outline = make('ul');
-            outline.className = 'op-outline';
-            link.parentElement.after(outline);
           } else link.removeAttribute('aria-current');
         });
         pageLinks.forEach(function ([link, name], index) {
@@ -888,14 +912,22 @@
         });
         zoomWatch.observe(doc.documentElement, { attributes: true, attributeFilter: ['class'] });
         doc.addEventListener('keydown', keys);
-        sections = (slides || headings(doc).filter(function (node) { return node.id; }).map(function (node) {
-          return [node.id, node.textContent.trim().replace(/\s+/g, ' '), Number(node.localName[1])];
-        })).map(function ([id, label, level]) {
-          return { ...addSection(id, label, level, page), node: doc.getElementById(id) };
-        });
-        if (!outline?.children.length) outline?.remove();
-        focusButton.hidden = !sections.length;
         var main = doc.querySelector('.op-page') || doc.querySelector('main') || doc.body;
+        var stageSelector = main.hasAttribute('data-op-snapshot-deck') ? '[data-op-slide]' :
+          main.hasAttribute('data-op-snapshot-infographic') ? '[data-op-canvas]' : '';
+        var stageItems = stageSelector && Array.from(main.children).filter(function (node) {
+          return node.id && node.matches(stageSelector) && !node.closest('[data-op-no-outline=""],[data-op-no-outline="true"]');
+        }).map(function (node) {
+          var heading = doc.getElementById(node.getAttribute('aria-labelledby')) || node.querySelector('h1,h2,h3');
+          return [node.id, node.getAttribute('aria-label') || heading?.textContent.trim() || node.id, 1];
+        });
+        var items = slides || stageItems || headings(doc).filter(function (node) { return node.id; }).map(function (node) {
+          return [node.id, node.textContent.trim().replace(/\s+/g, ' '), Number(node.localName[1])];
+        });
+        sections = mountSections(items, page, !!(slides || stageItems)).map(function (section, index) {
+          return { ...section, node: doc.getElementById(items[index][0]) };
+        });
+        focusButton.hidden = !sections.length;
         blocks = reading.focusBlocks(main);
         content = main;
         rail.hidden = !railList.children.length;
@@ -907,7 +939,12 @@
         nearScrollbar(doc);
         view.addEventListener('scroll', schedule, { passive: true });
         view.addEventListener('resize', refreshLayout);
-        drawLines = view.OffPrint?._sections ? null : sectionLines(main);
+        if (!view.OffPrint?._sections) {
+          var lineLayouts = stageSelector === '[data-op-slide]' ? Array.from(main.children).filter(function (node) {
+            return node.hasAttribute('data-op-slide');
+          }).map(sectionLines) : [sectionLines(main)];
+          drawLines = function () { lineLayouts.forEach(function (layout) { layout?.(); }); };
+        }
         observer.observe(main);
         doc.fonts?.ready.then(function () { if (view === doc.defaultView) refreshLayout(); });
         syncRail();
@@ -920,8 +957,7 @@
           (data.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
         applyTheme();
         send({ type: 'focus', value: focused });
-        sections = (slides || data.headings).map(function ([id, label, level]) { return addSection(id, label, level, page); });
-        if (!outline?.children.length) outline?.remove();
+        sections = mountSections(slides || data.headings, page, !!slides);
         focusButton.hidden = deck || !sections.length;
         rail.hidden = !railList.children.length;
         syncRail();

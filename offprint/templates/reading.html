@@ -17,6 +17,13 @@
   - Move "options" used by more than one page (roles, glossary tags, terms) from the page JSON into site.js.
   - All numbers are FICTIONAL sample data about a help-desk pilot. Replace every word and number; keep the shape.
 
+  INLINE HELP AND DETAILS
+  - Add hover/focus definitions where unfamiliar terms first appear. Use data-op-term for shared definitions,
+    or data-op-tip with data-op-tip-tags naming a registered glossary label for a local definition.
+  - Give tags distinct colours by meaning with data-op-role or data-op-color. Register their classes and tips.
+  - Prefer card panels for browsable cases, options, or steps with details. Enable cards and copy the working
+    pattern with coloured tags from reading-patterns.html#card-panel.
+
   THE SHAPE (why it is ordered this way)
   1. Header = the answer (BLUF). Title, one-sentence result, the decision it supports, three headline numbers.
      Most readers stop here, so it must stand alone (executive-summary practice; Few: numbers need context).
@@ -56,8 +63,8 @@
           }
         },
         "tags": {"glossary": {
-          "Measure": "A quantity this report tracks.",
-          "Method": "How the data was collected or analysed."
+          "Measure": {"tip": "A quantity this report tracks.", "color": "purple"},
+          "Method": {"tip": "How the data was collected or analysed.", "color": "blue"}
         }},
         "tooltips": {"terms": {
           "resolution time": {"text": "Hours from a ticket being opened to it being marked solved.", "tags": ["Measure"]},
@@ -256,7 +263,7 @@
     <dl class="op-fields">
       <dt>Team</dt><dd>One support team of 11 agents; staffing unchanged during the pilot</dd>
       <dt>Tickets</dt><dd>620 before and 620 after, all categories, excluding spam and duplicates</dd>
-      <dt>Measure</dt><dd>Median <span data-op-term>resolution time</span> per week; 95% intervals by bootstrap</dd>
+      <dt>Measure</dt><dd>Median <span data-op-term>resolution time</span> per week; 95% intervals by <span data-op-tip="Repeatedly resampling tickets to estimate uncertainty." data-op-tip-tags="Method">bootstrap</span></dd>
       <dt>Quality</dt><dd><span data-op-term>Reopen rate</span> within 7 days; post-ticket survey (1–5)</dd>
     </dl>
     <details>

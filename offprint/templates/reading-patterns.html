@@ -17,23 +17,29 @@
   Data is FICTIONAL and continues the help-desk pilot used in reading.html.
   The last two sections are reference tables (chart choice and a pre-publish checklist), not patterns to copy.
   Paths: see reading.html for copying into a site. Rules: ../docs/setup/templates.md
+  Copy the layered-detail and card-panel patterns below for inline hover definitions, coloured tags, and
+  selectable details. Copy their options.tags and options.roles entries too; move shared settings to site.js.
   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
   -->
   <link rel="stylesheet" href="../offprint.css">
   <script type="application/json" data-op-page>
     {
       "features": {"grid": true, "chart": true, "chart-intervals": true, "results": true, "data": true,
-        "parameters": true, "peek-bubbles": true},
+        "parameters": true, "peek-bubbles": true, "cards": true},
       "options": {
         "roles": {
-          "colors": {"finding": "green", "caution": "red", "try": "purple"},
+          "colors": {"finding": "green", "caution": "red", "try": "purple", "baseline": "blue"},
           "tips": {
             "finding": "A result or recommendation this page supports.",
             "caution": "Something that limits how far a result applies.",
-            "try": "Something to do on this page."
+            "try": "Something to do on this page.",
+            "baseline": "The starting point for comparison."
           }
         },
-        "tags": {"glossary": {"Measure": "A quantity this page tracks."}},
+        "tags": {
+          "glossary": {"Measure": {"tip": "A quantity this page tracks.", "color": "purple"}},
+          "classes": {"evidence": {"shape": "square", "label": "Evidence", "tags": ["Baseline", "Finding"]}}
+        },
         "tooltips": {"terms": {
           "resolution time": {"text": "Hours from a ticket being opened to it being marked solved.", "tags": ["Measure"]}
         }},
@@ -194,16 +200,44 @@
       <li><strong>Route.</strong> Send it to the queue; the form fills in the owner automatically.</li>
     </ol>
 
+    <!-- ┌─ PATTERN: CARD PANEL ──────────────────────────────────────────────────────────────────────────────────┐
+         JOB        Let readers browse options, cases, or steps with more detail than fits in the labels.
+         FEATURES   Enable cards. Pair each data-op-detail with a unique id in .op-step-details.
+         TAGS       Use a named role per meaning so cards can be scanned by colour and label. Register each label
+                    in options.tags.classes and give it a role tip or its own data-op-tip.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <h2 id="card-panel">Browse the evidence</h2>
+    <p>Resolution time fell by 8 hours across the pilot. Select a card to see how each period was measured.</p>
+    <div class="op-card-panel">
+      <div class="op-step-panel" data-op-color="blue">
+        <p id="period-cards-title" class="op-step-heading">Pilot periods</p>
+        <div class="op-step-list" aria-labelledby="period-cards-title">
+          <button type="button" data-op-key="before" data-op-detail="pilot-before">
+            Before the form <span class="op-tag" data-op-role="baseline">Baseline</span>
+          </button>
+          <button type="button" data-op-key="after" data-op-detail="pilot-after">
+            After the form <span class="op-tag" data-op-role="finding">Finding</span>
+          </button>
+        </div>
+      </div>
+      <div class="op-step-details">
+        <div id="pilot-before"><p>Median resolution time was 26 hours across 620 tickets received in the four weeks before launch.</p></div>
+        <div id="pilot-after"><p>Median resolution time was 18 hours across 620 tickets received in the four weeks after launch.</p></div>
+      </div>
+    </div>
+
     <!-- ┌─ PATTERN: LAYERED DETAIL (quiet rung) ────────────────────────────────────────────────────────────────┐
          JOB        Keep the main text short while depth stays one gesture away.
-         CHOOSE     Tooltip term (data-op-term): a definition, a few words, reused across the site (manifest).
+         CHOOSE     Put a hover/focus definition on the first unfamiliar use. Use data-op-term and a manifest
+                    definition for recurring terms, or data-op-tip and a registered data-op-tip-tags label
+                    for a short definition written here.
                     Sidenote (.op-note): a side remark of one or two sentences tied to one spot.
                     Peek bubble (details): an optional explanation of a paragraph or more.
                     Callout: only when missing it causes harm (loud; see below).
          AVOID      Parentheticals longer than a few words; nesting one layer inside another.
     └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
     <h2 id="layered-detail">Layered detail</h2>
-    <p>The pilot measured <span data-op-term>resolution time</span> as a weekly median.<span class="op-note">Weekly medians smooth out single slow days, such as a holiday.</span></p>
+    <p>The pilot measured <span data-op-term>resolution time</span> as a weekly <span data-op-tip="The middle value when the times are sorted." data-op-tip-tags="Measure">median</span>.<span class="op-note">Weekly medians smooth out single slow days, such as a holiday.</span></p>
     <details>
       <summary>How the 95% intervals were computed</summary>
       <p>For each category and period we resampled tickets with replacement 2,000 times and took the median each time. The interval spans the middle 95% of those medians.</p>
@@ -322,6 +356,9 @@
       <li><strong>Answer first:</strong> the header alone tells a reader the result and what to do.</li>
       <li><strong>Headings scan:</strong> reading only h2s and their first sentences gives the whole argument.</li>
       <li><strong>One figure per claim:</strong> each figure has a caption that says what to notice.</li>
+      <li><strong>Inline help:</strong> hover or focus the first unfamiliar term to check its definition.</li>
+      <li><strong>Tags:</strong> check that distinct meanings have distinct colours and each tag has a tip.</li>
+      <li><strong>Details:</strong> check whether cases, options, or steps would be easier to browse in a card panel.</li>
       <li><strong>Loud budget:</strong> at most one callout per section, none beside a chart, colours only from roles.</li>
       <li><strong>Squint test:</strong> in focus mode (F), the title, numbers, headings, and charts still show.</li>
       <li><strong>Both themes and narrow:</strong> switch theme and narrow the window; nothing is lost.</li>

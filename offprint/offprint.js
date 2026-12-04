@@ -97,7 +97,7 @@
     'zoom-tools': { needs: ['zoom'], css: ['laser', 'zoomtools'], scripts: ['laser', 'zoomtools'], api: '_zoomTools' }
   };
   var reading = ['base', 'blocks', 'theme', 'roles', 'navigation', 'controls', 'tooltips',
-    'references', 'citations', 'sidenotes', 'search', 'sections'];
+    'references', 'citations', 'sidenotes', 'search', 'glossary'];
   var readingStyles = new Set(['tokens', 'base', 'text', 'sections', 'buttons', 'blocks', 'theme', 'roles', 'tooltip', 'search',
     'refs', 'nav', 'notes', 'controls']);
   var moduleFeatures = {
@@ -259,7 +259,7 @@
         if (!own(catalog, id) || typeof features[id] !== 'boolean') {
           notify('feature-choice', id, target, 'Invalid choice for feature "' + id + '".',
             'Use a supported feature name and a boolean value.', features[id]);
-        } else {
+        } else if (id !== 'sections' || features[id]) {
           wanted.set(id, features[id]);
         }
       });
@@ -285,6 +285,7 @@
       (catalog[id].needs || []).forEach(add);
     }
     wanted.forEach(function (on, id) { if (on && selected.get(id)) add(id); });
+    if (enabled.has('base')) add('sections');
     return { site: site, page: page, options: merge(site.options, page.options), enabled: enabled,
       mode: own(stageModes, mode) ? mode : 'reading' };
   }

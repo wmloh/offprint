@@ -9,7 +9,7 @@ A project uses one complete `offprint/` library and one or more site roots, such
 - Data sources resolve inside the site root; refresh rejects paths that leave it.
 - Library: copy `offprint/` whole, keeping `offprint.js`, `css/`, `js/`, `tools/`, `vendor/` as shipped. Point the pages’ script URLs to its location.
 - Local URLs are relative: pages → library, manifest, assets, other pages. No `file://`, drive letters or root-absolute `/` paths. `../` may leave the root only to reach the library.
-- Keep the manifest inside the site. In `assets/site.js`, set `"root": ".."` and give page, glossary, and asset paths from the site root (`index.html`, `pages/…`, `assets/…`). Omit `root` when the manifest sits at the site root.
+- Keep the manifest inside the site; its [`root`](manifest.md) names the site root for page, glossary, and asset paths.
 - Match path case exactly; export lookups are case-sensitive even on Windows.
 - Remote resources are not embedded; they are reported and left out. Store needed media locally. Video keeps its poster only.
 - Load generated data through `assets.data` wrappers ([data wrappers](../tools/file-wrapper.md)); reader-imported files need no folder (saved in the browser).

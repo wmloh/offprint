@@ -17,7 +17,7 @@ window.OffPrintSite = {
 };
 ```
 
-Use one `window.OffPrintSite = <JSON object>;` assignment. The asset tool requires strict JSON with double-quoted keys and strings and no comments, trailing commas, or expressions. Inline `script[data-op-site]` uses the page URL as its base. A single `<script type="application/json" data-op-page>` can set page options and features. Profile precedence is page JSON → entry `data-op-profile` → site → `reading`. All profiles add features detected from markup and options. A page JSON profile of `none` drops site enablements and keeps site opt-outs. Page choices override site choices. Site and page options merge recursively by key, with arrays replaced. Put theme configuration before the entry. `options.theme.mode` accepts `light`, `dark`, or `null` for system preference when no choice is saved.
+Use one `window.OffPrintSite = <JSON object>;` assignment. The asset tool requires strict JSON with double-quoted keys and strings and no comments, trailing commas, or expressions. Inline `script[data-op-site]` uses the page URL as its base. A single `<script type="application/json" data-op-page>` can set page options and features; profiles and feature choices follow [include order](include-order.md#profiles-and-detection). Site and page options merge recursively by key, with arrays replaced. Put theme configuration before the entry. `options.theme.mode` accepts `light`, `dark`, or `null` for system preference when no choice is saved.
 
 | Field | Shape and behavior |
 | --- | --- |
@@ -45,10 +45,10 @@ Use one `window.OffPrintSite = <JSON object>;` assignment. The asset tool requir
 | `assets.data` | Map of source names to `{source, output, type?}` for generation. Paths use the site root. `source` identifies the raw input for generation. The entry uses `output` to load wrapped scripts before setup if `data` is enabled. [Data wrappers](../tools/file-wrapper.md) |
 
 - `pages[].path`, `glossaryPage`, and all paths in `assets` resolve from `root`. An inline manifest uses its page's location as the manifest location. Invalid roots report `manifest-root` and fall back to the manifest folder on the page. Asset tools and export preparation reject invalid roots. HTML URLs such as the manifest script's `src` still resolve from the page.
-- Set `mode: "presentation"` in a deck's page JSON or `mode: "infographic"` in a poster's. List them with reading pages in `pages`. Page mode defaults to `reading`; another value → `page-mode`. Feature profiles and choices apply in every mode; both fixed-canvas modes enable `grid` unless `features` names it. [Presentation pages](../layout/presentation.md) · [Infographic pages](../layout/infographic.md)
-- Assign explicit IDs to headings linked across pages if their text may change. Build the search index again after page or manifest changes that affect indexed content or paths.
+- Set `mode: "presentation"` in a deck's page JSON or `mode: "infographic"` in a poster's. List them with reading pages in `pages`. Page mode defaults to `reading`; another value → `page-mode`. Feature profiles and choices apply in every mode. [Presentation pages](../layout/presentation.md) · [Infographic pages](../layout/infographic.md)
+- Build the search index again after page or manifest changes that affect indexed content or paths.
 - Root `sectionColors.default` is `blue`. Unknown colours and malformed entries warn in the console and are ignored.
 - Diagnostics: `page-config` (page JSON not `type="application/json"` or not an object; ignored), `page-config-count` (more than one `script[data-op-page]`; first wins), `profile`, `features`, `feature-choice` ([include order](include-order.md#diagnostics)), `theme-mode` (invalid `options.theme.mode`), `feature-option` (non-object or invalid entry in a keyed option map such as `roles.colors`, `tags.glossary`, `tooltips.terms`, `math.macros`), `asset-path` (search or data path not local to the site), `data-wrapper` (wrapper loaded but did not register its name).
-- Set each page entry's title to match its first `h1`. It supplies an empty browser title, and the site name completes it as `Page · Site`. OffPrint reports `page-title-mismatch` when the heading and manifest title differ. A group title supplies its pages' header eyebrow unless the header has an authored eyebrow or `data-op-no-eyebrow`.
+- Page titles, group eyebrows, and `page-title-mismatch`: [navigation](../layout/navigation.md).
 
 [Navigation](../layout/navigation.md) · [Core source](../../js/core.js)

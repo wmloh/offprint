@@ -1,6 +1,6 @@
 # Authoring conventions
 
-Recommended structure and conventions for agents building OffPrint sites: documentation, reports, experiment-results viewers, or any mix in one project. Not enforced, but following them keeps pages exportable, consistent, and easy to maintain. Find feature references through [LIB_MAP.tsv](LIB_MAP.tsv), and read the relevant reference before writing markup.
+Recommended structure and conventions for agents building OffPrint sites (documentation, reports, experiment-results viewers, or a mix). Not enforced; they keep pages exportable, consistent, and maintainable. Read the feature's reference via [LIB_MAP.tsv](LIB_MAP.tsv) before writing markup.
 
 ## Project layout
 
@@ -28,20 +28,16 @@ A project keeps one shared library copy in `showcase/offprint/` and one or more 
       <folder>/<site>/               optional grouping folder (add one ../ per level)
 ```
 
-- Site root holds everything its pages load except `offprint/`. Use only relative URLs. `../` may leave the root only to reach the library. Match path case exactly. [Site structure](setup/site-structure.md)
-- Copy `site.template.js` to `assets/site.js`. Its `"root": ".."` sets the base for the page tree, glossary, and asset paths. Use paths such as `pages/<group>/<page>.html` and `assets/data/runs.csv`. Keep each HTML script or stylesheet URL relative to the page.
-- One site per reader-facing unit that needs its own navigation, search, and export: a guide, a report, one experiment's viewer. Put experiments in one site, one group each, when readers compare them or they share sources, terms, roles, selection groups, or parameter scopes. Those are per manifest and never cross sites.
-- Sites are siblings, never nested: a site root contains no other manifest. Grouping folders above sites are plain folders, not sites.
-- Only the library is shared. Stylesheets, scripts, media, data, terms, and citations are per site. Copy a small common file into each site rather than linking outside the root.
-- Pipelines write dynamic sources into `<site>/assets/data/`, either directly or as a copy step of the run, because refresh rejects source paths that leave the site root. Keep raw run directories outside sites.
-- Relative links to another site's pages work from disk, but export disables them. Do not rely on them for content.
-- The skeleton below is for `showcase/sites/<site>/pages/<group>/<page>.html`. From a site-root page such as `index.html`, use `../../offprint/` for the library and `assets/` for site files. Add one `../` to library paths per grouping level under `sites/`.
-- Mirror manifest groups in `pages/<group>/`. Use lowercase hyphenated file and site folder names that are stable, because export routes, search paths, and cross-page anchors depend on them.
-- Keep heavy unrelated trees such as `.git`, `node_modules`, raw archives, and pipeline outputs not consumed by pages outside every site root.
+- Root, URL, nesting, and export rules: [Site structure](setup/site-structure.md). Manifest `root` and paths: [Site manifest](setup/manifest.md).
+- One site per reader-facing unit that needs its own navigation, search, and export: a guide, a report, one experiment's viewer. Put experiments in one site, one group each, when readers compare them or share sources, terms, roles, selection groups, or parameter scopes; these are per manifest.
+- Grouping folders above sites are plain folders, not sites. Per-site copies of small common files instead of links outside the root. Do not rely on links to another site's pages.
+- Pipelines write dynamic sources into `<site>/assets/data/`, directly or as a copy step; raw run directories stay outside sites.
+- The skeleton below is for `pages/<group>/<page>.html`. From a site-root page such as `index.html`, use `../../offprint/` and `assets/`. One more `../` to the library per grouping level under `sites/`.
+- Mirror manifest groups in `pages/<group>/`. Stable lowercase-hyphen file and site folder names: export routes, search paths, and cross-page anchors depend on them.
 
 ## Page skeleton
 
-Start a new page from the matching annotated template in `templates/` (reading, deck, or infographic skeleton, plus a pattern catalogue per mode), which applies the hierarchy rules below. [Page templates](setup/templates.md)
+Start each page from the matching annotated skeleton in `templates/` (reading, deck, or infographic, each with a pattern catalogue); they apply the [hierarchy rules](setup/templates.md#shared-hierarchy-rules).
 
 ```html
 <!doctype html>
@@ -66,16 +62,15 @@ Start a new page from the matching annotated template in `templates/` (reading, 
 ```
 
 - Head order is fixed: stylesheets → manifest → page JSON → entry → author scripts. [Include order](setup/include-order.md)
-- Use the same title for the manifest page entry and its `h1`. OffPrint builds the sidebar, inserts the group eyebrow, and appends the site title to the browser title. Author an eyebrow to override the group name, or set `data-op-no-eyebrow` on the header to omit it. [Navigation](layout/navigation.md)
-- Use one `h1` per reading page, `h2` for sections with margin lines, and `h3`/`h4` below them. Assign section-line colours by topic in the page group's `sectionColors`. [Section lines](layout/sections.md)
+- Same title for the manifest page entry and its `h1`; no authored sidebar, group eyebrow, or site title suffix (OffPrint fills them). [Navigation](layout/navigation.md)
+- One `h1` per reading page, `h2` for sections with margin lines, `h3`/`h4` below. Section-line colours by topic in the group's `sectionColors`. [Section lines](layout/sections.md)
 
 ## Configuration
 
-- Put settings used by two or more pages in `site.js`, including shared feature overrides, `options.roles`, `options.tags`, `options.tooltips.terms`, `options.citations.entries`, `options.math.macros`, `options.shortcuts`, `selectionGroups`, `parameterScopes`, `sources`, and `assets`. [Manifest](setup/manifest.md)
-- Page JSON holds page-specific feature overrides and options. Add `"mode": "presentation"` there for a fixed-canvas deck, or `"mode": "infographic"` for a one-canvas poster, in a mixed site. [Presentation pages](layout/presentation.md) · [Infographic pages](layout/infographic.md)
-- Decks: arrange slides with `data-op-slide-layout="title"` or a grid preset or map, name step targets with `data-op-slide-group`, and order them in `data-op-slide-steps`. Size text with `.op-lead`, `.op-claim`, the slide type-scale tokens, and `data-op-slide-style="bold"` on `main` for large type; mark the key card with `data-op-color` on `.op-content-card`; wrap groups that replace each other in `.op-stack`. Use grids and `.op-stat` tiles on reading pages too instead of custom layout CSS. [Presentation type scale](layout/presentation.md#type-scale) · [Grids and stat tiles](layout/grid.md)
-- Infographics: write `data-op-tour` steps as tile keys only; a key on another canvas zooms there and back. Write `canvas-id:key` only for a key that several canvases share, and keep each step's keys on one canvas. [Glow and tour](layout/infographic.md#glow-and-tour)
-- The manifest is strict JSON inside one `window.OffPrintSite = {…};` assignment: no comments, trailing commas, or expressions.
+- Settings used by two or more pages go in `site.js`: shared feature overrides, `options.roles`, `options.tags`, `options.tooltips.terms`, `options.citations.entries`, `options.math.macros`, `options.shortcuts`, `selectionGroups`, `parameterScopes`, `sources`, `assets`. Keep the manifest strict JSON. [Manifest](setup/manifest.md)
+- Page JSON holds page-specific overrides and options, including `"mode": "presentation"` (deck) or `"infographic"` (poster) in a mixed site. [Presentation pages](layout/presentation.md) · [Infographic pages](layout/infographic.md)
+- Decks: title layout or grid preset or map per slide; `data-op-slide-group` targets ordered in `data-op-slide-steps`. Text size from `.op-lead`, `.op-claim`, slide type-scale tokens, and `data-op-slide-style="bold"`; key card via `data-op-color` on `.op-content-card`; groups that replace each other in `.op-stack`. Grids and `.op-stat` tiles on reading pages too, not custom layout CSS. [Presentation type scale](layout/presentation.md#type-scale) · [Grids and stat tiles](layout/grid.md)
+- Infographics: `data-op-tour` steps as bare tile keys; `canvas-id:key` only for a key several canvases share. [Glow and tour](layout/infographic.md#glow-and-tour)
 - Register every page in `pages`. An unlisted page is missing from navigation, prev/next links, search, and export page pickers.
 
 ## Features
@@ -107,9 +102,9 @@ Take the first rung that works. Moving down a rung requires that every rung abov
 ## Styling
 
 - Order of preference: semantic classes and text roles (`.op-eyebrow`, `.op-fields`, `.op-lead`, `.op-claim`, callouts, tags), then `data-op-role` or `data-op-color`, then token overrides, then rules in `site.css`. [Tokens](layout/tokens.md) · [Roles](layout/roles.md) · [Text roles](layout/text-roles.md)
-- Restyle by overriding tokens on `:root` or a wrapper. Set `-light`/`-dark` inputs where a token has them. A wrapper's `style=""` may hold known `--op-*` overrides only; anything else reports `inline-style` or `unknown-token`. [Block overrides](layout/tokens.md#block-overrides)
-- Keep a block in one theme with `data-op-theme="light"` or `"dark"` on it, not hard-coded colours or `--op-bg`/`--op-text` overrides. [Pinned blocks](layout/theme.md#pinned-blocks)
-- One author stylesheet, `assets/site.css`. Its rules use token variables only (`var(--op-…)`): no literal colours, fonts, font sizes, or spacing. Do not restyle `.op-*` internals. Do not use `<style>` blocks.
+- Restyle by overriding tokens on `:root` or a wrapper, setting `-light`/`-dark` inputs where a token has them. Inline `style` holds known `--op-*` overrides only. [Block overrides](layout/tokens.md#block-overrides)
+- Keep a block in one theme with `data-op-theme="light"` or `"dark"`, not hard-coded colours or `--op-bg`/`--op-text` overrides. [Pinned blocks](layout/theme.md#pinned-blocks)
+- One author stylesheet, `assets/site.css`, using token variables only (`var(--op-…)`): no literal colours, fonts, font sizes, or spacing, and no restyled `.op-*` internals.
 - Reserve accent colours for a small set of site-wide meanings. Define a role with a tip and reuse it across prose, tags, callouts, SVG, and legends. Tags with the same purpose can share a colour. Use explicit labels or grouping to distinguish them.
 - Check both themes. Size layouts for a 1920×1080 viewport, and confirm they still work in the narrow layout.
 
@@ -120,7 +115,7 @@ Take the first rung that works. Moving down a rung requires that every rung abov
 - Keep section backgrounds neutral so accent colours can draw attention to specific content. Let OffPrint’s headings and section lines mark section boundaries. Reserve tinted backgrounds for small elements such as callouts and tags.
 - Use infographic tiles in regular reading pages to organize short, related blocks side by side and give key points more emphasis than surrounding prose. Vary the treatment where it helps readers scan or compare. Use short Markdown-formatted text, small graphs such as sparklines, or horizontal pill bars for comparisons and progress. Keep full charts and interactive card panels in their own page sections, outside the tiles. [Grids and stat tiles](layout/grid.md)
 - When a diagram, chart, or example makes a long explanation easier to grasp, lead with it and state the takeaway briefly. Keep essential context and caveats visible beside the visual.
-- Prefer [card panels](interact/card-panels.md) for options, cases, or steps with details readers can explore in any order. Enable `cards` and write one headed `section[data-op-card]` per option. Keep the main takeaway visible above the panel. [Working pattern](../templates/reading-patterns.html#card-panel)
+- Prefer [card panels](interact/card-panels.md) for options, cases, or steps with details readers can explore in any order: one headed `section[data-op-card]` per option. Keep the main takeaway visible above the panel. [Working pattern](../templates/reading-patterns.html#card-panel)
 - Use an interactive view when readers benefit from comparing cases, exploring data, or working through a process. Use a static visual when the point is visible at a glance. Give readers enough context to know what to look for or try.
 - Use motion to explain a change, show a sequence, or provide feedback after an action. Keep nearby elements quiet so the motion is easy to follow.
 - Mode specifics (answer-first reading pages, claim headlines and builds on slides, billboard-centred posters with portals) are in [Page templates](setup/templates.md#per-mode).
@@ -135,11 +130,11 @@ Take the first rung that works. Moving down a rung requires that every rung abov
 | Quiz: one short quiz | Inline in its host | `<div data-op-quiz>` with a direct `script[type="application/json"]` |
 | Quiz: stacks, banks, or sets edited as content | `assets/data/quizzes/` | JSON or YAML named source via `assets.data` wrapper, `<div data-op-quiz="name">` [Quizzes](interact/quiz.md) |
 
-- Use a direct fallback table as the source for tabular chart readings. Put chart options in adjacent direct JSON, with no `series` or `data`. Use `data-op-key` on series headers and keyed readings, `data-op-marked` on the first cell of a marked category, and `data-op-value` for raw readings or gaps under formatted text. Date-only x cells on time axes mean midnight UTC. Keep rich point data such as interval bounds in JSON and resolve any diagnostic that identifies a differing fallback cell. [SVG charts](data/charts.md)
-- Static data is fixed once written. Dynamic data is produced by an external process. Pages never load raw files directly, because `file://` blocks fetches. Pages load only the wrappers in `generated/`. [Data wrappers](tools/file-wrapper.md) · [Named sources](data/data-blocks.md)
-- Put reusable keys, labels, units, digits, interval fields, and category order under `sources`. Name fields in each view's mapping and write an override only when the view needs a different value. Derive choice parameters with `choices: {source, field}`. Keep visible headers and controls in static fallbacks. [Source declarations](data/data-blocks.md#source-declarations)
-- The pipeline overwrites the same file names in `assets/data/` each run. Field names, types, and keys are a contract with the pages, so treat renames as breaking changes. Changing values is fine.
-- Every site ships its own `refresh-assets.py` at its root (no arguments, or `--check`). Set `LIBRARY` to the site's relative path to `offprint/`. [Terminal refresh](tools/refresh-assets.md)
+- Tabular chart readings live in the direct fallback table, with options only in adjacent JSON (no `series` or `data`); rich point data such as interval bounds stays in JSON. Resolve any table mismatch diagnostic. [Table data](data/charts.md)
+- Static data is fixed once written; dynamic data comes from an external process. Pages load only the wrappers in `generated/`, never raw files (`file://` blocks fetches). [Data wrappers](tools/file-wrapper.md) · [Named sources](data/data-blocks.md)
+- Reusable keys, labels, units, digits, interval fields, and category order go under `sources`. Views name fields and override only where they differ; choice parameters use `choices: {source, field}`. Visible headers and controls stay in static fallbacks. [Source declarations](data/data-blocks.md#source-declarations)
+- The pipeline overwrites the same file names in `assets/data/` each run. Field names, types, and keys are a contract with the pages: renames are breaking, value changes are fine.
+- Every site ships its own `refresh-assets.py` at its root, with `LIBRARY` set to its relative path to `offprint/`. [Terminal refresh](tools/refresh-assets.md)
 
 ```python
 #!/usr/bin/env python3
@@ -152,17 +147,17 @@ if __name__ == '__main__':
     raise SystemExit(main(site / 'assets/site.js'))
 ```
 
-- Refresh is all-or-nothing: one invalid data entry or blocked index blocks every output. Search needs Node.js; without it data still refreshes and the run exits 1. Prefer CSV, TSV, JSON, XML, or Markdown for dynamic sources; YAML needs PyYAML. Never hand-edit `generated/`.
-- One source, many views: bind charts, results tables, matrices, and data views to the source name. Do not duplicate data across pages of a site. Filter with `filter`/`where` or a named transform instead of creating derived copies.
+- Prefer CSV, TSV, JSON, XML, or Markdown for dynamic sources (YAML needs PyYAML at refresh). Never hand-edit `generated/`.
+- One source, many views: bind charts, results tables, matrices, and data views to the source name, never duplicating data across pages. Filter with `filter`/`where` or a named transform, not derived copies.
 
 ## Content conventions
 
-- Add an inline hover/focus tooltip where readers first encounter an unfamiliar acronym, metric, or technical term. Wrap just the term. For a local definition, use `<span data-op-tip="Short definition." data-op-tip-tags="Measure">term</span>` and register `Measure` in `options.tags.glossary`. For recurring terms, define them once in the manifest under `options.tooltips.terms` with a `tags` array and mark their uses with `data-op-term`. Use `OffPrint.util.hint(el, text)` for custom icon buttons. [Tooltips](reading/tooltips.md)
-- Give each tag meaning a consistent colour. Set `data-op-role` with a role from `options.roles.colors`, or use a named palette colour such as `data-op-color="blue"` for a local case. Use distinct colours for distinct meanings and keep the labels explicit. Every `.op-tag` needs a tooltip and a class assigned by its registered label or `data-op-tag-class`. Give glossary tag entries a `color` or `role` in `options.tags.glossary`. [Tags](reading/tags.md)
-- References and citations: give figures, tables, and equations IDs and captions, and link with reference markup instead of typing "Figure 3". Cite manifest keys. [Cross-references](reading/references.md) · [Citations](reading/citations.md)
-- Give an explicit `id` to any heading that another page links to. Formulas use `.op-math` with shared macros.
-- Keep content visible by default. Avoid collapsible disclosures (`<details>` and accordions) for ordinary prose, methods, evidence, and caveats. Use headings and short paragraphs on the page, or link to a dedicated section or page for longer supplementary material. Use [sidenotes](reading/sidenotes.md) for brief side remarks.
-- Use [peek bubbles](reading/peek-bubbles.md) sparingly for a single optional aside. Aim for one or two short sentences that fit without internal scrolling. Put longer explanations, tables, figures, and multi-step instructions in visible sections or on a linked page.
+- Tooltip each unfamiliar acronym, metric, or technical term at first use, wrapping just the term: local `data-op-tip` with `data-op-tip-tags`, or a recurring manifest term marked with `data-op-term`. `OffPrint.util.hint(el, text)` for custom icon buttons. [Tooltips](reading/tooltips.md)
+- One consistent colour per tag meaning: `data-op-role` for site meanings, a named `data-op-color` for a local case, and a `color` or `role` on glossary tag entries. Distinct colours for distinct meanings, with explicit labels; every tag classified and tipped. [Tags](reading/tags.md)
+- Figures, tables, and equations get IDs and captions and are linked with reference markup, never typed "Figure 3". Cite manifest keys. [Cross-references](reading/references.md) · [Citations](reading/citations.md)
+- Explicit `id` on any heading another page links to, so changed text keeps the link. Formulas use `.op-math` with shared macros.
+- Content visible by default: no `<details>` or accordions for ordinary prose, methods, evidence, or caveats. Longer supplementary material goes in its own section or page; brief side remarks in [sidenotes](reading/sidenotes.md).
+- [Peek bubbles](reading/peek-bubbles.md) sparingly, for one optional aside of one or two short sentences that fits without internal scrolling.
 - Quizzes: one stack per file, stable quiz and question `id`s, consistent `group:value` tags (they drive the score-by-tag views), at most 8 shown questions per quiz (`draw` for banks), and a short no-script `<p>` that does not reveal answers. [Quizzes](interact/quiz.md)
 - Interactive views: give linked hosts stable IDs and explicit keys. Independent cards, figure steps, tabs, and worked-example steps can derive keys from labels. Use one selection group or parameter scope per linked concept and name it for the concept.
 
@@ -175,9 +170,8 @@ if __name__ == '__main__':
 
 Every page must work in both **Reader** and **Interactive** standalone export. [Export](setup/export.md)
 
-- Resources must be local, relative, and inside the site root. Remote media is dropped, and video keeps only its poster.
-- Load data through wrappers or inline sources, never from runtime file reads.
-- Author scripts use only the lifecycle API. Declare their extra files with `data-op-export-dependencies` and `data-op-export-resources`, and read them through `OffPrintExportFiles` in export. Startup errors fall back to the Reader capture, so treat a fallback as a bug.
+- Resources follow the [site structure](setup/site-structure.md) rules; data comes from wrappers or inline sources.
+- Author scripts use only the lifecycle API and declare and read their extra files as in [local author scripts](setup/export.md#local-author-scripts). Treat a Reader fallback in Interactive export as a bug.
 
 ## Anti-patterns
 

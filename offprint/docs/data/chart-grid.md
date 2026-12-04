@@ -19,7 +19,7 @@
 - `y` = row axis title (top left), `x` = column axis title (above column labels; column labels sit on top of the plot). `value`: label or `{label, unit, digits}` formats counts, ticks, totals. `height` > 80, else top + rows × (52 with items, 40 without) + 22 per margin row + 10.
 - Values (optional): `z: [[...]]` (rows × columns) or `cells: [{row, column, value?, key?}]`, not both. Finite numbers or numeric text; `null`/blank = no value. Repeated cells fail. Cell keys: nonempty unique strings, default `cell:<rowKey>:<columnKey>`; every cell is a keyed spot, values or not.
 - Table markup uses the row-axis title and column labels in the header, then a row label and values per row. `data-op-key` keys a value cell and `data-op-value` overrides formatted text (empty = missing). Use direct JSON for options such as totals and normalization. Omit explicit `z`, `cells`, and `items` to read values from the table. With explicit matrix or cell data, a differing table cell reports its row and column.
-- Colour: values without zones colour cells with the shared [heatmap scales](chart-heatmap.md#axes-and-colour-scale) (`scale`: `sequential` default, `diverging`, `log`, or `{type, min, max, mid, color, colors}`) plus a side scale bar. Share modes use a fixed 0–100% sequential scale in the scale's (high) colour. Zones present → zones colour; values print as text.
+- Colour: values without zones colour cells with the shared [heatmap `scale`](chart-heatmap.md#axes-and-colour-scale) plus a side scale bar. Share modes use a fixed 0–100% sequential scale in the scale's (high) colour. Zones present → zones colour; values print as text.
 
 ## Items
 

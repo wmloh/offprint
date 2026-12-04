@@ -1,5 +1,5 @@
-Authoring conventions	Recommended project layout, configuration, custom-code ladder, styling, data, export, anti-patterns, and pre-ship checklist	AUTHORING.md
-Offline setup	Load OffPrint offline and register author hooks	setup/setup.md
+Authoring conventions	Project layout, page skeleton, configuration, chart choice, custom-code ladder, styling and composition, data, content, naming, export, anti-patterns, and pre-ship checklist	AUTHORING.md
+Offline setup	Start a minimal offline page and place the manifest, page JSON, and author scripts	setup/setup.md
 Include order	Detect page features, choose profiles, and resolve dependencies	setup/include-order.md
 Site manifest	Configure the site root, pages, features, registries, and generated assets	setup/manifest.md
 Site structure	Lay out one or more site roots around a shared library for offline use and export	setup/site-structure.md
@@ -46,7 +46,7 @@ Linked selection	Synchronize keyed controls, charts, and passive views	interact/
 Step sequences	Control steps, synchronize keyed sequences, and reveal items by step	interact/step-contract.md
 Worked-example steppers	Step through worked examples and their linked views	interact/worked-examples.md
 Scenario comparisons	Compare baseline and variant outcomes on shared scales	interact/scenarios.md
-Quizzes	Quiz stacks with choice, fill-in, matching, and custom questions, stopwatch, hints, feedback, and a results chart	interact/quiz.md
+Quizzes	Build quiz stacks with choice, fill-in, matching, and custom questions, stopwatch, hints, feedback, and a results chart	interact/quiz.md
 Pipeline diagrams	Connect structured blocks with curved routes, branches, steps, and details	diagram/pipelines.md
 Timeline diagrams	Plot point and span events in lanes on a numeric or calendar axis	diagram/timelines.md
 Gantt charts	Schedule tasks with durations, milestones, groups, dependency arrows, derived float and critical path, planned bars, progress, and an as-of line	diagram/gantt.md

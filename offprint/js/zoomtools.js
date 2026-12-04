@@ -333,7 +333,8 @@
     s.onMove = function (event) { move(event.clientX, event.clientY, event); };
     s.onOver = function (event) {
       var el = event.target;
-      s.overChrome = !!(el && typeof el.closest === 'function' && el.closest('.op-zoomtools, .op-zoom-close'));
+      s.overChrome = !!(el && typeof el.closest === 'function' &&
+        el.closest('.op-zoomtools, .op-zoom-close, .op-zoom-save, .op-zoom-save-menu'));
     };
     s.onLeave = function () { s.pointer = null; hidePointer(); };
     s.onScroll = function () {

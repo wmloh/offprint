@@ -219,7 +219,7 @@ function page({ nested, site, config, lateConfig, entryProfile, fail = [], stora
       clicks.forEach(callback => callback({ target, button: 0 }));
     },
     runScript(url) { vm.runInContext(fs.readFileSync(url, 'utf8'), context, { filename: url.pathname }); },
-    async hydrate(payload, shared, signal, saved = null) {
+    async hydrate(payload, shared, signal, saved = null, save) {
       document.readyState = 'complete';
       html.setAttribute('data-op-export-replay', '');
       context.OffPrint = {};
@@ -232,7 +232,7 @@ function page({ nested, site, config, lateConfig, entryProfile, fail = [], stora
         vm.runInContext(script.textContent, context);
         document.currentScript = null;
       };
-      await initialize(document, payload, shared, 'test-nonce', saved, signal);
+      await initialize(document, payload, shared, 'test-nonce', saved, signal, undefined, save);
       return context.OffPrint;
     },
     async start() {

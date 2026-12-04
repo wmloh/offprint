@@ -286,6 +286,7 @@ test('Interactive zoom uses the live figure and tears down before the reader rep
   const plan = page({ config }).OP._boot.exportPlan({}, config, null, false);
   assert.ok(['css/zoom.css', 'css/zoomtools.css', 'css/laser.css'].every(style => plan.styles.includes(style)));
   assert.ok(plan.scripts.indexOf('js/laser.js') < plan.scripts.indexOf('js/zoomtools.js'));
+  assert.ok(plan.scripts.indexOf('js/figure-png.js') >= 0 && plan.scripts.indexOf('js/figure-png.js') < plan.scripts.indexOf('js/zoom.js'));
   const shared = trustedScripts(plan);
   const url = 'file:///original/figures.html';
   const payload = { url, siteURL: url, entryURL: entryURL.href, site: null, profile: null, data: [],
@@ -311,8 +312,10 @@ test('Interactive zoom uses the live figure and tears down before the reader rep
   figure.matches = selector => selector === '.op-page img, .op-page figure';
   p.body.querySelectorAll = selector => selector.startsWith('.op-page img') ? [figure] : [];
   const controller = new AbortController();
-  const runtime = await p.hydrate(payload, shared, controller.signal);
+  const saved = [];
+  const runtime = await p.hydrate(payload, shared, controller.signal, null, (blob, name) => saved.push([blob.type, name]));
   assert.deepEqual(p.loads, []);
+  runtime.figure.toPNG = async (el, options) => new Blob([options.theme], { type: 'image/png' });
   const zoom = runtime._zoom;
   const tools = runtime._zoomTools;
   const find = (host, cls) => descendants(host).find(node => node.className === cls || node.getAttribute('class') === cls);
@@ -326,6 +329,10 @@ test('Interactive zoom uses the live figure and tears down before the reader rep
   const { overlay, stage } = zoom.snapshot();
   assert.equal(figure.parentNode, stage);
   assert.equal(p.document.activeElement, find(overlay, 'op-zoom-close'));
+  // Interactive frames cannot download, so Save PNG hands the image to the export shell.
+  find(overlay, 'op-zoom-save-menu').lastChild.dispatchEvent(new Event('click'));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(saved, [['image/png', 'figure-2x.png']]);
   assert.equal(p.key('2', p.document.activeElement).defaultPrevented, true);
   pointer(overlay, 'pointermove', 50, 50);
   const lens = find(overlay, 'op-zoomtools-lens-view');

@@ -1,5 +1,6 @@
 // Figure zoom: clicking a page image or figure opens it in a frosted full-screen view. Escape, the backdrop,
 // or the close button return it to the page. The element itself moves, so animations and sliders keep working.
+// A Save PNG menu in the view draws the figure through OffPrint.figure.toPNG from figure-png.js.
 (function (root) {
   'use strict';
 
@@ -18,6 +19,15 @@
   var CLOSE_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" ' +
     'stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
   var CLOSE_MS = 260;
+  var SAVE_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" ' +
+    'stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M8 2v8m-3-3 3 3 3-3M2.5 10v3.5h11V10"/></svg>';
+  var SCALES = [2, 3, 4];
+  var THEMES = [['current', 'As shown'], ['light', 'Light'], ['dark', 'Dark']];
+  // PNG choices and a chosen site folder last for the page.
+  var choice = { scale: 2, theme: 'current' };
+  var imageFolder = null;
+  var menus = 0;
 
   var open = null;
   var deactivate;
@@ -43,6 +53,153 @@
     var svg = target.querySelector && target.querySelector('svg[aria-label]');
     var text = (img && img.alt) || (svg && svg.getAttribute('aria-label')) || (cap && cap.textContent.trim()) || '';
     return text ? 'Enlarged: ' + text : 'Enlarged figure';
+  }
+
+  function make(tag, className, text) {
+    var el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text) el.textContent = text;
+    return el;
+  }
+
+  function saveFile(blob, name) {
+    if (boot?.saveFile) return boot.saveFile(blob, name);
+    var url = URL.createObjectURL(blob);
+    var link = make('a');
+    link.href = url;
+    link.download = name;
+    link.hidden = true;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+  }
+
+  // Resolves page image URLs to files in a chosen site folder, through the export dialog's folder mapping.
+  async function folderImages(files) {
+    if (!OffPrint._exportPackage) await boot?.loadExport?.('js/export-package.js');
+    if (!OffPrint._exportPackage?.folder) throw Error('The export tools could not load.');
+    var site = OffPrint._exportPackage.folder(files, new URL(OffPrint._page || root.location.href));
+    return function (url) {
+      try { return site.file(new URL(url)) || null; } catch (error) { return null; }
+    };
+  }
+
+  // The Save PNG button and its menu of scales and themes. Unreadable local images ask for the site folder.
+  function saveControls(state) {
+    if (!OffPrint.figure?.toPNG) return null;
+    var id = 'op-zoom-save-' + (++menus);
+    var button = make('button', 'op-zoom-save');
+    button.type = 'button';
+    button.setAttribute('aria-label', 'Save PNG');
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-controls', id);
+    button.innerHTML = SAVE_ICON;
+    OffPrint.util.hint(button, 'Save PNG');
+    var menu = make('div', 'op-zoom-save-menu');
+    menu.id = id;
+    menu.hidden = true;
+    menu.setAttribute('role', 'group');
+    menu.setAttribute('aria-label', 'Save PNG');
+
+    function group(legend, name, items, key) {
+      var set = make('fieldset', 'op-zoom-save-group');
+      set.appendChild(make('legend', null, legend));
+      items.forEach(function (item) {
+        var label = make('label');
+        var input = make('input');
+        input.type = 'radio';
+        input.name = id + '-' + name;
+        input.value = String(item[0]);
+        input.checked = item[0] === choice[key];
+        input.addEventListener('change', function () { if (input.checked) choice[key] = item[0]; });
+        label.appendChild(input);
+        label.appendChild(make('span', null, item[1]));
+        set.appendChild(label);
+      });
+      return set;
+    }
+
+    var folder = make('div', 'op-zoom-save-folder');
+    folder.hidden = true;
+    var picker = make('input');
+    picker.type = 'file';
+    picker.setAttribute('webkitdirectory', '');
+    picker.hidden = true;
+    var choose = make('button', 'op-button', 'Choose site folder');
+    choose.type = 'button';
+    folder.appendChild(choose);
+    folder.appendChild(picker);
+    var status = make('p', 'op-zoom-save-status');
+    status.setAttribute('aria-live', 'polite');
+    status.hidden = true;
+    var go = make('button', 'op-button', 'Save PNG');
+    go.type = 'button';
+    menu.appendChild(group('Scale', 'scale', SCALES.map(function (n) { return [n, n + '×']; }), 'scale'));
+    menu.appendChild(group('Theme', 'theme', THEMES, 'theme'));
+    menu.appendChild(folder);
+    menu.appendChild(status);
+    menu.appendChild(go);
+    var busy = false;
+
+    function setOpen(on, focus) {
+      menu.hidden = !on;
+      button.setAttribute('aria-expanded', String(on));
+      if (on) (menu.querySelector('input:checked') || go).focus({ preventScroll: true });
+      else if (focus) button.focus({ preventScroll: true });
+    }
+
+    function say(text) {
+      status.hidden = !text;
+      status.textContent = text;
+    }
+
+    async function run() {
+      if (busy) return;
+      busy = true;
+      go.setAttribute('aria-busy', 'true');
+      say('Drawing the figure…');
+      try {
+        var scale = choice.scale;
+        var blob = await OffPrint.figure.toPNG(state.target, { scale: scale, theme: choice.theme,
+          images: imageFolder || undefined });
+        if (state.listeners.signal.aborted) return;
+        var name = OffPrint._figurePNG.filename(state.target, scale);
+        await saveFile(blob, name);
+        say('Saved ' + name + '.');
+      } catch (error) {
+        if (state.listeners.signal.aborted) return;
+        if (error.code === 'images' && !imageFolder && !boot?.saveFile) {
+          folder.hidden = false;
+          say(error.message + ' Choose the site folder to include local images.');
+          choose.focus({ preventScroll: true });
+        } else if (error.code === 'blocked') say('This browser blocked the PNG. Try Chrome, Edge, or Firefox.');
+        else say(error.message || 'The PNG could not be saved.');
+      } finally {
+        busy = false;
+        go.removeAttribute('aria-busy');
+      }
+    }
+
+    var options = { signal: state.listeners.signal };
+    button.addEventListener('click', function () { setOpen(menu.hidden); }, options);
+    go.addEventListener('click', run, options);
+    choose.addEventListener('click', function () { picker.click(); }, options);
+    picker.addEventListener('change', async function () {
+      var files = Array.from(picker.files || []);
+      picker.value = '';
+      if (!files.length) return;
+      try {
+        imageFolder = await folderImages(files);
+        folder.hidden = true;
+      } catch (error) {
+        say(error.message);
+        return;
+      }
+      run();
+    }, options);
+    return { button: button, menu: menu, isOpen: function () { return !menu.hidden; },
+      close: function (focus) { setOpen(false, focus); } };
   }
 
   function beginClose(origin, dispose) {
@@ -128,6 +285,12 @@
     target.classList.add('op-zoomed');
     stage.appendChild(target);
     overlay.appendChild(stage);
+    var listeners = new AbortController();
+    var save = saveControls({ target: target, listeners: listeners });
+    if (save) {
+      overlay.appendChild(save.button);
+      overlay.appendChild(save.menu);
+    }
     overlay.appendChild(closeButton);
     document.body.appendChild(overlay);
     document.documentElement.classList.add('op-zoom-open');
@@ -135,11 +298,14 @@
     var removeShortcut = OffPrint.shortcuts.register({
       id: 'zoom.close', key: 'Escape', label: 'Close enlarged figure', scope: overlay, editable: true,
       active: function () { return true; },
-      run: function () { close('user'); }
+      run: function () {
+        if (save?.isOpen()) save.close(true);
+        else close('user');
+      }
     });
     OffPrint._shortcutHint(closeButton, 'zoom.close', 'Close');
     var state = open = { target: target, placeholder: placeholder, overlay: overlay, stage: stage, opener: opener,
-      removeShortcut: removeShortcut, listeners: new AbortController() };
+      removeShortcut: removeShortcut, listeners: listeners, save: save };
     var options = { signal: state.listeners.signal };
     overlay.addEventListener('keydown', function (event) {
       if (event.key !== 'Tab' || event.defaultPrevented) return;
@@ -152,6 +318,10 @@
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     }, options);
     overlay.addEventListener('click', function (event) {
+      if (save?.isOpen() && !save.menu.contains(event.target) && !save.button.contains(event.target)) {
+        save.close(false);
+        return;
+      }
       if (event.target === overlay || event.target === stage) close('user');
     }, options);
     closeButton.addEventListener('click', function () { close('user'); }, options);

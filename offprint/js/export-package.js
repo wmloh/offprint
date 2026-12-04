@@ -1205,5 +1205,5 @@
       build: function (selected, options) { return build(folder, site, manifestCache, selected, options); } };
   }
 
-  OP._exportPackage = { prepare: prepare, stageSections: stageSections };
+  OP._exportPackage = { prepare: prepare, stageSections: stageSections, folder: documentationFolder };
 })(window);

@@ -108,7 +108,7 @@ img.op-zoomed {
   cursor: auto;
 }
 
-.op-zoom-close {
+:is(.op-zoom-close, .op-zoom-save) {
   position: fixed;
   top: var(--op-space-3);
   right: var(--op-space-3);
@@ -125,7 +125,101 @@ img.op-zoomed {
   transition: background-color 0.15s, color 0.15s;
 }
 
-.op-zoom-close:hover {
+:is(.op-zoom-close, .op-zoom-save):hover,
+.op-zoom-save[aria-expanded="true"] {
   background: var(--op-bg-hover);
   color: var(--op-text);
+}
+
+/* Save PNG: an icon button left of Close that opens a small menu of scale and theme choices. */
+.op-zoom-save {
+  right: calc(var(--op-space-3) + 36px + var(--op-space-2));
+}
+
+.op-zoom-save-menu {
+  position: fixed;
+  top: calc(var(--op-space-3) + 36px + var(--op-space-2));
+  right: var(--op-space-3);
+  display: grid;
+  gap: var(--op-space-3);
+  width: 15rem;
+  padding: var(--op-space-3);
+  border: 1px solid var(--op-border-strong);
+  border-radius: var(--op-radius-lg);
+  background: var(--op-bg);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+  color: var(--op-text);
+  font-size: 0.875rem;
+  cursor: auto;
+}
+
+.op-zoom-save-menu[hidden],
+.op-zoom-save-menu [hidden] {
+  display: none;
+}
+
+.op-zoom-save-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--op-space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.op-zoom-save-group legend {
+  margin-bottom: var(--op-space-1);
+  padding: 0;
+  color: var(--op-text-muted);
+  font-size: 0.75rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.04em;
+}
+
+.op-zoom-save-group label {
+  position: relative;
+  display: inline-flex;
+}
+
+/* Radios are hidden behind chip labels and stay focusable. */
+.op-zoom-save-group input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.op-zoom-save-group span {
+  padding: 0.2em 0.65em;
+  border-radius: 999px;
+  background: var(--op-gray-bg);
+  color: var(--op-text-muted);
+}
+
+.op-zoom-save-group input:checked + span {
+  background: var(--op-blue-bg);
+  color: var(--op-blue);
+  font-weight: 600;
+}
+
+.op-zoom-save-group input:focus-visible + span {
+  outline: 2px solid var(--op-focus);
+  outline-offset: 2px;
+}
+
+.op-zoom-save-status {
+  margin: 0;
+  color: var(--op-text-muted);
+}
+
+.op-zoom-save-menu > .op-button[aria-busy="true"] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+@media print {
+  :is(.op-zoom-save, .op-zoom-save-menu) {
+    display: none !important;
+  }
 }

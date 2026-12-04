@@ -15,6 +15,7 @@ Load an ordered classic author script after [the offline entry](../setup/setup.m
 | `OffPrint.data.define(name, input)`, `source(name)`, `defineTransform(name, fn)`, `names()` | Register data and synchronous transforms in setup. Read or replace a named source through its controller. The registry also exposes `parse`, `table`, and `valueOf`. Needs `data`. [Named sources](../data/data-blocks.md) |
 | `OffPrint.quiz.defineType(name, def)`, `mount(target, input, options?)`, `get(target)`, `types()` | Register custom question types in setup, mount a quiz from data, or read a quiz controller in `ready`. Needs `quiz`. [Quizzes](../interact/quiz.md) |
 | `OffPrint.chart.addon(id, parts)`, `addons()`, `layers()`, `scale(name)`, `legend(name)` | Register chart types, scales, legends, and layers before charts mount, and list or look them up. Needs `chart`. [Chart add-ons](chart-addons.md) |
+| `OffPrint.figure.toPNG(el, options?)` | Draw a figure, or any element, to a PNG `Blob` at a scale and theme. Needs `zoom`. [Figure PNG](#figure-png) |
 | `OffPrint.pipeline.glyph(name, spec)`, `glyphs(use?)` | Register pipeline operator, shape, or mark glyphs in setup, and list registered names. Needs `pipeline`. [Pipeline glyphs](#pipeline-glyphs) |
 
 Given `<span data-page-title>Field notes</span>`, this author script fills the span during enhancement.
@@ -50,6 +51,22 @@ OffPrint.setup((op) => {
 - `port`: `circle` (op default; ellipse edge toward the line), `box` (rectangle edge), `center`, `side` (shape default; side midpoint), or `fn(box, toward, side)` returning a box-local `[x, y]` (`toward` = outward unit vector of the line, `side` = its block side). An invalid return warns and uses the centre.
 - `ratio` (op): width as a multiple of `--op-pipe-op-size`, a number or `fn(count)`. `label`: accessible name for operators and marks (default: the name, capitalized, dashes as spaces).
 - Shapes needing extra padding take it from an author stylesheet (`.op-pipeline-ready .op-pipe-block[data-op-shape="name"]`). No-script text for an operator is `aria-label`, else the raw name.
+
+## Figure PNG
+
+`OffPrint.figure.toPNG(el, {scale, theme, background, images})` returns a promise for an `image/png` `Blob`; the caller saves it. The zoom view's [Save PNG](../interact/figure-zoom.md#save-png) uses it.
+
+```js
+const blob = await OffPrint.figure.toPNG('fig-arch', { scale: 3, theme: 'light' });
+```
+
+- `el`: a connected element or its ID. A clone renders off screen beside it (inert, `aria-hidden`), so page and block styles still match; it is removed before drawing. Width: the element's layout width; height: the clone's full height (scroll limits lifted).
+- `scale`: 0–8, default 2. `theme`: `current` (default), `light`, or `dark` (pins `data-op-theme` on the clone). `background`: a CSS colour, `transparent`, or omitted for the element's own background, else `--op-bg`.
+- Styles: every computed property is written inline where it differs from the tag's default (read in a closed shadow root) or the parent; box, position, and font size and weight always. Custom properties, transitions, animations, cursors, and scroll settings are dropped, so tokens and `light-dark()` arrive resolved. `::before`/`::after` with content become rules. Scripts, frames, embeds, and `display: none` HTML subtrees are dropped. Form values and canvas pixels carry over. Fragment references (`url(#arrow)`) stay.
+- Fonts: `@font-face` rules for used families from readable style sheets, with sources fetched to data URLs; unreadable sources are dropped. KaTeX faces missing after that come from the bundled `js/export-library.js` (loaded on demand). Other web fonts on `file://` pages fall back to local fonts.
+- Images (`img`, SVG `image`, CSS `url()`): data URLs as is, then `images(url)` (a function returning a data URL string, `Blob`, `File`, or `null`), then a fetch (not `file:`), then the loaded image through a canvas.
+- Drawn as SVG `foreignObject` onto a canvas at `scale` × CSS pixels (max 16384 px a side).
+- Rejections carry `code`: `target`, `options`, `size` (empty or too large), `images` (with `urls`), `render`, `blocked`. `blocked` also reports the `figure-png` diagnostic.
 
 ## Events
 

@@ -122,7 +122,7 @@
     controls: { option: function (options) { return object(options.controls); },
       needs: ['base'], css: ['controls'], script: 'controls', api: '_controls' },
     zoom: { markup: '[data-op-zoom]:not([data-op-zoom="false"], [data-op-no-zoom])',
-      needs: ['base'], css: ['zoom'], script: 'zoom', api: '_zoom' },
+      needs: ['base'], css: ['zoom'], scripts: ['figure-png', 'zoom'], api: '_zoom' },
     'zoom-tools': { markup: '[data-op-zoom-tools]',
       needs: ['zoom'], css: ['laser', 'zoomtools'], scripts: ['laser', 'zoomtools'], api: '_zoomTools' }
   };
@@ -760,6 +760,8 @@
     capturing: replaying && !exportContext.interactive,
     presentationRoute: exportContext?.presentationRoute,
     presentationSlides: exportContext?.presentationSlides,
+    // Interactive export frames cannot download, so the export shell saves files for them.
+    saveFile: exportContext?.save || null,
     enabled: function (id) { return active.has(id) && !failed.has(id); },
     canInitialize: function (name) {
       var id = own(moduleFeatures, name) ? moduleFeatures[name] : name;

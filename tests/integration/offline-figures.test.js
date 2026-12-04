@@ -47,6 +47,74 @@ test('custom figures expose keyed animation state and committed zoom lifecycle e
   assert.equal(p.body.focused, true);
 });
 
+test('the zoom view saves a PNG at the chosen scale and theme and asks for the site folder for local images', async () => {
+  const downloads = [];
+  const timer = (fn, ms) => { const id = setTimeout(fn, ms); id.unref?.(); return id; };
+  const p = page({ config: { profile: 'none', features: { zoom: true } }, download: node => downloads.push(node),
+    globals: { setTimeout: timer } });
+  const figure = p.body.appendChild(element('figure'));
+  figure.id = 'fig-arch';
+  p.ids.set('fig-arch', figure);
+  await p.start();
+  const calls = [];
+  let result = new Blob(['png'], { type: 'image/png' });
+  p.OP.figure.toPNG = async (el, options) => {
+    calls.push([el, { ...options }]);
+    if (result instanceof Error) throw result;
+    return result;
+  };
+  assert.equal(p.OP._zoom.open(figure), true);
+  const { overlay } = p.OP._zoom.snapshot();
+  const find = (node, name) => node.childNodes.find(child => child.className === name);
+  const button = find(overlay, 'op-zoom-save');
+  const menu = find(overlay, 'op-zoom-save-menu');
+  assert.equal(overlay.lastChild.className, 'op-zoom-close');
+  assert.equal(button.getAttribute('aria-label'), 'Save PNG');
+  assert.equal(button.getAttribute('aria-controls'), menu.id);
+  assert.equal(button.title, 'Save PNG');
+  assert.equal(menu.hidden, true);
+  button.dispatchEvent(new Event('click'));
+  assert.equal(menu.hidden, false);
+  assert.equal(button.getAttribute('aria-expanded'), 'true');
+
+  const [scales, themes, folder, status, save] = menu.childNodes;
+  const choices = set => set.childNodes.slice(1).map(label => label.childNodes[0]);
+  assert.deepEqual(choices(scales).map(input => [input.value, input.checked]), [['2', true], ['3', false], ['4', false]]);
+  assert.deepEqual(choices(themes).map(input => input.value), ['current', 'light', 'dark']);
+  const pick = input => { input.checked = true; input.dispatchEvent(new Event('change')); };
+  pick(choices(scales)[2]);
+  pick(choices(themes)[2]);
+  save.dispatchEvent(new Event('click'));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(calls.map(([el, options]) => [el, options.scale, options.theme, options.images]),
+    [[figure, 4, 'dark', undefined]]);
+  assert.deepEqual(downloads.map(link => link.download), ['fig-arch-4x.png']);
+  assert.match(downloads[0].href, /^blob:/);
+  assert.equal(status.textContent, 'Saved fig-arch-4x.png.');
+
+  result = Object.assign(new Error('A local image in the figure could not be read.'), { code: 'images' });
+  save.dispatchEvent(new Event('click'));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(folder.hidden, false);
+  assert.equal(status.textContent, 'A local image in the figure could not be read. Choose the site folder to include local images.');
+  result = Object.assign(new Error('Blocked'), { code: 'blocked' });
+  save.dispatchEvent(new Event('click'));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(status.textContent, 'This browser blocked the PNG. Try Chrome, Edge, or Firefox.');
+
+  // Escape closes the menu first, then the view; choices last for the page.
+  assert.equal(p.key('Escape', overlay).defaultPrevented, true);
+  assert.equal(menu.hidden, true);
+  assert.equal(p.OP._zoom.isOpen(), true);
+  p.key('Escape', overlay);
+  overlay.dispatchEvent(new Event('transitionend'));
+  assert.equal(p.OP._zoom.isOpen(), false);
+  p.OP._zoom.open(figure);
+  const again = find(p.OP._zoom.snapshot().overlay, 'op-zoom-save-menu');
+  assert.deepEqual(choices(again.childNodes[0]).map(input => input.checked), [false, false, true]);
+  assert.notEqual(again.id, menu.id);
+});
+
 test('diagram fullscreen requires an opt-in and opens from the background or keyboard', async () => {
   const p = page({ config: { profile: 'none', features: { zoom: true } } });
   const figures = ['op-timeline', 'op-sequence', 'op-tree-diagram', 'regular'].map((cls, i) => {

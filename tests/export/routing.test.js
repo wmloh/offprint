@@ -179,12 +179,13 @@ test('an isolated deck routes slide history and captures its session before leav
   const { run, authorFrame } = load()._exportReader;
   const location = new URL('file:///moved/Interactive.html#page-2/caf%C3%A9%2Fmore');
   const window = new EventTarget();
-  const document = Object.assign(new EventTarget(), { body: {} });
+  const document = Object.assign(new EventTarget(), { body: { append() {} } });
   document.activeElement = document.body;
   const status = {};
   let frame;
   const host = { dataset: { initial: 'page-1' }, replaceChildren: (_, current) => { frame = current; } };
   const slides = [['intro', 'Introduction', 1], ['results', 'Results', 1]];
+  const downloads = [];
   const payload = {
     url: 'file:///source/deck.html', base: 'file:///source/', slides, markup: ['<body></body>'],
     modules: [], data: [], imports: [], inlineData: [], site: null, author: { before: [], after: [], files: [] }
@@ -199,7 +200,8 @@ test('an isolated deck routes slide history and captures its session before leav
   };
   document.querySelector = selector => ({ '#export-bundle': bundle, '#export-page': host, '#export-status': status })[selector];
   document.createElement = () => Object.assign(new EventTarget(), {
-    contentWindow: {}, contentDocument: null, setAttribute(name, value) { this[name] = value; }
+    contentWindow: {}, contentDocument: null, setAttribute(name, value) { this[name] = value; },
+    click() { downloads.push([this.download, this.href.slice(0, 5)]); }, remove() {}
   });
   const history = {
     writes: [],
@@ -209,13 +211,13 @@ test('an isolated deck routes slide history and captures its session before leav
   const activeSlides = [];
   const progress = [];
   const chrome = { page() {}, follow() {}, scrolled() {}, deckPosition: (_, slide, presenting) => activeSlides.push([slide, presenting]),
-    remoteProgress: data => progress.push(data.readings),
+    remoteProgress: data => progress.push(data.readings), remoteZoom() {},
     mountRemote(data, _, send, deck) { assert.deepEqual(JSON.stringify(deck), JSON.stringify(slides)); } };
   const readingSource = () => 'null';
   vm.runInNewContext(`(${run})(assemble, null, null, controls, null, fileKey, authorFrame, null, readingSource)`, {
-    document, window, location, history, AbortController, URL, crypto: require('node:crypto').webcrypto,
-    setTimeout, clearTimeout, assemble: parts => parts[0], controls: () => chrome,
-    fileKey: url => url.pathname, authorFrame, readingSource
+    document, window, location, history, AbortController, URL, Blob, crypto: require('node:crypto').webcrypto,
+    setTimeout: (fn, ms) => { const id = setTimeout(fn, ms); id.unref(); return id; }, clearTimeout,
+    assemble: parts => parts[0], controls: () => chrome, fileKey: url => url.pathname, authorFrame, readingSource
   });
   function connect() {
     assert.equal(frame.sandbox, 'allow-scripts');
@@ -243,6 +245,17 @@ test('an isolated deck routes slide history and captures its session before leav
   const first = connect();
   assert.equal(first.sent.at(-1).fragment, 'café/more');
   assert.equal(first.sent.at(-1).focus, true);
+  // The shell saves figure PNGs for the frame only while its zoom view is open, with a plain .png name.
+  const png = new Blob(['png'], { type: 'image/png' });
+  first.send({ type: 'save', blob: png, name: 'fig-2x.png' });
+  first.send({ type: 'zoom', open: true });
+  first.send({ type: 'save', blob: png, name: '../fig.png' });
+  first.send({ type: 'save', blob: new Blob(['<p>'], { type: 'text/html' }), name: 'fig.png' });
+  first.send({ type: 'save', blob: 'png', name: 'fig.png' });
+  first.send({ type: 'save', blob: png, name: 'fig-2x.png' });
+  first.send({ type: 'zoom', open: false });
+  first.send({ type: 'save', blob: png, name: 'fig-3x.png' });
+  assert.deepEqual(downloads, [['fig-2x.png', 'blob:']]);
   const report = { type: 'progress', readings: [4, 220], height: 240, percent: 10, bottom: false, remaining: 20, end: 270 };
   first.send({ ...report, readings: [4] });
   first.send(report);

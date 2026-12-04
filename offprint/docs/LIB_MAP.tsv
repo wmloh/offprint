@@ -38,7 +38,7 @@ Detail panes	Display keyed details from cards, steps, diagrams, or selections	in
 Figure steps	Select figure states and show their details	interact/figure-steps.md
 Scroll reveals	Animate blocks as they approach the viewport centre	interact/reveals.md
 Split views	Arrange responsive panes with staggered reveals	interact/split-views.md
-Figure zoom	Enlarge a live figure in a full-screen dialog	interact/figure-zoom.md
+Figure zoom	Enlarge a live figure in a full-screen dialog and save it as a PNG at 2×–4× in either theme	interact/figure-zoom.md
 Zoom tools	Magnify, point, draw, erase, and measure in the zoom dialog	interact/zoom-tools.md
 Choice groups	Choose one or more options with chips or a combobox	interact/choices.md
 Parameters	Define scoped values and source-derived choices linked to controls, plots, and selections	interact/parameters.md

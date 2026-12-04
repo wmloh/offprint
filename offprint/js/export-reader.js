@@ -987,7 +987,7 @@
     };
   }
 
-  async function startInteractive(doc, payload, shared, nonce, saved, signal, presentationRoute) {
+  async function startInteractive(doc, payload, shared, nonce, saved, signal, presentationRoute, save) {
     var view = doc.defaultView;
     var paths = new Map(payload.modules);
     var author = payload.author;
@@ -1078,6 +1078,7 @@
       freshView: !saved,
       presentationRoute: presentationRoute,
       presentationSlides: payload.slides,
+      save: save || null,
       combinedStyles: payload.combined, features: payload.features, identities: payload.identities,
       hasData: function (name) { return data.has(name); },
       loadModule: function (url, css) {
@@ -1216,7 +1217,8 @@
       var route = data.payload.slides && function (position, fragment, previous, replace, presenting) {
         send({ type: 'deck', position: position, fragment: fragment, previous: previous, replace: replace, presenting: presenting });
       };
-      state = await startInteractive(document, data.payload, data.shared, null, data.saved, controller.signal, route);
+      state = await startInteractive(document, data.payload, data.shared, null, data.saved, controller.signal, route,
+        function (blob, name) { send({ type: 'save', blob: blob, name: name }); });
       deck = route && window.OffPrint._presentation;
       var main = document.querySelector('.op-page') || document.querySelector('main') || document.body;
       sections = deck ? deck.slides : headings(document).filter(function (node) { return node.id; });
@@ -1331,6 +1333,22 @@
     }) : []);
     var running, pageState, isolated;
     var chrome = controls(host, headings, tips, navigate, bundle.icons, reading, shortcutInput);
+
+    // Interactive page frames cannot download, so the shell saves their figure PNGs.
+    function saveFile(blob, name) {
+      if (Object.prototype.toString.call(blob) !== '[object Blob]' || blob.type !== 'image/png' ||
+          blob.size > 256 * 1024 * 1024 || typeof name !== 'string' || !/^[\w.-]{1,120}\.png$/.test(name)) return false;
+      var url = URL.createObjectURL(new Blob([blob], { type: 'image/png' }));
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = name;
+      link.hidden = true;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+      return true;
+    }
 
     function destination() {
       var [page, fragment] = location.hash.slice(1).split('/');
@@ -1550,7 +1568,7 @@
 
     function openAuthorFrame(current, record, payload, saved, markup, nonce, fallback) {
       var session = crypto.randomUUID();
-      var port, loaded, started, headingCount, captureTimer;
+      var port, loaded, started, headingCount, captureTimer, zoomed;
       var deadline = setTimeout(function () { fallback('The author page did not finish starting.'); }, 10000);
       var targets = new Set(record.targets);
       var state = isolated = {
@@ -1646,7 +1664,9 @@
             Number.isFinite(data.end) && (data.remaining === null || Number.isFinite(data.remaining))) {
           chrome.remoteProgress({ ...data, readings: state.readings.map(function (index) { return data.readings[index]; }) });
         } else if (data.type === 'zoom' && size === 2 && typeof data.open === 'boolean') {
-          chrome.remoteZoom(data.open);
+          chrome.remoteZoom(zoomed = data.open);
+        } else if (data.type === 'save' && size === 3 && zoomed) {
+          saveFile(data.blob, data.name);
         } else if (data.type === 'key' && size === 2 && ['n', 'f', 't', 'j', 'k'].includes(data.key)) {
           chrome.remoteKey(data.key);
         } else if (data.type === 'link' && size === 2 && typeof data.href === 'string' && data.href.length <= 8192) {
@@ -1763,7 +1783,7 @@
               var state = await startInteractive(doc, payload, bundle.shared, nonce,
                 committed.get(page) || payload.state, controller.signal, payload.slides && function (position, fragment, previous, replace, presenting) {
                   if (current === frame) deckRoute(record, position, fragment, previous, replace, presenting);
-                });
+                }, function (blob, name) { return current === frame && saveFile(blob, name); });
               if (current !== frame || controller.signal.aborted) return;
               pageState = state;
               deck = payload.slides;

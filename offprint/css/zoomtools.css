@@ -216,6 +216,6 @@
   display: none;
 }
 
-.op-zoom .op-zoom-close {
+.op-zoom :is(.op-zoom-close, .op-zoom-save, .op-zoom-save-menu) {
   z-index: 4;
 }

@@ -15,5 +15,6 @@ Put `data-op-zoom-tools` on `<body>` to activate the tools and their `zoom` depe
 - Ink modes remember their own swatch within the session and expose Undo (Ctrl or Cmd+Z), which reverses the last stroke or erase, and Clear, which cannot be undone. Closing discards ink, measurement, and tool state. Tool keys follow toolbar order; on sequence and tree diagrams, which have no measure tool, 6 does nothing. Tool shortcuts skip typing fields. The magnifier's cloned content is inert and has IDs removed.
 - The crosshair follows the current chart, timeline, or Gantt scale. Sequence and tree diagrams offer every tool except measure.
 - Tool buttons use [control hints](../reading/tooltips.md) naming the tool and key.
+- Save PNG and Close sit outside the pill, top right, and count as chrome for the lens and laser. PNGs never include ink, the lens, or readouts. [Save PNG](figure-zoom.md#save-png)
 
 [Figure zoom](figure-zoom.md) · [Charts](../data/charts.md) · [Source](../../js/zoomtools.js)

@@ -37,7 +37,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     tree-diagram.css: Tree cards, disclosure controls, and animated branch positions
     timeline.css: Responsive timeline axes, lane labels, point and span event controls, and a print list
     gantt.css: Gantt task rows, bars with progress fills, planned bars, milestones, group summaries and toggles, dependency arrows, critical and unmet highlights, the as-of line, layer chips, weekend shading, and a print list
-    zoom.css: Frosted full-screen figure zoom view
+    zoom.css: Frosted full-screen figure zoom view and its Save PNG button and menu
     zoomtools.css: Zoom-view tool pill, magnifier lens, laser dot, trace and rings, ink, crosshair and ruler readouts
     bubble.css: Tinted peek bubbles that grow in place, with content blurred except while hovered and scrolling that passes to the page at their ends
     refs.css: Caption and equation numbers, reference flash, preview cards, citations, and reference lists
@@ -73,7 +73,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     export-library.js: Generated library styles and KaTeX fonts loaded on demand for standalone exports
     export-runtime.js: Generated trusted classic scripts loaded on demand for Interactive exports
     export-resources.js: Offline resolution and content-based sharing of stylesheets, fonts, and images
-    export-reader.js: Interactive page and stage startup and replay, isolated author pages, shell shortcuts and stage fullscreen, mixed-site navigation, Reader figure steps, reading controls, and tooltips
+    export-reader.js: Interactive page and stage startup and replay, isolated author pages, shell shortcuts and stage fullscreen, shell-saved figure PNGs, mixed-site navigation, Reader figure steps, reading controls, and tooltips
     export-dialog.js: Reader and Interactive mode selection, folder and page pickers, preview and consent for imports and author scripts, cancellation, download, and saved-data clearing
     core.js: OffPrint namespace, shared reading-control and theme icons, the shared clone sanitizer, self-contained focus-block, heading-jump, and disclosure-slide helpers also run by the export shell, module and shortcut registries, data-op-* and clipboard helpers, shared control hints in the tooltip card, data-op-max-width limits, the shared sequence registry, controller, events, group binding, and step pill, reveal-step followers, heading slugs, glossary term keys, tag shapes and the tag class registry, manifest normalization including the glossary page entry, depth-first infographic canvas order and titles, the known token list with the authored inline-style check, pinned block theme lookup, and the shared figure, sub-figure, table, and equation numbering scan
     roles.js: Manifest role colours as CSS variables, role tips, and data-op-legend rendering with tooltips
@@ -104,7 +104,8 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     tree-diagram.js: Collapsible visual hierarchy, animated layout, and keyed node selection
     timeline.js: Numeric and calendar timelines from markup or named records, with lane packing, keyed selection, and detail panes
     gantt.js: Gantt charts from markup or named records with durations, milestones, collapsible groups, right-angled dependency arrows, unmet-link warnings, derived float and critical path, planned bars, progress, an as-of line, layer chips, reveal steps, and keyed selection
-    zoom.js: Full-screen images and figures that keep their block's pinned theme, with subscribable state and a teardown event for extensions
+    zoom.js: Full-screen images and figures that keep their block's pinned theme, a Save PNG menu with scale, theme, and site-folder image access, subscribable state, and a teardown event for extensions
+    figure-png.js: Public OffPrint.figure.toPNG that draws a themed clone of any element, with inlined computed styles, fonts including KaTeX, and images, onto a canvas at a chosen scale
     zoomtools.js: Presentation tools in the zoom view: cursor, live-clone magnifier, laser pointer, pen and highlighter ink with an eraser, Undo, and Clear, chart, timeline, and Gantt crosshairs, plus a ruler on other figures
     bubble.js: Turns details into peek bubbles that smoothly enlarge in place near the viewport centre and shrink back once scrolled past
     refs.js: Numbered figures, lettered sub-figures, tables, and equations, filled same-page and cross-page reference links with hover previews, and manifest-bibliography citations with a reference list

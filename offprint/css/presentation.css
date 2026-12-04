@@ -1,0 +1,390 @@
+@media screen {
+  .op-deck-page body > .op-presentation-stage {
+    --op-page-max-width: calc(1440px + 2 * var(--op-page-gutter, 0px));
+  }
+
+  :where(.op-deck-page) body > .op-presentation-stage {
+    max-width: var(--op-page-max-width);
+    margin-inline: auto;
+  }
+
+  .op-deck-page .op-presentation-stage > section[data-op-slide] {
+    position: relative;
+    inset: auto;
+    width: 1920px;
+    height: 1080px;
+    zoom: var(--op-slide-scale, 1);
+    color: var(--op-text, #252a34);
+    font: 28px/1.45 var(--op-font, system-ui);
+  }
+
+  .op-deck-page [data-op-slide] { scroll-margin-block-start: calc(3.75rem / var(--op-slide-scale, 1)); }
+
+  .op-deck-page .op-deck-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--op-space-3, 0.75rem);
+    margin-block: var(--op-space-5, 1.25rem) var(--op-space-2, 0.5rem);
+  }
+
+  .op-deck-present { font-size: 14px; }
+
+  .op-presentation-stage > section[data-op-slide] {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    margin: 0;
+    padding: var(--op-slide-padding, 84px 112px);
+    overflow: clip;
+    isolation: isolate;
+    background: var(--op-slide-background,
+      linear-gradient(90deg, var(--op-slide-accent), color-mix(in srgb, var(--op-slide-accent) 30%, transparent) 22%, transparent 48%)
+        top left / 100% 6px no-repeat,
+      radial-gradient(ellipse 58% 72% at 100% 100%, color-mix(in srgb, var(--op-slide-accent) var(--op-slide-glow), transparent), transparent 72%),
+      radial-gradient(ellipse 38% 46% at 100% 0%, color-mix(in srgb, var(--op-purple, #9065b0) calc(var(--op-slide-glow) / 2), transparent), transparent 70%),
+      var(--op-bg, white));
+  }
+
+  /* Decorative texture sits under the content and fades out toward the upper left, where headlines start. */
+  .op-presentation-stage > section[data-op-slide]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--op-slide-texture);
+    mask-image: radial-gradient(ellipse 62% 78% at 100% 100%, #000 10%, transparent 75%);
+  }
+
+  .op-presentation-stage {
+    --op-slide-accent: var(--op-blue, #337ea9);
+    --op-slide-glow: 16%;
+    --op-slide-texture:
+      repeating-radial-gradient(circle at 100% 100%, transparent 0 63px, color-mix(in srgb, var(--op-slide-accent) 14%, transparent) 64px 65px),
+      radial-gradient(circle, color-mix(in srgb, var(--op-text, #37352f) 16%, transparent) 1.5px, transparent 2px) 0 0 / 28px 28px;
+  }
+
+  /* Step emphasis shares these motion tokens. Dim fades and desaturates, focus lifts in place, and zoom moves the
+     targets to the canvas centre over a scrim; marked elements keep easing back after a step clears them. */
+  .op-presentation-stage {
+    --op-slide-step-duration: 280ms;
+    --op-slide-zoom-duration: 420ms;
+    --op-slide-step-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --op-slide-dim-opacity: 0.35;
+    --op-slide-focus-scale: 1.04;
+    --op-slide-scrim: color-mix(in srgb, var(--op-bg, Canvas) 92%, transparent);
+    --op-slide-zoom-backdrop-opacity: 0.12;
+  }
+
+  /* Outranks component transitions such as reading focus mode's, which would otherwise snap scale and transform. */
+  .op-presentation-stage [data-op-slide-eased] {
+    transition: opacity var(--op-slide-step-duration) var(--op-slide-step-ease),
+      filter var(--op-slide-step-duration) var(--op-slide-step-ease),
+      scale var(--op-slide-step-duration) var(--op-slide-step-ease),
+      transform var(--op-slide-zoom-duration) var(--op-slide-step-ease);
+  }
+
+  .op-presentation-stage :is([data-op-slide-dim], [data-op-slide-backdrop]) {
+    opacity: var(--op-slide-dim-opacity);
+    filter: grayscale(1);
+  }
+
+  .op-presentation-stage :is([data-op-slide-dim], [data-op-slide-backdrop]) :is([data-op-slide-dim], [data-op-slide-backdrop]) {
+    opacity: 1;
+    filter: none;
+  }
+
+  /* Under zoom, everything off the target path recedes further so translucent targets stay readable over the scrim. */
+  .op-presentation-stage [data-op-slide-backdrop="zoom"] { opacity: var(--op-slide-zoom-backdrop-opacity); }
+
+  .op-presentation-stage :is([data-op-slide-emphasis-path], [data-op-slide-focus], [data-op-slide-zoom]) {
+    opacity: 1;
+    filter: none;
+  }
+
+  .op-presentation-stage [data-op-slide-focus] {
+    scale: var(--op-slide-focus-scale);
+    filter: drop-shadow(0 16px 24px rgb(15 23 42 / 0.2));
+  }
+
+  .op-presentation-stage [data-op-slide-emphasis-path="zoom"] {
+    overflow: visible;
+    contain: none;
+  }
+
+  .op-presentation-stage [data-op-slide-zoom] {
+    position: relative;
+    z-index: 3;
+    transform: var(--op-slide-zoom-transform, none);
+    transform-origin: var(--op-slide-zoom-origin, center);
+  }
+
+  .op-presentation-stage [data-op-slide-measure] {
+    transition: none;
+    transform: none;
+    scale: none;
+  }
+
+  .op-presentation-stage > [data-op-slide]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: var(--op-slide-scrim);
+    opacity: 0;
+    transition: opacity var(--op-slide-zoom-duration) var(--op-slide-step-ease);
+  }
+
+  .op-presentation-stage > [data-op-slide][data-op-slide-spotlight]::after { opacity: 1; }
+
+  .op-presentation-stage > [data-op-slide-inactive],
+  .op-presentation-stage [data-op-slide-unrevealed] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .op-presentation-stage:not([data-op-rehearsal-measuring]) > [data-op-slide-inactive]:not([data-op-slide-leaving]),
+  .op-presentation-stage [data-op-slide-unrevealed]:not([data-op-slide-leaving]) {
+    visibility: hidden;
+  }
+
+  .op-presentation-stage > [data-op-slide-inactive][data-op-slide-leaving] { z-index: 1; }
+
+  .op-presentation .op-presentation-stage > :not([data-op-slide]) {
+    display: none;
+  }
+
+  .op-presentation-stage > [data-op-slide] > :is(h1, h2, h3):first-child {
+    margin: 0 0 0.5em;
+    font-size: 2em;
+    line-height: 1.15;
+  }
+
+  .op-presentation-stage [data-op-slide-detail] {
+    position: relative;
+    max-block-size: var(--op-slide-detail-max, 420px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Opt-in compositions apply to the fixed canvases in stage and page view: the title layout, and slides arranged by a
+     grid map or preset. */
+  .op-presentation-stage > [data-op-slide]:is([data-op-slide-layout], :has(> [data-op-grid-ready]), [data-op-grid-ready]) {
+    --op-figure-max-width: 100%;
+    --op-eyebrow-size: 0.8em;
+  }
+
+  .op-presentation-stage > [data-op-slide]:is([data-op-slide-layout], :has(> [data-op-grid-ready]), [data-op-grid-ready]) > .op-eyebrow {
+    margin: 0 0 0.5em;
+    color: var(--op-link, #337ea9);
+  }
+
+  .op-presentation-stage > [data-op-slide]:is([data-op-slide-layout], :has(> [data-op-grid-ready]), [data-op-grid-ready]) :is(.op-chart-plot > svg, .op-chart-head) {
+    font-size: 18px;
+  }
+
+  .op-presentation-stage > [data-op-slide]:is([data-op-slide-layout], :has(> [data-op-grid-ready]), [data-op-grid-ready]) figcaption {
+    margin-block-start: 0.5em;
+    color: var(--op-text-label, inherit);
+    font-size: 0.8em;
+    text-align: start;
+  }
+
+  .op-presentation-stage [data-op-grid-context="slide"] > article > :is(h2, h3, h4):first-child {
+    margin: 0 0 0.4em;
+    font-size: 1.15em;
+  }
+
+  .op-presentation-stage > [data-op-slide][data-op-slide-layout="title"] {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .op-presentation-stage > [data-op-slide][data-op-slide-layout="title"] > :is(h1, h2) {
+    max-inline-size: 16ch;
+    margin: 0 0 0.4em;
+    font-size: 3.75em;
+    font-weight: 720;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .op-presentation-stage > [data-op-slide][data-op-slide-layout="title"] > :not(:is(h1, h2, .op-eyebrow)) {
+    max-inline-size: 48ch;
+    margin-block: 0 0.6em;
+    font-size: 1.2em;
+    line-height: 1.4;
+  }
+
+  .op-presentation-overview {
+    box-sizing: border-box;
+    inline-size: min(32rem, calc(100% - 24px));
+    max-block-size: min(34rem, calc(100% - 24px));
+    padding: 16px;
+    border: 1px solid var(--op-border-strong, #c3c6cb);
+    border-radius: 16px;
+    background: var(--op-bg, Canvas);
+    color: var(--op-text, CanvasText);
+    box-shadow: 0 12px 36px #0004;
+    pointer-events: auto;
+  }
+
+  .op-presentation-overview[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .op-presentation-overview::backdrop { background: #0006; }
+
+  .op-presentation-overview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-block-end: 12px;
+  }
+
+  .op-presentation-overview h2 { margin: 0; font: bold 1.25em system-ui; }
+
+  .op-presentation-overview :is(input, button) {
+    box-sizing: border-box;
+    min-block-size: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--op-border-strong, #c3c6cb);
+    border-radius: 8px;
+    background: var(--op-bg, Canvas);
+    color: inherit;
+    font: inherit;
+  }
+
+  .op-presentation-overview :is(input, button):focus-visible {
+    outline: 2px solid var(--op-focus, #337ea9);
+    outline-offset: -2px;
+  }
+
+  .op-presentation-overview button { cursor: pointer; }
+  .op-presentation-overview button:hover { background: var(--op-bg-hover, #e9eaed); }
+  .op-presentation-overview p { margin: 0; }
+  .op-presentation-overview p:not(:empty) { margin-block-start: 12px; }
+
+  .op-presentation-overview ul {
+    min-block-size: 0;
+    margin: 8px 0 0;
+    padding: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    list-style: none;
+  }
+
+  .op-presentation-overview li + li { margin-block-start: 4px; }
+  .op-presentation-overview li[hidden] { display: none; }
+  .op-presentation-overview li button {
+    inline-size: 100%;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  .op-presentation-overview button[aria-current] {
+    border-color: var(--op-focus, #337ea9);
+    background: var(--op-blue-bg, #e7f3f8);
+  }
+
+  .op-presentation-overview li span:not(:empty) {
+    display: block;
+    margin-block-start: 2px;
+    font-size: 0.875em;
+  }
+
+  .op-rehearsal-overlay {
+    position: fixed;
+    pointer-events: none;
+    overflow: clip;
+  }
+
+  .op-rehearsal-safe,
+  .op-rehearsal-mark {
+    position: absolute;
+    box-sizing: border-box;
+  }
+
+  .op-rehearsal-safe { border: 2px dashed light-dark(#1466b0, #74bbff); }
+  .op-rehearsal-mark {
+    border: 2px solid light-dark(#c12736, #ff737f);
+    background: #ed405525;
+  }
+  .op-rehearsal-mark[data-op-rehearsal-control] { border: 4px double light-dark(#c12736, #ff737f); }
+
+  .op-rehearsal-panel {
+    position: fixed;
+    inset: auto auto 12px 12px;
+    box-sizing: border-box;
+    width: min(23rem, calc(100% - 24px));
+    max-height: min(55vh, 24rem);
+    overflow: auto;
+    padding: 12px;
+    border: 1px solid var(--op-border-strong, #c3c6cb);
+    border-radius: 12px;
+    background: var(--op-bg, Canvas);
+    box-shadow: 0 4px 16px #0003;
+    pointer-events: auto;
+  }
+
+  .op-rehearsal-panel > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .op-rehearsal-panel h2 { margin: 0; font: bold 1em system-ui; }
+  .op-rehearsal-panel button { font: inherit; cursor: pointer; }
+  .op-rehearsal-panel p { margin: 8px 0 0; }
+  .op-rehearsal-panel ul { margin: 8px 0 0; padding: 0; list-style: none; }
+  .op-rehearsal-panel li + li { margin-top: 4px; }
+  .op-rehearsal-panel a[aria-current] { font-weight: bold; }
+  .op-presentation .op-presentation-bar .op-rehearsal-toggle[hidden],
+  .op-rehearsal-panel [hidden],
+  .op-rehearsal-panel[hidden],
+  .op-rehearsal-overlay[hidden] { display: none; }
+  .op-presentation-bar .op-rehearsal-toggle[aria-expanded="true"] {
+    background: var(--op-blue-bg, #e7f3f8);
+    color: var(--op-blue, #337ea9);
+  }
+}
+
+@media print {
+  :is(.op-rehearsal-panel, .op-rehearsal-overlay, .op-deck-actions, .op-deck-present) { display: none; }
+
+  /* Source decks and Reader handouts print every slide and build in order. Headings stay with their lead and figures
+     with their captions where the page has room; visible tables, details, and long text break between rows and lines. */
+  .op-presentation-stage > [data-op-slide] ~ [data-op-slide] {
+    margin-block-start: var(--op-space-6, 2rem);
+    padding-block-start: var(--op-space-4, 1rem);
+    border-block-start: 1px solid var(--op-border, GrayText);
+  }
+
+  :is(.op-presentation-stage, [data-op-snapshot-deck]) > [data-op-slide] {
+    orphans: 3;
+    widows: 3;
+  }
+
+  :is(.op-presentation-stage, [data-op-snapshot-deck]) > [data-op-slide] :is(h1, h2, h3, h4, .op-eyebrow) {
+    break-after: avoid;
+  }
+
+  :is(.op-presentation-stage, [data-op-snapshot-deck]) > [data-op-slide] :is(h1, h2, h3, h4) + :is(p, blockquote),
+  :is(.op-presentation-stage, [data-op-snapshot-deck]) > [data-op-slide] :is(h1, h2, h3, h4) + :is(ul, ol) > li:first-child,
+  :is(.op-presentation-stage, [data-op-snapshot-deck]) > [data-op-slide] figure:not(:has(table:not([hidden], [hidden] *))),
+  :is(.op-presentation-stage, [data-op-snapshot-deck]) > [data-op-slide] :is(tr, figcaption, img, svg, video, canvas) {
+    break-inside: avoid;
+  }
+
+  :is(.op-presentation-stage, [data-op-snapshot-deck]) > [data-op-slide] figure > figcaption:first-child { break-after: avoid; }
+  :is(.op-presentation-stage, [data-op-snapshot-deck]) > [data-op-slide] figure > figcaption:last-child { break-before: avoid; }
+}

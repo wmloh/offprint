@@ -15,7 +15,8 @@
     var rect = trigger.getBoundingClientRect();
     var width = viewport.clientWidth;
     var height = viewport.clientHeight;
-    if (!trigger.getClientRects().length || rect.bottom <= 0 || rect.top >= height) return false;
+    if (!trigger.getClientRects().length || rect.bottom <= 0 || rect.top >= height ||
+        OffPrint._presentation?.anchorVisible(trigger) === false) return false;
     var above = rect.top - gap - gutter;
     var below = height - rect.bottom - gap - gutter;
     var upwards = below < 240 && above > below;
@@ -40,11 +41,13 @@
     root.addEventListener('scroll', update, true);
     root.addEventListener('resize', update);
     if (resize) resize.observe(panel);
-    update();
+    var unsubscribe = OffPrint._presentation?.subscribe(update, true);
+    if (!unsubscribe) update();
     return function () {
       root.removeEventListener('scroll', update, true);
       root.removeEventListener('resize', update);
       if (resize) resize.disconnect();
+      unsubscribe?.();
     };
   }
 
@@ -75,7 +78,11 @@
       }
     });
     panel.addEventListener('toggle', function () {
-      if (panel.matches(':popover-open') && !stop) stop = follow(trigger, panel);
+      if (panel.matches(':popover-open') && !stop) {
+        var detach = follow(trigger, panel);
+        if (panel.matches(':popover-open')) stop = detach;
+        else detach();
+      }
     });
     panel.addEventListener('click', function (event) {
       if (event.target.closest('a[href], button:not(:disabled)') && panel.matches(':popover-open')) {

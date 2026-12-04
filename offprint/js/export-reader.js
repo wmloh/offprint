@@ -145,7 +145,7 @@
   }
 
   // reading is core.js OffPrint._reading, shared with the live controls.js and nav.js.
-  function controls(host, headings, tips, navigate, icons, reading) {
+  function controls(host, headings, tips, navigate, icons, reading, shortcutInput) {
     var html = document.documentElement;
     var pill = document.querySelector('#export-pill');
     var pager = document.querySelector('#export-pager');
@@ -157,6 +157,7 @@
     var shade = document.querySelector('#export-shade');
     var compact = matchMedia('(max-width: 860px), (any-hover: none)');
     var mode = 'shown';
+    var infographicMode = 'auto';
     var navOpen = false;
     var drawer = false;
     var peek = false;
@@ -165,10 +166,14 @@
     var theme;
     var view;
     var remote;
+    var navigationKeys;
+    var shortcutEvent = shortcutInput?.().event;
     var drawLines;
     var sections = [];
     var blocks = [];
     var outline;
+    var outlineCaret;
+    var activePageLink;
     var updateID = 0;
     var currentSection;
     var jumpOrigin;
@@ -181,6 +186,60 @@
     var railSpace;
     var lastRemote;
     var content;
+    var deck = false;
+    var infographic = false;
+    var deckFullscreen = false;
+
+    function updateFullscreen() {
+      var active = !!document.fullscreenElement;
+      var available = active ? !!document.exitFullscreen : !!(document.fullscreenEnabled && html.requestFullscreen);
+      fullscreen.innerHTML = active ? icons.exitFullscreen : icons.fullscreen;
+      fullscreen.setAttribute('aria-disabled', String(!available));
+      fullscreenName(active ? 'Exit fullscreen' : 'Fullscreen',
+        available ? '' : 'Fullscreen is unavailable in this browser.');
+    }
+
+    async function toggleFullscreen() {
+      if (fullscreen.getAttribute('aria-disabled') === 'true') return;
+      hideTip?.();
+      fullscreenStatus.hidden = true;
+      var frame = host.querySelector('iframe');
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else {
+          deckFullscreen = true;
+          await html.requestFullscreen();
+        }
+        if (deck && frame === host.querySelector('iframe')) frame?.focus();
+      } catch (error) {
+        deckFullscreen = document.fullscreenElement === html && deckFullscreen;
+        if (deck && frame === host.querySelector('iframe')) {
+          fullscreenStatus.textContent = 'Fullscreen unavailable';
+          fullscreenStatus.hidden = false;
+        }
+      }
+    }
+
+    function setDeck(on, poster) {
+      poster = on && !!poster;
+      fullscreen.hidden = !on;
+      fullscreenStatus.hidden = true;
+      if (deck === on && infographic === poster) return;
+      deck = on;
+      if (infographic !== poster) peek = false;
+      infographic = poster;
+      if (on) updateFullscreen();
+      drawer = false;
+      html.toggleAttribute('data-export-deck', on);
+      html.toggleAttribute('data-export-infographic', poster);
+      progress.hidden = on;
+      rail.hidden = on || !railList.children.length;
+      focusButton.hidden = on || !sections.length;
+      if (view) view.document.documentElement.classList.toggle('op-focus-mode', !on && focused);
+      else remote?.send({ type: 'focus', value: !on && focused });
+      if (!on && deckFullscreen && document.fullscreenElement) document.exitFullscreen().catch(function () {});
+      layout();
+    }
 
     function make(tag, text) {
       var node = document.createElement(tag);
@@ -305,9 +364,9 @@
       bank.append(card);
       node.setAttribute('data-op-snapshot-tip', card.id);
       if (key) node.setAttribute('aria-keyshortcuts', key);
-      function name(text) {
+      function name(text, detail) {
         node.setAttribute('aria-label', text);
-        card.textContent = text + (key ? ' (' + key + ')' : '');
+        card.textContent = detail || text + (key ? ' (' + key + ')' : '');
       }
       name(label);
       return name;
@@ -344,6 +403,21 @@
     var [focusButton, focusName] = button('focus', 'Turn on focus mode', 'F', icons.focus, toggleFocus);
     focusButton.setAttribute('aria-pressed', 'false');
     var [themeButton, themeName] = button('theme', 'Switch theme', 'T', icons.dark, toggleTheme);
+    var [fullscreen, fullscreenName] = button('fullscreen', 'Fullscreen', null, icons.fullscreen, toggleFullscreen);
+    fullscreen.id = 'export-fullscreen';
+    fullscreen.hidden = true;
+    var fullscreenStatus = make('span');
+    fullscreenStatus.id = 'export-fullscreen-status';
+    fullscreenStatus.className = 'op-tooltip';
+    fullscreenStatus.setAttribute('role', 'status');
+    fullscreenStatus.hidden = true;
+    pill.append(fullscreenStatus);
+    document.addEventListener('fullscreenchange', function () {
+      if (!document.fullscreenElement) deckFullscreen = false;
+      if (!deck && deckFullscreen) document.exitFullscreen().catch(function () {});
+      fullscreenStatus.hidden = true;
+      updateFullscreen();
+    });
 
     var pageLinks = Array.from(pager.querySelectorAll('a'), function (link, index) {
       link.innerHTML = index ? icons.next : icons.prev;
@@ -352,9 +426,14 @@
     var progressHint = document.getElementById('export-hint-progress');
     var hideTip = tips(document);
 
+    function drawerLayout() { return (deck && !infographic) || compact.matches; }
+
+    function currentNavMode() { return infographic ? infographicMode : mode; }
+
     function layout() {
-      var mobile = compact.matches;
-      var shown = mobile ? drawer : mode === 'shown' || (mode === 'auto' && peek);
+      var mobile = drawerLayout();
+      var currentMode = currentNavMode();
+      var shown = mobile ? drawer : currentMode === 'shown' || (currentMode === 'auto' && peek);
       var modal = mobile && drawer;
       navOpen = shown;
       sidebar.hidden = false;
@@ -372,15 +451,15 @@
         for (var attr of ['role', 'aria-label', 'aria-modal']) sidebar.removeAttribute(attr);
       }
       separator.hidden = mobile || !shown;
-      edge.hidden = mobile || mode !== 'auto' || shown;
+      edge.hidden = mobile || currentMode !== 'auto' || shown;
       html.style.setProperty('--nav-slot', !mobile && shown ? 'var(--nav-width)' : '0px');
       navButton.setAttribute('aria-expanded', String(shown));
-      var navMode = mobile ? 'shown' : mode;
+      var navMode = mobile ? 'shown' : currentMode;
       if (navButton.getAttribute('data-op-nav-mode') !== navMode) {
         navButton.setAttribute('data-op-nav-mode', navMode);
         navButton.innerHTML = navIcons[navMode];
       }
-      navName(mobile ? 'Open navigation' : navLabels[mode]);
+      navName(mobile ? 'Open navigation' : navLabels[currentMode]);
       syncRail();
       if (lastRemote) updateRemote(lastRemote);
       schedule();
@@ -395,13 +474,15 @@
 
     function toggleNav() {
       hideTip?.();
-      if (compact.matches) {
+      if (drawerLayout()) {
         drawer = true;
         layout();
         close.focus();
       } else {
         var returnFocus = sidebar.contains(document.activeElement) || document.activeElement === separator;
-        mode = { shown: 'hidden', hidden: 'auto', auto: 'shown' }[mode];
+        var next = { shown: 'hidden', hidden: 'auto', auto: 'shown' }[currentNavMode()];
+        if (infographic) infographicMode = next;
+        else mode = next;
         peek = false;
         layout();
         if (returnFocus && !navOpen) navButton.focus();
@@ -426,9 +507,10 @@
 
     edge.addEventListener('pointerenter', function () { peek = true; layout(); });
     navButton.addEventListener('keydown', function (event) {
-      if (event.key !== 'ArrowDown' || compact.matches || mode === 'hidden') return;
+      var navMode = currentNavMode();
+      if (event.key !== 'ArrowDown' || drawerLayout() || navMode === 'hidden') return;
       event.preventDefault();
-      if (mode === 'auto') { peek = true; layout(); }
+      if (navMode === 'auto') { peek = true; layout(); }
       (toc.querySelector('[aria-current="page"]') || toc.querySelector('a'))?.focus();
     });
     for (var el of [sidebar, separator]) {
@@ -454,6 +536,7 @@
       setWidth(values[event.key]);
     });
     compact.addEventListener('change', function () {
+      if (deck && !infographic) return;
       var restore = sidebar.contains(document.activeElement) || document.activeElement === separator;
       var closeFocused = document.activeElement === close;
       drawer = peek = false;
@@ -513,18 +596,19 @@
     }
 
     function sectionLines(page) {
-      if (!page.matches('.op-page:not(.op-bubble-body)')) return null;
+      if (!page.matches('.op-page:not(.op-bubble-body)') && !page.hasAttribute('data-op-slide')) return null;
       var doc = page.ownerDocument;
       var frame = doc.defaultView;
       var layer = doc.createElement('div');
       layer.className = 'op-section-lines';
       layer.setAttribute('aria-hidden', 'true');
-      page.classList.remove('op-sections-covered');
       page.classList.add('op-sections-drawn');
       page.append(layer);
 
       return function () {
         var pageRect = page.getBoundingClientRect();
+        var space = doc.querySelector('[data-export-rail-space]');
+        var railRect = space?.getClientRects().length ? space.getBoundingClientRect() : null;
         var marks = [];
         var mark;
         for (var node of page.children) {
@@ -539,8 +623,9 @@
             var offset = parseFloat(style.getPropertyValue('--op-section-offset')) || 14;
             var width = parseFloat(style.getPropertyValue('--op-section-line-width')) || 2;
             line.className = 'op-section-line';
-            line.style.setProperty('--op-section-color', style.getPropertyValue('--op-section-color'));
-            line.style.left = (rect.left - pageRect.left - offset - width / 2) + 'px';
+            var color = style.getPropertyValue('--op-section-color').trim();
+            if (color) line.style.setProperty('--op-section-color', color);
+            line.style.left = (reading.sectionLineLeft(rect.left, offset, width, railRect) - pageRect.left) + 'px';
             line.style.top = (rect.top - pageRect.top + .15 * parseFloat(style.fontSize)) + 'px';
             mark = { line: line, top: rect.top, end: rect.bottom };
             marks.push(mark);
@@ -552,9 +637,6 @@
           entry.line.style.height = Math.max(0, entry.end - entry.top) + 'px';
           return entry.line;
         }));
-        var space = doc.querySelector('[data-export-rail-space]');
-        page.classList.toggle('op-sections-covered', !!marks.length && !!space?.getClientRects().length &&
-          space.getBoundingClientRect().right > pageRect.left + parseFloat(marks[0].line.style.left) - 8);
       };
     }
 
@@ -578,7 +660,7 @@
     }
 
     function update() {
-      if (!view) return;
+      if (!view || deck) return;
       var scroller = view.document.scrollingElement;
       var height = scroller.clientHeight;
       var max = scroller.scrollHeight - height;
@@ -630,10 +712,10 @@
       updateProgress(percent);
     }
 
-    function addSection(id, label, level, page) {
+    function addSection(id, label, level, page, staged) {
       var hash = '#' + page + '/' + encodeURIComponent(id);
-      var rail = level < 3 ? railItem(hash, label || id) : null;
-      if (level !== 1) return { hash: hash, rail: rail };
+      var rail = !deck && level < 3 ? railItem(hash, label || id) : null;
+      if (!outline || level !== 1 && !staged) return { hash: hash, rail: rail };
       var item = make('li');
       item.className = 'op-outline-item';
       var link = make('a', label || id);
@@ -641,8 +723,31 @@
       link.href = hash;
       link.setAttribute('data-export-destination', '');
       item.append(link);
-      outline?.append(item);
+      outline.append(item);
       return { hash: hash, item: item, link: link, rail: rail };
+    }
+
+    function mountSections(items, page, staged) {
+      if (activePageLink && items.filter(function (item) { return staged || item[2] === 1; }).length > 1) {
+        outline = make('ul');
+        outline.id = 'export-page-outline';
+        outline.className = 'op-outline';
+        var row = activePageLink.parentElement;
+        row.after(outline);
+        outlineCaret = make('button');
+        outlineCaret.className = 'op-nav-caret';
+        outlineCaret.type = 'button';
+        outlineCaret.innerHTML = reading.outlineCaret;
+        outlineCaret.setAttribute('aria-label', 'Toggle ' + activePageLink.textContent);
+        outlineCaret.setAttribute('aria-controls', outline.id);
+        outlineCaret.setAttribute('aria-expanded', 'true');
+        outlineCaret.addEventListener('click', function () {
+          outline.hidden = !outline.hidden;
+          outlineCaret.setAttribute('aria-expanded', String(!outline.hidden));
+        });
+        row.insertBefore(outlineCaret, activePageLink);
+      }
+      return items.map(function ([id, label, level]) { return addSection(id, label, level, page, staged); });
     }
 
     // Jumps glide like controls.js and chain from the last target while a quick run of presses is still scrolling.
@@ -669,8 +774,29 @@
       navigate(sections[at].hash, true);
     }
 
-    function keys(event) {
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    function deckKey(event) {
+      if (!navigationKeys || zoomed || event.key === 'Tab' ||
+          document.querySelector('dialog[open], [popover]:popover-open, .op-filter-menu, .op-tooltip.is-expanded')) return false;
+      var target = event.composedPath?.()[0] || event.target;
+      if (target !== document.body && target !== html &&
+          (!pill.contains(target) || !target.closest?.('button') || event.key === 'Enter' || event.key === ' ')) return false;
+      var [key, shifted] = shortcutEvent(event);
+      var [previous, next, tools] = navigationKeys;
+      // An exact tool binding in the deck takes precedence over a shifted navigation alias.
+      if (tools.includes(key)) return false;
+      var direction = previous.includes(key) ? -1 : next.includes(key) ? 1 :
+        previous.includes(shifted) ? -1 : next.includes(shifted) ? 1 : 0;
+      if (!direction) return false;
+      if (!event.repeat) {
+        if (remote) remote.send({ type: 'step', direction: direction });
+        else if (!view.OffPrint._presentation.stepFromShell(direction)) return false;
+      }
+      event.preventDefault();
+      return true;
+    }
+
+    function keys(event, inShell) {
+      if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       var key = event.key.toLowerCase();
       if (drawer) {
         if (key === 'escape' || key === 'n') {
@@ -686,6 +812,13 @@
         return;
       }
       if (event.target.closest?.('input,select,textarea,[contenteditable]')) return;
+      if (deck && key === 'escape' && inShell && !zoomed) {
+        if (remote) remote.send({ type: 'page-view' });
+        else view?.OffPrint?._presentation.leaveStage();
+        event.preventDefault();
+        return;
+      }
+      if (deck && !['n', 't'].includes(key)) return;
       var action = { n: toggleNav, f: toggleFocus, t: toggleTheme,
         j: function () { jump(1); }, k: function () { jump(-1); } }[key];
       if (typeof action !== 'function' || key.length !== 1) return;
@@ -693,7 +826,10 @@
       if (!event.repeat) action();
     }
 
-    document.addEventListener('keydown', keys);
+    document.addEventListener('keydown', function (event) {
+      if (deck && !drawer && shortcutEvent && deckKey(event)) return;
+      keys(event, true);
+    });
     sidebar.addEventListener('keydown', function (event) {
       if (!drawer || event.key !== 'Tab') return;
       var last = Array.from(toc.querySelectorAll('a,summary')).findLast(function (link) { return link.getClientRects().length; });
@@ -714,6 +850,7 @@
       layout();
     }
     var observer = new ResizeObserver(refreshLayout);
+    new ResizeObserver(syncRail).observe(rail);
     setWidth(width);
     layout();
     requestAnimationFrame(function () {
@@ -724,6 +861,7 @@
       follow: function (restoreFocus) { hideTip?.(); closeDrawer(restoreFocus); },
       page: function (page, adjacent) {
         view = remote = drawLines = lastRemote = content = railSpace = null;
+        navigationKeys = null;
         railList.replaceChildren();
         railRight = undefined;
         railActive = null;
@@ -738,18 +876,18 @@
         jumpOrigin = lastJump = null;
         currentSection = null;
         outline?.remove();
-        outline = null;
+        outlineCaret?.remove();
+        outline = outlineCaret = activePageLink = null;
         focusButton.hidden = true;
+        setDeck(false);
         updateProgress(0);
         toc.querySelectorAll('.op-nav-link').forEach(function (link) {
           if (link.hash === '#' + page) {
+            activePageLink = link;
             link.setAttribute('aria-current', 'page');
             for (var group = link.closest('details'); group; group = group.parentElement.closest('details')) {
               group.open = true;
             }
-            outline = make('ul');
-            outline.className = 'op-outline';
-            link.parentElement.after(outline);
           } else link.removeAttribute('aria-current');
         });
         pageLinks.forEach(function ([link, name], index) {
@@ -762,18 +900,34 @@
         });
         pager.hidden = adjacent.every(function (record) { return !record; });
       },
-      mount: function (doc, page) {
+      mount: function (doc, page, slides) {
         view = doc.defaultView;
+        navigationKeys = slides && view.OffPrint?._presentation?.navigationKeys();
         doc.documentElement.classList.toggle('op-focus-mode', focused);
         theme ??= doc.documentElement.getAttribute('data-op-theme') === 'dark' ||
           (doc.documentElement.getAttribute('data-op-theme') !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
         applyTheme();
-        sections = headings(doc).filter(function (node) { return node.id; }).map(function (node) {
-          return { ...addSection(node.id, node.textContent.trim().replace(/\s+/g, ' '), Number(node.localName[1]), page), node: node };
+        zoomWatch = new view.MutationObserver(function () {
+          setZoom(doc.documentElement.classList.contains('op-zoom-open'));
         });
-        if (!outline?.children.length) outline?.remove();
-        focusButton.hidden = !sections.length;
+        zoomWatch.observe(doc.documentElement, { attributes: true, attributeFilter: ['class'] });
+        doc.addEventListener('keydown', keys);
         var main = doc.querySelector('.op-page') || doc.querySelector('main') || doc.body;
+        var stageSelector = main.hasAttribute('data-op-snapshot-deck') ? '[data-op-slide]' :
+          main.hasAttribute('data-op-snapshot-infographic') ? '[data-op-canvas]' : '';
+        var stageItems = stageSelector && Array.from(main.children).filter(function (node) {
+          return node.id && node.matches(stageSelector) && !node.closest('[data-op-no-outline=""],[data-op-no-outline="true"]');
+        }).map(function (node) {
+          var heading = doc.getElementById(node.getAttribute('aria-labelledby')) || node.querySelector('h1,h2,h3');
+          return [node.id, node.getAttribute('aria-label') || heading?.textContent.trim() || node.id, 1];
+        });
+        var items = slides || stageItems || headings(doc).filter(function (node) { return node.id; }).map(function (node) {
+          return [node.id, node.textContent.trim().replace(/\s+/g, ' '), Number(node.localName[1])];
+        });
+        sections = mountSections(items, page, !!(slides || stageItems)).map(function (section, index) {
+          return { ...section, node: doc.getElementById(items[index][0]) };
+        });
+        focusButton.hidden = !sections.length;
         blocks = reading.focusBlocks(main);
         content = main;
         rail.hidden = !railList.children.length;
@@ -783,41 +937,47 @@
         railSpace.setAttribute('aria-hidden', 'true');
         doc.documentElement.append(railSpace);
         nearScrollbar(doc);
-        doc.addEventListener('keydown', keys);
         view.addEventListener('scroll', schedule, { passive: true });
         view.addEventListener('resize', refreshLayout);
-        drawLines = view.OffPrint?._sections ? null : sectionLines(main);
-        zoomWatch = new view.MutationObserver(function () {
-          setZoom(doc.documentElement.classList.contains('op-zoom-open'));
-        });
-        zoomWatch.observe(doc.documentElement, { attributes: true, attributeFilter: ['class'] });
+        if (!view.OffPrint?._sections) {
+          var lineLayouts = stageSelector === '[data-op-slide]' ? Array.from(main.children).filter(function (node) {
+            return node.hasAttribute('data-op-slide');
+          }).map(sectionLines) : [sectionLines(main)];
+          drawLines = function () { lineLayouts.forEach(function (layout) { layout?.(); }); };
+        }
         observer.observe(main);
         doc.fonts?.ready.then(function () { if (view === doc.defaultView) refreshLayout(); });
         syncRail();
         refreshLayout();
       },
-      mountRemote: function (data, page, send) {
+      mountRemote: function (data, page, send, slides) {
         remote = { send: send };
+        navigationKeys = slides && data.navigationKeys;
         theme ??= data.theme === 'dark' ||
           (data.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
         applyTheme();
         send({ type: 'focus', value: focused });
-        sections = data.headings.map(function ([id, label, level]) { return addSection(id, label, level, page); });
-        if (!outline?.children.length) outline?.remove();
-        focusButton.hidden = !sections.length;
+        sections = mountSections(slides || data.headings, page, !!slides);
+        focusButton.hidden = deck || !sections.length;
         rail.hidden = !railList.children.length;
         syncRail();
       },
-      remoteProgress: function (message) { updateRemote(message); },
+      remoteProgress: function (message) { if (!deck) updateRemote(message); },
       remoteKey: function (key) {
         if (drawer) {
           if (key === 'n') closeDrawer(true);
           return;
         }
+        if (deck && !['n', 't'].includes(key)) return;
         ({ n: toggleNav, f: toggleFocus, t: toggleTheme,
           j: function () { jump(1); }, k: function () { jump(-1); } })[key]();
       },
       remoteZoom: setZoom,
+      deckPosition: function (page, slide, presenting, infographicPage) {
+        setDeck(presenting, infographicPage);
+        var hash = '#' + page + '/' + encodeURIComponent(slide);
+        activateSection(sections.find(function (section) { return section.hash === hash; }));
+      },
       scrolled: function (hash) {
         if (remote) { remote.anchor = hash; return; }
         jumpOrigin = { hash: hash, top: view.scrollY };
@@ -827,7 +987,7 @@
     };
   }
 
-  async function startInteractive(doc, payload, shared, nonce, saved, signal) {
+  async function startInteractive(doc, payload, shared, nonce, saved, signal, presentationRoute) {
     var view = doc.defaultView;
     var paths = new Map(payload.modules);
     var author = payload.author;
@@ -916,6 +1076,8 @@
     view.OffPrintExportContext = {
       interactive: true, entryURL: payload.entryURL, pageURL: payload.url, siteURL: payload.siteURL,
       freshView: !saved,
+      presentationRoute: presentationRoute,
+      presentationSlides: payload.slides,
       combinedStyles: payload.combined, features: payload.features, identities: payload.identities,
       hasData: function (name) { return data.has(name); },
       loadModule: function (url, css) {
@@ -976,6 +1138,16 @@
         })) {
       throw Error('A required OffPrint feature could not initialize.');
     }
+    if (payload.slides) {
+      var deck = runtime._presentation;
+      if (!deck?.stage) throw Error('The presentation stage could not initialize.');
+      // Infographic canvases stand in for slides.
+      var mountedSlides = runtime._infographic ? runtime._infographic.canvases : deck.slides;
+      if (mountedSlides.length !== payload.slides.length ||
+          payload.slides.some(function ([id], index) { return mountedSlides[index].id !== id; })) {
+        throw Error('The mounted slides do not match the packaged presentation.');
+      }
+    }
     var chartDataIssue = runtime.diagnostics.list().find(function (issue) {
       return issue.code === 'data-input' && issue.feature === 'chart';
     });
@@ -1002,8 +1174,10 @@
     var sections;
     var focus = false;
     var mount;
+    var deck;
 
     function inspect() {
+      if (deck?.presenting) return;
       var scroller = document.scrollingElement;
       var height = scroller.clientHeight;
       var max = scroller.scrollHeight - height;
@@ -1021,7 +1195,11 @@
         end: main.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(main).paddingBottom) || 0) });
     }
 
-    function scroll(fragment, takeFocus, smooth) {
+    function scroll(fragment, takeFocus, smooth, position) {
+      if (deck?.show(fragment, position, takeFocus, position?.presenting === true)) {
+        inspect();
+        return;
+      }
       var target = fragment && (document.getElementById(fragment) ||
         Array.from(document.getElementsByName(fragment)).find(function (node) { return node.localName === 'a'; }));
       if (target) target.scrollIntoView({ behavior: smooth ? 'smooth' : 'instant' });
@@ -1035,13 +1213,18 @@
     }
 
     async function init(data) {
-      state = await startInteractive(document, data.payload, data.shared, null, data.saved, controller.signal);
+      var route = data.payload.slides && function (position, fragment, previous, replace, presenting) {
+        send({ type: 'deck', position: position, fragment: fragment, previous: previous, replace: replace, presenting: presenting });
+      };
+      state = await startInteractive(document, data.payload, data.shared, null, data.saved, controller.signal, route);
+      deck = route && window.OffPrint._presentation;
       var main = document.querySelector('.op-page') || document.querySelector('main') || document.body;
-      sections = headings(document).filter(function (node) { return node.id; });
+      sections = deck ? deck.slides : headings(document).filter(function (node) { return node.id; });
       mount = reading.focusBlocks(main);
-      send({ type: 'ready', headings: sections.map(function (node) {
+      send({ type: 'ready', headings: deck ? [] : sections.map(function (node) {
         return [node.id, node.textContent.trim().replace(/\s+/g, ' '), Number(node.localName[1])];
-      }), theme: document.documentElement.getAttribute('data-op-theme') });
+      }), theme: document.documentElement.getAttribute('data-op-theme'),
+        ...(deck ? { navigationKeys: deck.navigationKeys() } : {}) });
       var raf;
       function schedule() {
         if (!raf) raf = requestAnimationFrame(function () { raf = 0; inspect(); });
@@ -1050,6 +1233,7 @@
       observer.observe(main);
       addEventListener('scroll', schedule, { passive: true });
       addEventListener('resize', schedule);
+      deck?.subscribeMode(schedule);
       document.addEventListener('click', function (event) {
         var link = event.target.closest?.('a[href],area[href]');
         if (!link || event.defaultPrevented) return;
@@ -1061,7 +1245,7 @@
         if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
             event.target.closest?.('input,select,textarea,[contenteditable]')) return;
         var key = event.key.toLowerCase();
-        if (!['n', 'f', 't', 'j', 'k'].includes(key)) return;
+        if (!(deck?.presenting ? ['n', 't'] : ['n', 'f', 't', 'j', 'k']).includes(key)) return;
         event.preventDefault();
         if (!event.repeat) send({ type: 'key', key: key });
       });
@@ -1081,7 +1265,7 @@
       space.className = 'op-section-rail';
       space.setAttribute('data-export-rail-space', '');
       space.setAttribute('aria-hidden', 'true');
-      document.documentElement.append(space);
+      root.append(space);
       var zoomed = false;
       new MutationObserver(function () {
         var open = document.documentElement.classList.contains('op-zoom-open');
@@ -1101,7 +1285,13 @@
             document.documentElement.classList.toggle('op-focus-mode', focus);
             inspect();
             break;
-          case 'scroll': scroll(data.fragment, data.focus, data.smooth === true); break;
+          case 'scroll': scroll(data.fragment, data.focus, data.smooth === true, data.position); break;
+          case 'step':
+            if (Object.keys(data).length === 2) deck?.stepFromShell(data.direction);
+            break;
+          case 'page-view':
+            if (Object.keys(data).length === 1) deck?.leaveStage();
+            break;
           case 'rail':
             document.documentElement.toggleAttribute('data-export-rail', data.value !== null);
             if (data.value !== null) document.documentElement.style.setProperty('--export-rail-right', data.value + 'px');
@@ -1118,7 +1308,7 @@
   }
 
   function reader(assemble, figureSteps, headings, controls, startInteractive, fileKey, authorFrame, reading,
-      readingSource) {
+      readingSource, shortcutInput) {
     var bundle = JSON.parse(document.querySelector('#export-bundle').textContent);
     document.querySelector('#export-bundle').remove();
     var pages = new Map(bundle.pages.map(function (page) { return [page.id, page]; }));
@@ -1126,6 +1316,8 @@
     var frame;
     var active;
     var ready = false;
+    var deck;
+    var routedHash;
     var focusHash;
     var smoothHash = null;
     var hideTip = null;
@@ -1138,7 +1330,7 @@
       return [fileKey(new URL(page.url), true), page.id];
     }) : []);
     var running, pageState, isolated;
-    var chrome = controls(host, headings, tips, navigate, bundle.icons, reading);
+    var chrome = controls(host, headings, tips, navigate, bundle.icons, reading, shortcutInput);
 
     function destination() {
       var [page, fragment] = location.hash.slice(1).split('/');
@@ -1147,22 +1339,49 @@
       return [page, fragment];
     }
 
-    function scroll(fragment) {
+    function deckRoute(record, position, fragment, previous, replace, presenting) {
+      var [page, selected] = destination();
+      if (!ready || page !== active || page !== record.id || previous !== selected ||
+          !position || Object.keys(position).length !== 2 ||
+          !record.interactive.slides.some(function ([id]) { return id === position.slide; }) ||
+          !(Number.isInteger(position.step) && position.step >= 0) ||
+          typeof fragment !== 'string' || typeof replace !== 'boolean' || typeof presenting !== 'boolean' ||
+          (fragment !== selected && fragment !== position.slide)) return;
+      var state = { offprintPresentation: { page: page, slide: position.slide, step: position.step, presenting: presenting } };
+      var hash = fragment === selected ? location.href : '#' + page + '/' + encodeURIComponent(fragment);
+      if (replace) history.replaceState(state, '', hash);
+      else history.pushState(state, '', hash);
+      routedHash = location.hash;
+      chrome.deckPosition(page, position.slide, presenting, record.interactive.infographic);
+    }
+
+    function scroll(fragment, entered) {
       if (!ready) return;
-      var focus = focusHash === location.hash;
+      var focus = focusHash === location.hash ||
+        (entered && !!deck && !!fragment && (document.activeElement === document.body || document.activeElement === frame));
       var behavior = smoothHash === location.hash ? 'smooth' : 'instant';
       smoothHash = null;
+      var position = deck && history.state?.offprintPresentation;
+      if (position?.page !== active) position = null;
       if (isolated) {
-        isolated.send({ type: 'scroll', fragment: fragment, focus: focus, smooth: behavior === 'smooth' });
+        isolated.send({ type: 'scroll', fragment: fragment, focus: focus, smooth: behavior === 'smooth',
+          ...(deck ? { position: position } : {}) });
         focusHash = null;
         chrome.scrolled(location.hash);
         return;
       }
       var doc = frame.contentDocument;
+      if (deck && doc.defaultView.OffPrint._presentation.show(fragment, position, focus, position?.presenting === true)) {
+        focusHash = null;
+        return;
+      }
       var heading = fragment && (doc.getElementById(fragment) ||
         Array.from(doc.getElementsByName(fragment)).find(function (node) { return node.localName === 'a'; }));
       if (heading) {
         revealStep?.(heading);
+        for (var parent = heading.parentElement; parent; parent = parent.parentElement) {
+          if (parent.localName === 'details' && !parent.querySelector('summary')?.contains(heading)) parent.open = true;
+        }
         heading.scrollIntoView({ behavior: behavior });
         if (focus) {
           if (!heading.hasAttribute('tabindex') && heading.tabIndex < 0) heading.tabIndex = -1;
@@ -1284,7 +1503,10 @@
       focusHash = hash;
       smoothHash = smooth ? hash : null;
       if (location.hash === hash) render();
-      else location.hash = hash;
+      else if (deck && history.state?.offprintPresentation?.presenting === true && hash.slice(1).split('/')[0] === active) {
+        history.replaceState(history.state, '', hash);
+        render();
+      } else location.hash = hash;
     }
 
     function follow(event) {
@@ -1385,22 +1607,33 @@
         if (data.type === 'failure' && size === 2 && typeof data.reason === 'string' && data.reason.length <= 300) {
           fallback(data.reason);
         } else if (!started) {
-          if (data.type !== 'ready' || size !== 3 || !Array.isArray(data.headings) || data.headings.length > 10000 ||
+          if (data.type !== 'ready' || size !== (payload.slides ? 4 : 3) ||
+              !Array.isArray(data.headings) || data.headings.length > 10000 ||
               ![null, 'light', 'dark'].includes(data.theme) || !data.headings.every(function (item) {
                 return Array.isArray(item) && item.length === 3 && typeof item[0] === 'string' &&
                   typeof item[1] === 'string' && item[1].length <= 2000 && [1, 2, 3].includes(item[2]);
-              })) return;
-          headingCount = data.headings.length;
+              }) || payload.slides && (!Array.isArray(data.navigationKeys) || data.navigationKeys.length !== 3 ||
+                !data.navigationKeys.every(function (keys) {
+                  return Array.isArray(keys) && keys.length <= 2 && keys.every(function (key) {
+                    return typeof key === 'string';
+                  });
+                }))) return;
+          headingCount = payload.slides?.length ?? data.headings.length;
           // Only rendered headings with known destinations are offered by the outer outline.
-          var retained = data.headings.map(function (item, index) { return targets.has(item[0]) ? index : -1; })
+          var retained = (payload.slides || data.headings).map(function (item, index) {
+            return payload.slides || targets.has(item[0]) ? index : -1;
+          })
             .filter(function (index) { return index >= 0; });
           state.readings = retained;
           started = ready = true;
+          deck = payload.slides;
           clearTimeout(deadline);
           current.inert = false;
-          chrome.mountRemote({ ...data, headings: retained.map(function (index) { return data.headings[index]; }) },
-            record.id, state.send);
-          scroll(destination()[1]);
+          chrome.mountRemote({ ...data, headings: payload.slides ? [] : retained.map(function (index) { return data.headings[index]; }) },
+            record.id, state.send, deck);
+          scroll(destination()[1], true);
+        } else if (deck && data.type === 'deck' && size === 6) {
+          deckRoute(record, data.position, data.fragment, data.previous, data.replace, data.presenting);
         } else if (data.type === 'progress' && size === 7 && Array.isArray(data.readings) &&
             data.readings.length === headingCount && data.readings.every(function (value) { return value === null || Number.isFinite(value); }) &&
             Number.isFinite(data.height) && Number.isFinite(data.percent) && typeof data.bottom === 'boolean' &&
@@ -1423,7 +1656,9 @@
             }
             if (extra !== undefined || !pages.has(page)) return;
             var id = decodeURIComponent(fragment || '');
-            if (!id || pages.get(page).targets?.includes(id)) navigate('#' + page + (id ? '/' + encodeURIComponent(id) : ''));
+            if (!id || id.toLowerCase() === 'top' || pages.get(page).targets?.includes(id)) {
+              navigate('#' + page + (id ? '/' + encodeURIComponent(id) : ''));
+            }
           } catch (error) {}
         } else if (data.type === 'state' && size === 2 && captureTimer) {
           // Session replay uses the library's existing record and import validation.
@@ -1456,6 +1691,7 @@
     }
 
     function render(skipCapture) {
+      routedHash = location.hash;
       var [page, fragment] = destination();
       if (active === page) {
         scroll(fragment);
@@ -1470,6 +1706,7 @@
       running = null;
       active = page;
       ready = false;
+      deck = null;
       hideTip?.();
       hideTip = revealStep = null;
       var record = pages.get(page);
@@ -1502,6 +1739,7 @@
           isolated?.close();
           isolated = null;
           ready = false;
+          deck = null;
           chrome.page(page, adjacent);
           running = null;
           mount(null, reason);
@@ -1517,9 +1755,12 @@
           if (payload) {
             try {
               var state = await startInteractive(doc, payload, bundle.shared, nonce,
-                committed.get(page) || payload.state, controller.signal);
+                committed.get(page) || payload.state, controller.signal, payload.slides && function (position, fragment, previous, replace, presenting) {
+                  if (current === frame) deckRoute(record, position, fragment, previous, replace, presenting);
+                });
               if (current !== frame || controller.signal.aborted) return;
               pageState = state;
+              deck = payload.slides;
             } catch (error) {
               if (current !== frame || controller.signal.aborted) return;
               fallback(error.message);
@@ -1532,9 +1773,9 @@
           }
           doc.addEventListener('click', follow);
           current.inert = false;
-          chrome.mount(doc, page);
+          chrome.mount(doc, page, deck);
           ready = true;
-          scroll(destination()[1]);
+          scroll(destination()[1], true);
         }, { once: true });
         try {
           var markup = assemble(payload?.markup || record.markup, bundle.assets);
@@ -1558,6 +1799,10 @@
     window.addEventListener('hashchange', function () {
       chrome.follow(focusHash !== location.hash);
       render();
+    });
+    window.addEventListener('popstate', function () {
+      // Page and stage can have the same fragment, in which case hashchange will not fire.
+      if (location.hash === routedHash) render();
     });
     render();
   }

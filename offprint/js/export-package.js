@@ -9,6 +9,10 @@
     '[type="text/yaml"],[type="application/yaml"],[type="text/x-yaml"],[type="application/x-yaml"])';
   var popMotion = 'opacity:0;transform:translateY(-3px);transition:opacity .12s,transform .12s}' +
     '.op-export-pop[data-op-side=above]{transform:translateY(3px)}.op-export-pop.is-visible{opacity:1;transform:none}';
+  var deckOverlay = '(min-width:760px)';
+  // Leave space for the shell's three 30px controls, two page links, and pill spacing.
+  var deckCSS = '@media screen and ' + deckOverlay +
+    '{.op-presentation .op-presentation-chrome{max-inline-size:calc(100% - 200px)}}';
   var tipCSS = '.op-export-pop{position:fixed;z-index:50;display:flex;flex-direction:column;gap:6px;' +
     'max-width:min(320px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;' + popMotion +
     '.op-export-pop[hidden]{display:none}' +
@@ -24,8 +28,8 @@
     ':root[data-op-theme=light]{color-scheme:light}:root[data-op-theme=dark]{color-scheme:dark}' +
     // An invisible stand-in for the shell's section rail, so sections.js keeps its lines clear of it.
     '.op-section-rail[data-export-rail-space]{display:none!important}' +
-    '[data-export-rail] .op-section-rail[data-export-rail-space]{display:block!important;position:fixed;top:0;left:0;' +
-    'width:var(--export-rail-right);height:0;margin:0;padding:0;border:0;visibility:hidden;pointer-events:none}';
+    '[data-export-rail] .op-section-rail[data-export-rail-space]{display:block!important;position:fixed;top:0;left:10px;' +
+    'width:calc(var(--export-rail-right) - 10px);height:0;margin:0;padding:0;border:0;visibility:hidden;pointer-events:none}';
   var readerCSS = `
     :root{color-scheme:light dark;--nav-width:260px;--nav-slot:0px;--bar:3.75rem;
       --line:light-dark(#d9dde2,#41464e);--accent:light-dark(#245f9f,#9bc8ff);
@@ -34,6 +38,9 @@
     body{margin:0;font:1rem system-ui;background:Canvas;color:CanvasText}
     #export-page{box-sizing:border-box;margin-left:var(--nav-slot);height:100dvh;padding-top:var(--bar);
       transition:margin-left .25s ease}
+    @media screen and ${deckOverlay}{:root:fullscreen[data-export-deck] #export-page{padding-top:0}}
+    [data-export-infographic] #export-page{margin-left:0;padding-top:0}
+    @media (max-width:480px){[data-export-infographic] #export-controls{align-items:start;flex-direction:column}}
     iframe{display:block;width:100%;height:100%;border:0}
     #export-page:has(#export-status:not([hidden])){display:grid;grid-template-rows:auto minmax(0,1fr)}
     #export-status{margin:0;padding:.45rem 1rem;background:var(--wash);font-size:.88rem}
@@ -65,6 +72,8 @@
     #export-edge{position:fixed;z-index:2;inset:var(--bar) auto 0 0;width:8px}
     #export-controls{z-index:5;left:calc(var(--nav-slot) + var(--op-space-3))}
     #export-controls :focus-visible{outline:2px solid var(--op-focus);outline-offset:2px}
+    #export-fullscreen[aria-disabled=true]{opacity:.5;cursor:default}
+    #export-fullscreen-status{position:absolute;top:calc(100% + 8px);left:0;width:max-content}
     [data-zoom] :is(#export-controls,.op-section-rail){visibility:hidden}
     /* base.css is not loaded in the shell: give the rail its border-box sizing and page typography. */
     .op-section-rail,.op-section-rail *,.op-section-rail *::before,.op-section-rail *::after{box-sizing:border-box}
@@ -469,7 +478,7 @@
   }
 
   function appendPager(page, adjacent) {
-    if (page.noPager || adjacent.every(function (entry) { return !entry; })) return;
+    if (page.noPager || page.payload?.slides || adjacent.every(function (entry) { return !entry; })) return;
     var doc = page.document;
     var main = doc.querySelector('.op-page') || doc.querySelector('main') || doc.body;
     var pager = create(doc, 'nav');
@@ -511,7 +520,7 @@
         if (!linked.has(href)) records.push({ href: href });
       }
     }
-    for (var record of [...records, { text: tipCSS }]) {
+    for (var record of [...records, { text: tipCSS + (page.payload?.slides && !page.payload.infographic ? deckCSS : '') }]) {
       signal?.throwIfAborted();
       var reference = record.href ? await resources.stylesheet(record.href, page.base, report) :
         await resources.inlineStylesheet(record.text, page.base, report);
@@ -687,6 +696,24 @@
     return scripts.before.length || scripts.after.length ? scripts : null;
   }
 
+  // Slides, or infographic canvases depth-first by nesting level, route through the shell as [id, title, level].
+  function stageSections(mode, source, page) {
+    var problem;
+    var report = function (target, message) { problem ||= message; };
+    if (mode === 'infographic') {
+      var canvases = OP._infographicCanvases(source, page, report);
+      if (!canvases.length) throw Error(problem || 'The infographic markup is invalid.');
+      return canvases.map(function (item) {
+        return [item.canvas.id, OP._canvasTitle(item.canvas), Math.min(item.depth + 1, 3)];
+      });
+    }
+    var authored = OP._deckSlides(source, page, report);
+    if (!authored.length) throw Error(problem);
+    return authored.map(function (slide) {
+      return [slide.id, OP._slideHeading(slide)?.textContent.trim().replace(/\s+/g, ' ') || slide.id, 1];
+    });
+  }
+
   async function interactivePage(input, page, folder, signal, consent, preview) {
     var source = new root.DOMParser().parseFromString(input.html, 'text/html');
     var consumers = datasetConsumers(source);
@@ -712,6 +739,9 @@
       return record.href && fileKey(address(record.href, base)) === fileKey(address('offprint.css', entry));
     });
     var plan = OP._boot.exportPlan(input.site || {}, config, profile, combined);
+    var staged = ['presentation', 'infographic'].includes(plan.mode);
+    var deck = staged ? source.querySelector('.op-page') : null;
+    var slides = staged ? stageSections(plan.mode, source, deck) : undefined;
     var modulesByStyle = new Map(plan.styles.map(function (path) { return [fileKey(address(path, entry)), path]; }));
     var present = new Set();
     records.forEach(function (record) {
@@ -730,6 +760,7 @@
       host.setAttribute('data-op-export-identity', identities.length);
       identities.push(identity);
     }
+    if (deck) OP._searchHeadingIds(source, deck);
     var inlineData = [];
     source.querySelectorAll('[data-op-export-data]').forEach(function (node) { node.removeAttribute('data-op-export-data'); });
     if (plan.features.includes('data')) {
@@ -795,7 +826,8 @@
     live.payload = { url: page.url, base: base.href, siteURL: input.siteURL || page.url, entryURL: entry,
       profile: profile, site: input.site || null, combined: combined, features: plan.features,
       modules: modules, data: data, inlineData: inlineData, imports: imports,
-      identities: identities, state: page.snapshot.committed || null };
+      identities: identities, state: page.snapshot.committed || null, ...(slides ? { slides: slides } : {}),
+      ...(plan.mode === 'infographic' ? { infographic: true } : {}) };
     return live;
   }
 
@@ -832,9 +864,7 @@
         var caret = create(doc, 'span');
         caret.className = 'op-nav-caret';
         caret.setAttribute('aria-hidden', 'true');
-        caret.innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12" focusable="false" fill="none" ' +
-          'stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
-          '<path d="M6 3.5l4.5 4.5L6 12.5"/></svg>';
+        caret.innerHTML = OP._reading.outlineCaret;
         var label = create(doc, 'span', node.title);
         label.className = 'op-nav-label';
         summary.append(caret, label);
@@ -955,7 +985,7 @@
         if (interactive) {
           var payload = page.payload;
           record.url = page.url;
-          if (withAuthor) record.targets = page.targets;
+          if (withAuthor || payload?.slides) record.targets = page.targets;
           record.interactive = payload ? { ...payload,
             site: payload.site === null ? null : share(payload.site),
             modules: payload.modules.map(function ([path, code]) { return [path, share(code)]; }),
@@ -980,7 +1010,8 @@
     var reader = OP._exportReader;
     var runtime = [reader.assemble, reader.figureSteps, reader.headings, reader.controls,
       interactive ? reader.startInteractive : null, interactive ? fileKey : null, withAuthor ? reader.authorFrame : null,
-      reader.readingSource(OP._reading), withAuthor ? reader.readingSource : null];
+      reader.readingSource(OP._reading), withAuthor ? reader.readingSource : null,
+      interactive ? OP._shortcutInput : null];
     doc.body.append(create(doc, 'script', '(' + reader.run.toString() + ')(' + runtime.map(String).join(',') + ');'));
     return '<!doctype html>\n' + doc.documentElement.outerHTML;
   }
@@ -1160,5 +1191,5 @@
       build: function (selected, options) { return build(folder, site, manifestCache, selected, options); } };
   }
 
-  OP._exportPackage = { prepare: prepare };
+  OP._exportPackage = { prepare: prepare, stageSections: stageSections };
 })(window);

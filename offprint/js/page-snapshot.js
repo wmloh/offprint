@@ -4,8 +4,8 @@
 
   var OP = root.OffPrint;
   var document = root.document;
-  var chrome = '.op-sidebar,.op-nav-toggle,.op-controls,.op-controls-bar,.op-heading-link,' +
-    '.op-pager,.op-section-lines,.op-section-rail,.op-search,.op-zoom,[data-op-reader-state-control],[data-op-export-control]';
+  var chrome = '.op-sidebar,.op-nav-toggle,.op-controls,.op-controls-bar,.op-deck-actions,.op-presentation-chrome,.op-presentation-laser,.op-heading-link,' +
+    '.op-infographic-trail,.op-infographic-ghost,.op-infographic-frame,.op-portal-enter,.op-pager,.op-section-lines,.op-section-rail,.op-search,.op-zoom,[data-op-reader-state-control],[data-op-export-control]';
   var transient = '.op-tooltip,.op-chart-tip,.op-chart-hover,.op-chart-x-cursor,.op-chart-brush,.op-step-indicator,' +
     '.op-step-label-bold,.op-code-copy,.op-step-search,.op-tree-bar,.op-tree-twisty,.op-choices-glider,' +
     '.op-dropzone-hint,.op-dropzone-prompt,' +
@@ -139,7 +139,11 @@
     '[data-op-snapshot] .op-detail-pane>*,[data-op-snapshot] .op-step-details>*{' +
     'max-block-size:none!important;overflow:visible!important}' +
     '[data-op-snapshot] [data-op-snapshot-bubble]>.op-bubble-sheet{max-height:none!important}' +
-    '[data-op-snapshot] [data-op-snapshot-bubble] .op-bubble-body{filter:none!important;opacity:1!important}';
+    '[data-op-snapshot] [data-op-snapshot-bubble] .op-bubble-body{filter:none!important;opacity:1!important}' +
+    '[data-op-snapshot-deck]>[data-op-slide]+[data-op-slide]{margin-block-start:var(--op-space-6,2rem);' +
+    'padding-block-start:var(--op-space-4,1rem);border-block-start:1px solid var(--op-border,GrayText)}' +
+    '[data-op-snapshot-infographic]>[data-op-canvas]+[data-op-canvas]{margin-block-start:var(--op-space-6,2rem);' +
+    'padding-block-start:var(--op-space-4,1rem);border-block-start:1px solid var(--op-border,GrayText)}';
 
   function captureFigureSteps(source, runtime, mapped, issues) {
     var retained = new Map();
@@ -336,6 +340,8 @@
   function freeze(view, status, issues, imports) {
     var source = view.document;
     var runtime = view.OffPrint;
+    // Running count-ups and sparkline draws finish, so the handout shows final stat values.
+    runtime?._grid?.settle();
     var output = document.implementation.createHTMLDocument('');
     var body = output.importNode(source.body, true);
     var originals = [source.body].concat(Array.from(source.body.querySelectorAll('*')));
@@ -347,6 +353,48 @@
     tips.setAttribute('data-op-snapshot-tips', '');
     var tipIDs = new Set();
     body.setAttribute('data-op-snapshot', '');
+
+    var stage = mapped.get(runtime?._presentation?.stage);
+    var mode = runtime?._boot?.pageMode;
+    if (mode === 'presentation' || mode === 'infographic') {
+      body.querySelector('.op-page')?.setAttribute(mode === 'presentation' ? 'data-op-snapshot-deck' : 'data-op-snapshot-infographic', '');
+    }
+    if (stage && mode === 'infographic') {
+      // The live stage already holds its canvases depth-first; the handout shows every one without stage state.
+      stage.classList.remove('op-infographic-stage');
+      ['--op-slide-scale', '--op-slide-left', '--op-slide-top'].forEach(function (name) { stage.style.removeProperty(name); });
+      var states = ['data-op-canvas-inactive', 'data-op-canvas-leaving', 'data-op-canvas-moving', 'data-op-portal-ready',
+        'data-op-tile', 'data-op-tile-glow'];
+      body.querySelectorAll(states.concat('data-op-canvas-inert').map(function (name) { return '[' + name + ']'; }).join(', '))
+        .forEach(function (item) {
+          states.forEach(function (name) { item.removeAttribute(name); });
+          if (item.hasAttribute('data-op-canvas-inert')) {
+            item.removeAttribute('data-op-canvas-inert');
+            item.removeAttribute('inert');
+          }
+        });
+    } else if (stage) {
+      stage.classList.remove('op-presentation-stage');
+      ['--op-slide-scale', '--op-slide-left', '--op-slide-top'].forEach(function (name) { stage.style.removeProperty(name); });
+      body.querySelectorAll('[data-op-slide-inactive], [data-op-slide-unrevealed], [data-op-slide-leaving], [data-op-slide-inert]').forEach(function (item) {
+        item.removeAttribute('data-op-slide-inactive');
+        item.removeAttribute('data-op-slide-unrevealed');
+        item.removeAttribute('data-op-slide-leaving');
+        if (item.hasAttribute('data-op-slide-inert')) {
+          item.removeAttribute('data-op-slide-inert');
+          item.removeAttribute('inert');
+        }
+      });
+      // Handouts show every group without step dimming, focus, or zoom.
+      var marks = ['data-op-slide-dim', 'data-op-slide-backdrop', 'data-op-slide-focus', 'data-op-slide-zoom',
+        'data-op-slide-emphasis-path', 'data-op-slide-spotlight', 'data-op-slide-eased', 'data-op-slide-measure'];
+      body.querySelectorAll(marks.map(function (name) { return '[' + name + ']'; }).join(', ')).forEach(function (item) {
+        marks.forEach(function (name) { item.removeAttribute(name); });
+        item.style?.removeProperty('--op-slide-zoom-transform');
+        item.style?.removeProperty('--op-slide-zoom-origin');
+        if (item.getAttribute('style') === '') item.removeAttribute('style');
+      });
+    }
 
     var zoom = runtime?._zoom?.snapshotPlacement();
     if (zoom) {
@@ -470,7 +518,7 @@
         var value = attr.value;
         if (attr.name === 'class') {
           value = value.split(/\s+/).filter(function (name) {
-            return !/^op-(?:focus-mode|sidenotes|zoom-open|nav-|has-controls|controls-init|scrollbar-|reveal-on)/.test(name);
+            return !/^op-(?:focus-mode|sidenotes|zoom-open|nav-|has-controls|has-drawer|controls-init|scrollbar-|reveal-on|presentation$|infographic$|deck-page$)/.test(name);
           }).join(' ');
         }
         return [attr.name, value];

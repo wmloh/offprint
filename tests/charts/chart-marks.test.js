@@ -172,6 +172,9 @@ test('data-op-orientation and data-op-stack lay out bars from markup and leave t
   });
   const api = env.chart.mount(host);
   assert.deepEqual([api.model().orientation, api.model().stack], ['horizontal', 'stacked']);
+  assert.equal(table.parentNode, null, 'the unused source table leaves the chart host instead of rendering beside the plot');
   host.querySelector('.op-chart-toggle').dispatchEvent(new Event('click'));
   assert.equal(host.querySelector('.op-chart-table').textContent, 'RunTrainEvalTotala213b347');
+  env.chart._remove(host);
+  assert.equal(table.parentNode, host, 'removing the chart restores the source table');
 });

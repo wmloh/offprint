@@ -101,7 +101,7 @@
       var columnRight = rect.right - cssPx(main, 'padding-right', 0);
       var width = cssPx(html, '--op-note-width', WIDTH);
       var gap = cssPx(html, '--op-note-gap', GAP);
-      var margin = fits(html.clientWidth, columnRight, width, gap, EDGE);
+      var margin = !OffPrint._presentation?.stage && fits(html.clientWidth, columnRight, width, gap, EDGE);
       html.classList.toggle('op-sidenotes', margin);
       items.forEach(function (item) {
         // Modules such as bubble.js may move a note into a panel after setup.

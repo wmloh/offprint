@@ -134,7 +134,7 @@ test('shared disclosure slides reverse from the running height and settle at the
   const list = {
     style: {},
     ownerDocument: { defaultView: { getComputedStyle: () => ({ opacity: '0.5' }) } },
-    getBoundingClientRect: () => ({ height }),
+    get offsetHeight() { return height; },
     animate(keyframes) {
       const motion = { keyframes, cancel() { motion.cancelled = true; } };
       frames.push(motion);

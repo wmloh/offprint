@@ -1,6 +1,6 @@
 # Site glossary page
 
-Enable `glossary` (requires `tooltips`). Enable `search` to read indexed tips and term uses and [math](math.md) for TeX in definitions.
+The default reading profile enables `glossary`, `tooltips`, and `search`. With `profile: "none"`, enable `glossary` to render the list and `search` to include indexed tips and term uses. Enable [math](math.md) for TeX in definitions.
 
 ```html
 <main class="op-page">
@@ -9,7 +9,7 @@ Enable `glossary` (requires `tooltips`). Enable `search` to read indexed tips an
 </main>
 ```
 
-- Optionally set `glossaryPage: 'glossary.html'` or `{path: 'glossary.html', title: 'Terms'}` in the manifest to list it in site navigation.
+- Set `glossaryPage: 'glossary.html'` or `{path: 'glossary.html', title: 'Terms'}` in the manifest to append the glossary as the final navigation page. An existing entry for that path keeps its position.
 - Merges the normalized manifest glossary with indexed `data-op-tip` definitions keyed by visible term text. A manifest definition takes precedence. Otherwise the first indexed definition is primary. Distinct definitions are listed as variants with source links. Comparison collapses whitespace and ignores case.
 - Tags: an entry's `tags` are the union of manifest and indexed tip tags, manifest first; each variant keeps its own `tags`. Rows show circle chips (or dashed `Untagged`) with the registry tip as tooltip. Unknown keys (index built with older settings) warn and hide.
 - Filter: a `.op-glossary-filter` group of `aria-pressed` circle chips, in registry order with counts, plus `Untagged` when any entry lacks tags. Any selected tag matches (OR); empty selection shows all. Hides non-matching `dt`/`dd`, empty letter groups, and disables their letter jumps; `Show all` clears; a polite status reports `Showing n of m terms`. `matches(entry, selected)` and `filterTags(entries, registry)` are exported; the untagged key is `''`.

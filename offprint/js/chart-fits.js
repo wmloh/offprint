@@ -347,7 +347,7 @@
     var info = kit.ticks(-(reach || 1), reach || 1, 3);
     var fmt = kit.tickFormat(info);
     state.info = { min: info.min, max: info.max, ticks: info.ticks, fmt: fmt };
-    return { height: view.residuals.height, labels: info.ticks.map(fmt) };
+    return { height: view.residuals.height, labels: info.ticks.map(fmt), label: view.residuals.label };
   }
 
   function drawResiduals(chart, geom, kit, layer) {
@@ -366,7 +366,6 @@
       kit.svg('text', { x: geom.left - 8, y: py, 'text-anchor': 'end', 'dominant-baseline': 'middle', class: 'op-chart-tick' }, axis)
         .textContent = info.fmt(v);
     });
-    kit.svg('text', { x: 0, y: area.top - 8, class: 'op-chart-label' }, axis).textContent = model.residuals.label;
     var dots = kit.svg('g', { class: 'op-chart-residuals', 'clip-path': clipTo(layer.group, chart.clip + '-residuals',
       { left: geom.left - 4, right: geom.right + 4, top: area.top - 4, bottom: area.bottom + 4 }, kit) }, layer.group);
     var width = Math.max(1, geom.right - geom.left);

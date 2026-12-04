@@ -3,6 +3,7 @@ window.OffPrintSite = {
   "pages": [
     {
       "title": "Start here",
+      "sectionColors": { "default": "blue" },
       "pages": [
         {
           "title": "Welcome to OffPrint",
@@ -28,6 +29,7 @@ window.OffPrintSite = {
     },
     {
       "title": "Design with hierarchy",
+      "sectionColors": { "default": "purple" },
       "pages": [
         {
           "title": "Visual hierarchy: guiding the eye",
@@ -36,11 +38,24 @@ window.OffPrintSite = {
         {
           "title": "The signal ladder",
           "path": "../pages/hierarchy/signal-ladder.html"
+        },
+        {
+          "title": "Slide:ology demo",
+          "path": "../pages/hierarchy/slideology.html"
+        },
+        {
+          "title": "Research poster demo",
+          "path": "../pages/hierarchy/research-poster.html"
+        },
+        {
+          "title": "OffPrint pitch demo",
+          "path": "../pages/hierarchy/offprint-pitch.html"
         }
       ]
     },
     {
       "title": "Write clearly",
+      "sectionColors": { "default": "green" },
       "pages": [
         {
           "title": "Base layout, text roles, tags, buttons",
@@ -75,6 +90,7 @@ window.OffPrintSite = {
     },
     {
       "title": "Shape pages and sites",
+      "sectionColors": { "default": "purple", "roles": { "tip": "green" } },
       "pages": [
         {
           "title": "Section lines and split views",
@@ -95,12 +111,17 @@ window.OffPrintSite = {
         {
           "title": "Design tokens",
           "path": "../pages/shape/customize.html"
+        },
+        {
+          "title": "Infographics",
+          "path": "../pages/shape/infographics.html"
         }
       ],
       "collapsed": true
     },
     {
       "title": "Explain step by step",
+      "sectionColors": { "default": "orange" },
       "pages": [
         {
           "title": "Tabs",
@@ -163,6 +184,7 @@ window.OffPrintSite = {
     },
     {
       "title": "Show data",
+      "sectionColors": { "default": "blue" },
       "pages": [
         {
           "title": "Named data sources and data views",
@@ -221,6 +243,7 @@ window.OffPrintSite = {
     },
     {
       "title": "Recipes",
+      "sectionColors": { "default": "brown" },
       "pages": [
         {
           "title": "Teach a concept",
@@ -247,6 +270,7 @@ window.OffPrintSite = {
     },
     {
       "title": "Reference",
+      "sectionColors": { "default": "gray" },
       "pages": [
         {
           "title": "Feature directory",

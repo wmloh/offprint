@@ -236,15 +236,18 @@ function brush(c, fromEl, toEl) {
 
 function entranceClock(reduced = false) {
   const clock = chartClock(reduced);
-  const watched = [];
-  let notify = null;
+  const observers = [];
   clock.animation.IntersectionObserver = class {
-    constructor(fn) { notify = fn; }
-    observe(el) { watched.push(el); }
-    unobserve(el) { if (watched.includes(el)) watched.splice(watched.indexOf(el), 1); }
+    constructor(fn) { this.fn = fn; this.watched = []; observers.push(this); }
+    observe(el) { if (!this.watched.includes(el)) this.watched.push(el); }
+    unobserve(el) { if (this.watched.includes(el)) this.watched.splice(this.watched.indexOf(el), 1); }
   };
-  clock.watched = watched;
-  clock.scrollTo = (el) => notify([{ target: el, isIntersecting: true }]);
+  // The first observer waits for entrances; the second watches entered charts leave.
+  Object.defineProperty(clock, 'watched', { get: () => observers[0]?.watched || [] });
+  clock.departing = () => observers[1]?.watched || [];
+  clock.scrollTo = (el) => observers[0].fn([{ target: el, isIntersecting: true }]);
+  clock.scrollPast = (el) => observers.filter((o) => o.watched.includes(el)).forEach((o) =>
+    o.fn([{ target: el, isIntersecting: false, boundingClientRect: { top: -400, bottom: -100 } }]));
   return clock;
 }
 

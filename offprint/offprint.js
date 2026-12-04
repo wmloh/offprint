@@ -13,6 +13,16 @@
   var siteURL = exportContext && exportContext.siteURL || siteScript && siteScript.src || pageURL;
   var authoredTheme = doc.documentElement.getAttribute('data-op-theme');
   var appliedTheme;
+  // Fixed-canvas page modes share the stage chrome and the laser; each loads its own script and styles on demand.
+  var stageModes = {
+    presentation: { script: 'js/presentation.js', styles: ['css/presentation.css'], api: '_presentation' },
+    infographic: { script: 'js/infographic.js', styles: ['css/nav.css', 'css/controls.css', 'css/infographic.css'],
+      api: '_infographic' }
+  };
+  var stageScripts = ['js/stage.js'];
+  var stageStyles = ['css/stage.css'];
+  var laserScript = 'js/laser.js';
+  var laserStyle = 'css/laser.css';
 
   // Declaration order is startup order. Shared files still load just once.
   var catalog = {
@@ -22,6 +32,9 @@
     callouts: { needs: ['base'], css: ['blocks'] },
     blocks: { needs: ['tags', 'callouts'] },
     'concept-tables': { needs: ['base'] },
+    // Presentation and infographic pages enable grid unless their features turn it off, since its presets lay out
+    // their fixed canvases.
+    grid: { needs: ['base'], css: ['grid'], script: 'grid' },
     theme: { needs: ['tokens'], css: ['theme'], script: 'theme', api: '_theme' },
     roles: { needs: ['base'], css: ['roles'], script: 'roles', api: '_roles' },
     math: { needs: ['base'], css: ['vendor/katex/katex.min.css', 'math'],
@@ -81,10 +94,10 @@
     sections: { needs: ['base'], script: 'sections', api: '_sections' },
     controls: { needs: ['base'], css: ['controls'], script: 'controls', api: '_controls' },
     zoom: { needs: ['base'], css: ['zoom'], script: 'zoom', api: '_zoom' },
-    'zoom-tools': { needs: ['zoom'], css: ['zoomtools'], script: 'zoomtools', api: '_zoomTools' }
+    'zoom-tools': { needs: ['zoom'], css: ['laser', 'zoomtools'], scripts: ['laser', 'zoomtools'], api: '_zoomTools' }
   };
   var reading = ['base', 'blocks', 'theme', 'roles', 'navigation', 'controls', 'tooltips',
-    'references', 'citations', 'sidenotes', 'search', 'sections'];
+    'references', 'citations', 'sidenotes', 'search', 'glossary'];
   var readingStyles = new Set(['tokens', 'base', 'text', 'sections', 'buttons', 'blocks', 'theme', 'roles', 'tooltip', 'search',
     'refs', 'nav', 'notes', 'controls']);
   var moduleFeatures = {
@@ -224,6 +237,10 @@
   }
 
   function resolveConfiguration(site, page, requestedProfile, notify) {
+    var mode = page.mode;
+    if (mode !== undefined && mode !== 'reading' && !own(stageModes, mode)) {
+      notify('page-mode', null, 'page', 'Unknown OffPrint page mode.', 'Choose "reading", "presentation", or "infographic".', mode);
+    }
     var siteProfile = profile(site.profile, siteScript, notify);
     var entryProfile = profile(requestedProfile, entry, notify);
     var pageProfile = profile(page.profile, 'page', notify);
@@ -242,13 +259,14 @@
         if (!own(catalog, id) || typeof features[id] !== 'boolean') {
           notify('feature-choice', id, target, 'Invalid choice for feature "' + id + '".',
             'Use a supported feature name and a boolean value.', features[id]);
-        } else {
+        } else if (id !== 'sections' || features[id]) {
           wanted.set(id, features[id]);
         }
       });
     }
     if (pageProfile !== 'none') applyFeatures(site.features, siteScript);
     applyFeatures(page.features, 'page');
+    if (own(stageModes, mode) && !wanted.has('grid')) wanted.set('grid', true);
 
     function include(id) {
       if (selected.has(id)) return selected.get(id);
@@ -267,7 +285,9 @@
       (catalog[id].needs || []).forEach(add);
     }
     wanted.forEach(function (on, id) { if (on && selected.get(id)) add(id); });
-    return { site: site, page: page, options: merge(site.options, page.options), enabled: enabled };
+    if (enabled.has('base')) add('sections');
+    return { site: site, page: page, options: merge(site.options, page.options), enabled: enabled,
+      mode: own(stageModes, mode) ? mode : 'reading' };
   }
 
   function dependency(id, missing) {
@@ -396,6 +416,38 @@
       'Restore the local file or correct its path.');
   }
 
+  function modeFiles(mode) {
+    var item = stageModes[mode];
+    return { styles: stageStyles.concat(item.styles), scripts: stageScripts.concat(item.script) };
+  }
+
+  // Returns the mode's controller once the shared stage and the mode's own files load.
+  async function stageAssets(mode) {
+    var files = modeFiles(mode);
+    for (var style of files.styles) {
+      var href = new URL(style, library).href;
+      if (!await load(href, true)) return assetFailure(mode, href);
+    }
+    for (var path of files.scripts) {
+      var script = new URL(path, library).href;
+      var present = path === stageScripts[0] ? function () { return !!OP._stage; } : function () { return !!OP[stageModes[mode].api]; };
+      if (!await load(script, false) || !present()) return assetFailure(mode, script);
+    }
+    return OP[stageModes[mode].api];
+  }
+
+  async function laserAssets(mode) {
+    var style = new URL(laserStyle, library).href;
+    var script = new URL(laserScript, library).href;
+    if (!await load(style, true)) assetFailure(mode, style);
+    else if (!await load(script, false) || !OP._laser) assetFailure(mode, script);
+    else return OP._laser;
+  }
+
+  function featureScripts(item) {
+    return item.scripts || (item.script ? [item.script] : []);
+  }
+
   async function featureAssets(id) {
     var item = catalog[id];
     for (var style of item.css || []) {
@@ -413,11 +465,12 @@
         return false;
       }
     }
-    if (item.script) {
-      var script = new URL('js/' + item.script + '.js', library).href;
+    var scripts = featureScripts(item);
+    for (var name of scripts) {
+      var script = new URL('js/' + name + '.js', library).href;
       var loaded = await load(script, false);
-      var present = item.chartTypes || item.chartLayers ? !!OP.chart && OP.chart.addons().indexOf(id) >= 0 :
-        item.api ? !!OP[item.api] : boot.registered(item.module || item.script);
+      var present = name !== scripts.at(-1) || (item.chartTypes || item.chartLayers ?
+        !!OP.chart && OP.chart.addons().indexOf(id) >= 0 : item.api ? !!OP[item.api] : boot.registered(item.module || name));
       if (!loaded || !present) {
         assetFailure(id, script);
         return false;
@@ -431,9 +484,9 @@
   }
 
   function exportPlan(site, page, requestedProfile, combined) {
-    var enabled = resolveConfiguration(site, page, requestedProfile ?? undefined, function () {}).enabled;
+    var config = resolveConfiguration(site, page, requestedProfile ?? undefined, function () {});
     var shell = new Set(['navigation', 'controls', 'theme', 'search']);
-    var features = Object.keys(catalog).filter(function (id) { return enabled.has(id) && !shell.has(id); });
+    var features = Object.keys(catalog).filter(function (id) { return config.enabled.has(id) && !shell.has(id); });
     var scripts = new Set(['offprint.js', 'js/core.js', 'js/reader-state.js']);
     var styles = new Set();
     features.forEach(function (id) {
@@ -442,9 +495,14 @@
         if (!combined || !readingStyles.has(style)) styles.add(stylePath(style));
       });
       if (item.vendor) scripts.add(item.vendor[0]);
-      if (item.script) scripts.add('js/' + item.script + '.js');
+      featureScripts(item).forEach(function (script) { scripts.add('js/' + script + '.js'); });
     });
-    return { features: features, scripts: Array.from(scripts), styles: Array.from(styles) };
+    if (own(stageModes, config.mode)) {
+      var files = modeFiles(config.mode);
+      files.scripts.concat(laserScript).forEach(function (path) { scripts.add(path); });
+      files.styles.concat(laserStyle).forEach(function (path) { styles.add(path); });
+    }
+    return { mode: config.mode, features: features, scripts: Array.from(scripts), styles: Array.from(styles) };
   }
 
   function localPath(path, base, feature, target) {
@@ -542,6 +600,8 @@
     replaying: replaying,
     // Only the Reader capture freezes the page; Interactive export frames keep the live page's motion.
     capturing: replaying && !exportContext.interactive,
+    presentationRoute: exportContext?.presentationRoute,
+    presentationSlides: exportContext?.presentationSlides,
     enabled: function (id) { return active.has(id) && !failed.has(id); },
     canInitialize: function (name) {
       var id = own(moduleFeatures, name) ? moduleFeatures[name] : name;
@@ -586,6 +646,7 @@
 
   async function start() {
     var config = configuration();
+    boot.pageMode = config.mode;
     earlyTheme(config);
     seedAssets();
     var core = new URL('js/core.js', library).href;
@@ -610,6 +671,9 @@
       if (missing) dependency(id, missing);
       else if (await featureAssets(id)) active.add(id);
     }
+    var staged = own(stageModes, config.mode);
+    var surface = staged && !boot.capturing ? await stageAssets(config.mode) : null;
+    var laser = surface ? await laserAssets(config.mode) : null;
     if (!active.has('theme') && appliedTheme) earlyTheme({ enabled: active });
     if (active.has('data')) {
       for (var name of Object.keys(OP._site.assets.data)) {
@@ -625,11 +689,21 @@
     boot.prepareSelection();
     setupClosed = true;
     setup.splice(0).forEach(function (callback) { run('setup', callback); });
+    if (surface) surface.prepare();
+    else if (staged && boot.capturing) {
+      var page = doc.querySelector('.op-page');
+      // Reader handouts place each infographic canvas after its parent, depth-first, as the live stage orders them.
+      if (config.mode === 'infographic') OP._infographicCanvases(doc, page).slice(1).forEach(function (item) {
+        page.appendChild(item.canvas);
+      });
+      if (page) OP._searchHeadingIds(doc, page);
+    }
     boot.setupComplete = true;
     boot.initialize();
     after.forEach(function (item) {
       try { item.fn(); } catch (error) { boot.moduleFailed(item.name, error); }
     });
+    surface?.mount(laser);
     OP._readerState?.start();
     finish();
   }

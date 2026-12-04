@@ -1,0 +1,366 @@
+/* Named-area grids (grid.js writes the areas and tracks). Without the script, children stay stacked in source order;
+   print and Reader deck and infographic handouts stack them in map reading order. */
+@media screen {
+  [data-op-grid-ready] {
+    display: grid;
+    grid-template-areas: var(--op-grid-areas);
+    grid-template-rows: var(--op-grid-rows);
+    grid-template-columns: var(--op-grid-cols);
+    gap: var(--op-grid-gap, 24px);
+  }
+
+  [data-op-grid-ready][data-op-grid-layout="narrow"] {
+    grid-template-areas: var(--op-grid-narrow-areas);
+    grid-template-rows: var(--op-grid-narrow-rows);
+    grid-template-columns: var(--op-grid-narrow-cols);
+  }
+
+  [data-op-grid-ready] > * { min-inline-size: 0; }
+  [data-op-grid-ready] > [data-op-grid-cell] { box-sizing: border-box; margin: 0; }
+  [data-op-grid-ready] > [data-op-grid-loose] { grid-column: 1 / -1; }
+  [data-op-grid-cell] > :first-child { margin-block-start: 0; }
+  [data-op-grid-cell] > :last-child { margin-block-end: 0; }
+  [data-op-grid-cell] > figure { --op-figure-max-width: 100%; }
+
+  /* A slide grid fills the canvas below the slide header, and each cell fills its area; a chart with no authored
+     height in a cell, or in a figure there, takes the remaining cell height. */
+  [data-op-grid-context="slide"] { --op-grid-gap: 48px; }
+
+  :is(.op-presentation-stage > [data-op-slide], .op-infographic-stage [data-op-canvas]):has(> [data-op-grid-ready]):not([data-op-grid-ready]) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  :is(.op-presentation-stage > [data-op-slide], .op-infographic-stage [data-op-canvas]):has(> [data-op-grid-ready]):not([data-op-grid-ready]) > * { flex: none; }
+
+  :is(.op-presentation-stage > [data-op-slide], .op-infographic-stage [data-op-canvas]) > [data-op-grid-ready],
+  :is(.op-presentation-stage, .op-infographic-stage) [data-op-grid-cell] > [data-op-grid-ready] {
+    flex: 1 1 auto;
+    min-block-size: 0;
+  }
+
+  :is(.op-presentation-stage > [data-op-slide], .op-infographic-stage [data-op-canvas])[data-op-grid-ready] > [data-op-grid-head] {
+    margin-block: 0 calc(var(--op-grid-head-space, 0.3em) - var(--op-grid-gap));
+  }
+
+  :is(.op-presentation-stage > [data-op-slide], .op-infographic-stage [data-op-canvas])[data-op-grid-ready] > [data-op-grid-head="last"] { margin-block-end: 0; }
+
+  :is(.op-presentation-stage, .op-infographic-stage) [data-op-grid-context="slide"] > [data-op-grid-cell] {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+
+  :is(.op-presentation-stage, .op-infographic-stage) [data-op-grid-context="slide"] > [data-op-grid-cell] > * { flex: none; }
+
+  :is(.op-presentation-stage, .op-infographic-stage) [data-op-grid-context="slide"] > [data-op-grid-cell].op-content-card,
+  :is(.op-presentation-stage, .op-infographic-stage) [data-op-grid-context="slide"] > [data-op-grid-cell] > .op-content-card {
+    min-block-size: 0;
+    max-block-size: 100%;
+  }
+
+  :is(.op-presentation-stage, .op-infographic-stage) [data-op-grid-context="slide"] > [data-op-grid-cell] > .op-content-card {
+    flex-shrink: 1;
+  }
+
+  :is(.op-presentation-stage, .op-infographic-stage) [data-op-grid-context="slide"] > [data-op-grid-cell] > :is(figure, .op-chart),
+  :is(.op-presentation-stage, .op-infographic-stage) [data-op-grid-context="slide"] > [data-op-grid-cell] > figure > .op-chart {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-block-size: 0;
+    margin: 0;
+  }
+
+  :is(.op-presentation-stage, .op-infographic-stage) [data-op-grid-context="slide"] > [data-op-grid-cell] > figure > :not(.op-chart) { flex: none; }
+
+  :is(.op-presentation-stage, .op-infographic-stage) [data-op-grid-context="slide"] > [data-op-grid-cell] > figure > :is(img, svg, video) {
+    flex: 0 1 auto;
+    min-block-size: 0;
+    inline-size: 100%;
+    object-fit: contain;
+  }
+
+  :is(.op-presentation-stage, .op-infographic-stage) [data-op-grid-context="slide"] > [data-op-grid-cell].op-chart,
+  :is(.op-presentation-stage, .op-infographic-stage) [data-op-grid-context="slide"] > [data-op-grid-cell] > .op-chart,
+  :is(.op-presentation-stage, .op-infographic-stage) [data-op-grid-context="slide"] > [data-op-grid-cell] > figure > .op-chart {
+    --op-chart-fill: 1;
+  }
+}
+
+@media screen and (max-width: 36rem) {
+  [data-op-grid-ready][data-op-grid-context="page"] {
+    grid-template-areas: var(--op-grid-narrow-areas);
+    grid-template-rows: var(--op-grid-narrow-rows);
+    grid-template-columns: var(--op-grid-narrow-cols);
+  }
+}
+
+@media screen {
+  :is([data-op-snapshot-deck], [data-op-snapshot-infographic]) [data-op-grid-ready] {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media print {
+  [data-op-grid-ready] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--op-space-4, 16px);
+  }
+}
+
+[data-op-grid-ready] > * { order: var(--op-grid-order, 0); }
+
+/* Stat tile: a large value with its unit, a label, and an optional change and context line. The change carries its
+   direction in words; data-op-trend adds an arrow and data-op-tone a colour, never as the only signal. */
+.op-stat {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--op-space-1, 4px);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--op-stat-padding, var(--op-space-4, 16px));
+  border: 1px solid var(--op-border, #e3e4e6);
+  border-radius: var(--op-radius-lg, 8px);
+  background: var(--op-bg-subtle, transparent);
+}
+
+/* .op-page sets em-based paragraph margins, which the large value would turn into wide gaps. */
+.op-stat > *,
+.op-page .op-stat > * { margin: 0; }
+
+.op-stat-label {
+  color: var(--op-text-label, inherit);
+  font-size: var(--op-eyebrow-size, 0.75em);
+  font-weight: var(--op-eyebrow-weight, 650);
+  letter-spacing: var(--op-eyebrow-tracking, 0.07em);
+  text-transform: var(--op-eyebrow-case, uppercase);
+}
+
+.op-stat-value {
+  font-size: var(--op-stat-value-size, clamp(1.75em, 22cqi, 3.5em));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.op-stat-unit {
+  margin-inline-start: 0.12em;
+  color: var(--op-text-muted, inherit);
+  font-size: 0.5em;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.op-stat-delta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+  font-size: 0.9em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.op-stat-delta[data-op-trend="up"]::before { content: "\2191" / ""; }
+.op-stat-delta[data-op-trend="down"]::before { content: "\2193" / ""; }
+.op-stat-delta[data-op-trend="flat"]::before { content: "\2192" / ""; }
+.op-stat-delta[data-op-tone="good"] { color: var(--op-green, green); }
+.op-stat-delta[data-op-tone="bad"] { color: var(--op-red, firebrick); }
+.op-stat-delta[data-op-tone="neutral"] { color: var(--op-text-muted, inherit); }
+
+.op-stat-context {
+  color: var(--op-text-muted, inherit);
+  font-size: 0.8em;
+}
+
+/* Sparkline drawn by grid.js from data-op-values; before the script runs, its authored text stands in. */
+.op-stat-spark {
+  display: block;
+  color: var(--op-stat-spark-color, var(--op-infographic-accent, var(--op-blue, #337ea9)));
+}
+
+.op-stat-spark:not([data-op-stat-ready]) {
+  color: var(--op-text-muted, inherit);
+  font-size: 0.8em;
+}
+
+/* Qualified to outrank the reading page's `.op-page svg { height: auto }`, which would scale the plot with its width. */
+.op-stat-spark > .op-stat-spark-plot {
+  display: block;
+  inline-size: 100%;
+  block-size: var(--op-stat-spark-height, 2.4em);
+  overflow: visible;
+}
+
+.op-stat-spark-plot path { vector-effect: non-scaling-stroke; }
+.op-stat-spark-area { fill: currentColor; opacity: 0.12; }
+
+.op-stat-spark-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.op-stat-spark-end {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+/* Before-and-after pair and progress-to-target bars: each bar's length is --op-stat-share of its track, written by
+   grid.js. Without the script the label and value text stay readable. */
+.op-stat-pair {
+  display: grid;
+  gap: 0.4em;
+  font-size: 0.85em;
+}
+
+.op-stat-pair > *,
+.op-stat-progress {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: 0.5em;
+  row-gap: 0.25em;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.op-stat-progress { font-size: 0.85em; }
+
+.op-stat-pair[data-op-stat-ready] > [data-op-stat-bar]::after,
+.op-stat-progress[data-op-stat-ready]::after {
+  content: "";
+  flex: 0 0 100%;
+  block-size: var(--op-stat-bar-size, 0.55em);
+  border-radius: 999px;
+  background: linear-gradient(var(--op-stat-bar-color), var(--op-stat-bar-color)) 0 0 /
+    calc(var(--op-stat-share, 0) * 100%) 100% no-repeat, var(--op-stat-track, transparent);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.op-stat-pair > [data-op-stat-bar="before"] { --op-stat-bar-color: var(--op-text-muted, gray); }
+.op-stat-pair > [data-op-stat-bar="after"] { --op-stat-bar-color: var(--op-infographic-accent, var(--op-blue, #337ea9)); }
+
+.op-stat-progress {
+  --op-stat-bar-color: var(--op-infographic-accent, var(--op-blue, #337ea9));
+  --op-stat-track: color-mix(in srgb, var(--op-text-muted, gray) 18%, transparent);
+}
+
+.op-stat-progress[data-op-stat-met] { --op-stat-bar-color: var(--op-green, green); }
+
+/* Title banner: title, authors, and affiliations on the left; venue and logos on the right. As the leading child of a
+   slide or canvas grid it takes a full-width header row. */
+.op-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-auto-flow: row dense;
+  align-items: center;
+  column-gap: var(--op-space-6, 32px);
+  row-gap: 0.2em;
+}
+
+.op-banner > *,
+.op-page .op-banner > * {
+  grid-column: 1;
+  margin: 0;
+}
+
+.op-banner > :is(.op-banner-venue, .op-banner-logos) {
+  grid-column: 2;
+  justify-self: end;
+  text-align: end;
+}
+
+.op-banner > :is(h1, h2, h3) {
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.op-banner-authors { font-weight: 600; }
+
+.op-banner-affiliations {
+  color: var(--op-text-muted, inherit);
+  font-size: 0.85em;
+}
+
+.op-banner-venue {
+  color: var(--op-text-label, inherit);
+  font-size: var(--op-eyebrow-size, 0.75em);
+  font-weight: var(--op-eyebrow-weight, 650);
+  letter-spacing: var(--op-eyebrow-tracking, 0.07em);
+  text-transform: var(--op-eyebrow-case, uppercase);
+}
+
+.op-banner > .op-banner-logos {
+  display: flex;
+  grid-row: span 2;
+  align-items: center;
+  gap: 0.8em;
+}
+
+.op-banner-logos :is(img, svg) {
+  inline-size: auto;
+  max-inline-size: 12em;
+  block-size: var(--op-banner-logo-size, 2.6em);
+  object-fit: contain;
+}
+
+/* Billboard: one plain-language main finding in large type, with an optional supporting note. */
+.op-billboard {
+  --op-billboard-accent: var(--op-infographic-accent, var(--op-blue, #337ea9));
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.6em;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--op-billboard-padding, 1.4em 1.6em);
+  border-radius: var(--op-radius-lg, 8px);
+  background: var(--op-billboard-background, color-mix(in srgb, var(--op-billboard-accent) 11%, var(--op-bg, white)));
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.op-billboard > *,
+.op-page .op-billboard > * { margin: 0; }
+
+.op-billboard-claim {
+  font-size: var(--op-billboard-size, clamp(1.4em, 6.5cqi, 3.4em));
+  font-weight: 720;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.op-billboard-claim :is(strong, mark) {
+  background: none;
+  color: var(--op-billboard-accent);
+}
+
+.op-billboard-note {
+  color: var(--op-text-muted, inherit);
+  font-size: 0.9em;
+}
+
+@media screen and (max-width: 36rem) {
+  .op-banner { grid-template-columns: minmax(0, 1fr); }
+  .op-banner > :is(.op-banner-venue, .op-banner-logos) { grid-column: 1; grid-row: auto; justify-self: start; text-align: start; }
+}
+
+@media print {
+  .op-stat,
+  .op-billboard { break-inside: avoid; }
+}

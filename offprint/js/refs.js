@@ -109,6 +109,10 @@
     var text = target.getAttribute('data-op-label');
     if (text) return text;
     if (/^H[1-6]$/.test(target.tagName)) return headingText(target);
+    if (target.hasAttribute('data-op-slide')) {
+      var heading = OffPrint._slideHeading(target);
+      if (heading) return headingText(heading);
+    }
     return target.getAttribute('title') || target.id;
   }
 
@@ -153,6 +157,10 @@
 
   function preview(target) {
     if (/^H[1-6]$/.test(target.tagName)) return sectionPreview(target);
+    if (target.hasAttribute('data-op-slide')) {
+      var heading = OffPrint._slideHeading(target);
+      if (heading) return sectionPreview(heading);
+    }
     var box = document.createElement('div');
     box.className = 'op-peek-element';
     box.appendChild(scrub(target.cloneNode(true)));

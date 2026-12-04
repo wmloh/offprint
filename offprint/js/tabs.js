@@ -42,7 +42,11 @@
       state.choose(index, 'user');
       if (focus) tabs[index].focus({ preventScroll: true });
       var offset = el.getBoundingClientRect().top - top;
-      if (offset) root.scrollBy(0, offset);
+      if (!offset) return;
+      var deck = OffPrint._presentation;
+      var region = deck?.scrollRegion(el);
+      if (region) region.scrollTop += offset / deck.scaleFor(region);
+      else if (!deck?.stage?.contains(el)) root.scrollBy(0, offset);
     }
 
     panels.forEach(function (panel, i) {

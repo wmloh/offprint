@@ -448,6 +448,7 @@
     }
 
     function play(origin) {
+      if (OffPrint._presentation?.isHidden(host)) return false;
       if (state !== 'paused') return state === 'playing';
       var stop = stops.find(function (item) { return item.x > x; });
       var to = leg ? leg.to : stop ? stop.x : range[1];

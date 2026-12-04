@@ -653,10 +653,10 @@
         markup(el('span', 'op-quiz-match-text', node), html);
         el('span', 'op-quiz-match-dot', node).setAttribute('aria-hidden', 'true');
         node.addEventListener('pointerdown', function (event) {
-          if (locked || event.button !== 0) return;
+          if (locked || drag || event.button !== 0) return;
           event.preventDefault();
           node.setPointerCapture(event.pointerId);
-          drag = { node: node, side: side, index: index, x: event.clientX, y: event.clientY, moved: false,
+          drag = { node: node, side: side, index: index, pointer: event.pointerId, x: event.clientX, y: event.clientY, moved: false,
             path: path('op-quiz-match-drag') };
           node.classList.add('is-dragging');
           box.classList.add('is-dragging');
@@ -665,6 +665,7 @@
         node.addEventListener('pointermove', move);
         node.addEventListener('pointerup', function (event) { finish(event, true); });
         node.addEventListener('pointercancel', function (event) { finish(event, false); });
+        node.addEventListener('lostpointercapture', function (event) { finish(event, false); });
         return { node: node, index: index };
       }
 
@@ -674,7 +675,12 @@
 
       function anchor(node, side, frame) {
         var r = node.getBoundingClientRect();
-        return { x: (side === 'left' ? r.right : r.left) - frame.left, y: r.top + r.height / 2 - frame.top };
+        return localPoint(side === 'left' ? r.right : r.left, r.top + r.height / 2, frame);
+      }
+
+      function localPoint(x, y, frame) {
+        return { x: (x - frame.left) * (frame.width ? box.clientWidth / frame.width : 1),
+          y: (y - frame.top) * (frame.height ? box.clientHeight / frame.height : 1) };
       }
 
       function curve(a, b) {
@@ -697,22 +703,23 @@
       }
 
       function move(event) {
-        if (!drag) return;
+        if (!drag || event.pointerId !== drag.pointer) return;
         if (Math.abs(event.clientX - drag.x) + Math.abs(event.clientY - drag.y) > 4) drag.moved = true;
-        var frame = box.getBoundingClientRect();
+        var frame = svg.getBoundingClientRect();
         var start = anchor(drag.node, drag.side, frame);
         var over = target(event);
         items.left.concat(items.right).forEach(function (it) { it.node.classList.toggle('is-target', it.node === over); });
         var end = over ? anchor(over, drag.side === 'left' ? 'right' : 'left', frame) :
-          { x: event.clientX - frame.left, y: event.clientY - frame.top };
+          localPoint(event.clientX, event.clientY, frame);
         drag.path.setAttribute('d', drag.side === 'left' ? curve(start, end) : curve(end, start));
       }
 
       function finish(event, commit) {
-        if (!drag) return;
+        if (!drag || (event && event.pointerId !== drag.pointer)) return;
         var current = drag;
         var over = commit && current.moved ? target(event) : null;
         drag = null;
+        if (current.node.hasPointerCapture(current.pointer)) current.node.releasePointerCapture(current.pointer);
         current.path.remove();
         current.node.classList.remove('is-dragging');
         box.classList.remove('is-dragging');
@@ -734,8 +741,8 @@
 
       function draw() {
         Array.from(svg.querySelectorAll('.op-quiz-match-link')).forEach(function (p) { p.remove(); });
-        var frame = box.getBoundingClientRect();
-        svg.setAttribute('viewBox', '0 0 ' + Math.max(1, frame.width) + ' ' + Math.max(1, frame.height));
+        var frame = svg.getBoundingClientRect();
+        svg.setAttribute('viewBox', '0 0 ' + Math.max(1, box.clientWidth) + ' ' + Math.max(1, box.clientHeight));
         var paired = new Set();
         var links = [];
         Object.keys(pairs).forEach(function (key) {
@@ -759,6 +766,7 @@
       return {
         lock: function () { locked = true; box.classList.add('is-locked'); },
         reveal: function () { revealed = true; draw(); },
+        cancelDrag: function () { finish(null, false); },
         redraw: draw
       };
     },
@@ -933,6 +941,7 @@
     var timer = 0;
     var slotView = null;
     var resultsCard = null;
+    var deck = OffPrint._presentation;
 
     host.textContent = '';
     host.classList.add('op-quiz-host');
@@ -959,7 +968,8 @@
     function current() { return st.attempt[st.qi].items[st.ii]; }
     function quiz() { return st.attempt[st.qi].quiz; }
     function running() {
-      return expanded && st && st.phase === 'question' && !st.locked[key(st.qi, st.ii)] && !document.hidden;
+      return expanded && st && st.phase === 'question' && !st.locked[key(st.qi, st.ii)] &&
+        !document.hidden && !deck?.isHidden(host);
     }
     function total() {
       return Object.keys(st.times).reduce(function (sum, k) { return sum + st.times[k]; }, 0);
@@ -1417,6 +1427,10 @@
 
     fresh(false);
     render();
+    var unsubscribe = deck?.subscribe(function () {
+      if (deck.isHidden(host)) slotView?.cancelDrag?.();
+      tick();
+    }, true);
 
     var api = {
       element: host,
@@ -1427,6 +1441,7 @@
       results: function () { return st && st.phase === 'finished' ? finalSummary() : null; },
       retry: retry,
       destroy: function () {
+        unsubscribe?.();
         if (timer) root.clearInterval(timer);
         document.removeEventListener('visibilitychange', visibility);
         destroyResults();

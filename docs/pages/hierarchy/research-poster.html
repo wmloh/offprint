@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research poster demo · OffPrint</title>
+  <link rel="stylesheet" href="../../../offprint/offprint.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" data-op-site></script>
+  <script type="application/json" data-op-page>
+    {"mode": "infographic", "features": {"chart": true, "zoom-tools": true}}
+  </script>
+  <script src="../../../offprint/offprint.js"></script>
+</head>
+<body>
+  <main class="op-page" data-op-no-autolink>
+    <section data-op-canvas id="poster" aria-label="Research poster"
+      data-op-grid="methods finding results / methods stats results" data-op-grid-cols="1fr 1.5fr 1fr" data-op-grid-rows="1fr auto"
+      data-op-tour="finding; stats; methods; enter methods, design; procedure; enter analysis, model; checks; leave, leave, results; enter results, errors; totals change; caveats; leave, finding">
+      <header class="op-banner">
+        <p class="op-eyebrow">Research poster demo</p>
+        <h1>A five-minute walk restores attention after a long task</h1>
+        <p class="op-banner-authors">OffPrint demo team</p>
+        <p class="op-banner-affiliations">An illustrative study with made-up sample data, not a real experiment</p>
+        <p class="op-banner-venue">Demo conference 2026 · Poster 7</p>
+      </header>
+
+      <article class="op-content-card" data-op-cell="methods" data-op-portal id="methods-tile">
+        <h2>Methods</h2>
+        <p>36 adults did a 40-minute sorting task, took a five-minute break, then did a 30-minute attention test.</p>
+        <ul>
+          <li>Three breaks: sit, phone, or walk</li>
+          <li>12 people per break, assigned at random</li>
+          <li>Errors counted in six five-minute blocks</li>
+        </ul>
+
+        <section data-op-canvas id="methods" data-op-grid="design procedure / design analysis">
+          <p class="op-eyebrow">Methods</p>
+          <h2>Same task, same test, three kinds of break</h2>
+          <div class="op-content-card" data-op-cell="design">
+            <h3>Design</h3>
+            <div data-op-grid-preset="columns">
+              <div class="op-stat">
+                <p class="op-stat-label">Participants</p>
+                <p class="op-stat-value" data-op-count>36</p>
+                <p class="op-stat-context">12 per break</p>
+              </div>
+              <div class="op-stat">
+                <p class="op-stat-label">Break</p>
+                <p class="op-stat-value" data-op-count>5<span class="op-stat-unit">min</span></p>
+                <p class="op-stat-context">Sit, phone, or walk</p>
+              </div>
+            </div>
+            <p>A between-groups design: each person took one kind of break, so practice on the test could not carry over from one break to another.</p>
+          </div>
+          <div class="op-content-card" data-op-cell="procedure">
+            <h3>Procedure</h3>
+            <ol>
+              <li>40 minutes of card sorting to tire attention</li>
+              <li>Five-minute break as assigned</li>
+              <li>30-minute test: press a key for every target letter</li>
+              <li>Misses and false presses counted as errors</li>
+            </ol>
+          </div>
+          <article class="op-content-card" data-op-cell="analysis" data-op-portal>
+            <h3>Analysis</h3>
+            <p>Errors per person, compared between breaks, with a check that groups started alike.</p>
+
+            <section data-op-canvas id="analysis" data-op-grid="model checks">
+              <p class="op-eyebrow">Analysis</p>
+              <h2>How the groups were compared</h2>
+              <div class="op-content-card" data-op-cell="model">
+                <h3>Comparison</h3>
+                <p>Total errors over the 30-minute test were compared between breaks. The demo reports group means; a real study would also report intervals and a planned test.</p>
+              </div>
+              <div class="op-content-card" data-op-cell="checks">
+                <h3>Checks</h3>
+                <ul>
+                  <li>Sorting scores before the break were similar in all three groups.</li>
+                  <li>No one was removed from the sample.</li>
+                </ul>
+              </div>
+            </section>
+          </article>
+        </section>
+      </article>
+
+      <div class="op-billboard" data-op-cell="finding">
+        <p class="op-billboard-claim">After a long task, a short walk cut attention errors by <strong>about 30%</strong>.</p>
+        <p class="op-billboard-note">Sitting quietly or using a phone made little difference. Sample data.</p>
+      </div>
+
+      <div data-op-cell="stats">
+        <div data-op-grid-preset="thirds">
+          <div class="op-stat">
+            <p class="op-stat-label">Errors, sit break</p>
+            <p class="op-stat-value" data-op-count>45</p>
+            <p class="op-stat-context">Mean per person</p>
+          </div>
+          <div class="op-stat">
+            <p class="op-stat-label">Errors, walk break</p>
+            <p class="op-stat-value" data-op-count>32</p>
+            <p class="op-stat-delta" data-op-trend="down" data-op-tone="good">29% fewer</p>
+          </div>
+          <div class="op-stat">
+            <p class="op-stat-label">Walk group, last block</p>
+            <p class="op-stat-value">6.4</p>
+            <div class="op-stat-spark" data-op-values="4.2 4.6 5.1 5.6 6.0 6.4">Errors per block after a walk, 4.2 rising to 6.4</div>
+          </div>
+        </div>
+      </div>
+
+      <article class="op-content-card" data-op-cell="results" data-op-portal id="results-tile">
+        <h2>Results</h2>
+        <figure>
+          <div id="poster-errors-summary" data-op-chart="line">
+            <script type="application/json">
+              {
+                "title": "Errors per five-minute block",
+                "x": {"label": "Minutes into test"},
+                "y": {"label": "Errors", "min": 0, "max": 10},
+                "series": [
+                  {"name": "Sit", "color": "gray", "data": [[5, 6.1], [10, 6.8], [15, 7.4], [20, 7.9], [25, 8.3], [30, 8.6]]},
+                  {"name": "Walk", "color": "blue", "data": [[5, 4.2], [10, 4.6], [15, 5.1], [20, 5.6], [25, 6.0], [30, 6.4]]}
+                ]
+              }
+            </script>
+            <table>
+              <thead><tr><th scope="col">Minutes into test</th><th scope="col">Sit</th><th scope="col">Walk</th></tr></thead>
+              <tbody>
+                <tr><td>5</td><td>6.1</td><td>4.2</td></tr><tr><td>10</td><td>6.8</td><td>4.6</td></tr><tr><td>15</td><td>7.4</td><td>5.1</td></tr>
+                <tr><td>20</td><td>7.9</td><td>5.6</td></tr><tr><td>25</td><td>8.3</td><td>6.0</td></tr><tr><td>30</td><td>8.6</td><td>6.4</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <figcaption>Mean errors per block. Sample data.</figcaption>
+        </figure>
+
+        <section data-op-canvas id="results" data-op-grid="errors errors totals / errors errors change / caveats caveats caveats" data-op-grid-rows="1fr 1fr auto">
+          <p class="op-eyebrow">Results</p>
+          <h2>The walk group made fewer errors in every block</h2>
+          <figure data-op-cell="errors">
+            <div id="poster-errors" data-op-chart="line">
+              <script type="application/json">
+                {
+                  "title": "Mean errors per five-minute block, by break",
+                  "x": {"label": "Minutes into test"},
+                  "y": {"label": "Errors", "min": 0, "max": 10},
+                  "series": [
+                    {"name": "Sit", "color": "gray", "data": [[5, 6.1], [10, 6.8], [15, 7.4], [20, 7.9], [25, 8.3], [30, 8.6]]},
+                    {"name": "Phone", "color": "orange", "data": [[5, 6.4], [10, 7.1], [15, 7.6], [20, 8.2], [25, 8.5], [30, 8.9]]},
+                    {"name": "Walk", "color": "blue", "data": [[5, 4.2], [10, 4.6], [15, 5.1], [20, 5.6], [25, 6.0], [30, 6.4]]}
+                  ]
+                }
+              </script>
+              <table>
+                <thead><tr><th scope="col">Minutes into test</th><th scope="col">Sit</th><th scope="col">Phone</th><th scope="col">Walk</th></tr></thead>
+                <tbody>
+                  <tr><td>5</td><td>6.1</td><td>6.4</td><td>4.2</td></tr><tr><td>10</td><td>6.8</td><td>7.1</td><td>4.6</td></tr>
+                  <tr><td>15</td><td>7.4</td><td>7.6</td><td>5.1</td></tr><tr><td>20</td><td>7.9</td><td>8.2</td><td>5.6</td></tr>
+                  <tr><td>25</td><td>8.3</td><td>8.5</td><td>6.0</td></tr><tr><td>30</td><td>8.6</td><td>8.9</td><td>6.4</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <figcaption>Errors rise as the test goes on for every group; the walk group starts lower and stays lower. Sample data.</figcaption>
+          </figure>
+          <figure data-op-cell="totals">
+            <div id="poster-totals" data-op-chart="bar">
+              <script type="application/json">
+                {
+                  "title": "Mean total errors in the 30-minute test",
+                  "x": "Break",
+                  "y": {"label": "Errors", "min": 0, "max": 50},
+                  "series": [{"name": "Mean total errors", "color": "blue", "data": [["Sit", 45.1], ["Phone", 46.7], ["Walk", 31.9]]}]
+                }
+              </script>
+              <table>
+                <thead><tr><th scope="col">Break</th><th scope="col">Mean total errors</th></tr></thead>
+                <tbody><tr><td>Sit</td><td>45.1</td></tr><tr><td>Phone</td><td>46.7</td></tr><tr><td>Walk</td><td>31.9</td></tr></tbody>
+              </table>
+            </div>
+            <figcaption>Totals over six blocks. Sample data.</figcaption>
+          </figure>
+          <div class="op-stat" data-op-cell="change">
+            <p class="op-stat-label">Walk compared with sit</p>
+            <p class="op-stat-value">−13.2<span class="op-stat-unit">errors</span></p>
+            <div class="op-stat-pair" data-op-max="50">
+              <p data-op-value="45.1"><span>Sit</span> <span>45.1 errors</span></p>
+              <p data-op-value="31.9"><span>Walk</span> <span>31.9 errors</span></p>
+            </div>
+            <p class="op-stat-delta" data-op-trend="down" data-op-tone="good">29% fewer</p>
+          </div>
+          <p data-op-cell="caveats"><strong>Read with care:</strong> 12 people per group is small, the test lasted only 30 minutes, and these numbers were made up for the demo.</p>
+        </section>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

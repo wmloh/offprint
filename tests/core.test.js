@@ -19,7 +19,7 @@ function load() {
 
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
-test('missing manifest normalizes to empty defaults', () => {
+test('missing manifest normalizes to site defaults', () => {
   const { OffPrint, warnings } = load();
   const site = OffPrint._normalizeSite(undefined, 'file:///notes/index.html');
   assert.deepEqual(plain(site), {
@@ -29,6 +29,7 @@ test('missing manifest normalizes to empty defaults', () => {
     pages: [],
     order: [],
     glossaryPage: null,
+    sectionColors: { default: 'blue', roles: {} },
     roles: {},
     roleTips: {},
     tags: { glossary: {}, classes: {}, labels: {} },

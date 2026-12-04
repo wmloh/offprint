@@ -4,6 +4,23 @@
   margin: 0.75em 0;
 }
 
+/* A chart filling a slide grid cell (chart.js sets is-fill): the plot or table view takes the height left below the
+   legend row. */
+.op-chart.is-fill {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.op-chart.is-fill > * { flex: none; }
+
+.op-chart.is-fill > :is(.op-chart-plot, .op-chart-table) {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.op-chart.is-fill > .op-chart-table { overflow: auto; }
+
 .op-chart-head {
   display: flex;
   align-items: center;

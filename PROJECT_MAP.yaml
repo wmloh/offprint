@@ -1,17 +1,23 @@
 offprint/: Copyable offline library folder for interactive, exportable guides, reports, and experiment results
-  offprint.js: Offline entry with feature profiles, local asset loading, author lifecycle hooks, diagnostics, and lazy standalone export controls
+  offprint.js: Offline entry with feature profiles, reading, presentation, and infographic page modes with automatic grid and on-demand stage assets, local asset loading, author lifecycle hooks, diagnostics, and lazy standalone export controls
   offprint.css: Optional static reading-profile styles
   site.template.js: Starter JSON site manifest to copy beside pages
   css/: Design tokens, base typography, and per-module styles
-    tokens.css: Notion-style named colours, chart series colours, neutrals, link and cross-reference colours, per-mode heading and emphasis colours, spacing, radii, fonts, reading-column and figure-cap widths, section spacing and colour cycle, and eyebrow and field-label text roles via light-dark()
-    base.css: Centered reading column, typography, section heading spacing, links, figure and table width limits, concept tables, table hover, list markers, scrollbars, data-op-color accents, and reveal-step fades
+    tokens.css: Notion-style named colours, chart series colours, neutrals, content card tokens, link and cross-reference colours, per-mode heading and emphasis colours, spacing, radii, fonts, reading-column and figure-cap widths, grid gap and collapse width, section spacing and line styling, and eyebrow and field-label text roles via light-dark()
+    grid.css: Named-area grids with narrow and print stacking, slide and infographic canvas header rows and fill-height cells, op-stat tiles with value, unit, label, delta, context, sparklines, before-and-after and progress bars, and title banner and billboard blocks
+    base.css: Centered reading column, typography, neutral content cards, section heading spacing, links, figure and table width limits, concept tables, table hover, list markers, scrollbars, data-op-color accents, and reveal-step fades
     text.css: Muted small-caps eyebrows and aligned labelled-field lists for visual hierarchy
-    sections.css: Cycled h2 section colours and uniform left-margin section lines in an unblurred overlay layer
+    sections.css: Left-margin section lines and heading-height marks for print and static pages
     buttons.css: Shared soft tinted pill buttons with optional icons for author and module actions, and the frosted icon pill for step controls
     roles.css: Roles legend styles
-    nav.css: Sidebar tree with group dividers and section links, numbered subsection rail, resize handle, heading links, prev/next links, and drawer
+    nav.css: Sidebar tree, expanding subsection and infographic breadcrumb rails, resize handle, heading links, prev/next links, and drawer
     theme.css: Theme toggle button styles
     controls.css: Top-left frosted reading and page navigation pills, hover-aware focus-mode blur, hideable sidebar, and near-edge page scrollbar
+    stage.css: Fitted 1920×1080 stage and laser surface, plus the presentation viewport and expanding toolbar
+    presentation.css: Wide page-view canvases, slide surfaces, the title layout and shared layout and grid slide text, slide and step visibility, dim, focus, and zoom emphasis, Overview, bounded details, and rehearsal markers
+    infographic.css: Infographic canvas styling, portal zoom and tile glows, chevron breadcrumbs, fixed tools and tour pills, and print handout separators
+    presenter.css: Presenter window bar, current and next slide snapshots, elapsed clock, and speaker notes
+    laser.css: Shared laser overlay, hover ring, dot, and trace styling
     export-dialog.css: Responsive reader export dialog, folder pickers, page picker, preview, and saved-data section
     math.css: Display math layout and inline TeX error styles
     blocks.css: Inline tags with class-shape markers and unclassified outlines, callouts, and the no-script tinted card look of details
@@ -62,18 +68,24 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     glossary.css: Glossary page tag filter chips, letter jumps, letter groups, definitions with tags, variant definitions, and used-on links
   js/: Per-module classic scripts on a shared OffPrint namespace
     reader-state.js: Versioned browser-local export views, data revision checks, import persistence, and in-memory Interactive session replay
-    page-snapshot.js: Page capture, isolated replay, reachable figure steps and details, reveal-step tracks, tooltip materialization, and fallback reporting for export
-    export-package.js: Folder and manifest resolution, authored Interactive inputs, consented datasets and local scripts, shared assets, Reader fallbacks, link rewriting, and build diagnostics
+    page-snapshot.js: Page capture with linear deck and depth-first infographic handouts, isolated replay, figure steps and details, reveal-step tracks, tooltip materialization, and fallback reporting
+    export-package.js: Folder and manifest resolution, Interactive page, deck, and infographic canvas inputs, consented datasets and local scripts, shared assets, Reader fallbacks, link rewriting, and build diagnostics
     export-library.js: Generated library styles and KaTeX fonts loaded on demand for standalone exports
     export-runtime.js: Generated trusted classic scripts loaded on demand for Interactive exports
     export-resources.js: Offline resolution and content-based sharing of stylesheets, fonts, and images
-    export-reader.js: Active-page Interactive startup and session replay for cards, diagrams, charts, and linked views, isolated author pages, Reader capture with declarative steps, and shared navigation, history, reading controls, and tooltips
+    export-reader.js: Interactive page and stage startup and replay, isolated author pages, shell shortcuts and stage fullscreen, mixed-site navigation, Reader figure steps, reading controls, and tooltips
     export-dialog.js: Reader and Interactive mode selection, folder and page pickers, preview and consent for imports and author scripts, cancellation, download, and saved-data clearing
-    core.js: OffPrint namespace, shared reading-control and theme icons, self-contained focus-block, heading-jump, and disclosure-slide helpers also run by the export shell, module and shortcut registries, data-op-* and clipboard helpers, shared control hints in the tooltip card, data-op-max-width limits, the shared sequence registry, controller, events, group binding, and step pill, reveal-step followers, heading slugs, glossary term keys, tag shapes and the tag class registry, manifest normalization including the glossary page entry
+    core.js: OffPrint namespace, shared reading-control and theme icons, the shared clone sanitizer, self-contained focus-block, heading-jump, and disclosure-slide helpers also run by the export shell, module and shortcut registries, data-op-* and clipboard helpers, shared control hints in the tooltip card, data-op-max-width limits, the shared sequence registry, controller, events, group binding, and step pill, reveal-step followers, heading slugs, glossary term keys, tag shapes and the tag class registry, manifest normalization including the glossary page entry, and depth-first infographic canvas order and titles
     roles.js: Manifest role colours as CSS variables, role tips, and data-op-legend rendering with tooltips
-    nav.js: Sidebar tree and h1 outlines, subsection progress rail, resizing, heading and prev/next links, and a subscribable drawer
+    nav.js: Sidebar tree and disclosures for multi-destination pages, subsection progress rail, resizing, heading and prev/next links, and a subscribable drawer
     theme.js: Light and dark theme state, saved preferences, and mountable toggles
-    controls.js: Reading controls, floating previous and next page links, saved sidebar modes, and heading shortcuts
+    controls.js: Reading controls, floating previous and next page links, saved sidebar modes with infographic auto-hide, and heading shortcuts
+    grid.js: Named-area grid maps and presets (including billboard, IMRaD, pitch, and bento posters) with track lists and fill order, source-order cell assignment, diagnostics, slide and canvas header rows, reading-page narrow collapse, stat tile checks, sparklines, before-and-after and progress bars, and count-ups replayed on canvas and slide entry
+    presentation.js: Scrollable page view and presentation stage with shared slide nodes, presentation attribute diagnostics, scripted slide steps with page-view step pills, fragment and history routing, stage shortcuts, Overview, fullscreen, laser, rehearsal with grid cell bounds, and Presenter
+    stage.js: Shared stage helpers for viewport fit, fixed and expanding toolbars, stage shortcuts, fullscreen, Cursor and Laser, and widget pausing
+    infographic.js: Fitted poster with nested zoomable canvases, expanding chevron breadcrumbs, fixed tools and tour pills, tile glow, history and Interactive replay, and markup and overflow diagnostics
+    presenter.js: Lazily loaded private presenter popup with scaled current and next snapshots, elapsed time, forwarded Previous and Next, and local Markdown notes by slide ID and step
+    laser.js: Shared figure zoom and deck laser with pointer capture and fading traces
     math.js: KaTeX rendering of .op-math elements with manifest macros, inline errors, a re-render API, and $…$ text helpers
     tooltip.js: data-op-tip tooltips, glossary terms with hold-to-expand extended text and required glossary tags, glossary-labelled tags, required tag classes and tooltips with warned fallbacks, opt-in automatic term linking, and lazy HTML cards for other modules
     code.js: Code block copy buttons, a dependency-free JS, JSON, YAML, Python, HTML, CSS, shell, SQL, and C# highlighter, line highlights, annotation markers linked to list items, and diffs
@@ -98,7 +110,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     refs.js: Numbered figures, tables, and equations, filled reference links with hover previews, and manifest-bibliography citations with a reference list
     notes.js: Inline .op-note footnotes shown as margin sidenotes when there is room, else as hover notes
     search.js: Search palette over the current page and a script-global site index, plus the index extractor (sections, inline tips, and glossary-term uses), ranking, and indexed page list
-    chart.js: SVG line, scatter, pie, and vertical or horizontal grouped, stacked, and percent bar charts with default-on keyed tweens and scroll entrances, add-on chart type, scale, legend, overlay layer (with value extents, panels under the plot, readout rows, and record mapping), second value axis registration, shared heatmap and grid colour scales, with data-to-pixel geometry and mark bounds, named data mappings, declarative parameter bindings, supplied intervals, keyed selection, shared x-position groups, interactive ranges, and table views
+    chart.js: SVG line, scatter, pie, and vertical or horizontal grouped, stacked, and percent bar charts with default-on keyed tweens and scroll entrances, slide grid cell height fill, add-on chart type, scale, legend, overlay layer (with value extents, panels under the plot, readout rows, and record mapping), second value axis registration, shared heatmap and grid colour scales, with data-to-pixel geometry and mark bounds, named data mappings, declarative parameter bindings, supplied intervals, keyed selection, shared x-position groups, interactive ranges, and table views
     chart-intervals.js: Ranked dot and lollipop plots with supplied intervals and dodged series in either orientation
     chart-histogram.js: Raw and pre-binned distributions with live binning, continuous log axes, and overlaid or stacked bars
     chart-heatmap.js: Matrix or record heatmaps on the shared sequential, diverging, and log colour scales, a brushable value-range scale, and marching-squares contours with a show/hide legend chip
@@ -120,8 +132,15 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     markdown.js: Safe Markdown renderer for data views with GFM tables, task lists, and filtered link targets
     tree.js: Collapsible, keyboard-navigable tree view of nested data with expand-all, collapse-all, and capped child lists
     dropzone.js: Local file pickers and dropzones for a standalone view, local override, or explicit shared source replacement and Reset
-    glossary.js: data-op-glossary site glossary merging manifest entries with indexed inline tips, with merged glossary tags, an any-tag filter, variant definitions, used-on back-links, letter jumps, and a manifest-only fallback
-    sections.js: h2 colour cycle from a token with attribute overrides, and continuous left-margin section lines in a separate layer that focus blur never reaches, kept clear of the section rail
+    glossary.js: Default reading-profile glossary for data-op-glossary blocks, merging manifest definitions and indexed tips with filters, variants, and use links
+    sections.js: Continuous left-margin section lines coloured by manifest page groups and semantic roles, kept clear of the numbered rail and focus blur
+  templates/: Annotated copyable page templates applying visual-hierarchy rules, one skeleton and one pattern catalogue per page mode
+    reading.html: Answer-first results report with stat row, claim-led evidence sections, visible method, explorable table, and next steps
+    reading-patterns.html: Reading section patterns, timeline, chart and diagram chooser, and hierarchy checklist
+    deck.html: Assertion-evidence decision deck with builds on most slides, metrics, charts, walk-through, options, ask, and backup slide
+    deck-patterns.html: Slide types including agenda, big number, prompt-answer, pipeline, billboard, bento, and recap
+    infographic.html: Billboard-centred poster with banner, stat tiles, method and evidence portals, and a tour
+    infographic-patterns.html: Gallery root of portal cards into IMRaD, pitch, bento, KPI strip, process, and compare canvases
   tools/: Offline asset checker page, plus a terminal Node CLI and Python launcher for search index and data wrapper refresh
     assets.html: Folder selection, asset status and diagnostics, and selective save, download, or copy
     asset-build.js: Manifest discovery, output planning, deterministic search and data serialization, and stale checks
@@ -133,19 +152,27 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
   vendor/js-yaml/: Pinned js-yaml 4.1.0 minified script and MIT license
   docs/: Agent-facing setup and site structure, layout, reading, interaction, diagram, data, and offline tool references
     LIB_MAP.tsv: Index of agent references by component, description, and relative path
-    AUTHORING.md: Agent author conventions, recommended project layout, custom-code ladder, export rules, and pre-ship checklist
+    AUTHORING.md: Agent author conventions for project layout, visible content, chart and diagram reuse, custom code, and export
+    layout/presentation.md: Page and stage views, slide markup, title and grid layouts, groups and steps, controls, presenter view and notes, and standalone exports
+    layout/grid.md: Named-area grid maps, presets and poster presets, narrow collapse, slide grids, content cards, stat tiles and their visuals, and title banner and billboard blocks
+    layout/infographic.md: Infographic root canvas markup, markup diagnostics, portals and nested canvases, tile glow and tour syntax, fitted canvas, canvas grids, and toolbar
     interact/step-contract.md: Shared step markup, selection binding, controller, and event
     interact/shortcuts.md: Shortcut scopes, defaults, conflict diagnostics, and manifest remapping
     setup/export.md: Standalone Reader and Interactive export dialog, modes, exported file, and local author scripts
+    setup/templates.md: Template index, copying rules, shared hierarchy rules, and per-mode composition guidance with sources
     extend/: Public extension API, lifecycle hooks, shared controllers, events, and chart add-on registration
-docs/: Human-facing beginner OffPrint HTML site with a Start here orientation and live examples
+docs/: Human-facing beginner OffPrint HTML site with a Start here orientation, live examples, and presentation and infographic demos
   refresh-assets.py: Launcher for checking (--check) or refreshing this site's data wrappers and search index
   index.html: Welcome page
   pages/: Start here guides for local sites and Reader and Interactive export, feature guides, recipes (including sharing experiment results), references, and glossary
+    hierarchy/slideology.html: Slide:ology presentation demo across title, grid preset, and area-map layouts, with stat tiles, five live charts, and show, hide, dim, focus, and zoom steps
+    hierarchy/research-poster.html: Research poster demo with a title banner, billboard finding, stat tiles, live charts, nested methods, analysis, and results canvases, and a tour, on labelled sample data
+    hierarchy/offprint-pitch.html: OffPrint pitch demo on the pitch preset with a hero claim, repository-metric strip, three-step how-it-works portals into feature canvases, a proof chart, and a tour
   assets/: Site manifest with page tree, docs colour roles, and glossary terms; repository-derived demo data and downloadable samples; offline data wrappers and search index
 scripts/: Node development tools for generating shipped assets
   build-export-library.js: Regenerates bundled export styles, fonts, and trusted scripts with Node, or verifies freshness with --check
 tests/: Dependency-free Node unit and integration suites
+  fixtures/: Offline presentation-stage and export comparison, a mixed site with paired reading and deck widget examples, and flat and nested infographic posters
   core.test.js: Shared runtime helpers and controllers
   charts/: Chart normalization, rendering, interaction, and add-ons
   data/: Data parsing, views, uploads, and results
@@ -154,5 +181,5 @@ tests/: Dependency-free Node unit and integration suites
   integration/: Offline startup and behavior shared by multiple modules
   interaction/: Animation, choices, parameters, linked controls, and zoom
   reading/: Navigation, reading controls, references, search, and tooltips
-  support/: Shared DOM doubles and classic-script loaders
+  support/: Shared DOM doubles, classic-script loaders, and the mounted deck and infographic stage page with Reader handout capture
   tools/: Asset builder and refresh CLI checks

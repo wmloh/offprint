@@ -67,6 +67,16 @@
     return true;
   }
 
+  function inBand(el, test, shown) {
+    var deck = OffPrint._presentation;
+    if (deck?.anchorVisible(el) === false) return false;
+    var view = deck?.viewport(el);
+    var rect = el.getBoundingClientRect();
+    if (view) return test(rect.top - view.top, rect.bottom - view.top, view.height, view.scrolled, view.remaining, shown);
+    return test(rect.top, rect.bottom, root.innerHeight, root.scrollY,
+      html.scrollHeight - root.innerHeight - root.scrollY, shown);
+  }
+
   // Toggles .op-revealed on each tracked block as it enters or leaves the band. data-op-reveal-once blocks stop
   // being tracked after their first entrance.
   function trackReveals(targets) {
@@ -75,14 +85,13 @@
 
     function update() {
       pending = false;
-      var height = root.innerHeight;
-      var scrolled = root.scrollY;
-      var remaining = html.scrollHeight - height - scrolled;
-      var boxes = tracked.map(function (el) { return el.getBoundingClientRect(); });
-      tracked = tracked.filter(function (el, i) {
+      var visible = tracked.map(function (el) {
         var shown = el.classList.contains('op-revealed');
-        var next = revealVisible(boxes[i].top, boxes[i].bottom, height, scrolled, remaining, shown) ||
-          (shown && el.matches(':focus-within'));
+        return inBand(el, revealVisible, shown) || (shown && el.matches(':focus-within'));
+      });
+      tracked = tracked.filter(function (el, i) {
+        var next = visible[i];
+        var shown = el.classList.contains('op-revealed');
         if (next !== shown) el.classList.toggle('op-revealed', next);
         return !(next && el.hasAttribute('data-op-reveal-once'));
       });
@@ -97,6 +106,7 @@
     update();
     root.addEventListener('scroll', schedule, { capture: true, passive: true });
     root.addEventListener('resize', schedule);
+    OffPrint._presentation?.subscribe(schedule, true);
   }
 
   function calloutVisible(top, bottom, height, scrolled, remaining) {
@@ -114,12 +124,8 @@
 
     function update() {
       pending = false;
-      var height = root.innerHeight;
-      var scrolled = root.scrollY;
-      var remaining = html.scrollHeight - height - scrolled;
       var visible = callouts.map(function (el) {
-        var rect = el.getBoundingClientRect();
-        return calloutVisible(rect.top, rect.bottom, height, scrolled, remaining);
+        return inBand(el, calloutVisible);
       });
       callouts.forEach(function (el, i) {
         el.classList.toggle('op-callout-away', !visible[i]);
@@ -135,6 +141,7 @@
     update();
     root.addEventListener('scroll', schedule, { capture: true, passive: true });
     root.addEventListener('resize', schedule);
+    OffPrint._presentation?.subscribe(schedule, true);
     if (typeof root.ResizeObserver === 'function') {
       var observer = new root.ResizeObserver(schedule);
       observer.observe(document.querySelector('.op-page') || document.body);

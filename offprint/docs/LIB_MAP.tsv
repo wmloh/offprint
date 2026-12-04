@@ -4,6 +4,7 @@ Include order	Choose feature profiles and resolve dependencies	setup/include-ord
 Site manifest	Configure pages, features, registries, and generated assets	setup/manifest.md
 Site structure	Lay out one or more site roots around a shared library for offline use and export	setup/site-structure.md
 Standalone export	Export selected pages to one offline Reader or Interactive HTML file, with opt-in imports and author scripts	setup/export.md
+Page templates	Copy annotated reading, deck, and infographic skeletons and pattern catalogues that apply visual-hierarchy rules	setup/templates.md
 Base layout	Style the reading column, typography, lists, tables, and figure widths	layout/base.md
 Section lines	Accent sections with spacing, colour, and margin lines	layout/sections.md
 Design tokens	Customize colours, fonts, spacing, and widths	layout/tokens.md
@@ -11,11 +12,14 @@ Colour roles	Assign semantic colours and display a role legend	layout/roles.md
 Theme	Switch and save light or dark mode	layout/theme.md
 Navigation	Navigate the page tree, heading outline, and adjacent pages	layout/navigation.md
 Reading controls	Track reading progress, toggle focus mode, and control the sidebar	layout/controls.md
+Presentation pages	Author addressable slides in page and stage view, title and grid layouts, slide groups with non-linear show, hide, dim, focus, and zoom steps, rehearsal, a private presenter window with local notes, and Reader or Interactive exports	layout/presentation.md
+Infographic pages	Open a root canvas as a fitted 1920×1080 poster with grid layout, live widgets, nested child canvases entered by zooming from portal tiles with a breadcrumb trail and URL fragments, glowing tiles, a guided tour across levels, a toolbar pill for fullscreen, laser, navigation, search, theme, and export, and linear Reader handouts or live Interactive exports	layout/infographic.md
+Grids, content cards, and stat tiles	Arrange reading pages, slides, and infographic canvases with named-area grids and poster presets, group content in neutral cards or portal tiles, and use title banners, billboard findings, and stat tiles with sparklines, before-and-after bars, progress bars, and count-ups	layout/grid.md
 Text roles	Introduce blocks with eyebrows and align labels with values	layout/text-roles.md
 Buttons	Style actions as tinted pills and step controls as a frosted pill	layout/buttons.md
 Tags	Mark phrases with class shapes and required tooltips	reading/tags.md
 Callouts	Emphasize blocks with icons and scroll-triggered slides	reading/callouts.md
-Peek bubbles	Expand native disclosures into reading-gutter panels	reading/peek-bubbles.md
+Peek bubbles	Show brief optional reading asides in expanding panels	reading/peek-bubbles.md
 TeX math	Render TeX formulas offline with shared macros	reading/math.md
 Tooltips	Explain terms with inline tips and hold-to-expand cards	reading/tooltips.md
 Glossary	Collect definitions, filter by tag, and link to term uses	reading/glossary.md

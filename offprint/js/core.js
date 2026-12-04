@@ -23,30 +23,47 @@
 
   var shortcuts = new Map();
   var shortcutListener = false;
-  var modifiers = ['Control', 'Alt', 'Shift', 'Meta'];
-  var modifierNames = { ctrl: 'Control', control: 'Control', alt: 'Alt', shift: 'Shift', cmd: 'Meta', meta: 'Meta' };
+  var { binding: shortcutKey, event: shortcutEvent } = shortcutInput();
   var editable = 'input, textarea, select, [role="textbox"], [role="searchbox"], [role="combobox"]';
 
-  function keyName(key) {
-    if (key === ' ' || key.toLowerCase() === 'space') return 'Space';
-    if (/^\S$/u.test(key)) return key.toUpperCase();
-    if (!/^[a-z][a-z0-9]*$/i.test(key)) return null;
-    return key.toLowerCase().replace(/^(arrow|page|caps|num|scroll|context|audio)([a-z])|^./, function (text, start, next) {
-      return text[0].toUpperCase() + (start ? start.slice(1) + next.toUpperCase() : '');
-    });
-  }
+  function shortcutInput() {
+    var modifiers = ['Control', 'Alt', 'Shift', 'Meta'];
+    var modifierNames = { ctrl: 'Control', control: 'Control', alt: 'Alt', shift: 'Shift', cmd: 'Meta', meta: 'Meta' };
 
-  function shortcutKey(binding) {
-    if (typeof binding !== 'string') return null;
-    var parts = (binding === ' ' ? binding : binding.trim()).split(/\+(?=.)/);
-    var name = parts.pop();
-    var key = keyName(name);
-    if (!key) return null;
-    var flags = parts.map(function (part) {
-      return modifierNames[part.toLowerCase()];
-    });
-    if (flags.some(function (flag) { return !modifiers.includes(flag); }) || new Set(flags).size !== flags.length) return null;
-    return modifiers.filter(function (flag) { return flags.includes(flag); }).concat(key).join('+');
+    function keyName(key) {
+      if (key === ' ' || key.toLowerCase() === 'space') return 'Space';
+      if (/^\S$/u.test(key)) return key.toUpperCase();
+      if (!/^[a-z][a-z0-9]*$/i.test(key)) return null;
+      return key.toLowerCase().replace(/^(arrow|page|caps|num|scroll|context|audio)([a-z])|^./, function (text, start, next) {
+        return text[0].toUpperCase() + (start ? start.slice(1) + next.toUpperCase() : '');
+      });
+    }
+
+    function shortcutKey(binding) {
+      if (typeof binding !== 'string') return null;
+      var parts = (binding === ' ' ? binding : binding.trim()).split(/\+(?=.)/);
+      var name = parts.pop();
+      var key = keyName(name);
+      if (!key) return null;
+      var flags = parts.map(function (part) {
+        return modifierNames[part.toLowerCase()];
+      });
+      if (flags.some(function (flag) { return !modifiers.includes(flag); }) || new Set(flags).size !== flags.length) return null;
+      return modifiers.filter(function (flag) { return flags.includes(flag); }).concat(key).join('+');
+    }
+
+    function eventKey(event) {
+      if (event.defaultPrevented || event.isComposing || typeof event.key !== 'string' ||
+          event.key === 'Dead' || event.key === 'Process' || event.key === 'Unidentified' ||
+          event.getModifierState && event.getModifierState('AltGraph')) return [];
+      var prefix = [event.ctrlKey && 'Control', event.altKey && 'Alt', event.shiftKey && 'Shift', event.metaKey && 'Meta']
+        .filter(Boolean);
+      var key = shortcutKey(prefix.concat(event.key === ' ' ? 'Space' : event.key).join('+'));
+      var shifted = prefix.length === 1 && event.shiftKey && /^\S$/u.test(event.key) ? keyName(event.key) : null;
+      return [key, shifted, prefix];
+    }
+
+    return { binding: shortcutKey, event: eventKey };
   }
 
   function editableTarget(target) {
@@ -100,13 +117,8 @@
   }
 
   function dispatchShortcut(event) {
-    if (event.defaultPrevented || event.isComposing || typeof event.key !== 'string' ||
-        event.key === 'Dead' || event.key === 'Process' || event.key === 'Unidentified' ||
-        event.getModifierState && event.getModifierState('AltGraph')) return;
-    var prefix = [event.ctrlKey && 'Control', event.altKey && 'Alt', event.shiftKey && 'Shift', event.metaKey && 'Meta']
-      .filter(Boolean);
-    var key = shortcutKey(prefix.concat(event.key === ' ' ? 'Space' : event.key).join('+'));
-    var shifted = prefix.length === 1 && event.shiftKey && /^\S$/u.test(event.key) ? keyName(event.key) : null;
+    var [key, shifted, prefix] = shortcutEvent(event);
+    if (!key && !shifted) return;
     var path = event.composedPath ? event.composedPath() : [];
     var target = path[0] || event.target;
     var inField = editableTarget(target);
@@ -914,7 +926,27 @@
     }
   }
 
-  function normalizePages(list, base, order, where) {
+  // Compare page locations without queries or fragments, treating directory indexes as the directory itself.
+  function pageKey(href) {
+    var url;
+    try { url = new URL(href); } catch (error) { return null; }
+    var path = url.pathname;
+    try { path = decodeURI(path); } catch (error) { /* Keep the encoded path. */ }
+    return url.protocol + '//' + url.host + path.replace(/\/index\.html?$/i, '/');
+  }
+
+  function normalizeSectionColors(value, inherited, where) {
+    var source = plainObject(value, where);
+    if (source.default != null && typeof source.default !== 'string') {
+      warnOnce('section-color:' + where, 'Manifest "' + where + '.default" needs a named colour; ignoring it.');
+    }
+    return {
+      default: (typeof source.default === 'string' ? color(source.default) : null) || inherited.default,
+      roles: { ...inherited.roles, ...normalizeRoles(source.roles) }
+    };
+  }
+
+  function normalizePages(list, base, order, where, inheritedColors) {
     if (list == null) return [];
     if (!Array.isArray(list)) {
       warnOnce('pages:' + where, 'Manifest "' + where + '" must be an array; ignoring it.');
@@ -929,15 +961,19 @@
         return;
       }
       var path = typeof item.path === 'string' ? item.path : null;
+      var sectionColors = !Array.isArray(item.pages) || item.sectionColors == null ? inheritedColors :
+        normalizeSectionColors(item.sectionColors, inheritedColors, at + '.sectionColors');
       var node = {
         title: String(item.title || path || 'Untitled'),
         path: path,
         href: path === null ? null : resolvePath(path, base),
         collapsed: !!item.collapsed,
-        pages: []
+        pages: [],
+        sectionColors: sectionColors,
+        sectionRole: typeof item.sectionRole === 'string' ? item.sectionRole : null
       };
       if (node.href) order.push(node);
-      node.pages = normalizePages(item.pages, base, order, at + '.pages');
+      node.pages = normalizePages(item.pages, base, order, at + '.pages', sectionColors);
       out.push(node);
     });
     return out;
@@ -959,7 +995,7 @@
         warnOnce('role-name:' + name, 'Ignoring role "' + name + '": use letters, digits, hyphens, or underscores.');
         return;
       }
-      var mapped = color(source[name]);
+      var mapped = typeof source[name] === 'string' ? color(source[name]) : null;
       if (mapped) roles[key] = mapped;
       else warnOnce('role-color:' + key, 'Ignoring role "' + key + '" because its colour is unknown.');
     });
@@ -1066,7 +1102,7 @@
   }
 
   // glossaryPage: a path or { path, title } listed last in the page tree, unless the tree already has that page.
-  function addGlossaryPage(value, pages, base, order) {
+  function addGlossaryPage(value, pages, base, order, sectionColors) {
     if (value == null) return null;
     var item = typeof value === 'string' ? { path: value } : value;
     if (!isObject(item) || typeof item.path !== 'string' || !item.path) {
@@ -1079,7 +1115,7 @@
     var listed = order.some(function (page) { return page.href.split('#')[0] === key; });
     if (!listed) {
       var title = typeof item.title === 'string' && item.title ? item.title : 'Glossary';
-      pages.push.apply(pages, normalizePages([{ title: title, path: item.path }], base, order, 'glossaryPage'));
+      pages.push.apply(pages, normalizePages([{ title: title, path: item.path }], base, order, 'glossaryPage', sectionColors));
     }
     return href;
   }
@@ -1096,7 +1132,8 @@
     });
     var search = source.assets && source.assets.search && source.assets.search.output;
     var order = [];
-    var pages = normalizePages(source.pages, base, order, 'pages');
+    var sectionColors = normalizeSectionColors(source.sectionColors, { default: 'blue', roles: {} }, 'sectionColors');
+    var pages = normalizePages(source.pages, base, order, 'pages', sectionColors);
     var roles = normalizeRoles(options.roles && options.roles.colors);
     return {
       provided: provided,
@@ -1104,7 +1141,8 @@
       title: typeof source.title === 'string' ? source.title : '',
       pages: pages,
       order: order,
-      glossaryPage: addGlossaryPage(source.glossaryPage, pages, base, order),
+      glossaryPage: addGlossaryPage(source.glossaryPage, pages, base, order, sectionColors),
+      sectionColors: sectionColors,
       roles: roles,
       roleTips: normalizeRoleTips(options.roles && options.roles.tips, roles),
       tags: normalizeTags(options.tags, roles),
@@ -1134,6 +1172,128 @@
     for (var n = 2; used.has(out); n++) out = base + '-' + n;
     used.add(out);
     return out;
+  }
+
+  function deckSlides(doc, page, notify) {
+    var slides = Array.from(doc.querySelectorAll('[data-op-slide]'));
+    if (!page || page.tagName !== 'MAIN' || page.parentElement !== doc.body ||
+        doc.querySelectorAll('.op-page').length !== 1 || !slides.length) {
+      notify?.(page, 'A presentation needs one main.op-page containing at least one slide.');
+      return [];
+    }
+    var ids = new Map();
+    Array.from(doc.querySelectorAll('[id]')).forEach(function (el) { ids.set(el.id, (ids.get(el.id) || 0) + 1); });
+    var invalid = slides.filter(function (slide) {
+      var problem;
+      if (slide.parentElement !== page || slide.tagName !== 'SECTION') {
+        problem = 'Slides must be section elements directly inside main.op-page.';
+      } else if (!slide.id || /[\t\n\f\r ]/.test(slide.id) || ids.get(slide.id) !== 1) {
+        problem = 'Every slide needs a unique, nonempty ID without whitespace.';
+      } else if (slide.hasAttribute('hidden') || slide.hasAttribute('inert')) {
+        problem = 'Slides must be available in the authored page.';
+      }
+      if (problem) notify?.(slide, problem);
+      return !!problem;
+    });
+    Array.from(page.childNodes).forEach(function (child) {
+      if ((child.nodeType === 1 && !child.matches('[data-op-slide], script, style, template, noscript')) ||
+          (child.nodeType === 3 && child.textContent.trim())) {
+        invalid.push(child);
+        notify?.(child, 'Place presentation content inside a slide section.');
+      }
+    });
+    if (invalid.length) return [];
+    return slides;
+  }
+
+  // Infographic canvases in depth-first order: the root, then each portal tile's child canvas after its parent.
+  // The live stage, Reader capture, and Interactive packaging share this order. Problems go to notify(target, message,
+  // nested); broken root markup returns no canvases, and a broken portal is skipped with its canvas left inline.
+  function infographicCanvases(doc, page, notify) {
+    var CANVAS = '[data-op-canvas]';
+    var PORTAL = '[data-op-portal]';
+    var issue = notify || function () {};
+    function problem(el, name) {
+      var uses = Array.from(doc.querySelectorAll('[id]')).filter(function (other) { return other.id === el.id; }).length;
+      return el.tagName !== 'SECTION' ? 'The ' + name + ' canvas must be a section element.' :
+        !el.id || /[\t\n\f\r ]/.test(el.id) || uses !== 1 ? 'The ' + name + ' canvas needs a unique, nonempty ID without whitespace.' :
+        el.hasAttribute('hidden') || el.hasAttribute('inert') ? 'The ' + name + ' canvas must be available in the authored page.' : null;
+    }
+    if (!page || page.tagName !== 'MAIN' || page.parentElement !== doc.body || doc.querySelectorAll('.op-page').length !== 1) {
+      issue(page, 'An infographic needs one main.op-page directly inside body.');
+      return [];
+    }
+    var valid = true;
+    var tops = [];
+    Array.from(page.childNodes).forEach(function (child) {
+      if (child.nodeType === 1 && child.hasAttribute('data-op-canvas')) tops.push(child);
+      else if ((child.nodeType === 1 && !child.matches('script, style, template, noscript')) ||
+          (child.nodeType === 3 && child.textContent.trim())) {
+        issue(child, 'Place infographic content inside the root canvas.');
+        valid = false;
+      }
+    });
+    if (tops.length !== 1) {
+      issue(tops[1] || page, tops.length ? 'An infographic has exactly one root canvas.' :
+        'An infographic needs a root section[data-op-canvas] inside main.op-page.');
+      return [];
+    }
+    var rootProblem = problem(tops[0], 'root');
+    if (rootProblem) issue(tops[0], rootProblem);
+    var slide = page.querySelector('[data-op-slide]');
+    if (slide) issue(slide, 'Slides belong to presentation pages; arrange an infographic canvas with a grid.');
+    if (!valid || rootProblem) return [];
+    var order = [];
+    var claimed = new Set();
+    (function read(el, parent, portal) {
+      var item = { canvas: el, parent: parent, portal: portal, depth: parent ? parent.depth + 1 : 0 };
+      order.push(item);
+      claimed.add(el);
+      Array.from(el.querySelectorAll(PORTAL)).forEach(function (tile) {
+        if (tile.parentElement.closest(CANVAS) !== el) return;
+        if (tile.matches(CANVAS)) return issue(tile, 'A portal tile cannot be a canvas itself.', true);
+        var outer = tile.parentElement.closest(PORTAL);
+        if (outer && outer !== el && el.contains(outer)) {
+          return issue(tile, 'Portal tiles cannot nest; place the inner portal in the child canvas.', true);
+        }
+        var targets = Array.from(tile.querySelectorAll(CANVAS)).filter(function (child) {
+          return child.parentElement.closest(CANVAS + ', ' + PORTAL) === tile;
+        });
+        targets.forEach(function (child) { claimed.add(child); });
+        if (!targets.length) return issue(tile, 'A portal tile needs one child section[data-op-canvas] inside it.', true);
+        if (targets.length > 1) issue(targets[1], 'A portal tile holds exactly one child canvas.', true);
+        var childProblem = problem(targets[0], 'child');
+        if (childProblem) issue(targets[0], childProblem, true);
+        else read(targets[0], item, tile);
+      });
+    })(tops[0], null, null);
+    page.querySelectorAll(CANVAS).forEach(function (el) {
+      if (!claimed.has(el)) issue(el, 'A nested canvas needs its own portal tile.', true);
+    });
+    return order;
+  }
+
+  // A canvas title for breadcrumbs, outlines, and labels: aria-labelledby, aria-label, its first heading, or its ID.
+  function canvasTitle(el) {
+    var ids = el.getAttribute('aria-labelledby');
+    var named = ids && ids.split(/\s+/).map(function (id) {
+      return el.ownerDocument.getElementById(id)?.textContent.trim() || '';
+    }).filter(Boolean).join(' ');
+    return (named || el.getAttribute('aria-label') || slideHeading(el)?.textContent || el.id).trim().replace(/\s+/g, ' ');
+  }
+
+  function slideHeading(slide) {
+    return slide.querySelector('h1, h2, h3, h4, h5, h6');
+  }
+
+  function searchHeadingIds(doc, page) {
+    var used = new Set(Array.from(doc.querySelectorAll('[id]'), function (el) { return el.id; }));
+    Array.from(page.querySelectorAll('h2, h3')).forEach(function (heading) {
+      if (!heading.id && !heading.closest('.op-sidebar') && !closestFlag(heading, 'no-outline', 'search')) {
+        heading.id = uniqueSlug(slug(heading.textContent), used);
+      }
+    });
+    return used;
   }
 
   function roleColor(name, site) {
@@ -1252,10 +1412,17 @@
 
   var PILL_SVG = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" ' +
     'stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">';
-  // Reading-control and theme icons, shared with the standalone export shell so both stay identical.
+  // Reading, presentation, and theme icons shared with the standalone export shell.
   var CONTROL_ICONS = Object.freeze({
     prev: PILL_SVG + '<path d="M12.5 8h-9m4-4-4 4 4 4"/></svg>',
     next: PILL_SVG + '<path d="M3.5 8h9m-4-4 4 4-4 4"/></svg>',
+    fullscreen: PILL_SVG + '<path d="M6 2H2v4m8-4h4v4M2 10v4h4m8-4v4h-4"/></svg>',
+    exitFullscreen: PILL_SVG + '<path d="M2 6h4V2m8 4h-4V2M6 14v-4H2m8 4v-4h4"/></svg>',
+    cursor: PILL_SVG + '<path d="M4 2.5l8.5 6-3.9.7 2.2 4.1-1.5.8-2.2-4.2L4 12.6z" fill="currentColor" stroke="none"/></svg>',
+    laser: PILL_SVG + '<circle cx="8" cy="8" r="2.2" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="5.5"/></svg>',
+    tour: PILL_SVG + '<path d="M5 3l8 5-8 5z"/></svg>',
+    toolbar: PILL_SVG + '<rect x="1.5" y="4.5" width="13" height="7" rx="3.5"/>' +
+      '<path d="M5 8h.01M8 8h.01M11 8h.01"/></svg>',
     nav: PILL_SVG + '<rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M6 2.5v11M3.5 5.5h0.5M3.5 8h0.5"/></svg>',
     navHidden: PILL_SVG + '<rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="m7 5.5-2.5 2.5L7 10.5"/></svg>',
     navAuto: PILL_SVG + '<rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M6 3v10" stroke-dasharray="1.2 2"/><path d="m8.5 5.5 2.5 2.5-2.5 2.5"/></svg>',
@@ -1343,6 +1510,16 @@
   var READING = {
     // Milliseconds within which another heading jump steps on from the last target, even mid-scroll.
     jumpChain: 1000,
+    outlineCaret: '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false" fill="none" ' +
+      'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M6 3.5l4.5 4.5L6 12.5"/></svg>',
+
+    sectionLineLeft: function sectionLineLeft(column, offset, width, rail) {
+      var left = column - offset - width / 2;
+      if (!rail || left >= rail.right + 8 || left + width <= rail.left) return left;
+      if (rail.right + 8 + width <= column) return rail.right + 8;
+      return Math.max(0, rail.left - 4 - width);
+    },
 
     // Sharp elements: the page title and anything overlapping the central band, whichever section they are in.
     dimmed: function dimmed(top, bottom, vh, title) {
@@ -1391,7 +1568,7 @@
       var from = 0;
       var fade = 0;
       if (animating && !how.collapsed) {
-        from = list.getBoundingClientRect().height;
+        from = list.offsetHeight;
         fade = Number(list.ownerDocument.defaultView.getComputedStyle(list).opacity);
       }
       if (running) {
@@ -1404,7 +1581,7 @@
         how.settle();
         return;
       }
-      var to = open ? list.getBoundingClientRect().height : 0;
+      var to = open ? list.offsetHeight : 0;
       list.style.overflow = 'hidden';
       var motion = list.animate([
         { height: from + 'px', opacity: fade },
@@ -1419,10 +1596,52 @@
     }
   };
 
+  // Attributes a clone must not keep: they name other elements, join form groups, or run code.
+  var CLONE_DROP = { name: 1, for: 1, form: 1, autofocus: 1, 'aria-labelledby': 1, 'aria-describedby': 1, 'aria-controls': 1,
+    'aria-owns': 1, 'aria-activedescendant': 1, 'aria-details': 1, 'aria-errormessage': 1, 'aria-flowto': 1 };
+
+  // Readies a deep clone, not yet in the document, to show beside its original: ids gain a prefix and references to
+  // them follow, attributes that would link or group it with other elements go, and it is hidden from assistive tech
+  // and input.
+  function prepareClone(node, prefix) {
+    var all = [node].concat(Array.prototype.slice.call(node.querySelectorAll('*')));
+    var ids = Object.create(null);
+    all.forEach(function (el) {
+      var id = el.getAttribute('id');
+      if (id) ids[id] = prefix + id;
+    });
+    var ref = function (value) {
+      return value.replace(/url\(\s*(['"]?)#([^'")\s]+)\1\s*\)/g, function (m, q, id) {
+        return ids[id] ? 'url(#' + ids[id] + ')' : m;
+      });
+    };
+    all.forEach(function (el) {
+      if (el.tagName && el.tagName.toLowerCase() === 'script') {
+        el.parentNode.removeChild(el);
+        return;
+      }
+      Array.prototype.slice.call(el.attributes).forEach(function (a) {
+        var name = a.name.toLowerCase();
+        var value = a.value;
+        if (name === 'id') el.setAttribute(a.name, ids[value]);
+        else if (CLONE_DROP[name] || name.slice(0, 2) === 'on') el.removeAttribute(a.name);
+        else if ((name === 'href' || name === 'xlink:href') && value.charAt(0) === '#' && ids[value.slice(1)]) {
+          el.setAttribute(a.name, '#' + ids[value.slice(1)]);
+        } else if (value.indexOf('url(') >= 0) {
+          el.setAttribute(a.name, ref(value));
+        }
+      });
+    });
+    node.setAttribute('aria-hidden', 'true');
+    node.setAttribute('inert', '');
+    return node;
+  }
+
   var OffPrint = root.OffPrint = Object.assign(root.OffPrint || { _site: null, _page: null }, {
     _colors: COLORS.slice(),
     _icons: CONTROL_ICONS,
     _reading: READING,
+    _shortcutInput: shortcutInput,
     register: register,
     _data: data,
     _flag: flag,
@@ -1433,12 +1652,19 @@
     _roleColor: roleColor,
     _resolvePath: resolvePath,
     _normalizeSite: normalizeSite,
+    _pageKey: pageKey,
     _termKey: termKey,
     _tagShapes: SHAPES.slice(),
     _normalizeTags: normalizeTags,
     _tagKeys: tagKeys,
     _glossaryTip: glossaryTip,
+    _deckSlides: deckSlides,
+    _slideHeading: slideHeading,
+    _infographicCanvases: infographicCanvases,
+    _canvasTitle: canvasTitle,
+    _searchHeadingIds: searchHeadingIds,
     _warnOnce: warnOnce,
+    _prepareClone: prepareClone,
     _component: {
       target: elementTarget, flag: attributeFlag, closestFlag: closestFlag, number: attributeNumber, option: option, issue: issue,
       transaction: transaction, notify: notifyNow, signal: signal

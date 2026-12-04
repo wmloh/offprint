@@ -1,0 +1,280 @@
+/* Infographic canvases: one 1920×1080 poster that stage.css fits and centres in the viewport, with child canvases
+   entered through portal tiles. Without script, in print, and in Reader, each canvas reads as an ordinary section and
+   its grid stacks in map order; the enter cues, tile glow, breadcrumb trail, and tour pill exist on screen only. */
+.op-portal-enter,
+.op-infographic-trail { display: none; }
+
+/* The glow edge's travelling angle; registered so it can animate. */
+@property --op-tile-glow-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes op-tile-glow { to { --op-tile-glow-angle: 360deg; } }
+
+@media screen {
+  .op-presentation body > .op-infographic-stage { font-size: var(--op-infographic-font-size, 22px); }
+
+  .op-infographic-stage {
+    --op-infographic-accent: var(--op-blue, #337ea9);
+    --op-figure-max-width: 100%;
+    --op-eyebrow-size: 0.8em;
+  }
+
+  .op-infographic-stage > section[data-op-canvas] {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    margin: 0;
+    padding: var(--op-infographic-padding, 56px 72px);
+    overflow: clip;
+    isolation: isolate;
+    transform-origin: 0 0;
+    /* The child covers the parent within the expanding clip during a portal zoom. */
+    background: var(--op-infographic-background, var(--op-bg, Canvas));
+  }
+
+  .op-infographic-stage [data-op-canvas] > .op-eyebrow {
+    margin: 0 0 0.4em;
+    color: var(--op-link, #337ea9);
+  }
+
+  .op-infographic-stage [data-op-canvas] > :is(h1, h2):first-of-type {
+    margin: 0 0 0.3em;
+    font-size: 2.4em;
+    font-weight: 720;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .op-infographic-stage [data-op-canvas] > .op-banner > :is(h1, h2) {
+    font-size: 2.4em;
+    font-weight: 720;
+  }
+
+  .op-infographic-stage [data-op-grid-context="slide"] { --op-grid-gap: 32px; }
+
+  .op-infographic-stage [data-op-grid-context="slide"] > :is(article, .op-content-card) > :is(h2, h3, h4):first-child {
+    margin: 0 0 0.35em;
+    font-size: 1.1em;
+  }
+
+  .op-infographic-stage [data-op-canvas] :is(.op-chart-plot > svg, .op-chart-head) { font-size: 16px; }
+
+  .op-infographic-stage [data-op-canvas] figcaption {
+    margin-block-start: 0.4em;
+    color: var(--op-text-label, inherit);
+    font-size: 0.8em;
+    text-align: start;
+  }
+
+  /* Canvases off screen keep their layout so widgets stay mounted and measurable. */
+  .op-infographic-stage > [data-op-canvas-inactive] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .op-infographic-stage > [data-op-canvas-inactive]:not([data-op-canvas-leaving]) { visibility: hidden; }
+  .op-infographic-stage[data-op-canvas-moving] > [data-op-canvas] { pointer-events: none; }
+
+  /* While a canvas is entered or left: the tile's summary stretched with the outline, and the outline itself. */
+  .op-infographic-stage > .op-infographic-ghost {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    transform-origin: 0 0;
+    pointer-events: none;
+  }
+
+  .op-infographic-stage > .op-infographic-frame {
+    position: absolute;
+    z-index: 1;
+    box-sizing: border-box;
+    border: 0 solid var(--op-infographic-frame-color, var(--op-border, rgba(0, 0, 0, 0.15)));
+    pointer-events: none;
+  }
+  .op-infographic-stage > [data-op-canvas]:focus { outline: none; }
+
+  .op-infographic-stage [data-op-portal-ready] {
+    position: relative;
+    cursor: zoom-in;
+  }
+
+  .op-infographic-stage .op-portal-enter {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px 5px 9px;
+    border: 1px solid color-mix(in srgb, var(--op-infographic-accent) 35%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--op-infographic-accent) 10%, var(--op-bg, white));
+    color: var(--op-infographic-accent);
+    font: 600 15px/1 var(--op-font, system-ui);
+    text-decoration: none;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  }
+
+  /* A content card reserves space for its cue even when a figure fills the tile. */
+  .op-infographic-stage .op-content-card[data-op-portal-ready] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .op-infographic-stage .op-content-card[data-op-portal-ready] > .op-portal-enter {
+    position: static;
+    flex: none;
+    align-self: flex-end;
+    margin-block-start: var(--op-space-2);
+  }
+
+  /* Tile emphasis on hover and tour steps only, so focus returned to a portal after leaving its canvas never keeps it
+     lit: an accent gradient travelling around a ring just outside the tile, over a faint outer halo. Portals also fill
+     their enter cue. */
+  .op-infographic-stage [data-op-tile] { position: relative; }
+
+  .op-infographic-stage [data-op-tile]::before,
+  .op-infographic-stage [data-op-tile]::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--op-tile-glow-offset, 12px));
+    border-radius: var(--op-tile-glow-radius, 18px);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .op-infographic-stage [data-op-tile]::before {
+    z-index: -1;
+    box-shadow: 0 0 36px 4px color-mix(in srgb, var(--op-infographic-accent) 22%, transparent);
+  }
+
+  .op-infographic-stage [data-op-tile]::after {
+    z-index: 1;
+    padding: var(--op-tile-glow-width, 2px);
+    background: conic-gradient(from var(--op-tile-glow-angle),
+      transparent 0turn,
+      color-mix(in srgb, var(--op-infographic-accent) 25%, transparent) 0.1turn,
+      var(--op-infographic-accent) 0.28turn,
+      var(--op-tile-glow-second, var(--op-purple, #9065b0)) 0.4turn,
+      transparent 0.55turn,
+      color-mix(in srgb, var(--op-infographic-accent) 25%, transparent) 0.65turn,
+      var(--op-infographic-accent) 0.82turn,
+      transparent 1turn);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+
+  .op-infographic-stage [data-op-tile]:is(:hover, [data-op-tile-glow])::before,
+  .op-infographic-stage [data-op-tile]:is(:hover, [data-op-tile-glow])::after {
+    opacity: 1;
+  }
+
+  .op-infographic-stage [data-op-tile]:is(:hover, [data-op-tile-glow])::after {
+    animation: op-tile-glow var(--op-tile-glow-duration, 3.2s) linear infinite;
+  }
+
+  .op-infographic-stage [data-op-portal-ready]:is(:hover, [data-op-tile-glow]) > .op-portal-enter,
+  .op-infographic-stage .op-portal-enter:focus-visible {
+    border-color: var(--op-infographic-accent);
+    background: var(--op-infographic-accent);
+    color: var(--op-bg, white);
+  }
+
+  .op-infographic-stage .op-portal-enter svg { flex: none; }
+
+  html.op-infographic { background: var(--op-bg, Canvas); }
+
+  .op-infographic .op-infographic-chrome {
+    inline-size: auto;
+    padding: var(--op-space-3, 12px);
+  }
+
+  .op-infographic.op-nav-open .op-infographic-chrome { z-index: 30; }
+  .op-infographic-chrome > .op-controls { pointer-events: auto; }
+  .op-infographic-chrome > .op-controls:empty { display: none; }
+
+  .op-infographic-chrome [role="status"] {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    inline-size: max-content;
+  }
+
+  .op-infographic-chrome [role="status"]:not(:empty) {
+    padding: 4px 8px;
+    border-radius: var(--op-radius);
+    background: var(--op-bg);
+  }
+
+  @media (width > 860px) and (any-hover: hover) {
+    .op-infographic body > .op-sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 27;
+    }
+
+    .op-infographic .op-nav-resize { z-index: 28; }
+  }
+
+  @media (max-width: 480px) {
+    .op-infographic .op-controls-bar { align-items: start; flex-direction: column; }
+  }
+
+  html.op-infographic .op-infographic-trail { display: grid; }
+
+  .op-infographic-chevron {
+    display: grid;
+    place-items: center;
+    inline-size: 32px;
+    block-size: 32px;
+    color: var(--op-text-muted);
+  }
+
+  .op-section-link[aria-current] .op-infographic-chevron {
+    color: var(--op-blue);
+    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--op-blue) 55%, transparent));
+  }
+
+  /* The tour pill uses the shared step controls and stays centred at the bottom. */
+  html.op-infographic .op-infographic-tour {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    margin: 0;
+    transform: translateX(-50%);
+    pointer-events: auto;
+  }
+
+  html.op-infographic .op-infographic-tour[hidden] { display: none; }
+}
+
+/* Print and Reader handouts: every canvas in order, each after its parent and depth-first, as the stage holds them.
+   Headings stay with their lead, and figures with their captions where the page has room. */
+@media print {
+  .op-infographic-stage > [data-op-canvas] ~ [data-op-canvas] {
+    margin-block-start: var(--op-space-6, 2rem);
+    padding-block-start: var(--op-space-4, 1rem);
+    border-block-start: 1px solid var(--op-border, GrayText);
+  }
+
+  :is(.op-infographic-stage, [data-op-snapshot-infographic]) > [data-op-canvas] {
+    orphans: 3;
+    widows: 3;
+  }
+
+  :is(.op-infographic-stage, [data-op-snapshot-infographic]) > [data-op-canvas] :is(h1, h2, h3, h4, .op-eyebrow) {
+    break-after: avoid;
+  }
+
+  :is(.op-infographic-stage, [data-op-snapshot-infographic]) > [data-op-canvas] figure:not(:has(table:not([hidden], [hidden] *))),
+  :is(.op-infographic-stage, [data-op-snapshot-infographic]) > [data-op-canvas] :is(tr, figcaption, img, svg, video, canvas) {
+    break-inside: avoid;
+  }
+}

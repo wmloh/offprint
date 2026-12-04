@@ -19,16 +19,17 @@
   var EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
   var doc = root.document;
   var count = 0;
+  var exposures = new WeakMap();
 
   // Indexes of the bubbles to show, in page order. Open ones keep a wider band so they do not flicker at the edge.
   // At most MOST are shown, preferring those nearest the viewport centre. `skip` marks dismissed bubbles.
   function pick(boxes, vh, open) {
     var chosen = [];
     boxes.forEach(function (b, i) {
-      if (b.skip || b.bottom < vh * BAND.passed) return;
+      if (b.skip || (!b.requested && b.bottom < vh * BAND.passed)) return;
       var centre = (b.top + b.bottom) / 2;
-      if (open.indexOf(i) >= 0 ? b.top > vh * BAND.keep : centre > vh * BAND.open) return;
-      chosen.push({ index: i, dist: Math.abs(centre - vh / 2) });
+      if (!b.requested && (open.indexOf(i) >= 0 ? b.top > vh * BAND.keep : centre > vh * BAND.open)) return;
+      chosen.push({ index: i, dist: b.requested ? 0 : Math.abs(centre - vh / 2) });
     });
     return chosen.sort(function (a, b) { return a.dist - b.dist; }).slice(0, MOST)
       .map(function (c) { return c.index; }).sort(function (a, b) { return a - b; });
@@ -40,8 +41,7 @@
     return el;
   }
 
-  // Collapsed bubbles keep their content in a hidden store under body, laid out at the column width, so page modules
-  // (references, code, charts) still find and render it.
+  // A slide bubble keeps its sheet in the slide so builds and fragment links can find every descendant.
   function build(details, store) {
     var summary = details.querySelector(':scope > summary');
     var anchor = make('div', 'op-bubble');
@@ -71,7 +71,11 @@
 
     body.tabIndex = 0;
     sheet.appendChild(body);
-    store.appendChild(sheet);
+    if (store) store.appendChild(sheet);
+    else {
+      anchor.classList.add('op-slide-bubble');
+      anchor.appendChild(sheet);
+    }
 
     details.replaceWith(anchor);
     return { anchor: anchor, sheet: sheet, body: body, open: false, dismissed: false, wantReveal: false, anim: null };
@@ -105,7 +109,12 @@
   // Keeps the text below a shrinking bubble still by scrolling with the change in its height, frame by frame.
   // Browser scroll anchoring is paused meanwhile so that it does not adjust a second time.
   var holding = 0;
-  function hold(b) {
+  function scrollBy(region, distance) {
+    if (region) region.scrollTop += distance;
+    else root.scrollBy(0, distance);
+  }
+
+  function hold(b, region) {
     var html = doc.documentElement;
     var last = b.anchor.offsetHeight;
     var live = true;
@@ -113,7 +122,7 @@
     html.classList.add('op-bubble-holding');
     function step() {
       var h = b.anchor.offsetHeight;
-      if (h !== last) root.scrollBy(0, h - last);
+      if (h !== last) scrollBy(region, h - last);
       last = h;
     }
     (function frame() {
@@ -133,11 +142,15 @@
     b.anchor.classList.toggle('is-revealed', on !== false && b.open);
   }
 
-  function setup(details) {
-    var store = make('div', 'op-bubble-store');
-    store.setAttribute('aria-hidden', 'true');
-    store.inert = true;
-    doc.body.appendChild(store);
+  function setup(details, region, deck) {
+    var store;
+    if (!region) {
+      store = make('div', 'op-bubble-store');
+      store.setAttribute('aria-hidden', 'true');
+      store.inert = true;
+      doc.body.appendChild(store);
+    }
+    var initiallyOpen = details.map(function (el) { return el.open; });
     var bubbles = details.map(function (el) { return build(el, store); });
     var shown = [];
     var pending = false;
@@ -148,7 +161,7 @@
       b.release = null;
     }
 
-    function open(b) {
+    function open(b, animate) {
       unhold(b);
       // Reopening mid-shrink grows from the current size.
       var from = b.anchor.offsetWidth;
@@ -157,9 +170,9 @@
       stop(b);
       b.open = true;
       b.anchor.setAttribute('aria-expanded', 'true');
-      b.anchor.appendChild(b.sheet);
+      if (store) b.anchor.appendChild(b.sheet);
       b.anchor.classList.add('is-open');
-      if (typeof b.anchor.animate === 'function') {
+      if (animate && typeof b.anchor.animate === 'function') {
         resize(b, [from, b.anchor.offsetWidth], [fromHeight, b.sheet.offsetHeight], [fromOpacity, 1], function () {});
       }
       if (b.wantReveal) {
@@ -173,15 +186,19 @@
       if (!b.open) return;
       var hadFocus = b.sheet.contains(doc.activeElement);
       b.open = false;
+      b.requested = false;
       b.anchor.setAttribute('aria-expanded', 'false');
       reveal(b, false);
-      var vh = root.innerHeight;
-      var before = rectOf(b.anchor);
+      var view = deck?.viewport(b.anchor);
+      var top = view?.top || 0;
+      var vh = view?.height ?? root.innerHeight;
+      var bottom = rectOf(b.anchor).bottom - top;
       var from = [b.anchor.offsetWidth, b.sheet.offsetHeight, parseFloat(root.getComputedStyle(b.sheet).opacity)];
+      var height = b.anchor.offsetHeight;
       stop(b);
       var settle = function () {
         b.anchor.classList.remove('is-open');
-        store.appendChild(b.sheet);
+        if (store) store.appendChild(b.sheet);
       };
       // Measures the collapsed width; nothing is painted before the bubble is put back to shrink.
       settle();
@@ -189,13 +206,13 @@
       if (hadFocus) b.anchor.focus({ preventScroll: true });
       if (!animate || typeof b.anchor.animate !== 'function') {
         // When the bubble is above the viewport, keep the reader's place in the text.
-        if (before.bottom <= 0) root.scrollBy(0, rectOf(b.anchor).height - before.height);
+        if (bottom <= 0) scrollBy(region, b.anchor.offsetHeight - height);
         return;
       }
       b.anchor.classList.add('is-open');
-      b.anchor.appendChild(b.sheet);
+      if (store) b.anchor.appendChild(b.sheet);
       // Scrolled past: the bubble sits above the middle, so the text the reader is on stays put while it shrinks.
-      if (before.bottom < vh / 2) b.release = hold(b);
+      if (bottom < vh / 2) b.release = hold(b, region);
       resize(b, [from[0], to], [from[1], 0], [isFinite(from[2]) ? from[2] : 1, 0], function () {
         settle();
         unhold(b);
@@ -204,17 +221,25 @@
 
     function update() {
       pending = false;
-      var vh = root.innerHeight;
+      if (region && !deck.anchorVisible(region)) return;
+      var view = deck?.viewport(bubbles[0].anchor);
+      var vh = view?.height ?? root.innerHeight;
       var boxes = bubbles.map(function (b) {
         var box = rectOf(b.anchor);
+        if (view) {
+          box.top -= view.top;
+          box.bottom -= view.top;
+          if (box.bottom <= 0 || box.top >= vh) b.requested = false;
+          box.requested = b.requested;
+        }
         // A dismissed bubble becomes a candidate again once it has left the band.
         if (b.dismissed && (box.bottom < vh * BAND.passed || box.top > vh * BAND.keep)) b.dismissed = false;
-        box.skip = b.dismissed;
+        box.skip = b.dismissed || deck?.isHidden(b.anchor);
         return box;
       });
       var next = pick(boxes, vh, shown);
       shown.forEach(function (i) { if (next.indexOf(i) < 0) close(bubbles[i], true); });
-      next.forEach(function (i) { if (shown.indexOf(i) < 0) open(bubbles[i]); });
+      next.forEach(function (i) { if (shown.indexOf(i) < 0) open(bubbles[i], true); });
       shown = next;
     }
 
@@ -225,6 +250,10 @@
     }
 
     function activate(b) {
+      if (region) {
+        exposures.get(b.sheet)();
+        b.anchor.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
       if (b.open) {
         reveal(b);
         b.body.focus({ preventScroll: true });
@@ -238,6 +267,16 @@
 
     bubbles.forEach(function (b, i) {
       var sheet = b.sheet;
+      if (region) {
+        var expose = function () {
+          b.dismissed = false;
+          b.requested = true;
+          if (!b.open) open(b, false);
+          reveal(b);
+          if (!shown.includes(i)) shown.push(i);
+        };
+        exposures.set(sheet, expose);
+      }
       var show = function () { reveal(b); };
       sheet.addEventListener('pointerenter', show);
       sheet.addEventListener('pointerdown', show);
@@ -268,15 +307,23 @@
       });
     });
 
-    root.addEventListener('scroll', schedule, { passive: true });
+    root.addEventListener('scroll', schedule, { capture: !!region, passive: true });
     root.addEventListener('resize', schedule);
     update();
+    if (region) {
+      bubbles.forEach(function (b, i) { if (initiallyOpen[i]) exposures.get(b.sheet)(); });
+      deck.subscribe(schedule, true);
+    }
   }
 
   OffPrint._peekBubbles = {
     pick: pick,
     band: Object.assign({}, BAND),
-    most: MOST
+    most: MOST,
+    expose: function (el) {
+      var sheet = el.closest('.op-bubble-sheet');
+      exposures.get(sheet)?.();
+    }
   };
 
   OffPrint.register('bubble', function () {
@@ -285,6 +332,19 @@
       return !OffPrint._component.closestFlag(el, 'no-bubble', 'peek-bubbles') &&
         !el.parentElement.closest('details, .op-dropdown-panel');
     });
-    if (list.length) setup(list);
+    if (!list.length) return;
+    var deck = OffPrint._presentation;
+    if (!deck?.stage) {
+      setup(list);
+      return;
+    }
+    var regions = new Map();
+    list.forEach(function (el) {
+      var region = deck.scrollRegion(el);
+      if (!region || el.matches('[data-op-slide-group], [data-op-cell], [data-op-slide-detail], [data-op-reveal]')) return;
+      if (!regions.has(region)) regions.set(region, []);
+      regions.get(region).push(el);
+    });
+    regions.forEach(function (contents, region) { setup(contents, region, deck); });
   });
 })(typeof window !== 'undefined' ? window : globalThis);

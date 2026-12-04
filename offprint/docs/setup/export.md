@@ -4,19 +4,21 @@ Reading-pill **Export** (footer link when `controls` is off) builds one offline 
 
 ## Dialog
 
-- Pick the open page's site root (dialog: site folder; pages, manifest, assets), then pages in manifest order, then build a preview and download. Bundled library styles and KaTeX fonts are included. Changing mode, pages, or consent needs a fresh preview.
+- Pick the open page's site root (dialog: site folder; pages, manifest, assets). Pages are listed in manifest order and start unchecked. Select pages or groups, then build a preview and download. Bundled library styles and KaTeX fonts are included. Changing mode, pages, or consent needs a fresh preview.
 - Start state: active page's committed live view; other pages' browser-local saved views; else authored defaults. Preview lists view sources, fallbacks, import-derived content, missing assets, unavailable links, and exact HTML bytes.
 - **Saved reading data**: clears this browser's saved views and imports for the site after confirmation and discards the preview. Hidden when browser-local state is off.
 
 ## Modes
 
-- **Reader** (default): captured page content. Declarative figure steps and their details stay steppable; other controls show their captured state.
-- **Interactive**: restarts the active page's supported built-in controls from authored inputs: card panels and nested controls, timed SVG animations, pipelines, sequences, trees, timelines, Gantt charts, charts and playback, linked views, zoom tools. Motion matches the live page (chart tweens and entrances, row animation, autoplay on first view); committed changes replay on revisits within the open file and show in place. Missing inputs or failed startup fall back to that page's Reader capture.
+- **Reader**: captured page content. Declarative figure steps and their details stay steppable; other controls show their captured state.
+- **Interactive** (default): restarts the active page's supported built-in controls from authored inputs: card panels and nested controls, timed SVG animations, pipelines, sequences, trees, timelines, Gantt charts, charts and playback, linked views, zoom tools. Motion matches the live page (chart tweens and entrances, row animation, autoplay on first view); committed changes replay on revisits within the open file and show in place. Missing inputs or failed startup fall back to that page's Reader capture.
+- Presentation pages can ship alongside reading pages in either mode. Reader lays out every slide and build as a linear handout. Interactive opens in page view with **Present**, a slide outline, and live widgets. The stage offers builds, Overview, laser, and fullscreen through the export shell. The handout is also the Interactive fallback. [Presentation pages](../layout/presentation.md)
+- Infographic pages ship in either mode. Reader and print: a linear handout, root canvas first, then each child canvas after its parent, depth-first; every tile, table, and final stat value visible; no enter cues, glow, trail, or tour pill. Interactive: opens on the fitted canvas with nesting, zoom, breadcrumbs, glow, and the tour live; the sidebar outlines canvases by nesting level; canvas and tour step are history entries (`#page-N/canvas-id`); shell fullscreen; arrow keys step a running tour and Escape exits it, else goes up. Broken canvas markup falls back to the handout. [Infographic pages](../layout/infographic.md)
 - Interactive embeds authored data automatically. **Include full imported datasets** opts in per page and file revision; preview lists bytes and consumers. A page needing an omitted import uses its Reader capture, which can still show values from that file; reset imports and clear saved data first to exclude them.
 
 ## Exported file
 
-- Sidebar lists selected page groups and outlines the active page's visible `h1`–`h3` (honours `data-op-no-outline`). Routes `#page-N` and `#page-N/heading-id` with Back/Forward.
+- Sidebar lists selected page groups and gives the active page an outline disclosure when it has multiple destinations. Reading outlines use `h1` headings. Deck and infographic outlines use slides and canvases. Routes `#page-N` and `#page-N/heading-id` support Back/Forward.
 - Fixed pill keys: `N` navigation, `F` focus, `T` theme, `J`/`K` headings; progress ring per page. Sidebar mode, width, focus, and theme persist across pages. `N` cycles shown/hidden/auto on desktop (auto: approach left edge or Down Arrow on the button; resize by drag or Left/Right/Home/End); on narrow or touch-only screens it opens the drawer (Escape or backdrop closes).
 - Pill and arrow pill reuse the live page's `controls.css` styles and icons; both hide while a figure zoom view is open. As on the live page, hints fade, `J`/`K` jumps glide, sidebar groups slide, and focus mode blurs each element. Arrow pill for adjacent pages. Definitions work on hover, focus, and touch. Supported assets embedded; links to omitted pages disabled; external links work when online.
 

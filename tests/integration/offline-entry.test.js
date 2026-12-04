@@ -53,7 +53,7 @@ test('standalone reading profile applies early theme and renders citations with 
   await p.start();
   assert.deepEqual(order, ['setup', 'next setup', 'ready']);
   assert.equal(p.loads.filter(path => path.endsWith('/refs.js')).length, 1);
-  assert.equal(p.loads.some(path => path.endsWith('.css')), false);
+  assert.deepEqual(p.loads.filter(path => path.endsWith('.css')), ['offprint/css/glossary.css']);
   assert.deepEqual(p.events.map(event => event.detail.code), ['setup-failed']);
   assert.equal(p.OP.setup(() => {}), false);
   p.OP.ready(() => order.push('late ready'));
@@ -62,10 +62,34 @@ test('standalone reading profile applies early theme and renders citations with 
   assert.equal(order.at(-1), 'late ready');
 });
 
+test('the default profile renders a configured glossary as the final site page and supports opting out', async () => {
+  const site = {
+    pages: ['index.html'],
+    glossaryPage: 'glossary.html',
+    options: {
+      tags: { glossary: { Geometry: { tip: 'Geometry terms.', color: 'blue' } } },
+      tooltips: { terms: { vector: { text: 'A quantity with magnitude and direction.', tags: ['Geometry'] } } }
+    }
+  };
+  for (const disabled of [false, true]) {
+    const config = disabled ? { features: { glossary: false } } : undefined;
+    const p = page({ site, config });
+    const holder = element('div');
+    holder.setAttribute('data-op-glossary', '');
+    p.body.appendChild(holder);
+    p.body.querySelectorAll = selector => selector === '[data-op-glossary]' ? [holder] : [];
+    await p.start();
+    assert.equal(p.OP._site.order.at(-1).href, new URL('glossary.html', p.OP._page).href);
+    assert.equal(holder.classList.contains('op-glossary'), !disabled);
+    assert.equal(holder.textContent.includes('A quantity with magnitude and direction.'), !disabled);
+    assert.deepEqual(Array.from(p.OP.diagnostics.list(), item => item.message), []);
+  }
+});
+
 test('nested none profile clears inherited choices and loads playback after its chart dependency', async () => {
   const p = page({ nested: true, entryProfile: 'reading',
     site: { profile: 'reading', features: { math: true }, pages: ['pages/chapter.html'] },
-    lateConfig: { profile: 'none', features: { 'chart-playback': true, cards: true, 'figure-steps': true } }
+    lateConfig: { profile: 'none', features: { 'chart-playback': true, cards: true, 'figure-steps': true, sections: false } }
   });
   await p.start();
   assert.equal(p.OP._site.order[0].href, p.OP._page);
@@ -73,7 +97,7 @@ test('nested none profile clears inherited choices and loads playback after its 
   assert.equal(p.html.getAttribute('data-op-theme'), null);
   assert.deepEqual(p.loads, ['offprint/js/core.js', 'offprint/js/reader-state.js', 'offprint/css/tokens.css', 'offprint/css/base.css',
     'offprint/css/text.css', 'offprint/css/sections.css', 'offprint/css/buttons.css', 'offprint/css/choices.css', 'offprint/js/choices.js', 'offprint/css/chart.css', 'offprint/js/chart.js', 'offprint/css/chart-playback.css', 'offprint/js/chart-playback.js',
-    'offprint/css/detail.css', 'offprint/js/detail.js', 'offprint/css/steps.css', 'offprint/js/steps.js']);
+    'offprint/css/detail.css', 'offprint/js/detail.js', 'offprint/css/steps.css', 'offprint/js/steps.js', 'offprint/js/sections.js']);
   assert.equal(typeof p.OP._chartPlayback.mount, 'function');
   assert.equal(p.OP.diagnostics.list().length, 0);
 });

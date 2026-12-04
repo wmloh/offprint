@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Widget deck</title>
+  <link rel="stylesheet" href="../../../offprint/offprint.css">
+  <script src="site.js" data-op-site></script>
+  <script type="application/json" data-op-page>{"mode":"presentation"}</script>
+  <script src="../../../offprint/offprint.js"></script>
+</head>
+<body>
+  <main class="op-page">
+    <section data-op-slide id="intro">
+      <h1>Widget deck</h1>
+      <p>Use Next to reach the trial and reveal its widgets, or <a href="#raw-samples">jump to the samples</a>.</p>
+      <p><a href="index.html#trial">Try the same widgets in reading mode</a>.</p>
+    </section>
+    <section data-op-slide id="trial">
+      <h2>Trial results</h2>
+      <div data-op-slide-group="widgets" data-op-slide-detail role="region" aria-label="Trial widgets" style="--op-slide-detail-max: 800px">
+        <p>Apply <strong>gain</strong> <span class="op-math">g</span> to the signal
+          <span class="op-note">Gain is dimensionless.</span></p>
+        <div data-op-parameter-scope="trial">
+          <label>Gain <input type="range" data-op-parameter="gain" min="1" max="4" value="2"></label>
+          <output data-op-bind="gain * 2">4</output>
+        </div>
+        <script type="application/json" data-op-source="trial-records">[{"minute":0,"signal":1},{"minute":2,"signal":4},{"minute":4,"signal":2}]</script>
+        <figure>
+          <div data-op-chart="line" data-op-height="200" data-op-brush data-op-selection-group="trial-events">
+            <script type="application/json">{"data":[{"x":0,"y":1,"key":"start"},{"x":2,"y":4,"key":"peak"},{"x":4,"y":2,"key":"end"}],"x":"Minutes","y":"Signal"}</script>
+          </div>
+          <figcaption>Three samples from the trial</figcaption>
+        </figure>
+        <figure class="op-timeline" data-op-selection-group="trial-events">
+          <ol class="op-timeline-events">
+            <li data-op-key="start" data-op-start="0">Start</li>
+            <li data-op-key="peak" data-op-start="2">Peak</li>
+            <li data-op-key="end" data-op-start="4">End</li>
+          </ol>
+          <figcaption>Trial events in minutes</figcaption>
+        </figure>
+        <div class="op-dropdown">
+          <button type="button" popovertarget="trial-menu">Trial links</button>
+          <div class="op-dropdown-panel" popover="auto" id="trial-menu"><a href="#raw-samples">Raw samples</a></div>
+        </div>
+        <details>
+          <summary>Read the calculation</summary>
+          <pre><code class="language-js">const gain = 2;</code></pre>
+        </details>
+        <div data-op-quiz>
+          <p>Match the events to their times.</p>
+          <script type="application/json">{"title":"Trial review","stopwatch":true,"questions":[{"type":"match","prompt":"Match each event to its minute.","pairs":[["Start","0"],["Peak","2"],["End","4"]]}]}</script>
+        </div>
+        <p data-op-reveal data-op-reveal-once id="raw-samples">Source records</p>
+        <div data-op-source="trial-records" data-op-data-view="table"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

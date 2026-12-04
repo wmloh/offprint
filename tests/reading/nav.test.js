@@ -51,13 +51,15 @@ test('current page matches by path, ignoring index files, query, and hash', () =
   assert.equal(find('http://localhost:8000/notes/index.html'), -1);
 });
 
-test('outline keeps every anchored h1 in order, even when titles match', () => {
+test('outline requires two anchored h1s and keeps both in order, even when titles match', () => {
   const { _navigation: nav } = load();
-  const sections = nav.outlineSections([
+  const headings = [
     { level: 1, id: '', title: 'Welcome' }, { level: 2, id: 'a' },
     { level: 1, id: 'b', title: 'Welcome' }, { level: 2, id: 'c' },
     { level: 3, id: 'd' }, { level: 4, id: 'e' }, { level: 1, id: 'f', title: 'Welcome' }
-  ]);
+  ];
+  assert.deepEqual(plain(nav.outlineSections(headings.slice(0, -1))), []);
+  const sections = nav.outlineSections(headings);
   assert.deepEqual(plain(sections.map((section) => section.id)), ['b', 'f']);
 });
 

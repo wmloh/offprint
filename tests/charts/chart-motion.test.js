@@ -113,6 +113,63 @@ test('the entrance waits until the chart scrolls into view, grows bars and draws
   assert.equal(dotsOf(line)[0].getAttribute('r'), '4');
 });
 
+test('a chart replays its entrance after fully leaving the viewport, unless it is marked to reveal once', () => {
+  const clock = entranceClock();
+  const c = draw(barSpec, clock);
+  const final = barD(c, 'b');
+  clock.scrollTo(c.host);
+  clock.tick(0);
+  clock.tick(700);
+  assert.deepEqual(clock.departing(), [c.host]);
+  clock.scrollPast(c.host);
+  assert.ok(awaiting(c), 'marks hide again once out of view');
+  assert.deepEqual(clock.departing(), []);
+  clock.scrollPast(c.host);
+  assert.ok(awaiting(c), 'a returning chart above the viewport waits until it is back in view');
+  clock.scrollTo(c.host);
+  assert.ok(!awaiting(c));
+  assert.notEqual(barD(c, 'b'), final, 'bars grow again');
+  clock.tick(1000);
+  clock.tick(1700);
+  assert.equal(barD(c, 'b'), final);
+
+  const onceClock = entranceClock();
+  const env = setup(onceClock);
+  const host = new Node('div');
+  host.setAttribute('data-op-reveal-once', '');
+  env.document.body.appendChild(host);
+  env.chart(host, barSpec);
+  onceClock.scrollTo(host);
+  assert.deepEqual(onceClock.departing(), []);
+  assert.ok(!host.classList.contains('op-chart-await'));
+});
+
+test('a chart intersecting the viewport behind a slide build waits until the build is visible', () => {
+  const clock = entranceClock();
+  let hidden = true;
+  let positionChanged;
+  const c = draw(barSpec, {
+    ...clock,
+    enhance(op, document) {
+      op._presentation = {
+        stage: document.body,
+        isHidden: () => hidden,
+        subscribe(callback) { positionChanged = callback; }
+      };
+    }
+  });
+  clock.scrollTo(c.host);
+  assert.ok(awaiting(c));
+  assert.equal(clock.frames.size, 0);
+  hidden = false;
+  positionChanged();
+  assert.ok(!awaiting(c));
+  assert.equal(clock.watched.length, 0);
+  const keyframe = barD(c, 'b');
+  positionChanged();
+  assert.equal(barD(c, 'b'), keyframe);
+});
+
 test('data-op-animate="false", motion: false, and reduced motion draw in place without waiting or tweening', () => {
   const clock = entranceClock();
   const env = setup(clock);

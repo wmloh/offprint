@@ -74,7 +74,7 @@ test('fits draw over the data and widen the value axis to fit the band', () => {
 test('residual panel sits under the plot, shares x, keys, and the readout, and follows brushing', () => {
   const env = setup();
   const view = env.draw(scatter({ selectionGroup: 'runs', brush: true, x: { label: 'Dose' } }));
-  assert.equal(num(view.svg(), 'height'), 260 + 24 + 72, 'the frame grows by the panel and its gap');
+  assert.equal(num(view.svg(), 'height'), 260 + 24 + 20 + 72, 'the frame grows by the panel, its gap, and its title room');
   const dots = view.find('op-chart-dot');
   const residuals = view.find('op-chart-residual');
   assert.equal(residuals.length, 5);
@@ -86,7 +86,10 @@ test('residual panel sits under the plot, shares x, keys, and the readout, and f
   const plotBottom = Math.max(...dots.map((el) => num(el, 'cy')));
   assert.ok(num(zero, 'y1') > plotBottom + 24, 'the panel is under the plot');
   const xTitle = view.find('op-chart-label').find((el) => el.textContent === 'Dose');
-  assert.equal(num(xTitle, 'y'), 260 + 24 + 72 - 6, 'the x title moves below the panel');
+  assert.equal(num(xTitle, 'y'), 260 + 24 + 20 + 72 - 6, 'the x title moves below the panel');
+  const panelTitle = view.find('op-chart-label').find((el) => el.textContent === 'Residual');
+  const panelTop = Math.min(...view.find('op-chart-residual-grid').concat(zero).map((el) => num(el, 'y1')));
+  assert.equal(num(panelTitle, 'y'), Math.floor(panelTop) - 18, 'the panel title sits as far above the panel as the y title does above the plot');
 
   view.move(num(residuals[1], 'cx'), num(residuals[1], 'cy'));
   const tip = view.tip();

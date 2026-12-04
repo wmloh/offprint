@@ -106,7 +106,7 @@ test('Reader step controls restore jumps, shared notes and page-local choice', (
   assert.equal(second.shared.hidden, true);
 });
 
-test('Reader controls draw full section lines, keep a first-level outline, and operate the compact drawer', () => {
+test('Reader controls draw section lines, switch to a slide outline, and own deck fullscreen', async () => {
   const p = page();
   const core = vm.createContext({ console });
   core.window = core;
@@ -120,6 +120,7 @@ test('Reader controls draw full section lines, keep a first-level outline, and o
     node.after = child => node.parentNode.insertBefore(child, node.nextSibling);
     node.dataset = {};
     Object.defineProperty(node, 'hash', { get: () => node.href });
+    if (tag === 'button') node.closest = selector => selector === 'button' ? node : null;
     if (tag === 'span') {
       const ring = element('circle');
       node.querySelector = () => ring;
@@ -155,12 +156,14 @@ test('Reader controls draw full section lines, keep a first-level outline, and o
   compact.matches = false;
   const frames = [];
   const route = [];
+  let fullscreenHint;
   const controls = p.OP._exportReader.controls;
   // Give the shell control module only the browser APIs it uses.
-  const chrome = vm.runInNewContext(`(${controls})(host, headings, tips, navigate, icons, reading)`, {
+  const chrome = vm.runInNewContext(`(${controls})(host, headings, tips, navigate, icons, reading, shortcutInput)`, {
     host,
     icons,
     reading: core.OffPrint._reading,
+    shortcutInput: core.OffPrint._shortcutInput,
     document: Object.assign(p.document, {
       querySelector: selector => parts.get(selector),
       getElementById: id => p.body.lastChild.children.find(node => node.id === id)
@@ -171,14 +174,26 @@ test('Reader controls draw full section lines, keep a first-level outline, and o
     requestAnimationFrame(fn) { frames.push(fn); return frames.length; },
     ResizeObserver: class { observe() {} disconnect() {} },
     headings: doc => doc.body.children.filter(node => node.localName),
-    tips: () => () => {},
+    tips(doc) {
+      const control = pill.children.find(node => node.id === 'export-fullscreen');
+      fullscreenHint = doc.getElementById(control?.getAttribute('data-op-snapshot-tip'));
+      return () => {};
+    },
     navigate: (hash, smooth) => route.push([hash, !!smooth])
   });
-  const [progress, nav, focus, theme] = pill.children;
-  assert.equal(pill.children.length, 4);
+  const [progress, nav, focus, theme, fullscreen, fullscreenStatus] = pill.children;
+  assert.equal(fullscreen.hidden, true);
+  assert.equal(fullscreenHint?.getAttribute('role'), 'tooltip');
 
   const zoomWatchers = [];
-  function mount(id) {
+  function key(target, name, props = {}) {
+    const event = Object.assign(new Event('keydown', { cancelable: true }), { key: name }, props);
+    Object.defineProperty(event, 'target', { value: target });
+    event.composedPath = () => [target, p.document];
+    p.document.dispatchEvent(event);
+    return event.defaultPrevented;
+  }
+  function mount(id, slides, presentation) {
     const doc = new EventTarget();
     const view = new EventTarget();
     const main = element('main');
@@ -206,7 +221,9 @@ test('Reader controls draw full section lines, keep a first-level outline, and o
     doc.documentElement = element('html');
     doc.scrollingElement = { clientHeight: 100, scrollHeight: 300, scrollTop: 50 };
     doc.defaultView = view;
+    if (presentation) view.OffPrint = { _presentation: presentation };
     doc.querySelector = () => null;
+    doc.getElementById = value => [...main.children].find(node => node.id === value);
     view.document = doc;
     view.MutationObserver = class {
       constructor(fn) { zoomWatchers.push(fn); }
@@ -218,7 +235,7 @@ test('Reader controls draw full section lines, keep a first-level outline, and o
     view.getComputedStyle = node => ({ scrollMarginTop: '0', fontSize: '20',
       getPropertyValue: name => node.style.getPropertyValue(name) });
     chrome.page(id, id === 'page-1' ? [null, { id: 'page-2', title: 'Second' }] : [null, null]);
-    chrome.mount(doc, id);
+    chrome.mount(doc, id, slides);
     frames.splice(0).forEach(fn => fn());
     return doc;
   }
@@ -237,10 +254,8 @@ test('Reader controls draw full section lines, keep a first-level outline, and o
   assert.equal(p.html.hasAttribute('data-zoom'), false);
   assert.equal(pill.inert, false);
   assert.equal(first.getAttribute('aria-current'), 'page');
-  assert.deepEqual(toc.querySelectorAll().slice(2).map(link => link.href), ['#page-1/intro']);
-  assert.equal(toc.querySelectorAll().at(-1).getAttribute('aria-current'), 'location');
-  assert.equal(toc.querySelectorAll().at(-1).className, 'op-outline-link');
-  assert.equal(toc.querySelectorAll().at(-1).classList.contains('is-active'), true);
+  assert.deepEqual(toc.querySelectorAll().slice(2), []);
+  assert.equal(first.parentElement.children.some(node => node.className === 'op-nav-caret'), false);
   const layer = doc.body.lastChild;
   assert.equal(layer.className, 'op-section-lines');
   assert.deepEqual(layer.children.map(line => line.style.height), ['70px', '10px']);
@@ -313,18 +328,166 @@ test('Reader controls draw full section lines, keep a first-level outline, and o
   assert.equal(secondDoc.documentElement.getAttribute('data-op-theme'), 'dark');
 
   chrome.page('page-1', [null, null]);
-  chrome.mountRemote({ theme: 'dark', headings: [['top', 'Top', 1], ['child', 'Child', 2], ['leaf', 'Leaf', 3]] },
+  chrome.mountRemote({ theme: 'dark', headings: [['top', 'Top', 1], ['child', 'Child', 2], ['leaf', 'Leaf', 3], ['end', 'End', 1]] },
     'page-1', () => {});
-  chrome.remoteProgress({ readings: [-30, -20, 10], height: 100, percent: 50, bottom: false, remaining: 50, end: 200 });
+  chrome.remoteProgress({ readings: [-30, -20, 10, 150], height: 100, percent: 50, bottom: false, remaining: 50, end: 200 });
   const remoteOutline = toc.querySelectorAll().slice(2);
-  assert.deepEqual(remoteOutline.map(link => link.href), ['#page-1/top']);
+  assert.deepEqual(remoteOutline.map(link => link.href), ['#page-1/top', '#page-1/end']);
   assert.equal(remoteOutline[0].getAttribute('aria-current'), 'location');
-  assert.deepEqual(ringLinks().map(link => link.href), ['#page-1/top', '#page-1/child']);
+  const caret = first.parentElement.children.find(node => node.className === 'op-nav-caret');
+  caret.click();
+  assert.equal(caret.getAttribute('aria-expanded'), 'false');
+  assert.equal(remoteOutline[0].parentElement.parentElement.hidden, true);
+  assert.deepEqual(ringLinks().map(link => link.href), ['#page-1/top', '#page-1/child', '#page-1/end']);
   assert.equal(ringLinks()[1].getAttribute('aria-current'), 'location');
-  assert.deepEqual(ringLinks().map(arc), ['0', '68']);
+  assert.deepEqual(ringLinks().map(arc), ['0', '59', null]);
   chrome.scrolled('#page-1/child');
   chrome.remoteKey('j');
   assert.deepEqual(route.at(-1), ['#page-1/leaf', true]);
+
+  compact.matches = false;
+  p.document.fullscreenEnabled = false;
+  const frame = element('iframe');
+  host.querySelector = () => frame;
+  let entries = 0;
+  const enter = p.html.requestFullscreen = async () => {
+    entries++;
+    p.document.fullscreenElement = p.html;
+    p.document.dispatchEvent(new Event('fullscreenchange'));
+  };
+  p.document.exitFullscreen = async () => {
+    p.document.fullscreenElement = null;
+    p.document.dispatchEvent(new Event('fullscreenchange'));
+  };
+  const slides = [['intro', 'Opening', 1], ['next', 'Results', 1]];
+  const localSteps = [];
+  const deckDoc = mount('page-2', slides, {
+    navigationKeys: () => [['ArrowLeft', 'PageUp'], ['ArrowRight', 'PageDown'], []],
+    stepFromShell: direction => { localSteps.push(direction); return true; }
+  });
+  assert.equal(p.html.hasAttribute('data-export-deck'), false);
+  assert.equal(fullscreen.hidden, true);
+  assert.equal(!!progress.hidden, false);
+  assert.equal(key(nav, 'ArrowRight'), false);
+  chrome.deckPosition('page-2', 'intro', true);
+  nav.focus();
+  nav.click();
+  assert.equal(key(closer, 'ArrowRight'), false);
+  assert.equal(key(closer, 'Escape'), true);
+  assert.equal(p.document.activeElement, nav);
+  assert.equal(key(nav, 'ArrowRight'), true);
+  assert.equal(key(nav, 'ArrowRight', { repeat: true }), true);
+  const frameKey = Object.assign(new Event('keydown', { cancelable: true }), { key: 'PageDown' });
+  Object.defineProperty(frameKey, 'target', { value: deckDoc.body });
+  deckDoc.dispatchEvent(frameKey);
+  assert.equal(frameKey.defaultPrevented, false);
+  assert.deepEqual(localSteps, [1]);
+  assert.equal(p.html.hasAttribute('data-export-deck'), true);
+  assert.equal(fullscreen.getAttribute('aria-disabled'), 'true');
+  assert.equal(fullscreen.getAttribute('aria-label'), 'Fullscreen');
+  assert.equal(fullscreenHint.textContent, 'Fullscreen is unavailable in this browser.');
+  assert.equal(fullscreen.hasAttribute('title'), false);
+  fullscreen.click();
+  assert.equal(entries, 0);
+
+  p.document.fullscreenEnabled = true;
+  chrome.page('page-2', [null, null]);
+  const messages = [];
+  chrome.mountRemote({ theme: 'dark', headings: [], navigationKeys: [['ArrowLeft', 'PageUp'], ['ArrowRight', 'PageDown'], []] },
+    'page-2', message => messages.push(message), slides);
+  theme.focus();
+  theme.click();
+  assert.equal(key(theme, 'PageDown'), false);
+  chrome.deckPosition('page-2', 'intro', true);
+  assert.equal(key(p.document.activeElement, 'PageDown'), true);
+  assert.deepEqual(JSON.parse(JSON.stringify(messages.at(-1))), { type: 'step', direction: 1 });
+  assert.equal(key(theme, 'PageDown', { repeat: true }), true);
+  assert.equal(key(theme, 'PageDown', { isComposing: true }), false);
+  assert.equal(key(pager.firstChild, 'PageDown'), false);
+  chrome.remoteZoom(true);
+  assert.equal(key(theme, 'PageDown'), false);
+  chrome.remoteZoom(false);
+  assert.deepEqual(messages.filter(message => message.type === 'step').map(message => message.direction), [1]);
+  assert.equal(key(theme, 'Escape'), true);
+  assert.equal(messages.at(-1).type, 'page-view');
+  chrome.page('page-2', [null, null]);
+  const remapped = [];
+  chrome.mountRemote({ theme: 'dark', headings: [], navigationKeys: [['X'], ['Control+PageDown'], ['Shift+X']] },
+    'page-2', message => { if (message.type === 'step') remapped.push(message.direction); }, slides);
+  chrome.deckPosition('page-2', 'intro', true);
+  assert.equal(key(theme, 'PageUp'), false);
+  assert.equal(key(theme, 'PageDown'), false);
+  assert.equal(key(theme, 'PageDown', { ctrlKey: true }), true);
+  assert.equal(key(theme, 'X', { shiftKey: true }), false);
+  assert.equal(key(theme, 'x'), true);
+  assert.deepEqual(remapped, [1, -1]);
+  chrome.page('page-2', [null, null]);
+  chrome.mountRemote({ theme: 'dark', headings: [], navigationKeys: [['Space'], ['Enter'], []] },
+    'page-2', message => { if (message.type === 'step') remapped.push(message.direction); }, slides);
+  chrome.deckPosition('page-2', 'intro', true);
+  assert.equal(key(theme, 'Enter'), false);
+  assert.equal(key(theme, ' '), false);
+  assert.equal(key(p.body, 'Enter'), true);
+  assert.deepEqual(remapped, [1, -1, 1]);
+  chrome.deckPosition('page-2', 'next', true);
+  assert.equal(toc.querySelectorAll().at(-1).getAttribute('aria-current'), 'location');
+  assert.equal(rail.hidden, true);
+  assert.equal(progress.hidden, true);
+  assert.equal(focus.hidden, true);
+  assert.equal(p.html.style.getPropertyValue('--nav-slot'), '0px');
+  assert.equal(fullscreen.hidden, false);
+  assert.equal(fullscreen.getAttribute('aria-disabled'), 'false');
+  assert.equal(fullscreen.getAttribute('aria-label'), 'Fullscreen');
+  assert.equal(fullscreen.innerHTML, icons.fullscreen);
+  assert.equal(fullscreenHint.textContent, 'Fullscreen');
+
+  p.html.requestFullscreen = async () => { throw Error('Request denied'); };
+  fullscreen.click();
+  await new Promise(setImmediate);
+  assert.equal(fullscreenStatus.hidden, false);
+  assert.equal(fullscreenStatus.textContent, 'Fullscreen unavailable');
+
+  p.html.requestFullscreen = enter;
+  fullscreen.click();
+  await new Promise(setImmediate);
+  assert.equal(fullscreen.getAttribute('aria-label'), 'Exit fullscreen');
+  assert.equal(fullscreen.innerHTML, icons.exitFullscreen);
+  assert.equal(fullscreenHint.textContent, 'Exit fullscreen');
+  assert.equal(fullscreenStatus.hidden, true);
+  assert.equal(frame.focused, true);
+  await p.document.exitFullscreen();
+  assert.equal(fullscreen.getAttribute('aria-label'), 'Fullscreen');
+  assert.equal(fullscreenHint.textContent, 'Fullscreen');
+  assert.equal(fullscreen.innerHTML, icons.fullscreen);
+  fullscreen.click();
+  await new Promise(setImmediate);
+  chrome.page('page-1', [null, null]);
+  assert.equal(p.html.hasAttribute('data-export-deck'), false);
+  assert.equal(fullscreen.hidden, true);
+  assert.equal(p.document.fullscreenElement, null);
+  assert.equal(progress.hidden, false);
+
+  chrome.deckPosition('page-1', 'poster', true, true);
+  assert.equal(p.html.hasAttribute('data-export-infographic'), true);
+  assert.equal(closed(), true);
+  assert.match(nav.getAttribute('aria-label'), /auto-hide/);
+  assert.equal(edge.hidden, false);
+  edge.dispatchEvent(new Event('pointerenter'));
+  assert.equal(closed(), false);
+  assert.equal(host.inert, false);
+  p.key('Escape');
+  assert.equal(closed(), true);
+  compact.matches = true;
+  compact.dispatchEvent(new Event('change'));
+  nav.click();
+  assert.equal(host.inert, true);
+  p.key('Escape', closer);
+  assert.equal(host.inert, false);
+  compact.matches = false;
+  compact.dispatchEvent(new Event('change'));
+  chrome.page('page-2', [null, null]);
+  assert.equal(p.html.hasAttribute('data-export-infographic'), false);
+  assert.match(nav.getAttribute('aria-label'), /shown/);
 });
 
 test('Shared focus blocks blur each element inside plain wrappers, never the title, and run from source text', () => {

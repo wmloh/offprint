@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Triage form pilot poster · Template infographic</title>
+  <!--
+  ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  INFOGRAPHIC TEMPLATE: a billboard-centred poster with zoomable depth
+  ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  Use for: research posters, product one-pagers, project summaries: everything important visible at a glance on one
+  fitted 1920×1080 canvas, with method and evidence one click deeper.
+  Pattern catalogue: infographic-patterns.html (other archetypes: IMRaD, pitch, bento, KPI strip, process, compare).
+  Rules: ../docs/setup/templates.md
+
+  COPYING
+  - Copy into <site>/pages/<group>/, fix the library paths, add the site manifest script, and register the page.
+    Data is FICTIONAL; replace every word and number.
+  - main.op-page holds exactly ONE root section[data-op-canvas] with an id. Everything else lives inside it.
+  - Copy and adapt an OffPrint chart or diagram from ../docs/LIB_MAP.tsv. Use timeline for events on an axis
+    and pipeline for connected stages. See reading-patterns.html#chart-choice for examples.
+
+  INLINE HELP AND DETAILS
+  - Add hover/focus definitions to unfamiliar terms using data-op-term or data-op-tip with data-op-tip-tags.
+  - Use distinct colours for distinct tag meanings through data-op-role or data-op-color, with classes and tips.
+  - Keep the main finding visible and use portals for supporting material. Avoid disclosures inside tiles.
+  - Enable cards on a child canvas when readers can browse several methods, cases, or results. Keep the main
+    finding visible and copy the working panel from reading-patterns.html#card-panel.
+
+  THE SHAPE (root canvas, read in about 10 seconds)
+    ┌──────────────────────── banner: title = the finding, team, venue ───────────────────────┐
+    │  METHOD (portal)   │        BIG FINDING (billboard, plain language)       │ EVIDENCE    │
+    │  pictogram, 3 facts│                                                      │ (portal)    │
+    │                    ├──────────── 3 headline numbers (stat tiles) ─────────┤ mini chart  │
+    └────────────────────┴──────────────────────────────────────────────────────┴─────────────┘
+  - The centre holds the one claim a passer-by should remember (#betterposter billboard layout). Eye-tracking of
+    poster sessions finds viewers rarely follow a designed path and dwell on the introduction and conclusion,
+    so the conclusion IS the centre.
+  - Side columns are portals: each shows a summary on the poster and zooms into a full child canvas
+    (Shneiderman: overview first, details on demand). Depth never costs the glance.
+
+  HIERARCHY RULES USED HERE
+  - Sizes: billboard claim (largest) → banner title → stat values → tile headings → body (22px base) → captions.
+    If two things are the same size, they are the same importance.
+  - Words: ≤ 25 words in the billboard claim, ≤ 40 words per side tile. If a tile needs more, it needs a child canvas.
+  - Colour: one accent (--op-infographic-accent, default blue) for glow, cues, and the billboard emphasis. Chart
+    series: the claim in the accent, context in gray. Pictograms add recognition, one per tile, same style.
+  - Every canvas, not just the root, follows the same rules: a claim headline and ≤ 6 tiles.
+
+  SIZE BUDGET (canvas pixels, defaults; see ../docs/layout/infographic.md)
+    Content area 1776×968. Banner + gap ≈ 180, leaving ≈ 790 for the grid. Columns here (1fr 1.6fr 1fr) are about
+    475 · 760 · 475 wide. A body line ≈ 35 px; a stat tile ≈ 150–200; a readable chart ≥ 280; a portal's Open
+    cue ≈ 40. Overflow is reported in the browser console as infographic-overflow, naming the tile.
+
+  TOUR (data-op-tour on the root only)
+    Steps separated by ";". A step names cells to glow, "enter <child-id>" zooms in, "leave" zooms out. Names in a
+    step resolve in the canvas the step ends on. One glow per idea, in speaking order; leave before returning.
+  ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  -->
+  <link rel="stylesheet" href="../offprint.css">
+  <script type="application/json" data-op-page>
+    {"mode": "infographic", "features": {"chart": true, "chart-annotations": true, "chart-intervals": true, "zoom-tools": true}}
+  </script>
+  <script src="../offprint.js"></script>
+</head>
+<body>
+  <main class="op-page">
+    <!-- ROOT CANVAS. The area map places cells by data-op-cell name; source order is the print and Reader order,
+         so write the cells in reading order (finding first is also fine: the map controls placement). -->
+    <section data-op-canvas id="poster" aria-label="Triage form pilot poster"
+      data-op-grid="method finding evidence / method stats evidence"
+      data-op-grid-cols="1fr 1.6fr 1fr" data-op-grid-rows="1fr auto"
+      data-op-tour="finding; stats; method; enter method, process; checks; leave, evidence; enter evidence, trend; categories; quality; leave, finding">
+
+      <!-- ┌─ BANNER ─────────────────────────────────────────────────────────────────────────────────────────────┐
+           As the leading child, a header.op-banner becomes a full-width header row. Title on the left (2.4em),
+           team and context below it, venue and logos on the right. The title states the finding, so the poster
+           still works for someone who reads only one line.
+      └───────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+      <header class="op-banner">
+        <h1>A three-question triage form cut ticket resolution time by a third</h1>
+        <p class="op-banner-authors">Support operations team</p>
+        <p class="op-banner-affiliations">Eight-week pilot with one support team · fictional sample data</p>
+        <p class="op-banner-venue">Operations review · December</p>
+        <div class="op-banner-logos">
+          <svg data-op-color="blue" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Support team">
+            <circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M14 15c3.5-.6 7 1.5 7 5"/>
+          </svg>
+        </div>
+      </header>
+
+      <!-- ┌─ CENTRE: THE FINDING ────────────────────────────────────────────────────────────────────────────────┐
+           The largest type on the poster. One sentence a stranger understands without context; strong marks the
+           few words to remember (accent colour). The note gives scope and source in muted text.
+      └───────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+      <div class="op-billboard" data-op-cell="finding">
+        <p class="op-billboard-claim">Asking three questions when a ticket arrives got customers an answer <strong>8 hours sooner</strong>.</p>
+        <p class="op-billboard-note">Median of 1,240 tickets, 4 weeks before vs 4 weeks after · sample data</p>
+      </div>
+
+      <!-- ┌─ CENTRE BELOW: HEADLINE NUMBERS ─────────────────────────────────────────────────────────────────────┐
+           Three tiles in a nested thirds grid share one cell. Each: label, value, change in words. Count-ups and
+           the sparkline replay when the poster opens and each time this canvas is shown again.
+           Use --op-stat-value-size on the canvas in site.css if tiles run tall (≈ 150 px at 2.4em).
+      └───────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+      <div data-op-cell="stats">
+        <div data-op-grid-preset="thirds">
+          <div class="op-stat">
+            <p class="op-stat-label">Median resolution</p>
+            <p class="op-stat-value" data-op-count>18<span class="op-stat-unit">h</span></p>
+            <p class="op-stat-delta" data-op-trend="down" data-op-tone="good">31% faster</p>
+            <div class="op-stat-spark" data-op-values="26 25 27 26 19 18 17.5 18">Weekly median, 26 falling to 18 hours</div>
+          </div>
+          <div class="op-stat">
+            <p class="op-stat-label">Reopened</p>
+            <p class="op-stat-value" data-op-count>6.1<span class="op-stat-unit">%</span></p>
+            <p class="op-stat-delta" data-op-trend="down" data-op-tone="good">From 9.4%</p>
+          </div>
+          <div class="op-stat">
+            <p class="op-stat-label">Satisfaction</p>
+            <p class="op-stat-value">4.2<span class="op-stat-unit">/ 5</span></p>
+            <p class="op-stat-delta" data-op-trend="up" data-op-tone="good">From 3.8</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ┌─ LEFT: METHOD PORTAL ────────────────────────────────────────────────────────────────────────────────┐
+           A portal tile = an authored summary + exactly one child section[data-op-canvas] with its own id.
+           The summary is what the poster shows; clicking the tile (or its Open cue) zooms into the child.
+           Summary budget: pictogram, heading, one sentence, ≤ 3 short bullets.
+      └───────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+      <article class="op-content-card" data-op-cell="method" data-op-portal>
+        <svg data-op-color="blue" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 11l2 2 4-4M9 17h6"/>
+        </svg>
+        <h2>Method</h2>
+        <p>The same team, before and after the form.</p>
+        <ul>
+          <li>11 agents, staffing unchanged</li>
+          <li>620 tickets each side</li>
+          <li>Weekly medians, 95% intervals</li>
+        </ul>
+
+        <!-- CHILD CANVAS: same rules as the root: eyebrow, claim headline, ≤ 6 cells. Its cells are tour keys
+             while this canvas is shown. -->
+        <section data-op-canvas id="method" data-op-grid="design process / design checks" data-op-grid-cols="1fr 1.3fr">
+          <p class="op-eyebrow">Method</p>
+          <h2>One team, four weeks before and four weeks after</h2>
+          <div class="op-content-card" data-op-cell="design">
+            <h3>Design</h3>
+            <div data-op-grid-preset="columns">
+              <div class="op-stat">
+                <p class="op-stat-label">Tickets</p>
+                <p class="op-stat-value" data-op-count>1,240</p>
+                <p class="op-stat-context">620 per period</p>
+              </div>
+              <div class="op-stat">
+                <p class="op-stat-label">Agents</p>
+                <p class="op-stat-value">11</p>
+                <p class="op-stat-context">Same people throughout</p>
+              </div>
+            </div>
+            <p>A before-and-after comparison on one team. No other process, tool, or staffing change during the pilot.</p>
+          </div>
+          <div class="op-content-card" data-op-cell="process">
+            <h3>What the form asks</h3>
+            <ol>
+              <li><strong>Category:</strong> billing, software, hardware, or access</li>
+              <li><strong>Urgency:</strong> can the customer work at all?</li>
+              <li><strong>Route:</strong> the queue and owner are filled in</li>
+            </ol>
+          </div>
+          <div class="op-content-card" data-op-cell="checks">
+            <h3>Checks</h3>
+            <ul>
+              <li>Ticket volume within 5% of the previous quarter</li>
+              <li>Spam and duplicates removed before counting</li>
+            </ul>
+          </div>
+        </section>
+      </article>
+
+      <!-- ┌─ RIGHT: EVIDENCE PORTAL ─────────────────────────────────────────────────────────────────────────────┐
+           The summary is a live mini chart (it fills the space left in the tile). Keep it to one series and the
+           key event. The full evidence, with uncertainty, lives in the child canvas.
+      └───────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+      <article class="op-content-card" data-op-cell="evidence" data-op-portal>
+        <h2>Evidence</h2>
+        <figure>
+          <div id="poster-summary-chart" data-op-chart="line">
+            <script type="application/json">
+              {
+                "title": "Median resolution time by week",
+                "x": {"label": "Week", "min": 1, "max": 8},
+                "y": {"label": "Hours", "min": 0, "max": 30},
+                "annotations": [{"type": "marker", "x": 4.5, "text": "Form"}],
+                "series": [{"name": "Median", "color": "blue",
+                  "data": [[1, 26], [2, 25], [3, 27], [4, 26], [5, 19], [6, 18], [7, 17.5], [8, 18]]}]
+              }
+            </script>
+            <table>
+              <thead><tr><th scope="col">Week</th><th scope="col">Median (h)</th></tr></thead>
+              <tbody><tr><td>1</td><td>26</td></tr><tr><td>2</td><td>25</td></tr><tr><td>3</td><td>27</td></tr><tr><td>4</td><td>26</td></tr>
+                <tr><td>5</td><td>19</td></tr><tr><td>6</td><td>18</td></tr><tr><td>7</td><td>17.5</td></tr><tr><td>8</td><td>18</td></tr></tbody>
+            </table>
+          </div>
+          <figcaption>A single step down at launch. Sample data.</figcaption>
+        </figure>
+
+        <section data-op-canvas id="evidence" data-op-grid="trend categories / quality categories"
+                 data-op-grid-cols="1.3fr 1fr" data-op-grid-rows="1fr auto">
+          <p class="op-eyebrow">Evidence</p>
+          <h2>Faster in every category, with no drop in quality</h2>
+          <figure data-op-cell="trend" id="evidence-trend">
+            <div id="evidence-trend-chart" data-op-chart="line">
+              <script type="application/json">
+                {
+                  "title": "Median resolution time by week",
+                  "x": {"label": "Pilot week", "min": 1, "max": 8},
+                  "y": {"label": "Median resolution time (hours)", "min": 0, "max": 30, "unit": " h"},
+                  "referenceLines": [{"axis": "y", "value": 20, "label": "Target, 20 h"}],
+                  "annotations": [
+                    {"type": "range", "x": 4.5, "x2": 8, "text": "Form in use"},
+                    {"type": "note", "x": 5, "y": 19, "text": "−7 h in the first week"}
+                  ],
+                  "series": [{"name": "Median resolution time", "color": "blue",
+                    "data": [[1, 26], [2, 25], [3, 27], [4, 26], [5, 19], [6, 18], [7, 17.5], [8, 18]]}]
+                }
+              </script>
+              <table>
+                <thead><tr><th scope="col">Pilot week</th><th scope="col">Median (h)</th></tr></thead>
+                <tbody><tr><td>1</td><td>26</td></tr><tr><td>2</td><td>25</td></tr><tr><td>3</td><td>27</td></tr><tr><td>4</td><td>26</td></tr>
+                  <tr><td>5</td><td>19</td></tr><tr><td>6</td><td>18</td></tr><tr><td>7</td><td>17.5</td></tr><tr><td>8</td><td>18</td></tr></tbody>
+              </table>
+            </div>
+            <figcaption>Weeks 5–8 all beat the 20-hour target. Sample data.</figcaption>
+          </figure>
+          <figure data-op-cell="categories" id="evidence-categories">
+            <div id="evidence-categories-chart" data-op-chart="interval" data-op-orientation="horizontal">
+              <script type="application/json">
+                {
+                  "title": "Median by category, before and after",
+                  "sort": "none",
+                  "x": "Category",
+                  "y": {"label": "Median resolution time (hours)", "min": 0, "max": 50, "unit": " h"},
+                  "series": [
+                    {"name": "Before", "color": "gray", "data": [
+                      {"x": "Billing", "y": 30, "interval": {"lower": 27, "upper": 33}},
+                      {"x": "Software", "y": 24, "interval": {"lower": 22, "upper": 26.5}},
+                      {"x": "Hardware", "y": 41, "interval": {"lower": 36, "upper": 47}},
+                      {"x": "Access", "y": 12, "interval": {"lower": 10.5, "upper": 13.6}}]},
+                    {"name": "After", "color": "blue", "data": [
+                      {"x": "Billing", "y": 21, "interval": {"lower": 19, "upper": 23.5}},
+                      {"x": "Software", "y": 15, "interval": {"lower": 13.5, "upper": 16.8}},
+                      {"x": "Hardware", "y": 33, "interval": {"lower": 28, "upper": 38}},
+                      {"x": "Access", "y": 8, "interval": {"lower": 7.1, "upper": 9}}]}
+                  ]
+                }
+              </script>
+              <table>
+                <thead><tr><th scope="col">Category</th><th scope="col">Before (h)</th><th scope="col">After (h)</th></tr></thead>
+                <tbody><tr><th scope="row">Billing</th><td>30</td><td>21</td></tr><tr><th scope="row">Software</th><td>24</td><td>15</td></tr>
+                  <tr><th scope="row">Hardware</th><td>41</td><td>33</td></tr><tr><th scope="row">Access</th><td>12</td><td>8</td></tr></tbody>
+              </table>
+            </div>
+            <figcaption>Hardware gained least: parts still ship slowly.</figcaption>
+          </figure>
+          <div data-op-cell="quality">
+            <div data-op-grid-preset="columns">
+              <div class="op-stat">
+                <p class="op-stat-label">Reopened within 7 days</p>
+                <p class="op-stat-value">6.1<span class="op-stat-unit">%</span></p>
+                <div class="op-stat-pair" data-op-max="10">
+                  <p data-op-value="9.4"><span>Before</span> <span>9.4%</span></p>
+                  <p data-op-value="6.1"><span>After</span> <span>6.1%</span></p>
+                </div>
+              </div>
+              <div class="op-stat">
+                <p class="op-stat-label">Satisfaction (1–5)</p>
+                <p class="op-stat-value">4.2</p>
+                <div class="op-stat-pair" data-op-max="5">
+                  <p data-op-value="3.8"><span>Before</span> <span>3.8</span></p>
+                  <p data-op-value="4.2"><span>After</span> <span>4.2</span></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

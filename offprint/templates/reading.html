@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Triage form pilot results · Template</title>
+  <!--
+  ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  READING PAGE TEMPLATE: a results report that answers first and lets readers explore last
+  ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  Use for: reports, experiment results, decision write-ups, any scrolling page read alone at a desk.
+  Pattern catalogue: reading-patterns.html (more section types to swap in). Rules: ../docs/setup/templates.md
+
+  COPYING
+  - Copy into <site>/pages/<group>/. Fix the paths: library ../../../../offprint/ in the showcase layout, and add
+    <script src="../../assets/site.js" data-op-site></script> before the page JSON (see ../docs/AUTHORING.md).
+  - Move "options" used by more than one page (roles, glossary tags, terms) from the page JSON into site.js.
+  - All numbers are FICTIONAL sample data about a help-desk pilot. Replace every word and number; keep the shape.
+  - Copy and adapt an OffPrint chart or diagram from ../docs/LIB_MAP.tsv. Start with the chooser in
+    reading-patterns.html#chart-choice. Use timeline for events on an axis and pipeline for connected stages.
+
+  INLINE HELP AND DETAILS
+  - Add hover/focus definitions where unfamiliar terms first appear. Use data-op-term for shared definitions,
+    or data-op-tip with data-op-tip-tags naming a registered glossary label for a local definition.
+  - Give tags distinct colours by meaning with data-op-role or data-op-color. Register their classes and tips.
+  - Keep content visible by default. Avoid disclosures for methods, evidence, and caveats. A peek bubble is
+    a rare optional aside of one or two short sentences. Give longer material a heading or a linked page.
+  - Prefer card panels for browsable cases, options, or steps with details. Enable cards and copy the working
+    pattern with coloured tags from reading-patterns.html#card-panel.
+
+  THE SHAPE (why it is ordered this way)
+  1. Header = the answer (BLUF). Title, one-sentence result, the decision it supports, three headline numbers.
+     Most readers stop here, so it must stand alone (executive-summary practice; Few: numbers need context).
+  2. Evidence walk, author-driven. One h2 per claim, ordered by importance. Each section opens with its claim
+     sentence, then one figure that proves it, then a caption that says what to notice (NN/g layer-cake scanning:
+     readers skim headings and first lines).
+  3. Method, after the evidence, so it explains numbers readers have already seen. Use visible prose and fields.
+  4. Explore, reader-driven. Filters and exact values come last (Segel and Heer "martini glass": guide first,
+     then free exploration; Shneiderman: overview first, details on demand).
+  5. Limits and next steps. Honest scope, then one concrete action.
+
+  HIERARCHY RULES USED HERE (signal ladder: loud, strong, medium, quiet)
+  - Headings: h1 once; h2 = short label (it becomes the outline and search title); the claim goes in the FIRST
+    SENTENCE under it, with the key number in <strong>.
+  - Loud budget: at most one callout per section, none beside a chart. Colour only through site roles, so one
+    colour keeps one meaning on every page.
+  - Strong: charts and tables lead their sections; the caption carries "what to notice", not a nearby callout.
+  - Medium: eyebrows, labelled fields, bold key words, cross-reference links.
+  - Quiet: body text, sidenotes, tooltips. Most of the page stays quiet so the loud parts lead.
+  - Squint test: blur the page (focus mode, F). Title, numbers, headings, and charts should survive.
+  ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  -->
+  <link rel="stylesheet" href="../offprint.css">
+  <!-- Page JSON: turn on only the features this page uses. Reading-profile features (navigation, tooltips,
+       references, sidenotes, sections, callouts, roles, search, theme) are already on. -->
+  <script type="application/json" data-op-page>
+    {
+      "features": {"grid": true, "chart-annotations": true, "chart-intervals": true, "results": true,
+        "split-views": true, "reveals": true},
+      "options": {
+        "roles": {
+          "colors": {"finding": "green", "caution": "red", "try": "purple"},
+          "tips": {
+            "finding": "A result this report supports.",
+            "caution": "Something that limits how far a result applies.",
+            "try": "Something to do on this page."
+          }
+        },
+        "tags": {"glossary": {
+          "Measure": {"tip": "A quantity this report tracks.", "color": "purple"},
+          "Method": {"tip": "How the data was collected or analysed.", "color": "blue"}
+        }},
+        "tooltips": {"terms": {
+          "resolution time": {"text": "Hours from a ticket being opened to it being marked solved.", "tags": ["Measure"]},
+          "reopen rate": {"text": "Share of solved tickets reopened by the customer within 7 days.", "tags": ["Measure"]},
+          "triage form": {"text": "A required form that sorts each ticket into a category and urgency on arrival.", "tags": ["Method"]}
+        }}
+      }
+    }
+  </script>
+  <script src="../offprint.js"></script>
+</head>
+<body>
+  <nav class="op-sidebar" aria-label="Site navigation"><div data-op-nav></div></nav>
+
+  <main class="op-page">
+    <!-- ┌─ 1. HEADER: THE ANSWER ───────────────────────────────────────────────────────────────────────────────┐
+         JOB        Say what happened, how much, and what to decide, before any detail.
+         HIERARCHY  Eyebrow (medium, context) → h1 (strongest) → lead (the claim, key number bold) → fields
+                    (medium, scannable facts) → stat tiles (strong, the numbers the decision needs).
+         RULES      - h1 names the subject; the lead sentence carries the claim. Keep the lead to 1–2 sentences.
+                    - 3 stat tiles (never more than 5). Each states its change in words in the delta; tone
+                      colours good or bad, so pick tone by meaning, not direction.
+                    - Put the main limitation in the fields ("Read with care"), not in a callout at the top:
+                      the reader needs it, but it is not the headline.
+         REPLACE    Every word and number. Delete a field row rather than leaving it vague.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <header>
+      <p class="op-eyebrow">Pilot results · Support operations</p>
+      <h1>Triage form pilot</h1>
+      <p>Requiring a <span data-op-term>triage form</span> on new tickets cut median <span data-op-term>resolution time</span> by <strong>31%, from 26 to 18 hours</strong>, without more tickets being reopened. We recommend rolling it out to every queue.</p>
+      <dl class="op-fields">
+        <dt>Decision</dt><dd>Roll the form out to all four support queues in January</dd>
+        <dt>Data</dt><dd>1,240 tickets from one team, four weeks before and four weeks after the form (fictional)</dd>
+        <dt>Read with care</dt><dd>One team and eight weeks; no randomised control group</dd>
+      </dl>
+      <!-- Stat row: a thirds preset keeps the three tiles equal and collapses to one column on narrow screens.
+           data-op-count counts the value up once when it scrolls into view; the authored text is the end state. -->
+      <div data-op-grid-preset="thirds">
+        <div class="op-stat">
+          <p class="op-stat-label">Median resolution time</p>
+          <p class="op-stat-value" data-op-count>18<span class="op-stat-unit">h</span></p>
+          <p class="op-stat-delta" data-op-trend="down" data-op-tone="good">31% faster than 26 h</p>
+          <div class="op-stat-spark" data-op-values="26 25 27 26 19 18 17.5 18">Weekly median, 26 falling to 18 hours</div>
+        </div>
+        <div class="op-stat">
+          <p class="op-stat-label">Reopen rate</p>
+          <p class="op-stat-value" data-op-count>6.1<span class="op-stat-unit">%</span></p>
+          <p class="op-stat-delta" data-op-trend="down" data-op-tone="good">3.3 points fewer than 9.4%</p>
+          <p class="op-stat-context">Reopened within 7 days</p>
+        </div>
+        <div class="op-stat">
+          <p class="op-stat-label">Customer satisfaction</p>
+          <p class="op-stat-value">4.2<span class="op-stat-unit">/ 5</span></p>
+          <p class="op-stat-delta" data-op-trend="up" data-op-tone="good">Up from 3.8</p>
+          <p class="op-stat-context">Post-ticket survey, 38% response</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- ┌─ 2. EVIDENCE SECTION (repeat this block once per claim, most important first) ───────────────────────────┐
+         JOB        Prove one claim with one figure.
+         HIERARCHY  h2 label → claim sentence (bold number) → figure (strongest thing in the section) → caption
+                    (what to notice) → at most one short paragraph of interpretation.
+         CHART      - Highlight the series that carries the claim in an accent; draw context in gray.
+                    - Annotations name the event on the chart itself, so readers need not look for a legend.
+                    - Units on every axis; bars start at zero; give the y axis a fixed range so later charts of the
+                      same measure can share it.
+                    - Keep the fallback table: it is the no-script, print, and screen-reader view.
+                    - Give the figure an id and refer to it with an empty link (<a href="#id"></a>), which fills in
+                      "Figure 1" and previews on hover.
+         QUIET      A sidenote holds a side remark so the paragraph stays short.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <h2 id="resolution-time">Resolution time</h2>
+    <p>Median resolution time <strong>dropped by 8 hours the week the form launched</strong> and stayed down for the rest of the pilot (<a href="#fig-resolution"></a>).</p>
+    <figure id="fig-resolution">
+      <div id="resolution-chart" data-op-chart="line">
+        <script type="application/json">
+          {
+            "title": "Median resolution time by week",
+            "x": {"label": "Pilot week", "min": 1, "max": 8},
+            "y": {"label": "Median resolution time (hours)", "min": 0, "max": 30, "unit": " h"},
+            "referenceLines": [{"axis": "y", "value": 20, "label": "Service target, 20 h"}],
+            "annotations": [
+              {"type": "range", "x": 4.5, "x2": 8, "text": "Triage form in use"},
+              {"type": "note", "x": 5, "y": 19, "text": "8 hours faster in the first week"}
+            ],
+            "series": [{"name": "Median resolution time", "color": "blue",
+              "data": [[1, 26], [2, 25], [3, 27], [4, 26], [5, 19], [6, 18], [7, 17.5], [8, 18]]}]
+          }
+        </script>
+        <table>
+          <thead><tr><th scope="col">Pilot week</th><th scope="col">Median resolution time (h)</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>26</td></tr><tr><td>2</td><td>25</td></tr><tr><td>3</td><td>27</td></tr><tr><td>4</td><td>26</td></tr>
+            <tr><td>5</td><td>19</td></tr><tr><td>6</td><td>18</td></tr><tr><td>7</td><td>17.5</td></tr><tr><td>8</td><td>18</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figcaption>The drop happens in one step at week 5 rather than drifting down, which points to the form rather than to the team simply getting faster. Fictional data.</figcaption>
+    </figure>
+    <p>Weeks 5–8 all stayed under the 20-hour service target, which the team had missed every week before.<span class="op-note">Week 7 included a public holiday; removing it does not change the after-launch median.</span></p>
+
+    <!-- ┌─ 2b. COMPARISON SECTION: chart beside its reading guide ──────────────────────────────────────────────┐
+         JOB        Show where the effect holds and where it is weaker.
+         LAYOUT     Split view 3:2: the chart gets the larger pane; the short pane says what to read first.
+                    Panes stack below 700 px. With reveals on, the panes glide in as the split nears mid-screen.
+         CHART      Interval plot: estimates WITH uncertainty, so a small gap is not mistaken for a real one.
+                    Gray = before (context), blue = after (the claim). Same order in the table.
+         LOUD       One callout is allowed in this section, because a reader must not miss the caveat. It sits
+                    after the split, not beside the chart.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <h2 id="by-category">By ticket category</h2>
+    <p><strong>Every category got faster</strong>, but hardware tickets improved least because parts still have to ship.</p>
+    <figure id="fig-categories">
+      <div class="op-split" data-op-split="3:2" data-op-align="center">
+        <div id="category-chart" data-op-chart="interval" data-op-orientation="horizontal">
+          <script type="application/json">
+            {
+              "title": "Median resolution time by category, before and after the form",
+              "sort": "none",
+              "x": "Ticket category",
+              "y": {"label": "Median resolution time (hours)", "min": 0, "max": 50, "unit": " h"},
+              "series": [
+                {"name": "Before", "color": "gray", "data": [
+                  {"x": "Billing", "y": 30, "interval": {"lower": 27, "upper": 33, "label": "95% interval"}},
+                  {"x": "Software", "y": 24, "interval": {"lower": 22, "upper": 26.5, "label": "95% interval"}},
+                  {"x": "Hardware", "y": 41, "interval": {"lower": 36, "upper": 47, "label": "95% interval"}},
+                  {"x": "Access", "y": 12, "interval": {"lower": 10.5, "upper": 13.6, "label": "95% interval"}}]},
+                {"name": "After", "color": "blue", "data": [
+                  {"x": "Billing", "y": 21, "interval": {"lower": 19, "upper": 23.5, "label": "95% interval"}},
+                  {"x": "Software", "y": 15, "interval": {"lower": 13.5, "upper": 16.8, "label": "95% interval"}},
+                  {"x": "Hardware", "y": 33, "interval": {"lower": 28, "upper": 38, "label": "95% interval"}},
+                  {"x": "Access", "y": 8, "interval": {"lower": 7.1, "upper": 9, "label": "95% interval"}}]}
+              ]
+            }
+          </script>
+          <table>
+            <thead><tr><th scope="col">Category</th><th scope="col">Before (h)</th><th scope="col">After (h)</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Billing</th><td>30 (27–33)</td><td>21 (19–23.5)</td></tr>
+              <tr><th scope="row">Software</th><td>24 (22–26.5)</td><td>15 (13.5–16.8)</td></tr>
+              <tr><th scope="row">Hardware</th><td>41 (36–47)</td><td>33 (28–38)</td></tr>
+              <tr><th scope="row">Access</th><td>12 (10.5–13.6)</td><td>8 (7.1–9)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <p class="op-eyebrow">How to read it</p>
+          <p>Each dot is a median; each line is its 95% interval. Where the gray and blue lines do not overlap, the change is larger than the week-to-week noise.</p>
+          <p>Software and billing gained the most: <strong>9 hours each</strong>.</p>
+        </div>
+      </div>
+      <figcaption>Hardware is the only category whose before and after intervals overlap. Fictional data.</figcaption>
+    </figure>
+    <div class="op-callout" data-op-role="caution">
+      <span class="op-callout-title">Hardware needs its own fix</span>
+      The form routes hardware tickets faster, but waiting for parts still takes most of their time.
+    </div>
+
+    <!-- ┌─ 2c. SIDE-EFFECTS SECTION: small numbers that rule out a worry ───────────────────────────────────────┐
+         JOB        Answer the obvious objection ("did quality drop?") with paired before/after tiles.
+         LAYOUT     A columns preset of two stat tiles. Before-and-after bars share one zero-based scale
+                    (data-op-max), so the bar lengths are honest comparisons.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <h2 id="side-effects">Quality checks</h2>
+    <p>Speed did not come at the cost of quality: <strong>fewer tickets were reopened</strong> and survey scores rose.</p>
+    <div data-op-grid-preset="columns">
+      <div class="op-stat">
+        <p class="op-stat-label"><span data-op-term>Reopen rate</span></p>
+        <p class="op-stat-value">−3.3<span class="op-stat-unit">points</span></p>
+        <div class="op-stat-pair" data-op-max="10">
+          <p data-op-value="9.4"><span>Before</span> <span>9.4%</span></p>
+          <p data-op-value="6.1"><span>After</span> <span>6.1%</span></p>
+        </div>
+        <p class="op-stat-delta" data-op-trend="down" data-op-tone="good">About a third fewer reopened</p>
+      </div>
+      <div class="op-stat">
+        <p class="op-stat-label">Satisfaction score</p>
+        <p class="op-stat-value">+0.4<span class="op-stat-unit">/ 5</span></p>
+        <div class="op-stat-pair" data-op-max="5">
+          <p data-op-value="3.8"><span>Before</span> <span>3.8</span></p>
+          <p data-op-value="4.2"><span>After</span> <span>4.2</span></p>
+        </div>
+        <p class="op-stat-delta" data-op-trend="up" data-op-tone="good">Higher in every week after launch</p>
+      </div>
+    </div>
+
+    <!-- ┌─ 3. METHOD: explain the evidence ────────────────────────────────────────────────────────────────────┐
+         JOB        Let readers check how the numbers were produced.
+         HIERARCHY  Claim sentence → labelled fields for scannable facts → brief prose for rationale and context.
+         RULES      Keep the method visible. Give a longer explanation its own heading or a linked methods page.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <h2 id="method">How we measured</h2>
+    <p>We compared the same team’s tickets over four weeks before and four weeks after the form went live.</p>
+    <dl class="op-fields">
+      <dt>Team</dt><dd>One support team of 11 agents; staffing unchanged during the pilot</dd>
+      <dt>Tickets</dt><dd>620 before and 620 after, all categories, excluding spam and duplicates</dd>
+      <dt>Measure</dt><dd>Median <span data-op-term>resolution time</span> per week; 95% intervals by <span data-op-tip="Repeatedly resampling tickets to estimate uncertainty." data-op-tip-tags="Method">bootstrap</span></dd>
+      <dt>Quality</dt><dd><span data-op-term>Reopen rate</span> within 7 days; post-ticket survey (1–5)</dd>
+    </dl>
+    <p>We used the median because a few tickets waited weeks for parts or a customer reply. The median shows how long it took to resolve half the tickets.</p>
+    <p>There were no planned changes to tools or ticket categories. Weekly ticket volume stayed within 5% of the previous quarter’s level.</p>
+
+    <!-- ┌─ 4. EXPLORE: the reader drives ──────────────────────────────────────────────────────────────────────┐
+         JOB        Give exact values to readers who want to check, sort, or filter.
+         HIERARCHY  The "Try it" eyebrow (try role, the page's one purple meaning) invites action; the table is
+                    strong; heat shading and best marks are loud, so use them on the ONE column that matters.
+         FEATURES   Results table: sort by header, filters, best-value marks, heat range, threshold verdicts.
+                    For data shared by several views, switch to a named source (see reading-patterns.html).
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <h2 id="explore">Explore the numbers</h2>
+    <p>The table holds every value behind the charts above.</p>
+    <p class="op-eyebrow" data-op-role="try">Try it</p>
+    <p>Sort by <strong>Change</strong> to rank categories, or filter <strong>Category</strong> to compare two of them.</p>
+    <table id="tbl-categories" data-op-results data-op-filters>
+      <caption>Median resolution time by category, before and after the triage form (fictional)</caption>
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th data-op-filter="false">Before (h)</th>
+          <th data-op-best="min" data-op-filter="false">After (h)</th>
+          <th data-op-heat="min" data-op-heat-range="-40, 0" data-op-threshold="&lt;= -25" data-op-threshold-label="Beat 25% goal" data-op-filter="false">Change (%)</th>
+          <th data-op-filter="false">Tickets</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Billing</th><td>30</td><td>21</td><td>-30</td><td>340</td></tr>
+        <tr><th scope="row">Software</th><td>24</td><td>15</td><td>-38</td><td>410</td></tr>
+        <tr><th scope="row">Hardware</th><td>41</td><td>33</td><td>-20</td><td>180</td></tr>
+        <tr><th scope="row">Access</th><td>12</td><td>8</td><td>-33</td><td>310</td></tr>
+      </tbody>
+    </table>
+
+    <!-- ┌─ 5. LIMITS AND NEXT STEPS ────────────────────────────────────────────────────────────────────────────┐
+         JOB        State how far the result travels, then the single next action.
+         RULES      Bold the start of each list item so the list scans; keep the action concrete (who, what, when).
+                    No callout here: the header already flagged the main limitation.
+    └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
+    <h2 id="next-steps">Limits and next steps</h2>
+    <p>The result is strong for this team, but <strong>a second team should confirm it</strong> before every queue depends on it.</p>
+    <ul>
+      <li><strong>One team.</strong> Other queues handle different ticket mixes.</li>
+      <li><strong>Eight weeks.</strong> Seasonal peaks were not covered.</li>
+      <li><strong>No control group.</strong> The week-5 step makes the form the likeliest cause, but does not prove it.</li>
+    </ul>
+    <ol>
+      <li><strong>December:</strong> run the form with the billing queue as a second pilot.</li>
+      <li><strong>January:</strong> roll out to all queues if billing improves by at least 20%.</li>
+    </ol>
+  </main>
+</body>
+</html>

@@ -8,6 +8,7 @@ window.OffPrintSite = {
     { "title": "Introduction", "path": "index.html" },
     {
       "title": "Basics",
+      "sectionColors": { "default": "purple", "roles": { "worked-example": "green" } },
       "pages": [
         { "title": "Vectors", "path": "basics/vectors.html" },
         { "title": "Matrices", "path": "basics/matrices.html" }
@@ -24,8 +25,17 @@ window.OffPrintSite = {
         "warning": "A common mistake or pitfall."
       }
     },
+    "tags": {
+      "glossary": {
+        "Quantity": { "tip": "A value that can be measured or calculated.", "color": "blue" },
+        "Operation": { "tip": "A way to combine or transform quantities.", "color": "purple" }
+      },
+      "classes": {
+        "content-kind": { "shape": "square", "label": "Content kind", "tags": ["Definition", "Example"] }
+      }
+    },
     "tooltips": {
-      "terms": { "vector": "A quantity with magnitude and direction." },
+      "terms": { "vector": { "text": "A quantity with magnitude and direction.", "tags": ["Quantity"] } },
       "autoLink": false,
       "hold": 600
     },

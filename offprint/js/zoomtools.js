@@ -11,6 +11,8 @@
   }
 
   var NS = 'http://www.w3.org/2000/svg';
+  var laser = OffPrint._laser;
+  var pathOf = laser.pathOf;
   var ICON = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" ' +
     'stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">';
   var ICONS = {
@@ -42,11 +44,6 @@
   var ZOOM = { min: 1.5, max: 6, step: 1.25, start: 2.5 };
   var LENS = 180;
   var ERASER = 8;
-  var FADE_MS = 2500;
-  // Attributes a clone must not keep: they name other elements, join form groups, or run code.
-  var DROP = { name: 1, for: 1, form: 1, autofocus: 1, 'aria-labelledby': 1, 'aria-describedby': 1, 'aria-controls': 1,
-    'aria-owns': 1, 'aria-activedescendant': 1, 'aria-details': 1, 'aria-errormessage': 1, 'aria-flowto': 1 };
-
   var colors = { pen: INK.pen.color, highlighter: INK.highlighter.color };
   var session = null;
   var clones = 0;
@@ -60,32 +57,6 @@
   function magnify(zoom, delta) {
     var next = delta < 0 ? zoom * ZOOM.step : delta > 0 ? zoom / ZOOM.step : zoom;
     return Math.round(Math.max(ZOOM.min, Math.min(ZOOM.max, next)) * 100) / 100;
-  }
-
-  // Opacity of a released laser trace: it holds near full strength, then eases out to 0 after ms.
-  function fade(released, now, ms) {
-    var k = Math.min(1, Math.max(0, (now - released) / ms));
-    return 1 - k * k;
-  }
-
-  // A smooth path through the points: quadratic curves between midpoints, ending at the last point without lag.
-  function smoothPath(points) {
-    var n = points.length;
-    if (n < 3) return pathOf(points);
-    var f = function (v) { return Math.round(v * 10) / 10; };
-    var d = 'M' + f(points[0][0]) + ',' + f(points[0][1]);
-    for (var i = 1; i < n - 1; i++) {
-      var p = points[i];
-      var q = points[i + 1];
-      d += 'Q' + f(p[0]) + ',' + f(p[1]) + ' ' + f((p[0] + q[0]) / 2) + ',' + f((p[1] + q[1]) / 2);
-    }
-    return d + 'L' + f(points[n - 1][0]) + ',' + f(points[n - 1][1]);
-  }
-
-  function pathOf(points) {
-    if (!points.length) return '';
-    var d = points.map(function (p, i) { return (i ? 'L' : 'M') + p[0] + ',' + p[1]; }).join('');
-    return points.length === 1 ? d + 'l0.01,0' : d;
   }
 
   // Shift keeps a ruler horizontal or vertical, whichever is closer.
@@ -216,43 +187,6 @@
     return n;
   }
 
-  // Readies a deep clone, not yet in the document, to show beside its original: ids gain a prefix and references to
-  // them follow, attributes that would link or group it with other elements go, and it is hidden from assistive tech
-  // and input.
-  function prepareClone(node, prefix) {
-    var all = [node].concat(Array.prototype.slice.call(node.querySelectorAll('*')));
-    var ids = Object.create(null);
-    all.forEach(function (el) {
-      var id = el.getAttribute('id');
-      if (id) ids[id] = prefix + id;
-    });
-    var ref = function (value) {
-      return value.replace(/url\(\s*(['"]?)#([^'")\s]+)\1\s*\)/g, function (m, q, id) {
-        return ids[id] ? 'url(#' + ids[id] + ')' : m;
-      });
-    };
-    all.forEach(function (el) {
-      if (el.tagName && el.tagName.toLowerCase() === 'script') {
-        el.parentNode.removeChild(el);
-        return;
-      }
-      Array.prototype.slice.call(el.attributes).forEach(function (a) {
-        var name = a.name.toLowerCase();
-        var value = a.value;
-        if (name === 'id') el.setAttribute(a.name, ids[value]);
-        else if (DROP[name] || name.slice(0, 2) === 'on') el.removeAttribute(a.name);
-        else if ((name === 'href' || name === 'xlink:href') && value.charAt(0) === '#' && ids[value.slice(1)]) {
-          el.setAttribute(a.name, '#' + ids[value.slice(1)]);
-        } else if (value.indexOf('url(') >= 0) {
-          el.setAttribute(a.name, ref(value));
-        }
-      });
-    });
-    node.setAttribute('aria-hidden', 'true');
-    node.setAttribute('inert', '');
-    return node;
-  }
-
   // Decides when the lens re-clones: after a change to the figure or when its size changes.
   function lensSync(make) {
     var dirty = true;
@@ -306,7 +240,7 @@
     var overlay = detail.overlay;
     var target = detail.target;
     var s = {
-      overlay: overlay, target: target, state: createState(), pointer: null, frame: 0, traces: [], trace: null, ruler: null,
+      overlay: overlay, target: target, state: createState(), pointer: null, frame: 0, ruler: null,
       charts: hostsWithAPI(target, 'op-chart', OffPrint._chart),
       timelines: hostsWithAPI(target, 'op-timeline', OffPrint._timeline),
       gantts: hostsWithAPI(target, 'op-gantt', OffPrint._gantt),
@@ -316,25 +250,15 @@
     s.presentationOnly = target.classList.contains('op-sequence') || target.classList.contains('op-tree-diagram');
     session = s;
 
-    s.layer = svg('svg', { class: 'op-zoomtools-layer', 'aria-hidden': 'true', focusable: 'false' });
+    s.laser = laser.create(overlay);
+    s.layer = s.laser.layer;
+    s.ring = s.laser.ring;
     s.inkGroup = svg('g', { class: 'op-zoomtools-ink' }, s.layer);
-    // A soft blur in viewport units, so thin or straight traces are not clipped to their bounding box.
-    var glow = svg('filter', { id: 'op-zoomtools-glow-' + (++clones), filterUnits: 'userSpaceOnUse',
-      x: '-10%', y: '-10%', width: '120%', height: '120%' }, svg('defs', {}, s.layer));
-    svg('feGaussianBlur', { stdDeviation: '3.5' }, glow);
-    s.glow = 'url(#' + glow.getAttribute('id') + ')';
-    s.trailGroup = svg('g', { class: 'op-zoomtools-trail' }, s.layer);
     s.measureGroup = svg('g', { class: 'op-zoomtools-measure' }, s.layer);
     s.lens = make('div', 'op-zoomtools-lens');
     s.lens.setAttribute('aria-hidden', 'true');
     s.lens.hidden = true;
     s.view = make('div', 'op-zoomtools-lens-view', s.lens);
-    s.dot = make('div', 'op-zoomtools-laser');
-    s.dot.setAttribute('aria-hidden', 'true');
-    s.dot.hidden = true;
-    s.ring = make('div', 'op-zoomtools-ring');
-    s.ring.setAttribute('aria-hidden', 'true');
-    s.ring.hidden = true;
     s.readout = make('div', 'op-zoomtools-readout');
     s.readout.setAttribute('aria-hidden', 'true');
     s.readout.hidden = true;
@@ -431,10 +355,7 @@
     target.addEventListener('input', s.onInput);
     target.addEventListener('change', s.onInput);
 
-    overlay.appendChild(s.layer);
     overlay.appendChild(s.lens);
-    overlay.appendChild(s.dot);
-    overlay.appendChild(s.ring);
     overlay.appendChild(s.readout);
     overlay.appendChild(s.pill);
     refresh();
@@ -453,10 +374,11 @@
     s.overlay.removeEventListener('scroll', s.onScroll, true);
     s.overlay.removeEventListener('wheel', s.onWheel);
     s.layer.removeEventListener('pointerdown', s.onDown);
+    s.laser.dispose();
     s.target.removeEventListener('input', s.onInput);
     s.target.removeEventListener('change', s.onInput);
     s.shortcuts.forEach(function (remove) { remove(); });
-    [s.layer, s.lens, s.dot, s.ring, s.readout, s.pill].forEach(function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
+    [s.lens, s.readout, s.pill].forEach(function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
     TOOLS.forEach(function (t) { s.overlay.classList.remove('is-tool-' + t.id); });
     s.overlay.classList.remove('is-tool-ruler', 'is-lens-on');
   }
@@ -465,10 +387,9 @@
     var s = session;
     if (!s || !select(s.state, id)) return;
     endErase();
-    s.traces = [];
-    s.trace = null;
+    s.endDrag?.();
+    s.laser.setEnabled(id === 'laser');
     s.ruler = null;
-    s.trailGroup.textContent = '';
     s.measureGroup.textContent = '';
     hidePointer();
     watch(s, id === 'magnifier');
@@ -509,7 +430,6 @@
   function hidePointer() {
     var s = session;
     showLens(false);
-    s.dot.hidden = true;
     s.ring.hidden = true;
     if (!(s.state.tool === 'measure' && s.ruler)) {
       s.readout.hidden = true;
@@ -522,9 +442,7 @@
     if (!s) return;
     s.pointer = { x: x, y: y };
     var tool = s.state.tool;
-    if (tool === 'laser') {
-      laser(x, y, event);
-    } else if (tool === 'eraser') {
+    if (tool === 'eraser') {
       eraserAt(x, y, event);
     } else if (tool === 'magnifier') {
       wake();
@@ -538,23 +456,6 @@
       points.forEach(function (p) { added = extend(s.state, p.clientX, p.clientY) || added; });
       if (added) s.strokePath.setAttribute('d', pathOf(s.state.stroke.points));
     }
-  }
-
-  // The laser shows a gray ring while hovering and a glowing dot drawing a red trace while the button is held.
-  function laser(x, y, event) {
-    var s = session;
-    var drawing = !!s.trace;
-    var at = 'translate(' + x + 'px, ' + y + 'px)';
-    s.ring.hidden = drawing || !!s.overChrome;
-    s.dot.hidden = !drawing;
-    if (drawing) s.dot.style.transform = at;
-    else s.ring.style.transform = at;
-    if (!drawing || !event) return;
-    var points = typeof event.getCoalescedEvents === 'function' ? event.getCoalescedEvents() : [];
-    if (!points.length) points = [event];
-    var added = false;
-    points.forEach(function (p) { added = addPoint(s.trace.points, p.clientX, p.clientY) || added; });
-    if (added) drawTrace(s.trace);
   }
 
   // The eraser shows a gray ring the size of its reach; while held it sweeps from the last point to this one.
@@ -577,76 +478,19 @@
     }
   }
 
-  function addPoint(points, x, y) {
-    var last = points[points.length - 1];
-    if (last && Math.abs(x - last[0]) < 1.5 && Math.abs(y - last[1]) < 1.5) return false;
-    points.push([x, y]);
-    return true;
-  }
-
-  function beginTrace(x, y) {
-    var s = session;
-    var g = svg('g', {}, s.trailGroup);
-    s.trace = { points: [[x, y]], released: null, group: g,
-      parts: [svg('path', { class: 'is-glow', filter: s.glow }, g), svg('path', { class: 'is-beam' }, g),
-        svg('path', { class: 'is-core' }, g)] };
-    s.traces.push(s.trace);
-    drawTrace(s.trace);
-    laser(x, y, null);
-  }
-
-  function drawTrace(trace) {
-    var d = smoothPath(trace.points);
-    trace.parts.forEach(function (part) { part.setAttribute('d', d); });
-  }
-
-  function releaseTrace() {
-    var s = session;
-    if (!s.trace) return;
-    s.trace.released = now();
-    s.trace = null;
-    if (s.pointer) laser(s.pointer.x, s.pointer.y, null);
-    wake();
-  }
-
-  // Fades released traces and removes them once invisible; returns whether any still need frames.
-  function fadeTraces() {
-    var s = session;
-    var t = now();
-    s.traces = s.traces.filter(function (trace) {
-      if (trace.released === null) return true;
-      var alpha = fade(trace.released, t, FADE_MS);
-      if (alpha > 0) {
-        trace.group.setAttribute('opacity', alpha.toFixed(3));
-        return true;
-      }
-      if (trace.group.parentNode) trace.group.parentNode.removeChild(trace.group);
-      return false;
-    });
-    return s.traces.some(function (trace) { return trace.released !== null; });
-  }
-
-  function now() {
-    return root.performance && typeof root.performance.now === 'function' ? root.performance.now() : Date.now();
-  }
-
   function wake() {
     var s = session;
     if (s && !s.frame) s.frame = root.requestAnimationFrame(loop);
   }
 
-  // Each frame moves the lens and fades released laser traces; it stops when neither needs another frame.
   function loop() {
     var s = session;
     if (!s) return;
     s.frame = 0;
-    var again = false;
     if (s.state.tool === 'magnifier') {
       lens();
-      again = true;
+      s.frame = root.requestAnimationFrame(loop);
     }
-    if (s.traces.length && fadeTraces()) again = true;
-    if (again) s.frame = root.requestAnimationFrame(loop);
   }
 
   // The magnifier observes the figure only while it is the chosen tool.
@@ -670,7 +514,7 @@
 
   // Copies what a deep clone leaves out: current form values, canvas pixels, and scroll offsets.
   function cloneInto(view, target) {
-    var clone = prepareClone(target.cloneNode(true), 'op-lens-' + (++clones) + '-');
+    var clone = OffPrint._prepareClone(target.cloneNode(true), 'op-lens-' + (++clones) + '-');
     var rect = target.getBoundingClientRect();
     clone.style.boxSizing = 'border-box';
     clone.style.width = rect.width + 'px';
@@ -808,8 +652,6 @@
       s.ruler = { a: { x: event.clientX, y: event.clientY }, b: { x: event.clientX, y: event.clientY }, active: true,
         frame: frameAt(s.target, event.clientX, event.clientY) };
       drawRuler();
-    } else if (tool === 'laser') {
-      beginTrace(event.clientX, event.clientY);
     } else if (tool === 'eraser') {
       var at = [event.clientX, event.clientY];
       s.erasing = { last: at, erased: [] };
@@ -837,7 +679,6 @@
         refresh();
       }
       if (s.ruler) s.ruler.active = false;
-      releaseTrace();
       endErase();
     }
     s.layer.addEventListener('pointerup', up);
@@ -903,8 +744,8 @@
     colors: COLORS.slice(),
     limits: { min: ZOOM.min, max: ZOOM.max, start: ZOOM.start },
     magnify: magnify,
-    fade: fade,
-    smoothPath: smoothPath,
+    fade: laser.fade,
+    smoothPath: laser.smoothPath,
     pathOf: pathOf,
     snap: snap,
     measure: measure,
@@ -918,7 +759,7 @@
     clear: clear,
     touches: touches,
     erase: erase,
-    prepareClone: prepareClone,
+    prepareClone: OffPrint._prepareClone,
     lensSync: lensSync,
     // The tool chosen in the open zoom view, or null when no view is open.
     active: function () { return session ? session.state.tool : null; },

@@ -7,7 +7,9 @@ window.OffPrintSite = {
   "title": "Field notes",
   "pages": [
     { "title": "Introduction", "path": "index.html" },
-    { "title": "Methods", "collapsed": true, "pages": ["methods/checks.html"] }
+    { "title": "Methods", "collapsed": true,
+      "sectionColors": { "default": "purple", "roles": { "data": "blue" } },
+      "pages": [{ "path": "methods/checks.html", "sectionRole": "data" }] }
   ],
   "glossaryPage": { "path": "glossary.html", "title": "Terms" },
   "features": { "chart": true },
@@ -21,6 +23,7 @@ Use one `window.OffPrintSite = <JSON object>;` assignment. The asset tool requir
 | --- | --- |
 | `title` | String shown in the sidebar when a page tree exists. Links to the first navigable page when available. |
 | `pages` | Array of path strings or objects with `title?`, `path?`, `pages?`, `collapsed?`. Path-bearing groups are links as well as groups. Reading order is depth-first, with each linked parent before its children. Omit a title to display the path or `Untitled`. `collapsed` starts a group closed unless it contains the current page. |
+| `sectionColors`, `pages[].sectionColors` | `{default?, roles?: {role: color}}` using named colours. Nested groups inherit the default and role mappings. A page entry can select a mapped role with `sectionRole`. [Section lines](../layout/sections.md) |
 | `glossaryPage` | Path or `{path, title?}`. Defaults to `Glossary` and appends a navigation entry unless an existing page has the same resolved URL ignoring its fragment. |
 | `profile`, `features` | `"reading"` or `"none"` starting profile and a map of feature IDs to booleans. Pages can override site settings. [Feature IDs and dependencies](include-order.md) |
 | `options.roles.colors` | Map of role names to named colours. Trimmed, lowercased keys must match `^[a-z0-9][a-z0-9_-]*$`. Invalid entries warn and are ignored. [Roles](../layout/roles.md) |
@@ -40,6 +43,7 @@ Use one `window.OffPrintSite = <JSON object>;` assignment. The asset tool requir
 | `assets.data` | Map of source names to `{source, output, type?}` for generation. Paths are manifest-relative. `source` identifies the raw input for generation. The entry uses `output` to load wrapped scripts before setup if `data` is enabled. [Data wrappers](../tools/file-wrapper.md) |
 
 - `pages[].path`, `glossaryPage`, and `assets.search.output` resolve via `new URL(path, base)`. The base is the `src` URL of the first `script[data-op-site]`, or the page URL if that script or its `src` is missing. Index entries use the base of the configuration that supplies the index path. Ordinary HTML asset URLs still resolve from the page.
+- Set `mode: "presentation"` in a deck's page JSON or `mode: "infographic"` in a poster's. List them with reading pages in `pages`. Page mode defaults to `reading`; another value → `page-mode`. Feature profiles and choices apply in every mode; both fixed-canvas modes enable `grid` unless `features` names it. [Presentation pages](../layout/presentation.md) · [Infographic pages](../layout/infographic.md)
 - Assign explicit IDs to headings linked across pages if their text may change. Build the search index again after page or manifest changes that affect indexed content or paths.
 
 [Navigation](../layout/navigation.md) · [Core source](../../js/core.js)

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OffPrint pitch demo · OffPrint</title>
+  <link rel="stylesheet" href="../../../offprint/offprint.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" data-op-site></script>
+  <script type="application/json" data-op-page>
+    {"mode": "infographic", "features": {"chart": true, "zoom-tools": true}}
+  </script>
+  <script src="../../../offprint/offprint.js"></script>
+</head>
+<body>
+  <main class="op-page" data-op-no-autolink>
+    <!-- The pitch preset fills its areas in this order: hero claim (a), metric strip (c), how it works (d),
+         proof (e), and call to action (b). Tour keys use those letters. -->
+    <section data-op-canvas id="pitch" aria-label="OffPrint at a glance" data-op-grid-preset="pitch"
+      data-op-tour="a; c; d; enter write; leave, enter explain; leave, enter share; leave, e; b">
+      <div class="op-billboard">
+        <p class="op-eyebrow">OffPrint</p>
+        <h1 class="op-billboard-claim">Interactive reports that open from <strong>one folder</strong>, with no server and no install.</h1>
+        <p class="op-billboard-note">Copy the library beside your pages, open them from disk, and share a single offline file.</p>
+      </div>
+
+      <div>
+        <div data-op-grid="features references dependencies history">
+          <div class="op-stat" data-op-cell="features">
+            <p class="op-stat-label">Features</p>
+            <p class="op-stat-value" data-op-count>53</p>
+            <p class="op-stat-context">Turned on per page or per site</p>
+          </div>
+          <div class="op-stat" data-op-cell="references">
+            <p class="op-stat-label">Agent references</p>
+            <p class="op-stat-value" data-op-count>54</p>
+            <p class="op-stat-context">One short file per component</p>
+          </div>
+          <div class="op-stat" data-op-cell="dependencies">
+            <p class="op-stat-label">Runtime dependencies</p>
+            <p class="op-stat-value">0</p>
+            <p class="op-stat-context">Plain scripts, styles, and HTML</p>
+          </div>
+          <div class="op-stat" data-op-cell="history">
+            <p class="op-stat-label">Commits, first six days</p>
+            <p class="op-stat-value" data-op-count>81</p>
+            <div class="op-stat-spark" data-op-values="8 33 52 57 77 81">Running total of commits by day, 8 rising to 81</div>
+          </div>
+        </div>
+        <p class="poster-source">Figures from this documentation site’s repository metrics, 22 November 2026.</p>
+      </div>
+
+      <div class="pitch-steps" data-op-grid="write / explain / share">
+        <article class="op-content-card" data-op-cell="write" data-op-portal>
+          <h2>1 · Write</h2>
+          <p>Readable pages with terms, notes, and references.</p>
+
+          <section data-op-canvas id="write" data-op-grid="what how">
+            <p class="op-eyebrow">How it works · Step 1</p>
+            <h2>Write ordinary HTML, and reading features switch on</h2>
+            <div class="op-content-card" data-op-cell="what">
+              <h3>On every page</h3>
+              <ul>
+                <li>Navigation, outline, and search</li>
+                <li>Defined terms with tooltips and a glossary</li>
+                <li>Numbered figures, citations, and side notes</li>
+                <li>Light and dark themes</li>
+              </ul>
+            </div>
+            <div class="op-content-card" data-op-cell="how">
+              <h3>How you add it</h3>
+              <p>Link one stylesheet and one script from the library folder. A small settings file lists your pages; each page can switch features on or off.</p>
+              <p>The default reading profile turns on 12 features, from navigation to side notes.</p>
+            </div>
+          </section>
+        </article>
+        <article class="op-content-card" data-op-cell="explain" data-op-portal>
+          <h2>2 · Explain</h2>
+          <p>Live charts, diagrams, and step-by-step views.</p>
+
+          <section data-op-canvas id="explain" data-op-grid="chart what">
+            <p class="op-eyebrow">How it works · Step 2</p>
+            <h2>Add charts and diagrams that readers can explore</h2>
+            <figure data-op-cell="chart">
+              <div id="pitch-commits" data-op-chart="line">
+                <script type="application/json">
+                  {
+                    "title": "Running total of commits",
+                    "x": {"label": "Day"},
+                    "y": {"label": "Commits", "min": 0, "max": 90},
+                    "series": [{"name": "Commits", "color": "blue", "data": [[1, 8], [2, 33], [3, 52], [4, 57], [5, 77], [6, 81]]}]
+                  }
+                </script>
+                <table>
+                  <thead><tr><th scope="col">Day</th><th scope="col">Commits</th></tr></thead>
+                  <tbody>
+                    <tr><td>1</td><td>8</td></tr><tr><td>2</td><td>33</td></tr><tr><td>3</td><td>52</td></tr>
+                    <tr><td>4</td><td>57</td></tr><tr><td>5</td><td>77</td></tr><tr><td>6</td><td>81</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figcaption>A live chart: hover for values, or open its table. Repository metrics, 17–22 November 2026.</figcaption>
+            </figure>
+            <div class="op-content-card" data-op-cell="what">
+              <h3>Built in</h3>
+              <ul>
+                <li>Line, bar, scatter, heatmap, flow, and set charts</li>
+                <li>Pipelines, timelines, Gantt charts, and trees</li>
+                <li>Cards, steppers, parameters, and quizzes</li>
+                <li>Decks and posters like this one</li>
+              </ul>
+            </div>
+          </section>
+        </article>
+        <article class="op-content-card" data-op-cell="share" data-op-portal>
+          <h2>3 · Share</h2>
+          <p>One offline file for anyone to open.</p>
+
+          <section data-op-canvas id="share" data-op-grid="reader interactive">
+            <p class="op-eyebrow">How it works · Step 3</p>
+            <h2>Export one file that works without a connection</h2>
+            <div class="op-content-card" data-op-cell="reader">
+              <h3>Reader</h3>
+              <p>A frozen, printable copy of the pages you choose. Posters become handouts: every canvas in order, every number at its final value.</p>
+            </div>
+            <div class="op-content-card" data-op-cell="interactive">
+              <h3>Interactive</h3>
+              <p>The same pages with their charts, steps, and tours still live. Your data travels inside the file, and nothing is fetched from the network.</p>
+            </div>
+          </section>
+        </article>
+      </div>
+
+      <figure>
+        <div id="pitch-references" data-op-chart="bar">
+          <script type="application/json">
+            {
+              "title": "Agent references by area",
+              "x": "Area",
+              "y": {"label": "References", "min": 0, "max": 20},
+              "series": [{"name": "References", "color": "blue",
+                "data": [["Setup", 5], ["Layout", 9], ["Reading", 11], ["Interact", 18], ["Data", 11]]}]
+            }
+          </script>
+          <table>
+            <thead><tr><th scope="col">Area</th><th scope="col">References</th></tr></thead>
+            <tbody>
+              <tr><td>Setup</td><td>5</td></tr><tr><td>Layout</td><td>9</td></tr><tr><td>Reading</td><td>11</td></tr>
+              <tr><td>Interact</td><td>18</td></tr><tr><td>Data</td><td>11</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figcaption>Proof it is ready for agents: every component has a short reference an agent reads before writing. Repository metrics, 22 November 2026.</figcaption>
+      </figure>
+
+      <div class="op-content-card">
+        <h2>Start in five minutes</h2>
+        <p>Copy the <a href="../../../offprint/templates/infographic.html">infographic template</a>, or read how <a href="../shape/infographics.html">infographics</a> work.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -31,7 +31,7 @@
     return count(bytes, 'byte');
   }
 
-  function pagePicker(tree, active, onChange) {
+  function pagePicker(tree, onChange) {
     var groups = [];
 
     function render(nodes) {
@@ -58,7 +58,6 @@
           });
           leaves.push(...branch.leaves);
         } else {
-          check.checked = node.id === active;
           leaves.push({ check: check, id: node.id });
           check.addEventListener('change', sync);
         }
@@ -80,7 +79,6 @@
       }
       onChange();
     }
-    picker.sync = sync;
     return picker;
   }
 
@@ -167,7 +165,7 @@
     var documents = folderRow('Choose site folder', 'The folder with the site’s pages, manifest and assets');
     var modes = make('fieldset');
     modes.append(make('legend', 'Export mode'));
-    var mode = 'reader';
+    var mode = 'interactive';
     for (let [value, description] of [
       ['reader', 'Reader · Readable pages with discrete figure steps'],
       ['interactive', 'Interactive · Supported OffPrint controls and figures']
@@ -376,20 +374,19 @@
         return OP._exportPackage.prepare(documents.files, { signal: signal });
       }, function (source) {
         prepared = source;
-        picker = pagePicker(source.tree, source.active, function () {
+        picker = pagePicker(source.tree, function () {
           var hadPreview = !preview.hidden;
           clearPreview();
           status.textContent = hadPreview ? 'Selection changed. Build a new preview.' : count(picker.ids().length, 'page') + ' selected.';
           update();
         });
-        picker.sync();
         fieldset.append(picker.list);
         fieldset.hidden = false;
         status.textContent = 'Folder ready. ' + count(picker.ids().length, 'page') + ' selected.';
       }, function (error) {
         if (error.folder === 'documents') documents.set(null);
       }, function () {
-        return prepared ? build : documents.button;
+        return picker?.leaves[0]?.check || documents.button;
       });
     }
 

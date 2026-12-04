@@ -1,0 +1,271 @@
+/* Shared fixed-stage chrome for presentation decks and infographics: the fitted 1920×1080 canvas,
+   the faint toolbar pill that widens into the bar, and the laser surface. */
+@media screen {
+  html.op-presentation {
+    overflow: clip;
+  }
+
+  html.op-presentation:not(.op-infographic) {
+    background-color: #252a34;
+    background-image:
+      radial-gradient(ellipse 70% 60% at 50% 45%, light-dark(#f1f5f9a0, #3a465880), transparent 70%),
+      radial-gradient(circle, light-dark(#94a3b830, #ffffff0c) 1px, transparent 1.5px) 0 0 / 24px 24px,
+      linear-gradient(145deg, light-dark(#e2e8f0, #303947), light-dark(#cbd5e1, #202632));
+    background-attachment: fixed;
+  }
+
+  .op-presentation body {
+    display: block;
+    margin: 0;
+    background: transparent;
+  }
+
+  .op-presentation body > :is(.op-presentation-stage, .op-infographic-stage) {
+    position: fixed;
+    top: var(--op-slide-top);
+    left: var(--op-slide-left);
+    box-sizing: border-box;
+    width: 1920px;
+    height: 1080px;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    overflow: clip;
+    transform: scale(var(--op-slide-scale));
+    transform-origin: top left;
+    color: var(--op-text, #252a34);
+    font: 28px/1.45 var(--op-font, system-ui);
+  }
+
+  .op-presentation body > .op-presentation-stage { background: var(--op-bg, white); }
+
+  .op-presentation:not(.op-infographic) :is(.op-controls-bar, .op-nav-resize, body > .op-nav-toggle),
+  .op-presentation.op-has-controls .op-section-rail,
+  :is(.op-presentation-chrome, .op-presentation-laser)[hidden] { display: none; }
+
+  .op-presentation.op-nav-open .op-sidebar { transform: none; visibility: visible; }
+
+  .op-presentation.op-focus-mode .op-focus-dim:not(:hover) { filter: none; opacity: 1; }
+
+  .op-presentation-laser {
+    position: fixed;
+    z-index: 20;
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  .op-presentation-chrome {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    padding: 12px;
+    pointer-events: none;
+    color: var(--op-text, CanvasText);
+    font: 14px/1.3 system-ui;
+  }
+
+  .op-presentation.op-nav-open .op-presentation-chrome { z-index: 45; }
+
+  /* The rail measures the room left for the dock, so the open bar can wrap instead of overflowing. */
+  .op-presentation-rail {
+    display: flex;
+    justify-content: end;
+    align-self: stretch;
+    container-type: inline-size;
+  }
+
+  /* A faint pill that widens into the full bar; --op-dock-hold forgives brief pointer exits before closing. */
+  .op-presentation-dock {
+    --op-dock-ease: cubic-bezier(0.32, 0.72, 0, 1);
+    --op-dock-hold: 0.3s;
+    --op-dock-target: 32px;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    padding: 3px;
+    border: 1px solid color-mix(in srgb, var(--op-border-strong, #c3c6cb) 60%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--op-bg, Canvas) 40%, transparent);
+    -webkit-backdrop-filter: blur(10px) saturate(1.4);
+    backdrop-filter: blur(10px) saturate(1.4);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.05);
+    color: var(--op-text-muted, GrayText);
+    opacity: 0.6;
+    pointer-events: auto;
+    transition-property: background-color, border-color, box-shadow, color, opacity;
+    transition-duration: 0.45s;
+    transition-timing-function: var(--op-dock-ease);
+    transition-delay: var(--op-dock-hold);
+  }
+
+  .op-presentation-dock:is([data-op-toolbar-hover], :has(:focus-visible), :has(> [aria-expanded="true"])) {
+    border-color: var(--op-border-strong, #c3c6cb);
+    background: color-mix(in srgb, var(--op-bg, Canvas) 88%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.6);
+    backdrop-filter: blur(16px) saturate(1.6);
+    box-shadow: 0 10px 32px rgb(0 0 0 / 0.14), 0 1px 3px rgb(0 0 0 / 0.08);
+    color: var(--op-text, CanvasText);
+    opacity: 1;
+    transition-delay: 0s;
+  }
+
+  /* minmax(0, fr) tracks animate from nothing to the bar's natural size in both axes. */
+  .op-presentation-reveal {
+    display: grid;
+    grid-template: minmax(0, 0fr) / minmax(0, 0fr);
+    min-inline-size: 0;
+    overflow: clip;
+    border-radius: 999px;
+    transition: grid-template-columns 0.5s var(--op-dock-ease) var(--op-dock-hold),
+      grid-template-rows 0.5s var(--op-dock-ease) var(--op-dock-hold);
+  }
+
+  .op-presentation-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: end;
+    gap: 2px 6px;
+    box-sizing: border-box;
+    inline-size: max-content;
+    max-inline-size: calc(100cqi - var(--op-dock-target) - 12px);
+    padding-inline-end: 4px;
+    opacity: 0;
+    filter: blur(3px);
+    transition: opacity 0.18s ease var(--op-dock-hold), filter 0.18s ease var(--op-dock-hold);
+  }
+
+  .op-presentation-dock:is([data-op-toolbar-hover], :has(:focus-visible), :has(> [aria-expanded="true"])) > .op-presentation-reveal {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    transition-delay: 0s;
+  }
+
+  .op-presentation-dock:is([data-op-toolbar-hover], :has(:focus-visible), :has(> [aria-expanded="true"])) .op-presentation-bar {
+    opacity: 1;
+    filter: none;
+    transition: opacity 0.32s ease 0.1s, filter 0.32s ease 0.1s;
+  }
+
+  .op-presentation-transport,
+  .op-presentation-actions,
+  .op-presentation-stepping {
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    gap: 2px;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .op-presentation-transport,
+  .op-presentation-actions { flex-wrap: wrap; }
+
+  .op-presentation-transport { gap: 6px; }
+
+  .op-presentation-actions:empty { display: none; }
+
+  .op-presentation-actions {
+    padding-inline-start: 6px;
+    border-inline-start: 1px solid var(--op-border, #e3e4e6);
+  }
+
+  .op-presentation .op-presentation-bar button,
+  .op-presentation .op-presentation-toggle {
+    position: static;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    flex: none;
+    inline-size: auto;
+    block-size: var(--op-dock-target);
+    min-inline-size: var(--op-dock-target);
+    margin: 0;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: 500 13px/1 system-ui;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  .op-presentation .op-presentation-bar button:has(> svg:first-child) { padding: 0; }
+
+  .op-presentation .op-presentation-bar button { color: var(--op-text-muted, GrayText); }
+
+  .op-presentation .op-presentation-bar button:hover,
+  .op-presentation .op-presentation-toggle:hover {
+    background: var(--op-bg-hover, #e9eaed);
+    color: var(--op-text, CanvasText);
+  }
+
+  .op-presentation .op-presentation-bar button[aria-pressed="true"],
+  .op-presentation .op-presentation-toggle[aria-expanded="true"] {
+    background: var(--op-blue-bg, #e7f3f8);
+    color: var(--op-blue, #337ea9);
+  }
+
+  .op-presentation .op-presentation-bar button[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+  .op-presentation .op-presentation-bar button[aria-disabled="true"]:hover { background: transparent; color: var(--op-text-muted, GrayText); }
+  .op-presentation-bar .op-theme-toggle-label { display: none; }
+
+  .op-presentation-progress {
+    padding-inline: 6px;
+    color: var(--op-text, CanvasText);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .op-presentation-toggle svg { flex: none; }
+
+  /* The closed pill's slide counter folds away once the full progress text is showing. */
+  .op-presentation-count {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: clip;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    transition: grid-template-columns 0.5s var(--op-dock-ease) var(--op-dock-hold), opacity 0.3s ease var(--op-dock-hold);
+  }
+
+  .op-presentation-count > span { padding-inline: 6px 2px; }
+
+  .op-presentation-dock:is([data-op-toolbar-hover], :has(:focus-visible), :has(> [aria-expanded="true"])) .op-presentation-count {
+    grid-template-columns: minmax(0, 0fr);
+    opacity: 0;
+    transition: grid-template-columns 0.5s var(--op-dock-ease), opacity 0.15s ease;
+  }
+
+  .op-presentation-chrome button:focus-visible {
+    outline: 2px solid var(--op-focus, #337ea9);
+    outline-offset: -2px;
+  }
+
+  .op-presentation-bar > [role="status"] {
+    flex-basis: 100%;
+    padding: 2px 8px 4px;
+    text-align: end;
+  }
+
+  .op-presentation-bar > [role="status"]:empty { display: none; }
+
+  @media (any-pointer: coarse), (any-hover: none) {
+    .op-presentation-dock { --op-dock-target: 44px; }
+  }
+}
+
+@media print {
+  :is(.op-presentation-chrome, .op-presentation-laser) { display: none; }
+}

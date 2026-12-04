@@ -7,8 +7,8 @@
 // validation is not drawn: the element keeps its own content, and an update keeps the last valid chart.
 // Legend chips hide and show series; brush: true narrows the x range of numeric and time axes by dragging or
 // with + and -, and rescale: true fits the y axis to what is shown. Readouts and the table follow the view.
-// Motion is on by default: keyed marks morph between drawings and play an entrance the first time the chart
-// scrolls into view. motion: false or data-op-animate="false" turns it off; reduced motion and print skip it.
+// Motion is on by default: keyed marks morph between drawings and play an entrance each time the chart scrolls
+// back into view after fully leaving it (data-op-reveal-once keeps only the first). motion: false or data-op-animate="false" turns it off; reduced motion and print skip it.
 // Bar charts lie horizontal with orientation: 'horizontal' and stack with stack: 'stacked' or 'percent'.
 // Add-on features register further chart types, scales, legends, and overlay layers with OffPrint.chart.addon.
 (function (root) {
@@ -1377,6 +1377,7 @@
   var moving = new Set();
   var awaiting = new Set();
   var entrances = null;
+  var departures = null;
 
   function mix(from, to, t) { return from + (to - from) * t; }
 
@@ -1704,23 +1705,34 @@
   }
 
   // The first drawing waits, with its marks hidden, until the chart scrolls into view or above it, then plays its
-  // entrance once. Without IntersectionObserver or motion, charts draw in place.
-  function awaitEntrance(chart) {
+  // entrance. A returning chart waits until it is in view again. Without IntersectionObserver or motion, charts draw
+  // in place.
+  function awaitEntrance(chart, returning) {
     if (typeof root.IntersectionObserver !== 'function' || !motionAllowed(chart.model, motionEnv(chart))) return;
     if (!entrances) {
       entrances = new root.IntersectionObserver(function (list) {
         list.forEach(function (item) {
-          if (!item.isIntersecting && !(item.boundingClientRect && item.boundingClientRect.bottom <= 0)) return;
-          entrances.unobserve(item.target);
           var seen = charts.get(item.target);
           if (!seen) return;
-          seen.seen = true;
-          playEntrance(seen);
+          var deck = OffPrint._presentation?.stage?.contains(seen.box);
+          seen.seen = item.isIntersecting || (!deck && !seen.returning && item.boundingClientRect?.bottom <= 0);
+          if (seen.seen) playEntrance(seen);
         });
       }, { rootMargin: '0px 0px -10% 0px', threshold: 0 });
+      departures = new root.IntersectionObserver(function (list) {
+        list.forEach(function (item) {
+          var gone = charts.get(item.target);
+          if (!gone || item.isIntersecting || gone.entrance || gone.playhead !== null ||
+            !motionAllowed(gone.model, motionEnv(gone))) return;
+          departures.unobserve(gone.box);
+          if (gone.finishMotion) gone.finishMotion();
+          awaitEntrance(gone, true);
+        });
+      }, { threshold: 0 });
     }
     chart.entrance = true;
     chart.seen = false;
+    chart.returning = !!returning;
     awaiting.add(chart);
     chart.box.classList.add('op-chart-await');
     entrances.observe(chart.box);
@@ -1733,19 +1745,31 @@
     if (entrances) entrances.unobserve(chart.box);
   }
 
+  // On a scrolling page, a chart whose entrance has played is rearmed once it fully leaves the viewport.
+  function watchDeparture(chart) {
+    if (!departures || chart.box.hasAttribute('data-op-reveal-once') ||
+      OffPrint._presentation?.stage?.contains(chart.box)) return;
+    departures.observe(chart.box);
+  }
+
   function playEntrance(chart) {
-    if (!chart.entrance || !chart.svg) return;
+    if (!chart.entrance || !chart.svg || OffPrint._presentation?.isHidden(chart.box)) return;
     var go = motionAllowed(chart.model, motionEnv(chart)) && chart.playhead === null && chart.motion === undefined;
     cancelEntrance(chart);
     if (go) {
       chart.snapshotFrame = chart.svg.cloneNode(true);
       play(chart, entranceChanges(chart.markMap), ENTRANCE);
     }
+    watchDeparture(chart);
   }
 
   // Printing and opening the zoom view show every chart as drawn: waiting charts appear and motion jumps to its end.
+  // Charts that had already entered once stay watched so they can replay later.
   function settleMotion() {
-    Array.from(awaiting).forEach(cancelEntrance);
+    Array.from(awaiting).forEach(function (chart) {
+      cancelEntrance(chart);
+      if (chart.returning) watchDeparture(chart);
+    });
     Array.from(moving).forEach(function (chart) { if (chart.finishMotion) chart.finishMotion(); });
   }
 
@@ -2004,6 +2028,8 @@
 
   var LINE = 13;
   var PANEL_GAP = 24;
+  // A titled panel gets the same title room as the plot's own y title.
+  var PANEL_TITLE = 20;
 
   // Horizontal bars: categories run down the left, wrapped onto up to three lines, and values run across the plot.
   // Reference lines on y mark values across the plot and those on x mark categories.
@@ -2175,8 +2201,22 @@
     item.lastChild.textContent = on ? '' : cut ? 'outside range' : 'off scale';
   }
 
+  // In a filling slide grid cell (--op-chart-fill: 1), a chart without an authored height takes the plot's laid-out
+  // height. The plot grows and shrinks with the cell, so its content height cannot feed back into the measurement.
+  function fillHeight(chart) {
+    var style = root.getComputedStyle?.(chart.box);
+    var on = !isNum(chart.spec?.height) && String(style?.getPropertyValue?.('--op-chart-fill') || '').trim() === '1';
+    chart.box.classList.toggle('is-fill', on);
+    if (!on) return null;
+    var plot = root.getComputedStyle(chart.plot);
+    var height = chart.plot.clientHeight - (parseFloat(plot.paddingTop) || 0) - (parseFloat(plot.paddingBottom) || 0);
+    return height > 0 ? Math.max(100, Math.round(height)) : null;
+  }
+
   // The y axis covers every series unless the chart rescales to the series and range shown.
   function draw(chart, animate) {
+    chart.filled = fillHeight(chart);
+    chart.view.height = chart.filled || chart.model.height;
     var model = chart.view;
     var width = Math.round(chart.plot.clientWidth);
     var previous = animate && width === chart.width && chart.markMap && chart.playhead === null &&
@@ -2227,10 +2267,13 @@
     Object.keys(chartLayers).forEach(function (name) {
       var layer = chartLayers[name];
       var want = layer.panel?.(model, chart, kit);
-      if (want && want.height > 0) panels.push({ name: name, height: want.height, labels: want.labels || [] });
+      if (want && want.height > 0) {
+        panels.push({ name: name, height: want.height, labels: want.labels || [], label: want.label || '',
+          gap: PANEL_GAP + (want.label ? PANEL_TITLE : 0) });
+      }
       if (layer.leftInset) leftInset = Math.max(leftInset, layer.leftInset(chart));
     });
-    var below = panels.reduce(function (sum, p) { return sum + PANEL_GAP + p.height; }, 0);
+    var below = panels.reduce(function (sum, p) { return sum + p.gap + p.height; }, 0);
     var left = Math.max(leftInset, labelInset(yInfo.ticks.map(yFmt).concat(panels.flatMap(function (p) { return p.labels; }))));
     var y = (yLog ? log : linear)(yInfo.min, yInfo.max, height - bottom, top);
     var y2Fmt = y2Info ? tickFormat(y2Info) : null;
@@ -2283,7 +2326,7 @@
     var panelAt = {};
     var reach = height - bottom;
     panels.forEach(function (p) {
-      panelAt[p.name] = { top: reach + PANEL_GAP, bottom: reach + PANEL_GAP + p.height };
+      panelAt[p.name] = { top: reach + p.gap, bottom: reach + p.gap + p.height };
       reach = panelAt[p.name].bottom;
     });
     // A narrowed range clips line paths that run on to the readings just beyond each end.
@@ -2358,6 +2401,9 @@
     if (model.y.label) {
       svg('text', { x: 0, y: 12, class: 'op-chart-label' }, axisY).textContent = model.y.label;
     }
+    panels.forEach(function (p) {
+      if (p.label) svg('text', { x: 0, y: panelAt[p.name].top - (topInset(true) - 12), class: 'op-chart-label' }, frame).textContent = p.label;
+    });
 
     var refLines = svg('g', { class: 'op-chart-refs' }, frame);
     var marks = svg('g', { class: 'op-chart-marks' }, frame);
@@ -3187,7 +3233,7 @@
     if (sourceTable && chart.playhead === null && (!model.stack || addonOf(model)?.table)) {
       chart.table.appendChild(sourceTable);
       layerTables(chart);
-    }
+    } else if (sourceTable?.parentNode === host) sourceTable.remove();
     host.insertBefore(chart.table, host.firstChild);
     host.insertBefore(chart.plot, chart.table);
     host.insertBefore(head, chart.plot);
@@ -3257,7 +3303,8 @@
       chart.observer = new ResizeObserver(function () {
         cancelAnimationFrame(frame);
         frame = requestAnimationFrame(function () {
-          if (!chart.plot.hidden && Math.round(chart.plot.clientWidth) !== chart.width) draw(chart);
+          if (!chart.plot.hidden && (Math.round(chart.plot.clientWidth) !== chart.width ||
+            (chart.filled !== undefined && fillHeight(chart) !== chart.filled))) draw(chart);
         });
       });
       chart.observer.observe(chart.plot);
@@ -3386,6 +3433,7 @@
     chart.remove = function (origin) {
       stopMotion(chart);
       cancelEntrance(chart);
+      if (departures) departures.unobserve(host);
       charts.delete(host);
       if (chart.xGroup) chart.xGroup.members.delete(host);
       var notifyPlayback = reconcilePlayhead(chart, origin);
@@ -4289,6 +4337,9 @@
   });
 
   OffPrint.register('chart', function () {
+    OffPrint._presentation?.subscribe(function () {
+      awaiting.forEach(function (chart) { if (chart.seen) playEntrance(chart); });
+    }, true);
     OffPrint._all('[data-op-chart]').forEach(function (host) {
       if (!chart.get(host)) fromMarkup(host);
     });

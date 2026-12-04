@@ -1674,7 +1674,7 @@ window.OffPrintSearch = {
         "file": "pages/start/open-a-site.html",
         "path": "../pages/start/open-a-site.html",
         "title": "Open an OffPrint site",
-        "sha256": "d00405b2711e427ce2e6fa5a8ca2ac3a3acede6a9bea4e8015e6428eb2d5b866"
+        "sha256": "c8104b148696b2893da4639b8492ad63653392824525a773b782e938f6f894d5"
       },
       {
         "file": "pages/start/tour.html",
@@ -1698,13 +1698,31 @@ window.OffPrintSearch = {
         "file": "pages/hierarchy/guiding-the-eye.html",
         "path": "../pages/hierarchy/guiding-the-eye.html",
         "title": "Visual hierarchy: guiding the eye",
-        "sha256": "1c6a9a334a43172048a459c5c3e8c3ad1ea324b91c01cdc50b5e6b77b467abac"
+        "sha256": "cb12f553098702a6c09243249e0708c5585bfa1a1e6d43a8db9e13e51bf971e1"
       },
       {
         "file": "pages/hierarchy/signal-ladder.html",
         "path": "../pages/hierarchy/signal-ladder.html",
         "title": "The signal ladder",
-        "sha256": "1b932d428fb50749d76466d4b77e9b8f0a959ebbe048af0ac565d9c6c2bddb1f"
+        "sha256": "da86a4bfa83467c46865ccb5dccd7cdc49e5ed9b29d0b25b265ce6bedbc2a902"
+      },
+      {
+        "file": "pages/hierarchy/slideology.html",
+        "path": "../pages/hierarchy/slideology.html",
+        "title": "Slide:ology demo",
+        "sha256": "0ebb33720e83f93aaad2b3cea81f4d5fe479de83f937c0e6f9d4040496842719"
+      },
+      {
+        "file": "pages/hierarchy/research-poster.html",
+        "path": "../pages/hierarchy/research-poster.html",
+        "title": "Research poster demo",
+        "sha256": "2b80711ce7ddb736d19a3aaab9fd4eef9106aca0ad42c013e2d6e0575a03a091"
+      },
+      {
+        "file": "pages/hierarchy/offprint-pitch.html",
+        "path": "../pages/hierarchy/offprint-pitch.html",
+        "title": "OffPrint pitch demo",
+        "sha256": "ffc1c964a68dadda60ffdc14239a36ccb69279ef3463f1f97857d5e9159ad303"
       },
       {
         "file": "pages/write/text.html",
@@ -1752,7 +1770,7 @@ window.OffPrintSearch = {
         "file": "pages/shape/layout.html",
         "path": "../pages/shape/layout.html",
         "title": "Section lines and split views",
-        "sha256": "f7c367a4a16f726ab63184e4ae76e05834adc75926574c36e6bcd480e6c78bf2"
+        "sha256": "90aad01d6277cfd491c6366c5a810fbc32e21b1faceee95744ab9e271c187ee5"
       },
       {
         "file": "pages/shape/colour.html",
@@ -1777,6 +1795,12 @@ window.OffPrintSearch = {
         "path": "../pages/shape/customize.html",
         "title": "Design tokens",
         "sha256": "42583d148f600c738f37d9ab0c60a09f57700095f563838821ab71ec88773e57"
+      },
+      {
+        "file": "pages/shape/infographics.html",
+        "path": "../pages/shape/infographics.html",
+        "title": "Infographics",
+        "sha256": "b3da6910a751561cf7de5088d7357c250430e92f694a0f88569068a090fc31a3"
       },
       {
         "file": "pages/explain/tabs.html",
@@ -1968,7 +1992,7 @@ window.OffPrintSearch = {
         "file": "pages/recipes/present-and-publish.html",
         "path": "../pages/recipes/present-and-publish.html",
         "title": "Present and publish a site",
-        "sha256": "d27d19dd5544ef027c07d70f05e089494e8ae6d44fadff2ce59845494828aef2"
+        "sha256": "acfb1c64dd87005f750a3baf4d483fe537251878fcc33a86ce2449783b98b5ba"
       },
       {
         "file": "pages/reference/features.html",
@@ -2161,7 +2185,7 @@ window.OffPrintSearch = {
           "id": "export-a-copy",
           "title": "Export a standalone copy",
           "level": 2,
-          "text": "Use desktop Chrome with JavaScript enabled to export from a local OffPrint page. Choose Export in the top-left reading controls, or at the bottom of the page when those controls are hidden. Then choose the site folder, which holds the pages and their pictures and data. Chrome may ask to upload the files. OffPrint reads them on your computer and includes the library styles and fonts automatically. Choose an export mode. Reader is the default. It keeps the captured view and lets you try supported figure steps. Interactive also runs supported cards, animations, diagrams, charts, and their linked controls. A page that cannot start interactively opens in its Reader view. Select the pages or groups you want. For a single-page report or results summary, select its one page. Choose Build preview. The open page uses its current selections. Other pages use saved reading choices when available and still valid, or their starting view. The preview lists the views used, imported content, missing assets, unavailable links, and the exact file size. Interactive includes site-provided data needed by supported controls. To embed a full file you imported, select it under Include full imported datasets. Each choice shows the file size and where it is used. If you leave it unchecked, pages that need it use their Reader view, which can still show already rendered content from the file. To include a local page script, use Include local author scripts. The preview shows the page, any required files, and missing dependencies. Select only scripts you trust. They run automatically in the download when their page opens. Review the choices and build a new preview after changing either set of checkboxes. Choose Download HTML. You can move the file by itself and open it from disk in Chrome with JavaScript enabled. Use the sidebar or the arrows beside the reading controls to move between pages. Hover over, focus, or tap an annotated term to see its definition. The top-left reading controls show your progress and let you open navigation (N), toggle focus mode (F), switch theme (T), and jump between headings (J and K). On desktop, drag the sidebar edge to resize it, or press N to cycle shown, hidden, and auto-hide. In auto-hide, move the pointer to the left edge. On narrow or touch-only screens, navigation opens as a drawer. Press Escape or tap outside it to close it. In Reader, use a supported figure’s step picker or the buttons beside it to change the drawing and read each step’s details. Charts and other interactive examples show their captured view. In Interactive, changes you make to supported controls carry over when you return to the page in the same open copy. In either mode, Chrome’s Back and Forward buttons revisit pages and sections. Links to omitted pages are disabled, and outside links still need an internet connection. To keep imported values out of a new export, reset imports on the open page and use Clear saved views and imports under Saved reading data. Clearing deletes this site’s saved choices and imports from this browser, so sibling pages use their starting views."
+          "text": "Use desktop Chrome with JavaScript enabled to export from a local OffPrint page. Choose Export in the top-left reading controls, or at the bottom of the page when those controls are hidden. Then choose the site folder, which holds the pages and their pictures and data. Chrome may ask to upload the files. OffPrint reads them on your computer and includes the library styles and fonts automatically. Interactive is the default and runs supported cards, animations, diagrams, charts, and their linked controls. Choose Reader to keep the captured view with supported figure steps. A page that cannot start interactively opens in its Reader view. The page list starts with every box unchecked. Select the pages or groups you want, including the open page if you want it in the export. Choose Build preview. The open page uses its current selections. Other pages use saved reading choices when available and still valid, or their starting view. The preview lists the views used, imported content, missing assets, unavailable links, and the exact file size. Interactive includes site-provided data needed by supported controls. To embed a full file you imported, select it under Include full imported datasets. Each choice shows the file size and where it is used. If you leave it unchecked, pages that need it use their Reader view, which can still show already rendered content from the file. To include a local page script, use Include local author scripts. The preview shows the page, any required files, and missing dependencies. Select only scripts you trust. They run automatically in the download when their page opens. Review the choices and build a new preview after changing either set of checkboxes. Choose Download HTML. You can move the file by itself and open it from disk in Chrome with JavaScript enabled. Use the sidebar or the arrows beside the reading controls to move between pages. Hover over, focus, or tap an annotated term to see its definition. The top-left reading controls show your progress and let you open navigation (N), toggle focus mode (F), switch theme (T), and jump between headings (J and K). On desktop, drag the sidebar edge to resize it, or press N to cycle shown, hidden, and auto-hide. In auto-hide, move the pointer to the left edge. On narrow or touch-only screens, navigation opens as a drawer. Press Escape or tap outside it to close it. In Reader, use a supported figure’s step picker or the buttons beside it to change the drawing and read each step’s details. Charts and other interactive examples show their captured view. In Interactive, changes you make to supported controls carry over when you return to the page in the same open copy. In either mode, Chrome’s Back and Forward buttons revisit pages and sections. Links to omitted pages are disabled, and outside links still need an internet connection. Infographic pages export too. In Reader, and when printed, the poster becomes a handout: the main canvas comes first and each detail canvas follows the block that opens it, with every number at its final value. In Interactive, the poster opens full size with its zooming, trail, glowing blocks, and tour, and the sidebar lists every canvas. Back and Forward step through the canvases and tour steps you visited. To keep imported values out of a new export, reset imports on the open page and use Clear saved views and imports under Saved reading data. Clearing deletes this site’s saved choices and imports from this browser, so sibling pages use their starting views."
         },
         {
           "id": "unstyled-page",
@@ -2910,7 +2934,7 @@ window.OffPrintSearch = {
           "id": "squint-pages",
           "title": "Two pages, out of focus",
           "level": 3,
-          "text": "Flat on the left, structured on the right. Blurred, the right side still shows a label, a title, and a red warning; the left side is one even grey block. Run the same test on any page you make. The parts that survive the blur should be the parts you most want read. If a decoration survives and the main point does not, make the decoration quieter before making the point louder."
+          "text": "Flat on the left, structured on the right. Blurred, the right side still shows a label, a title, and a red warning; the left side is one even grey block. Run the same test on any page you make. The parts that survive the blur should be the parts you most want read. If a decoration survives and the main point does not, make the decoration quieter before making the point louder. See how the same design choices work on a projected slide in the Slide:ology demo."
         }
       ],
       "terms": [
@@ -3066,7 +3090,7 @@ window.OffPrintSearch = {
           "id": "quiet",
           "title": "Quiet",
           "level": 2,
-          "text": "Quiet features are the calm background of a page: the text itself, and tools that stay out of the way until you reach for them. Most of every page should be quiet. Good whitespace and gentle contrast keep body text calm, so the squint test finds only the parts you meant to stand out. Ordinary text with faint automatic underlines. They are there when you need them and easy to ignore when you don’t. Try it Rest the pointer on one of the faintly underlined words above to see its meaning. Then press and hold squint test until its longer card opens. A sidenote is quiet as well: it waits in the margin until you want it.Sidenotes, peek bubbles, and hold-to-expand cards move detail out of the main text, so the main text can stay short. Feature What is quiet Base layout Body text and lists Tooltips Automatic underlines and hold-to-expand cards Glossary A page of definitions, kept apart from the text Sidenotes Notes in the margin Peek bubbles Extra detail folded under a title Navigation The sidebar, outline, and page links at the bottom Reading controls The control pill, progress ring, and focus mode Theme The light and dark switch Search A search box that opens only when asked Figure zoom Opening a figure full screen A few features have no signal of their own because they work behind the scenes. Design tokens tune the look of every rung at once. Setup, the site and page settings, and the offline tools for search and data, explained in Behind the scenes and Offline tools, never appear on the page at all."
+          "text": "Quiet features are the calm background of a page: the text itself, and tools that stay out of the way until you reach for them. Most of every page should be quiet. Good whitespace and gentle contrast keep body text calm, so the squint test finds only the parts you meant to stand out. Ordinary text with faint automatic underlines. They are there when you need them and easy to ignore when you don’t. Try it Rest the pointer on one of the faintly underlined words above to see its meaning. Then press and hold squint test until its longer card opens. A sidenote is quiet as well: it waits in the margin until you want it.Sidenotes, peek bubbles, and hold-to-expand cards move detail out of the main text, so the main text can stay short. Feature What is quiet Base layout Body text and lists Content cards A soft border around related content Tooltips Automatic underlines and hold-to-expand cards Glossary A page of definitions, kept apart from the text Sidenotes Notes in the margin Peek bubbles Extra detail folded under a title Navigation The sidebar, outline, and page links at the bottom Reading controls The control pill, progress ring, and focus mode Theme The light and dark switch Search A search box that opens only when asked Figure zoom Opening a figure full screen A few features have no signal of their own because they work behind the scenes. Design tokens tune the look of every rung at once. Setup, the site and page settings, and the offline tools for search and data, explained in Behind the scenes and Offline tools, never appear on the page at all."
         },
         {
           "id": "accent-budget",
@@ -3298,6 +3322,364 @@ window.OffPrintSearch = {
         {
           "id": "accent-budget",
           "title": "Spend loud signals sparingly",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "path": "../pages/hierarchy/slideology.html",
+      "title": "Slide:ology demo",
+      "sections": [
+        {
+          "id": "",
+          "title": "Slide:ology demo",
+          "level": 1,
+          "text": ""
+        },
+        {
+          "id": "start",
+          "title": "Help the audience see what matters",
+          "level": 1,
+          "text": "Slide:ology demo A library team is deciding whether to try a revised check-in again. Use their fictional trial to practise giving an audience a clear question, a fair comparison, and a reason to act. Choose Present to run the deck. On the stage, use → or Next to advance. Hover over or tap the small pill at the top right to show the toolbar."
+        },
+        {
+          "id": "audience",
+          "title": "Start with the audience’s decision",
+          "level": 1,
+          "text": "The front-desk team has time for one more practice run. What do they need to know before they choose a layout? Decision for this meeting Should we try the revised check-in again? Show how long each layout took and what the practice runs can tell us. Known so far 12 practice runs per layout One task, the same for every run No staffed desk yet"
+        },
+        {
+          "id": "hierarchy",
+          "title": "Give the recommendation first place",
+          "level": 1,
+          "text": "Try finding the proposed action in the first version. Advance to see the same words with size, weight, and space guiding your eye."
+        },
+        {
+          "id": "equal-emphasis",
+          "title": "Equal emphasis",
+          "level": 3,
+          "text": "Try the revised layout again. The median was 12 seconds shorter. These were practice runs."
+        },
+        {
+          "id": "recommendation-first",
+          "title": "Recommendation first",
+          "level": 3,
+          "text": "Try the revised layout again. The median was 12 seconds shorter. These were practice runs."
+        },
+        {
+          "id": "at-a-glance",
+          "title": "Lead with the numbers the decision needs",
+          "level": 1,
+          "text": "Current layout 48s Median of 12 runs Revised layout 36s Median of 12 runs Difference −12s 25% quicker Big numbers answer “how much?” at a glance. A chart then shows where the time went. Layout Scan card (s) Find record (s) Confirm (s) Current 8 28 12 Revised 8 17 11 Fictional typical stage times. Each layout’s stages add up to its median. Where the time went Finding the record saved 11 of the 12 seconds. Scanning the card took the same time."
+        },
+        {
+          "id": "honest-charts",
+          "title": "The revised check-in was 12 seconds quicker",
+          "level": 1,
+          "text": "Each bar shows the median of 12 fictional practice runs on the same task. Both time axes span 0–60 seconds. Upright bars Layout Median time (seconds) Current 48 Revised 36 Sideways bars leave room for long labels Layout Median time (seconds) Current layout 48 Revised layout 36"
+        },
+        {
+          "id": "spread",
+          "title": "Show the spread, not just the middle",
+          "level": 1,
+          "text": "Each dot is a median and each line runs from the quickest to the slowest of the 12 runs. Layout Median (s) Quickest (s) Slowest (s) Current 48 41 58 Revised 36 30 49 Ask first Is 12 seconds a real difference? What the range adds The ranges overlap from 41 to 49 seconds. Three revised runs were no quicker than the quickest current run."
+        },
+        {
+          "id": "practice",
+          "title": "The gap held as the team practised",
+          "level": 1,
+          "text": "Both layouts got quicker with each run. After the first run, the revised layout stayed 11–12 seconds ahead. Practice run Current (s) Revised (s) 1 58 49 2 55 44 3 53 41 4 51 39 5 50 38 6 48 36 7 48 36 8 47 35 9 46 34 10 45 33 11 44 32 12 41 30 Fictional times in run order. Dashed lines mark each layout’s median."
+        },
+        {
+          "id": "purposeful-movement",
+          "title": "Reveal the evidence in the order you tell it",
+          "level": 1,
+          "text": "Use one advance for each new idea. Dim what you have covered, then bring every line back when you ask for the decision. Baseline The current layout took a median of 48 seconds. Comparison The revised median was 36 seconds, 12 seconds less. Next action Repeat the trial at a staffed desk before choosing a layout."
+        },
+        {
+          "id": "glance-test",
+          "title": "Try Duarte’s Glance Test",
+          "level": 1,
+          "text": "Show a slide to someone for three seconds, then take it away. Ask what they noticed first and what they think the slide was saying. Headline Put the decision into the headline if the point was hard to find. Evidence Give the evidence space, with labels, units, and a fair scale. Advance Advance only when the audience needs the next piece of the argument. Inspired by Nancy Duarte’s Slide:ology and The Glance Test. The library trial and figures are fictional examples. Return to Present and publish a site"
+        }
+      ],
+      "terms": [],
+      "outline": [
+        {
+          "id": "start",
+          "title": "Help the audience see what matters",
+          "level": 1
+        },
+        {
+          "id": "audience",
+          "title": "Start with the audience’s decision",
+          "level": 1
+        },
+        {
+          "id": "hierarchy",
+          "title": "Give the recommendation first place",
+          "level": 1
+        },
+        {
+          "id": "at-a-glance",
+          "title": "Lead with the numbers the decision needs",
+          "level": 1
+        },
+        {
+          "id": "honest-charts",
+          "title": "The revised check-in was 12 seconds quicker",
+          "level": 1
+        },
+        {
+          "id": "spread",
+          "title": "Show the spread, not just the middle",
+          "level": 1
+        },
+        {
+          "id": "practice",
+          "title": "The gap held as the team practised",
+          "level": 1
+        },
+        {
+          "id": "purposeful-movement",
+          "title": "Reveal the evidence in the order you tell it",
+          "level": 1
+        },
+        {
+          "id": "glance-test",
+          "title": "Try Duarte’s Glance Test",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "path": "../pages/hierarchy/research-poster.html",
+      "title": "Research poster demo",
+      "sections": [
+        {
+          "id": "",
+          "title": "Research poster demo",
+          "level": 1,
+          "text": "Research poster demo OffPrint demo team An illustrative study with made-up sample data, not a real experiment Demo conference 2026 · Poster 7"
+        },
+        {
+          "id": "methods-2",
+          "title": "Methods",
+          "level": 2,
+          "text": "36 adults did a 40-minute sorting task, took a five-minute break, then did a 30-minute attention test. Three breaks: sit, phone, or walk 12 people per break, assigned at random Errors counted in six five-minute blocks Methods"
+        },
+        {
+          "id": "same-task-same-test-three-kinds-of-break",
+          "title": "Same task, same test, three kinds of break",
+          "level": 2,
+          "text": ""
+        },
+        {
+          "id": "design",
+          "title": "Design",
+          "level": 3,
+          "text": "Participants 36 12 per break Break 5min Sit, phone, or walk A between-groups design: each person took one kind of break, so practice on the test could not carry over from one break to another."
+        },
+        {
+          "id": "procedure",
+          "title": "Procedure",
+          "level": 3,
+          "text": "40 minutes of card sorting to tire attention Five-minute break as assigned 30-minute test: press a key for every target letter Misses and false presses counted as errors"
+        },
+        {
+          "id": "analysis-2",
+          "title": "Analysis",
+          "level": 3,
+          "text": "Errors per person, compared between breaks, with a check that groups started alike. Analysis"
+        },
+        {
+          "id": "how-the-groups-were-compared",
+          "title": "How the groups were compared",
+          "level": 2,
+          "text": ""
+        },
+        {
+          "id": "comparison",
+          "title": "Comparison",
+          "level": 3,
+          "text": "Total errors over the 30-minute test were compared between breaks. The demo reports group means; a real study would also report intervals and a planned test."
+        },
+        {
+          "id": "checks",
+          "title": "Checks",
+          "level": 3,
+          "text": "Sorting scores before the break were similar in all three groups. No one was removed from the sample. After a long task, a short walk cut attention errors by about 30%. Sitting quietly or using a phone made little difference. Sample data. Errors, sit break 45 Mean per person Errors, walk break 32 29% fewer Walk group, last block 6.4 Errors per block after a walk, 4.2 rising to 6.4"
+        },
+        {
+          "id": "results-2",
+          "title": "Results",
+          "level": 2,
+          "text": "Minutes into test Sit Walk 5 6.1 4.2 10 6.8 4.6 15 7.4 5.1 20 7.9 5.6 25 8.3 6.0 30 8.6 6.4 Mean errors per block. Sample data. Results"
+        },
+        {
+          "id": "the-walk-group-made-fewer-errors-in-every-block",
+          "title": "The walk group made fewer errors in every block",
+          "level": 2,
+          "text": "Minutes into test Sit Phone Walk 5 6.1 6.4 4.2 10 6.8 7.1 4.6 15 7.4 7.6 5.1 20 7.9 8.2 5.6 25 8.3 8.5 6.0 30 8.6 8.9 6.4 Errors rise as the test goes on for every group; the walk group starts lower and stays lower. Sample data. Break Mean total errors Sit 45.1 Phone 46.7 Walk 31.9 Totals over six blocks. Sample data. Walk compared with sit −13.2errors Sit 45.1 errors Walk 31.9 errors 29% fewer Read with care: 12 people per group is small, the test lasted only 30 minutes, and these numbers were made up for the demo."
+        }
+      ],
+      "terms": [],
+      "outline": [
+        {
+          "id": "a-five-minute-walk-restores-attention-after-a-long-task",
+          "title": "A five-minute walk restores attention after a long task",
+          "level": 1
+        },
+        {
+          "id": "methods-2",
+          "title": "Methods",
+          "level": 2
+        },
+        {
+          "id": "same-task-same-test-three-kinds-of-break",
+          "title": "Same task, same test, three kinds of break",
+          "level": 2
+        },
+        {
+          "id": "how-the-groups-were-compared",
+          "title": "How the groups were compared",
+          "level": 2
+        },
+        {
+          "id": "results-2",
+          "title": "Results",
+          "level": 2
+        },
+        {
+          "id": "the-walk-group-made-fewer-errors-in-every-block",
+          "title": "The walk group made fewer errors in every block",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "path": "../pages/hierarchy/offprint-pitch.html",
+      "title": "OffPrint pitch demo",
+      "sections": [
+        {
+          "id": "",
+          "title": "OffPrint pitch demo",
+          "level": 1,
+          "text": "OffPrint Copy the library beside your pages, open them from disk, and share a single offline file. Features 53 Turned on per page or per site Agent references 54 One short file per component Runtime dependencies 0 Plain scripts, styles, and HTML Commits, first six days 81 Running total of commits by day, 8 rising to 81 Figures from this documentation site’s repository metrics, 22 November 2026."
+        },
+        {
+          "id": "1-write",
+          "title": "1 · Write",
+          "level": 2,
+          "text": "Readable pages with terms, notes, and references. How it works · Step 1"
+        },
+        {
+          "id": "write-ordinary-html-and-reading-features-switch-on",
+          "title": "Write ordinary HTML, and reading features switch on",
+          "level": 2,
+          "text": ""
+        },
+        {
+          "id": "on-every-page",
+          "title": "On every page",
+          "level": 3,
+          "text": "Navigation, outline, and search Defined terms with tooltips and a glossary Numbered figures, citations, and side notes Light and dark themes"
+        },
+        {
+          "id": "how-you-add-it",
+          "title": "How you add it",
+          "level": 3,
+          "text": "Link one stylesheet and one script from the library folder. A small settings file lists your pages; each page can switch features on or off. The default reading profile turns on 12 features, from navigation to side notes."
+        },
+        {
+          "id": "2-explain",
+          "title": "2 · Explain",
+          "level": 2,
+          "text": "Live charts, diagrams, and step-by-step views. How it works · Step 2"
+        },
+        {
+          "id": "add-charts-and-diagrams-that-readers-can-explore",
+          "title": "Add charts and diagrams that readers can explore",
+          "level": 2,
+          "text": "Day Commits 1 8 2 33 3 52 4 57 5 77 6 81 A live chart: hover for values, or open its table. Repository metrics, 17–22 November 2026."
+        },
+        {
+          "id": "built-in",
+          "title": "Built in",
+          "level": 3,
+          "text": "Line, bar, scatter, heatmap, flow, and set charts Pipelines, timelines, Gantt charts, and trees Cards, steppers, parameters, and quizzes Decks and posters like this one"
+        },
+        {
+          "id": "3-share",
+          "title": "3 · Share",
+          "level": 2,
+          "text": "One offline file for anyone to open. How it works · Step 3"
+        },
+        {
+          "id": "export-one-file-that-works-without-a-connection",
+          "title": "Export one file that works without a connection",
+          "level": 2,
+          "text": ""
+        },
+        {
+          "id": "reader",
+          "title": "Reader",
+          "level": 3,
+          "text": "A frozen, printable copy of the pages you choose. Posters become handouts: every canvas in order, every number at its final value."
+        },
+        {
+          "id": "interactive",
+          "title": "Interactive",
+          "level": 3,
+          "text": "The same pages with their charts, steps, and tours still live. Your data travels inside the file, and nothing is fetched from the network. Area References Setup 5 Layout 9 Reading 11 Interact 18 Data 11 Proof it is ready for agents: every component has a short reference an agent reads before writing. Repository metrics, 22 November 2026."
+        },
+        {
+          "id": "start-in-five-minutes",
+          "title": "Start in five minutes",
+          "level": 2,
+          "text": "Copy the infographic template, or read how infographics work."
+        }
+      ],
+      "terms": [],
+      "outline": [
+        {
+          "id": "interactive-reports-that-open-from-one-folder-with-no-server-and-no-install",
+          "title": "Interactive reports that open from one folder, with no server and no install.",
+          "level": 1
+        },
+        {
+          "id": "1-write",
+          "title": "1 · Write",
+          "level": 2
+        },
+        {
+          "id": "write-ordinary-html-and-reading-features-switch-on",
+          "title": "Write ordinary HTML, and reading features switch on",
+          "level": 2
+        },
+        {
+          "id": "2-explain",
+          "title": "2 · Explain",
+          "level": 2
+        },
+        {
+          "id": "add-charts-and-diagrams-that-readers-can-explore",
+          "title": "Add charts and diagrams that readers can explore",
+          "level": 2
+        },
+        {
+          "id": "3-share",
+          "title": "3 · Share",
+          "level": 2
+        },
+        {
+          "id": "export-one-file-that-works-without-a-connection",
+          "title": "Export one file that works without a connection",
+          "level": 2
+        },
+        {
+          "id": "start-in-five-minutes",
+          "title": "Start in five minutes",
           "level": 2
         }
       ]
@@ -4782,6 +5164,12 @@ window.OffPrintSearch = {
           "text": "First pane Find a page using the sidebar. Second pane Find a section using the outline. The default gives both panes equal width, aligns them at the top, and can stay still as you scroll. Shares describe how the available width is divided after the gap. Two to one gives the first pane twice as much room as the second. Vertical centring lines up the middle of each pane, which helps when one is much shorter. With scroll reveals enabled, the panes enter one after another each time the split nears the middle of the screen. That entrance can be turned off for individual splits."
         },
         {
+          "id": "content-cards",
+          "title": "Content cards",
+          "level": 3,
+          "text": "Before you present Open your slides from disk and check that every chart has a readable caption. Add class=\"op-content-card\" to group a short note, checklist, or figure on a page, slide, or infographic. The soft border makes the group a Quiet signal. On an infographic portal, the card makes room for the Open button below the summary. Cards stay visible with scripts off and stay together in print and Reader handouts when they fit on a page."
+        },
+        {
           "id": "when-to-use",
           "title": "When to reach for it",
           "level": 2,
@@ -4855,6 +5243,21 @@ window.OffPrintSearch = {
           "text": "scroll reveals",
           "term": "scroll reveal",
           "section": "pane-shares"
+        },
+        {
+          "text": "from disk",
+          "term": "from disk",
+          "section": "content-cards"
+        },
+        {
+          "text": "chart",
+          "term": "chart",
+          "section": "content-cards"
+        },
+        {
+          "text": "caption",
+          "term": "caption",
+          "section": "content-cards"
         },
         {
           "text": "role",
@@ -5612,6 +6015,205 @@ window.OffPrintSearch = {
         {
           "id": "when-to-use",
           "title": "When to reach for it",
+          "level": 2
+        },
+        {
+          "id": "for-every-reader",
+          "title": "For every reader",
+          "level": 2
+        },
+        {
+          "id": "related",
+          "title": "Related",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "path": "../pages/shape/infographics.html",
+      "title": "Infographics",
+      "sections": [
+        {
+          "id": "",
+          "title": "Infographics",
+          "level": 1,
+          "text": "Shape pages and sites An infographic page shows one wide poster that fills the screen. Readers see the main claim, a few headline numbers, and a live chart at a glance, without scrolling. Official name Infographic pages Turned on Per page, in its page settings Signal strength Loud Works with Grids and stat tiles, title banners and billboards, charts, navigation, search, theme Good for Product pitches and research posters with detail one click away"
+        },
+        {
+          "id": "what-it-is",
+          "title": "What it is",
+          "level": 2,
+          "text": "Reading pages scroll, and presentations move through slides one at a time. An infographic is a third kind of page: one fixed 16:9 canvas, laid out for a 1920 × 1080 screen and scaled to fit any window. It suits a short pitch or a conference-style poster. The content on it stays live, so charts still respond to the pointer and tooltips still open. The canvas is usually arranged with a grid: a headline across the top, a row of headline numbers, and a chart beside a short note. Keep every block brief. Anything that does not fit on the canvas is cut off at its edge, and OffPrint warns in the browser console, naming the block and how many pixels it runs over. Plan for the 1920 × 1080 screen. Inside the default margins a canvas has 1776 × 968 pixels, which holds about 27 lines of body text from top to bottom. Three equal columns are about 570 pixels wide, roughly 50 characters a line. A row of headline numbers takes about 150 to 200 pixels, and a chart needs about 280 to stay readable. When the blocks in a column add up to more than the height, shorten the text or move the detail into a block you can zoom into."
+        },
+        {
+          "id": "poster-layouts",
+          "title": "Poster layouts and blocks",
+          "level": 2,
+          "text": "Four ready-made layouts cover the common kinds of poster. Pick one by name and put the blocks inside in order of importance; the layout places them. Billboard: one main finding in large type in the centre, with a narrow column on each side for how you got there. IMRaD: four columns for introduction, methods, results, and discussion, with the results column a little wider. Pitch: a product one-pager with a hero claim, a strip of headline numbers, how it works, proof, and a call to action. Bento: a dashboard mosaic of two large tiles and four small ones. A title banner runs across the top with the title, authors, and affiliations on the left, and the venue and logos on the right. A billboard block states the one thing a passer-by should remember, in plain words. The same layouts and blocks also work on slides and reading pages. Stat tiles can carry a small picture of the number as well: a sparkline for a trend, a before-and-after pair of bars that start from zero, or a progress bar towards a target. None of these need the chart feature. A number can also count up from zero; it does so when the page opens and each time you zoom into its canvas. On paper, in a Reader export, or with scripts off, every number shows its final value and the bars and trend fall back to their words."
+        },
+        {
+          "id": "make-one",
+          "title": "Make one",
+          "level": 2,
+          "text": "Add the page to the site’s list of pages like any other page. In its page settings, set the mode to \"infographic\". Put all of the page’s content inside one section marked as the canvas, and give that section an ID. Lay the canvas out with one of the poster layouts or your own grid, using stat tiles for the numbers and a chart with a fallback table for the evidence. If the page is set up the wrong way, for example with content outside the canvas, it opens as an ordinary reading page. The browser’s developer console explains what to fix."
+        },
+        {
+          "id": "zoom-into-detail",
+          "title": "Zoom into detail",
+          "level": 2,
+          "text": "A poster has little room, so the detail can live one level down. Any block on the canvas can become a portal: it shows a short summary, such as a number or a one-line claim, and holds a whole second canvas inside it. Clicking the block, or its Open button, zooms into that canvas as if the block grew to fill the screen. A child canvas can hold portals of its own, as deep as you need. The chevrons along the left edge trace your path from the main poster to the canvas you are viewing. Hover over the trail or tab into it to see all the names. Select an earlier level to jump to it, or press Escape to go up one level. Each canvas has its own address, so the browser’s Back button works and a link can open a reader straight at a detail canvas. To make one, mark the block as a portal and place the child canvas, with its own ID, inside it after the summary. Charts and other content on every level stay ready, so nothing reloads as readers move in and out."
+        },
+        {
+          "id": "glow-and-tour",
+          "title": "Glowing blocks and the tour",
+          "level": 2,
+          "text": "Each block on the canvas you are looking at lights up when you point at it or tab into it: a band of colour travels around its edge, with a soft glow behind. Portal blocks also light up their Open button, so it is clear which blocks lead deeper. A guided tour walks a visitor through the poster in your order. Each step lights up one or more blocks, or zooms into or back out of a detail canvas, and nothing is ever hidden, so the whole poster stays in view. Start it with Tour in the toolbar, then use the pill at the bottom of the screen or press → and ← to move between steps. Press Escape or Exit to stop and look around freely at the level you are on. To write a tour, list its steps on the main canvas, separated by semicolons. A step names the blocks to light up, and can say enter with a detail canvas’s ID to zoom in, or leave to zoom back out. If a step names something that does not exist, the developer console explains what to fix."
+        },
+        {
+          "id": "the-toolbar",
+          "title": "The toolbar",
+          "level": 2,
+          "text": "The reading controls in the top-left corner give you navigation, search, theme, and export. On desktop, move the pointer to the left edge to reveal the navigation panel. Use the navigation button to keep it open, or to open it on a touch screen. The tools in the top-right corner start the tour, enter fullscreen, and switch between the regular cursor and a laser pointer that leaves a fading trace. Press 1 for the cursor and 3 for the laser."
+        },
+        {
+          "id": "for-every-reader",
+          "title": "For every reader",
+          "level": 2,
+          "text": "With scripts off, when printed, or in a Reader export, the canvas becomes an ordinary section. Its blocks stack in reading order and each detail canvas follows its parent, so nothing is lost on a small screen or on paper. An Interactive export keeps the zooming poster and its tour. See Export a standalone copy."
+        },
+        {
+          "id": "related",
+          "title": "Related",
+          "level": 2,
+          "text": "Research poster demo, a conference poster with methods and results you can zoom into OffPrint pitch demo, a one-page product pitch with nested feature canvases Infographic template, an annotated poster to copy, and its pattern catalogue of six other layouts Slide:ology demo, which uses the same grids and stat tiles on slides Deck template, when your story needs several slides Feature directory"
+        }
+      ],
+      "terms": [
+        {
+          "text": "chart",
+          "term": "chart",
+          "section": ""
+        },
+        {
+          "text": "page settings",
+          "term": "page settings",
+          "section": ""
+        },
+        {
+          "text": "scroll",
+          "term": "scroll",
+          "section": "what-it-is"
+        },
+        {
+          "text": "chart",
+          "term": "chart",
+          "section": "what-it-is"
+        },
+        {
+          "text": "browser",
+          "term": "browser",
+          "section": "what-it-is"
+        },
+        {
+          "text": "pager",
+          "term": "pager",
+          "section": "poster-layouts"
+        },
+        {
+          "text": "chart",
+          "term": "chart",
+          "section": "poster-layouts"
+        },
+        {
+          "text": "feature",
+          "term": "feature",
+          "section": "poster-layouts"
+        },
+        {
+          "text": "page settings",
+          "term": "page settings",
+          "section": "make-one"
+        },
+        {
+          "text": "chart",
+          "term": "chart",
+          "section": "make-one"
+        },
+        {
+          "text": "browser",
+          "term": "browser",
+          "section": "make-one"
+        },
+        {
+          "text": "path",
+          "term": "path",
+          "section": "zoom-into-detail"
+        },
+        {
+          "text": "Hover",
+          "term": "hover",
+          "section": "zoom-into-detail"
+        },
+        {
+          "text": "browser",
+          "term": "browser",
+          "section": "zoom-into-detail"
+        },
+        {
+          "text": "link",
+          "term": "link",
+          "section": "zoom-into-detail"
+        },
+        {
+          "text": "theme",
+          "term": "theme",
+          "section": "the-toolbar"
+        },
+        {
+          "text": "laser pointer",
+          "term": "laser pointer",
+          "section": "the-toolbar"
+        },
+        {
+          "text": "feature",
+          "term": "feature",
+          "section": "related"
+        }
+      ],
+      "outline": [
+        {
+          "id": "infographics",
+          "title": "Infographics",
+          "level": 1
+        },
+        {
+          "id": "what-it-is",
+          "title": "What it is",
+          "level": 2
+        },
+        {
+          "id": "poster-layouts",
+          "title": "Poster layouts and blocks",
+          "level": 2
+        },
+        {
+          "id": "make-one",
+          "title": "Make one",
+          "level": 2
+        },
+        {
+          "id": "zoom-into-detail",
+          "title": "Zoom into detail",
+          "level": 2
+        },
+        {
+          "id": "glow-and-tour",
+          "title": "Glowing blocks and the tour",
+          "level": 2
+        },
+        {
+          "id": "the-toolbar",
+          "title": "The toolbar",
           "level": 2
         },
         {
@@ -11792,6 +12394,18 @@ window.OffPrintSearch = {
           "text": "Three stops in the docs’ reading order. Open the figure to point out where a new reader should begin. Try it Open the drawing with a click, or focus it and press Enter. In Figure zoom, try the laser pointer to indicate Start here, or use the magnifier to enlarge a label. Press Esc to return to this section. Zoom tools give the presenter a way to point, enlarge, mark, or measure a detail while the figure fills the screen. Keep the caption useful for someone reading on their own."
         },
         {
+          "id": "present-a-deck",
+          "title": "Present a deck",
+          "level": 2,
+          "text": "Open the Slide:ology demo. It opens in page view, where you can scroll through the slides like a normal page. Each slide shows how it looks after its last step. Use the small step control under a slide to replay its steps in place. Choose Present to start at the beginning or Present from here under a slide. On the stage, choose Fullscreen for the whole screen. Use → and ← or Next and Previous to move through each slide’s steps and on to the next slide. Choose Page view or press Esc to return to the current slide on the page. A step can do more than show the next item. It can fade earlier points so the new one stands out, lift one item for a moment, or enlarge a chart in the middle of the slide while you talk about it. The demo uses each of these, together with side-by-side columns, a row of headline numbers, and full-width charts. To start your own deck, copy the deck template from the library’s templates folder. Every slide headline states a claim, the evidence builds one idea at a time, and notes inside the file explain each choice. Fix the file paths at the top of the copy, then replace the words and data. Replay every slide in page view before you present. When the whole story fits on one screen, copy the infographic template instead. It puts one main finding in the centre, with headline numbers below it and two blocks that zoom into method and evidence canvases, plus a tour. The same folder has a template for reading pages and a catalogue of extra layouts for each kind of page. See Infographics for how posters work. An Interactive export opens in page view and lets readers present the deck. A Reader export is a continuous handout with every step’s content visible."
+        },
+        {
+          "id": "presenter-view",
+          "title": "Keep notes on your own screen",
+          "level": 3,
+          "text": "Choose Presenter in the deck toolbar to open a second window. It shows the current slide, what comes next, the elapsed time, and your notes. If the browser blocks it, allow pop-up windows for the file and choose Presenter again. Set your displays to extend, not mirror, so the audience sees only the deck. Drag the deck window to the projector and choose Fullscreen there. Keep the presenter window on your laptop screen. Use the clicker or arrow keys from either window. Next and Previous in the presenter window also move the deck. Write notes in a separate Markdown file and choose it with Choose notes file. Start each slide’s notes with ## slide-id, and add ### 2 (a step number) or ### group-key for what to say at a step. The notes stay in the presenter window. They are not added to the deck, its search, or its exports. Choose the file again after editing it. Presenter view works on decks opened from their own files, not on exported copies. If you reload the deck, choose Presenter again to reconnect. Your notes and timer carry over."
+        },
+        {
           "id": "prepare-the-offline-copy",
           "title": "Prepare the offline copy",
           "level": 2,
@@ -11892,6 +12506,36 @@ window.OffPrintSearch = {
           "section": "present-a-figure"
         },
         {
+          "text": "scroll",
+          "term": "scroll",
+          "section": "present-a-deck"
+        },
+        {
+          "text": "chart",
+          "term": "chart",
+          "section": "present-a-deck"
+        },
+        {
+          "text": "folder",
+          "term": "folder",
+          "section": "present-a-deck"
+        },
+        {
+          "text": "file",
+          "term": "file",
+          "section": "present-a-deck"
+        },
+        {
+          "text": "browser",
+          "term": "browser",
+          "section": "presenter-view"
+        },
+        {
+          "text": "file",
+          "term": "file",
+          "section": "presenter-view"
+        },
+        {
           "text": "search index",
           "term": "search index",
           "section": "prepare-the-offline-copy"
@@ -11976,6 +12620,11 @@ window.OffPrintSearch = {
         {
           "id": "present-a-figure",
           "title": "Show one figure on the big screen",
+          "level": 2
+        },
+        {
+          "id": "present-a-deck",
+          "title": "Present a deck",
           "level": 2
         },
         {

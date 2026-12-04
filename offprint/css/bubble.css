@@ -77,6 +77,8 @@ html.op-bubble-holding {
   overflow: hidden;
 }
 
+.op-slide-bubble:not(.is-open) > .op-bubble-sheet { display: none; }
+
 .op-bubble-sheet > .op-bubble-body.op-page {
   width: auto;
   max-width: none;

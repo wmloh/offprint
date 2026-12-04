@@ -1,6 +1,6 @@
 # Chart annotations
 
-Enable `"chart-annotations": true` in site or page `features` (loads [SVG charts](charts.md)). Add an `annotations` array to any line, bar, scatter, or add-on chart spec, or put the JSON on the host as `data-op-annotations`. Pie charts ignore annotations with a warning.
+`chart-annotations` is detected from an `annotations` field in a host's inline spec or chart options, or host `data-op-annotations` (loads [SVG charts](charts.md)); script-only charts need `"chart-annotations": true` in `features`. Add an `annotations` array to any line, bar, scatter, or add-on chart spec, or put the JSON on the host as `data-op-annotations`. Pie charts ignore annotations with a warning.
 
 ```html
 <div id="load" data-op-chart="line" data-op-brush

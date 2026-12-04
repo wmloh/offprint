@@ -1,6 +1,6 @@
 # SVG charts
 
-A `[data-op-chart]` host can draw from its direct `<table>`. Use a direct `script[type="application/json"]` with chart options and omit `series` and `data` to keep the table as the data source. Options override table defaults. The table also serves as the static fallback. See [linked selection](../interact/linked-highlighting.md) for keyed selection.
+`chart` is detected from `[data-op-chart]` (loads `choices`). Add-on types and layers are detected from host `data-op-chart`, spec or option `type`, and layer fields (spec or `data-op-<layer>`); a spec `selectionGroup` detects `selection` and a spec `bind` detects `parameters`. A host can draw from its direct `<table>`. Use a direct `script[type="application/json"]` with chart options and omit `series` and `data` to keep the table as the data source. Options override table defaults. The table also serves as the static fallback. See [linked selection](../interact/linked-highlighting.md) for keyed selection.
 
 ```html
 <div id="signal" data-op-chart="line" data-op-brush>
@@ -16,7 +16,7 @@ A `[data-op-chart]` host can draw from its direct `<table>`. Use a direct `scrip
 
 - Line, bar, scatter, interval, and combo tables use a header row, an x column, and one column per series. Header cells take `data-op-key` for the series key and `data-op-role` or `data-op-color` for its colour. Value-cell `data-op-key` sets the point key. Set `data-op-marked` on the first cell of a category row to mark it with an asterisk. Pie tables use a header, slice label, and value columns.
 - `data-op-value` supplies a cell's raw value while leaving its visible text readable. An empty override supplies a missing value and defaults a line chart to `gaps: 'break'`. On a time axis, a `YYYY-MM-DD` x cell means midnight UTC.
-- With explicit `series` or `data`, the spec drives the chart. For a fallback in the chart's tabular input format, OffPrint reports the first differing cell with its row and column. A Cartesian fallback can show selected readings and add trailing explanatory columns. Keep its series columns in spec order and use `data-op-value` on formatted readings. Named sources can supply their own static fallback.
+- With explicit `series` or `data`, the spec drives the chart. For a fallback in the chart's tabular input format, OffPrint reports the first differing cell with its row and column (`component-input`, feature `chart`). A Cartesian fallback can show selected readings and add trailing explanatory columns. Keep its series columns in spec order and use `data-op-value` on formatted readings. Named sources can supply their own static fallback.
 - Spec `type` is `line` (default), `bar`, or `scatter`. Use `series: [{name, key?, data, role?, color?}]` or a single `data` array. Each point is `[x,y]`, `[x,y,label]`, `{x,y,label?,key?}`, or a bare y with zero-based x or a corresponding `categories` entry. Text x values or explicit categories give discrete slots. Bar x is categorical. Optional `markedCategories` adds asterisks to matching categories. Six default series colours, then gray. `role` takes precedence over `color`.
 - For `type: 'pie'`, use `data: [{label, value, key?, role?, color?}]`. Each slice needs a nonempty label, a finite nonnegative value, and a unique key (defaults to the label). The visible slices determine the total used for percentages. Use `y` to label and format values. In a pie table, `data-op-key` on a value cell assigns its slice key.
 - `title`, `height` (pixels, default 260, must exceed 80), `table: false` to suppress the Table button. `x` and `y` accept a label string or `{label, min, max, digits, unit, type}`. Markup overrides type via `data-op-chart`, and spec fields via `data-op-height`, `data-op-x-label`, `data-op-y-label`, `data-op-x-type`, `data-op-y-type`, `data-op-gaps`, `data-op-orientation`, `data-op-stack`, `data-op-reference-lines` (JSON), `data-op-selection-group`, `data-op-toggles`, `data-op-brush`, `data-op-rescale`, and `data-op-animate` (see [Motion](#motion)).
@@ -27,6 +27,7 @@ A `[data-op-chart]` host can draw from its direct `<table>`. Use a direct `scrip
 - `brush: true` enables drag-to-narrow on a continuous x axis with a nonzero domain. On the focused plot, `+` or `=` zooms in, `-` zooms out, and Shift+Left/Right pans an existing range. Reset range clears it. `rescale: true` fits y to the visible values while retaining fixed y bounds. By default y keeps its full-data scale.
 - `data-op-chart-bind` links bins, orientation, stacking, reference lines, colour bounds, visible series, and the x range to [parameters](../interact/parameters.md#linking-without-scripts); rejected values roll back the parameter update.
 - Bubbling `op:chart:view` reports `{current, previous, origin}` with `{hiddenSeries, range, table}` states.
+- Invalid `height`, `motion`, reference-line JSON, or layer JSON report `chart-option`; other invalid specs warn once in the console and keep the authored fallback (first mount) or the last valid chart.
 
 ## Bar layout
 
@@ -72,5 +73,11 @@ See [Dot and interval plots](chart-intervals.md) for ranked categories with whis
 
 - Set `data-op-x-group="training-step"` on mounted continuous linear-x charts with common x units. Pointer inspection shares the position in data units and keyboard inspection shares the actual sample x. Followers show the cursor where their viewport includes it and keep their own brush and scale.
 - `op:chart:x` on `document` carries `{group, current, previous, origin}` with `{x}` states. A [playback controller](chart-playback.md) can drive the reveal across the group.
+
+## JavaScript
+
+- `OffPrint._chart(idOrElement, spec)` (internal) mounts a chart or updates a mounted one and returns its controller. `OffPrint._chart.get(idOrElement)` returns the controller or `null`.
+- Controller: `element`; `snapshot()` and `subscribe(fn, {immediate}?)` for the `op:chart:view` state; `update(spec)` → `false` and keeps the chart when validation fails; `reset()` restores the authored or shared input; `model()` and `spec()` return copies; `coords(clientX, clientY)` → data position with `plot` bounds, or `null`; `visible(nameOrKey, on?)`, `setSeriesVisible(key, on)`, `range()` (or `range(next)` to set), and `setRange([lo, hi] | null)` → whether accepted.
+- `OffPrint._chart.xGroup(name)` → `{snapshot(), subscribe(fn, options?), set(x), clear()}` or `null`.
 
 [Dropzone replacement and Reset](dropzones.md) · [Scenarios](../interact/scenarios.md) · [Source](../../js/chart.js)

@@ -1,6 +1,6 @@
 # Supplied fits and residuals
 
-Enable `"chart-fits": true` in site or page `features` (loads [SVG charts](charts.md)). Add a `fits` array to a line or scatter chart spec (or host `data-op-fits` JSON) and, for a residual panel, `residuals: true` (or `data-op-residuals`). Everything is supplied: curves, bands, statistics, and fitted values. Nothing is estimated, smoothed, or interpolated in the browser.
+`chart-fits` is detected from a `fits` or `residuals` field in a host's inline spec or chart options, or host `data-op-fits` / `data-op-residuals` (loads [SVG charts](charts.md)); script-only charts need `"chart-fits": true` in `features`. Add a `fits` array to a line or scatter chart spec (or host `data-op-fits` JSON) and, for a residual panel, `residuals: true` (or `data-op-residuals`). Everything is supplied: curves, bands, statistics, and fitted values. Nothing is estimated, smoothed, or interpolated in the browser.
 
 ```html
 <div data-op-chart="scatter" data-op-selection-group="doses">

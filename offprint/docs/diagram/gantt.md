@@ -1,6 +1,6 @@
 # Gantt charts
 
-Enable `gantt` (loads `detail-pane`, `choices`). Use `figure.op-gantt` with a direct `ol.op-gantt-tasks`, an optional direct `.op-detail-pane`, and an optional `figcaption`. One task per row; fixed 744px stage that scrolls inside narrow figures.
+`gantt` is detected from `.op-gantt` (loads `diagram-core`, `detail-pane`, `choices`). Use `figure.op-gantt` with a direct `ol.op-gantt-tasks`, an optional direct `.op-detail-pane`, and an optional `figcaption`. One task per row; fixed 744px stage that scrolls inside narrow figures.
 
 ```html
 <figure class="op-gantt" id="launch" data-op-as-of="2026-06-10" data-op-weekends>
@@ -22,7 +22,7 @@ Enable `gantt` (loads `detail-pane`, `choices`). Use `figure.op-gantt` with a di
 - Positions: finite numbers or ISO dates `YYYY-MM-DD` (UTC calendar days) throughout one chart. Date end is inclusive (`06-01` to `06-05` = 5 days); duration counts days (dates) or units (numbers). Numeric end is exact.
 - Milestone: `data-op-milestone`, zero duration, or numeric end equal to start; diamond at the start (start of that day). An end equal to the start date or duration 0 is allowed with the flag.
 - `data-op-progress` 0–100 (`%` optional) fills the bar. Ignored on milestones.
-- `data-op-planned-start` + `data-op-planned-end` (or records' `plannedDuration`) draw a thin planned bar under the actual bar; same conventions.
+- `data-op-planned-start` + `data-op-planned-end` draw a thin planned bar under the actual bar. Planned values follow the same date and number conventions.
 - `data-op-group="<name>"`: group row named and keyed by the name, placed at its first task with every member gathered beneath it; one level. Span derived (earliest start to latest end). Collapsible: toggle, Left/Right keys, or host `data-op-collapsed="Build, Test"` (comma list) to start closed.
 - `data-op-initial` picks the first selected row (else first row or matching group key).
 - Cap 60 rows including group rows.
@@ -41,7 +41,7 @@ Enable `gantt` (loads `detail-pane`, `choices`). Use `figure.op-gantt` with a di
 
 ## Layers and status line
 
-- Chips above the chart toggle `Critical path` (with dependencies) and `Planned dates` (with planned dates). Host `data-op-layers-off="planned critical"` starts layers off.
+- Chips above the chart toggle `Critical path` (with dependencies) and `Planned dates` (with planned dates). Host `data-op-layers-off="planned critical"` (space or comma list; `as-of` also hides the status line, which has no chip) starts layers off.
 - `data-op-as-of="<date|number>"` draws a labelled status line (end of that day for dates). No live clock.
 - `data-op-weekends` shades Saturdays and Sundays on date charts when a day is at least 3px wide.
 
@@ -53,14 +53,14 @@ Set `data-op-reveal-sequence="<sequence id>"` on the host. Tasks take `data-op-r
 
 - Hover, click, tap, Enter, or Space selects a row. Up/Down move between shown rows, Home/End jump, Left collapses a group or moves to it, Right expands a group or enters it. Selecting a task inside a collapsed group (e.g. from a linked view) opens the group. Arrows of the selected row darken.
 - Direct detail panes link automatically; external panes use `data-op-detail-for="<id>"`; detail children use task or group keys.
-- `data-op-selection-group` (enable `selection`) with `data-op-selection-mode` and `data-op-selection-seed` as on other diagrams.
-- `data-op-zoom` (enable `zoom-tools`) gives background-click fullscreen and a crosshair reading the date or position and the row.
-- Script disabled or invalid initial data: the authored list stays visible. Print shows a list of rows with dates, progress, dependencies, and float.
+- `data-op-selection-group` (detects `selection`) with `data-op-selection-mode` and `data-op-selection-seed` as on other diagrams.
+- `data-op-zoom` gives background-click fullscreen ([figure zoom](../interact/figure-zoom.md)); with `data-op-zoom-tools` on `<body>`, its crosshair reads the date or position and the row.
+- Script disabled or invalid initial data: the authored list stays visible; invalid data reports `component-input` (feature `gantt`). Print shows a list of rows with dates, progress, dependencies, and float.
 - Interactive export restores selection, collapsed groups, and layer chips; Reader export removes chips and toggles and keeps the current view.
 
 ## Named sources
 
-Enable `data`; set `data-op-source="name"` (authored list as fallback). Flat records with `key`, `label`, `start`, `end`, `duration`, `group`, `progress`, `milestone`, `depends` (string tokens or array), `plannedStart`, `plannedEnd`, `revealStep`; or nested `planned: {start, end | duration}`. Map field names with `options.gantt.mapping`, e.g. `{"start":"from","end":"through","depends":"after"}`. Replacement keeps the selected key and collapsed groups that still exist. Quote dates in YAML.
+Set `data-op-source="name"` (detects `data`; authored list as fallback). Records accept `key`, `label`, `start`, `end`, `duration`, `group`, `progress`, `milestone`, `depends` (string tokens or array), and `revealStep`. For a planned bar, provide `plannedStart` with either `plannedEnd` or `plannedDuration`, or use a nested `planned` object with `start` and either `end` or `duration`. Map flat field names with `options.gantt.mapping` (or `instances.<id>.mapping`), e.g. `{"start":"from","end":"through","depends":"after"}`. Replacement keeps the selected key and collapsed groups that still exist. Quote dates in YAML.
 
 ## API and events
 

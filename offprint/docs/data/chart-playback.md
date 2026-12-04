@@ -1,6 +1,6 @@
 # Guided chart playback
 
-Enable `features["chart-playback"]`, which includes `chart`. Give the numeric linear-x line chart a plain ID. For several charts, assign a shared `data-op-x-group` and target that group. The first mounted member in document order supplies the reference domain. Members share x units and can sample independently. Each chart can belong to one playback controller.
+`chart-playback` is detected from `ol[data-op-chart-playback]` (loads `chart`). Give the numeric linear-x line chart a plain ID. For several charts, assign a shared `data-op-x-group` and target that group. The first mounted member in document order supplies the reference domain. Members share x units and can sample independently. Each chart can belong to one playback controller.
 
 ```html
 <ol id="walkthrough" data-op-chart-playback data-op-target="loss-chart">

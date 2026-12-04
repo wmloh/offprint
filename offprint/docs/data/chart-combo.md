@@ -1,6 +1,6 @@
 # Combo charts
 
-Enable `"chart-combo": true` in site or page `features` (loads [SVG charts](charts.md)). Use `data-op-chart="combo"` or spec `type: "combo"`. Each series draws as bars or a line over one categorical or time x axis; an opt-in second value axis (`y2`) sits at the right.
+`chart-combo` is detected from `data-op-chart="combo"` or `type: "combo"` in a host's inline spec or chart options (loads [SVG charts](charts.md)); a chart created only from script needs `"chart-combo": true` in `features`. Each series draws as bars or a line over one categorical or time x axis; an opt-in second value axis (`y2`) sits at the right.
 
 ```html
 <div data-op-chart="combo" data-op-toggles>

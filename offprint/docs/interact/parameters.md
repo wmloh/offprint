@@ -1,10 +1,9 @@
 # Parameters and presets
 
-Enable `features.parameters` with the [offline entry](../setup/include-order.md); it also loads [`choices`](choices.md) for choice groups and `dropdowns` for combobox popovers. Define `parameterScopes` in the site manifest or page JSON. Site and page definitions merge by scope, parameter, and field. Page fields take precedence and arrays replace earlier arrays.
+`parameters` is detected from non-empty `parameterScopes` or `[data-op-parameter-scope]`, `[data-op-scope]`, `[data-op-parameter]`, `[data-op-choice]`, `[data-op-preset]`, `[data-op-bind]`, `[data-op-template]`, `[data-op-show-when]`, `[data-op-chart-bind]`, a chart spec `bind`, or a named-view `filter.fields`; it also loads [`choices`](choices.md) for choice groups and `dropdowns` for combobox popovers. A choice `source` also detects `data`, and a `selectionGroup` detects `selection`. Define `parameterScopes` in the site manifest or page JSON. Site and page definitions merge by scope, parameter, and field. Page fields take precedence and arrays replace earlier arrays.
 
 ```json
 {
-  "features": {"parameters": true},
   "parameterScopes": {
     "decoder": {
       "gain": {"type": "range", "min": 0, "max": 5, "step": 0.1, "default": 2},
@@ -68,8 +67,10 @@ Enable `features.parameters` with the [offline entry](../setup/include-order.md)
   - Follow: a group key among the choices sets the select or is added to the multiselect, with origin `selection`. Clearing or a key outside the choices leaves the value. Startup follows the group's starting key; following choices count as participants for stored keys.
   - Chips and combobox options carry the group and key, so they get the linked highlight.
 
-## Events
+## Events and JavaScript
 
+- Issues report `parameter-input` (feature `parameters`).
 - Controls, presets, and record-filtered views synchronize before callbacks. An incompatible filter change preserves the prior scope and views. Text bindings coalesce per animation frame. The document event `op:parameters:change` follows callbacks with `{scope, current, previous, changedKeys, origin}`. Origins are `api`, `user` for controls and presets, `reset`, and `selection` for group-following writes. Only committed changes emit events.
+- `OffPrint._parameters.scope(name?)` (internal; default `page`) → `{get(key), snapshot(), set(key, value), update(values), reset(), subscribe(fn, {keys?, immediate?})}` or `null`. Writes validate like presets, commit atomically with origin `api`, and return whether they were accepted. Subscribers receive `(current, {previous, changedKeys, origin})`, filtered by `keys`; `immediate` delivers origin `init`. `OffPrint._parameters.define(name, definitions)` adds a scope during setup; duplicate, empty, or late scopes report an issue and return `null`.
 
 [Choice groups](choices.md) · [Figure steps](figure-steps.md) · [Animations](animations.md) · [Charts](../data/charts.md) · [Linked selection](linked-highlighting.md) · [Source](../../js/params.js)

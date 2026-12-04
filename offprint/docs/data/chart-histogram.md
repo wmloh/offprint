@@ -1,6 +1,6 @@
 # Histograms
 
-Enable `"chart-histogram": true` in site or page features. Use `data-op-chart="histogram"` with a direct JSON spec. A sibling HTML table inside the chart host provides a static fallback. The chart generates its interactive Table view from the current bins.
+`chart-histogram` is detected from `data-op-chart="histogram"` or `type: "histogram"` in a host's inline spec or chart options (loads [SVG charts](charts.md)); a chart created only from script needs `"chart-histogram": true` in `features`. A facets `diagonal: "histogram"` also detects it. Use `data-op-chart="histogram"` with a direct JSON spec. A sibling HTML table inside the chart host provides a static fallback. The chart generates its interactive Table view from the current bins.
 
 - Raw input uses `data: [1, 2, 2, 6]` or `series: [{key, name, data, role?, color?}]`. Observations must be finite numbers. All series share edges derived from pooled observations.
 - Pre-binned input uses `edges: [1, 3, 10], counts: [3, 1]` or shared `edges` and `series: [{key, name, counts}]`. Require one nonnegative safe integer count per bin. A named source may supply either shape via a [full-spec transform](charts.md#named-source).
@@ -14,7 +14,7 @@ Enable `"chart-histogram": true` in site or page features. Use `data-op-chart="h
 
 ## Live bin count
 
-Enable [parameters](../interact/parameters.md), define an integer range (for example min 1, max 20, step 1), and set its default to the chart's initial bin count. Use raw observations so the chart can re-bin them. Bind it declaratively; a count the chart rejects (over 500) rolls the slider back.
+Define a [parameter](../interact/parameters.md) integer range (for example min 1, max 20, step 1), and set its default to the chart's initial bin count. Use raw observations so the chart can re-bin them. Bind it declaratively; a count the chart rejects (over 500) rolls the slider back.
 
 ```html
 <div data-op-parameter="bins" data-op-scope="histogram"></div>

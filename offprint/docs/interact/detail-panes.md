@@ -1,6 +1,6 @@
 # Detail panes
 
-Enable `detail-pane` (also loaded by `cards`, `figure-steps`, `pipeline`, `timeline`, `gantt`, `sequence`, and `tree-diagram`). A `.op-detail-pane` shows one direct child at a time, matched by its unique `data-op-key`.
+`detail-pane` is detected from `.op-detail-pane` (also loaded by `cards`, `figure-steps`, `pipeline`, `timeline`, `gantt`, `sequence`, and `tree-diagram`). A `.op-detail-pane` shows one direct child at a time, matched by its unique `data-op-key`.
 
 ```html
 <div class="op-detail-pane" data-op-detail-for="setup-cards">
@@ -14,6 +14,6 @@ Enable `detail-pane` (also loaded by `cards`, `figure-steps`, `pipeline`, `timel
 - Starts on `data-op-initial` or the first child. Unknown keys keep the current detail, so the pane never empties. Inactive children stay mounted and `inert` (nested widgets keep state) and get `tabindex="0"` when unset.
 - Screen: children overlap in one grid cell so the longest sets the height, capped by `--op-detail-pane-max` (default `min(22rem, 38svh)`); each scrolls on its own with the shared hover scrollbar (`.op-scrollport`, `.op-scrollbar-hover`). No script and print: all children stacked with dividers.
 - `op:detail-pane:change` bubbles from the pane with `{current, previous, origin}` and `{key, detailId}` states.
-- Diagnostics: missing or duplicate child keys, missing source element, unavailable selection group. A source element that never mounts leaves the pane on its initial child silently.
+- Diagnostics (`component-input`, feature `detail-pane`): missing or duplicate child keys, missing source element, unavailable selection group. A source element that never mounts leaves the pane on its initial child silently.
 
 [Card panels](card-panels.md) · [Pipelines](../diagram/pipelines.md) · [Source](../../js/detail.js)

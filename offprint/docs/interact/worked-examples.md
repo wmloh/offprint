@@ -1,6 +1,6 @@
 # Worked-example steppers
 
-Enable `stepper`. Use a nonempty `ol[data-op-stepper]` with an ID. Each direct `li` needs a direct child with `data-op-step-label` and nonempty text. Item keys must be unique within the list and default to slugs of those labels. Set `data-op-key` to override a slug.
+`stepper` is detected from `ol[data-op-stepper]` or `[data-op-stepper-view]`. Use a nonempty `ol[data-op-stepper]` with an ID. Each direct `li` needs a direct child with `data-op-step-label` and nonempty text. Item keys must be unique within the list and default to slugs of those labels. Set `data-op-key` to override a slug.
 
 ```html
 <ol id="delivery" data-op-stepper>

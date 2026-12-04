@@ -1,6 +1,6 @@
 # Facets and scatter-plot matrices
 
-Enable `"chart-facets": true` in site or page `features` (loads [SVG charts](charts.md)). A `[data-op-facets]` host takes a direct `script[type="application/json"]` spec, or `data-op-source` records. Other direct children (a table, an image) are the no-script fallback, hidden while mounted.
+`chart-facets` is detected from `[data-op-facets]` (loads [SVG charts](charts.md)). A `[data-op-facets]` host takes a direct `script[type="application/json"]` spec, or `data-op-source` records. Other direct children (a table, an image) are the no-script fallback, hidden while mounted.
 
 ```html
 <div id="sales" data-op-facets data-op-selection-group="week">
@@ -52,6 +52,7 @@ Enable `"chart-facets": true` in site or page `features` (loads [SVG charts](cha
 ## API and export
 
 - `OffPrint._chartFacets.mount(target, instance?)`, `.get(target)` → `{element, panels(), setSeriesVisible(key, on), setRange([lo, hi] | null), range(), brush(next?), subscribeBrush(fn), update(input), reset(), subscribe}`. `brush({x: {field, range}, y: {field, range}})` needs two different matrix fields; `brush(null)` clears.
+- Bubbling `op:chart-facets:view` on the host (also `snapshot()`/`subscribe`): `{current, previous, origin}` with `{hiddenSeries, range, table, panels, brush}` states.
 - [Reader export](../setup/export.md) captures panels as drawn, brush dimming included. Interactive export restores hidden series, range, table view, and brush through reader state kind `chart-facets` (host identity; `data-op-facets` hosts get one without an `id`).
 
 [Charts](charts.md) · [Histograms](chart-histogram.md) · [Linked selection](../interact/linked-highlighting.md) · [Source](../../js/chart-facets.js)

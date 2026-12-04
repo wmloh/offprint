@@ -1,6 +1,6 @@
 # Sankey diagrams
 
-Enable `"chart-sankey": true` in site or page `features`. Use `data-op-chart="sankey"` with a JSON spec, or pass `{type: "sankey", ...}` to the [chart API](charts.md). Keep an authored fallback table inside the host.
+`chart-sankey` is detected from `data-op-chart="sankey"` or `type: "sankey"` in a host's inline spec or chart options (loads [SVG charts](charts.md)); a chart created only from script needs `"chart-sankey": true` in `features`. Use `data-op-chart="sankey"` with a JSON spec, or pass `{type: "sankey", ...}` to the [chart API](charts.md#javascript). Keep an authored fallback table inside the host.
 
 ```html
 <div id="flows" data-op-chart="sankey" data-op-selection-group="energy">
@@ -35,7 +35,7 @@ Enable `"chart-sankey": true` in site or page `features`. Use `data-op-chart="sa
 
 - Hover a node to trace its ancestors and descendants. The readout gives incoming and outgoing totals. Intermediate nodes whose totals differ have dashed outlines, and the readout and table give the direction and size of the difference. Source and destination nodes have their own status.
 - Hover a ribbon for its value, its share of source outflow, and its share of destination inflow. On the focused plot, arrow keys walk nodes in column order and then links in record order. Home and End jump to the endpoints of that reading order.
-- Enable `selection` and give the chart a selection group to toggle a node or ribbon with click, Enter, or Space. Table view lists node totals and individual links in two keyed tables. Interactive export restores the group’s selected key and the active table or plot view. Reader export captures the current view as static content.
+- Give the chart a selection group (detects `selection`) to toggle a node or ribbon with click, Enter, or Space. Table view lists node totals and individual links in two keyed tables. Interactive export restores the group’s selected key and the active table or plot view. Reader export captures the current view as static content.
 - Nodes, labels, and ribbons tween by key when the spec or source changes. `motion: false` or `data-op-animate="false"` disables chart motion.
 
 ## Named sources

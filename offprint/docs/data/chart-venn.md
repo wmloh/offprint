@@ -1,6 +1,6 @@
 # Venn diagrams
 
-Enable `"chart-venn": true` in `features`. Use `data-op-chart="venn"` with a JSON spec, or pass `{type: "venn", ...}` to the [chart API](charts.md). Keep an authored fallback inside the host.
+`chart-venn` is detected from `data-op-chart="venn"` or `type: "venn"` in a host's inline spec or chart options (loads [SVG charts](charts.md)); a chart created only from script needs `"chart-venn": true` in `features`. Use `data-op-chart="venn"` with a JSON spec, or pass `{type: "venn", ...}` to the [chart API](charts.md#javascript). Keep an authored fallback inside the host.
 
 ```json
 {
@@ -22,12 +22,12 @@ Enable `"chart-venn": true` in `features`. Use `data-op-chart="venn"` with a JSO
 ## Reading and export
 
 - Hover a region to read its exclusive count and, in member mode, up to eight identifiers and the remaining count. Arrow keys browse visible regions. Home and End jump to the first and last.
-- Enable `selection` and set `data-op-selection-group` to select by region key with click, Enter, or Space. Table view includes every exclusive region, including zeros, with the same keys. Use `table: false` to hide the switch.
+- Set `data-op-selection-group` (detects `selection`) to select by region key with click, Enter, or Space. Table view includes every exclusive region, including zeros, with the same keys. Use `table: false` to hide the switch.
 - Set `data-op-reveal-sequence="<sequence-id>"` on the chart to reveal regions cumulatively by `revealStep`. Region fills, count labels and table rows follow the sequence. Circle outlines keep their position. Reader export captures reveal steps in the current chart or table view. Interactive export restores linked selection and view state.
 - Standard chart `title`, `height`, and `motion` options apply.
 
 ## Named sources
 
-Enable `data` and set `data-op-source`. Put the set descriptors in the chart spec. Give `options.chart.instances.<id>.mapping` the fields `{sets, count, pointKey?, revealStep?}`. Each row supplies one exclusive region. The membership field can be a single key, keys joined with `|`, or a JSON array encoded as text for keys containing `|` or starting with `[`. Optional mapped fields may be blank. A named-source transform with `transformOutput: "spec"` can also supply a complete member-list spec.
+Set `data-op-source` (detects `data`). Put the set descriptors in the chart spec. Give `options.chart.instances.<id>.mapping` the fields `{sets, count, pointKey?, revealStep?}`. Each row supplies one exclusive region. The membership field can be a single key, keys joined with `|`, or a JSON array encoded as text for keys containing `|` or starting with `[`. Optional mapped fields may be blank. A named-source transform with `transformOutput: "spec"` can also supply a complete member-list spec.
 
 [SVG charts](charts.md) · [Named data](data-blocks.md) · [Reveal steps](../interact/step-contract.md) · [Source](../../js/chart-venn.js)

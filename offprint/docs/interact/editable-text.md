@@ -1,6 +1,6 @@
 # Editable text
 
-Enable `editable-text`. Use a labelled `input[type=text]` for a single line or `textarea` for a block. Add `data-op-editable` to either. Enable `code` and set `data-op-lang` for live [syntax colours](../reading/code.md).
+`editable-text` is detected from `input[data-op-editable]` or `textarea[data-op-editable]`. Use a labelled `input[type=text]` for a single line or `textarea` for a block. Add `data-op-editable` to either. Set `data-op-lang` (detects `code`) for live [syntax colours](../reading/code.md).
 
 ```html
 <label>Title <input data-op-editable value="Reading guide"></label>

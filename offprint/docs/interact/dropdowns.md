@@ -1,6 +1,6 @@
 # Dropdowns
 
-Enable `dropdowns`. Pair a direct `button[popovertarget]` with a direct `.op-dropdown-panel[popover="auto"]` using a unique ID. Each list item can contain a link, a button, or a `details` branch with a `summary` and another list. Repeat that structure at any depth.
+`dropdowns` is detected from `.op-dropdown`. Pair a direct `button[popovertarget]` with a direct `.op-dropdown-panel[popover="auto"]` using a unique ID. Each list item can contain a link, a button, or a `details` branch with a `summary` and another list. Repeat that structure at any depth.
 
 ```html
 <div class="op-dropdown" id="resources-menu">

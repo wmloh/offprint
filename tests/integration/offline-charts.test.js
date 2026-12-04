@@ -2,6 +2,25 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { descendants, page } = require('../support/offline-page');
 
+test('Gantt named sources render planned durations from flat and nested records', async () => {
+  const p = page({ config: { options: { gantt: { mapping: { plannedDuration: 'Baseline days' } } } } });
+  const host = p.body.appendChild(p.document.createElement('figure'));
+  host.className = 'op-gantt';
+  host.setAttribute('data-op-source', 'Schedule');
+  p.body.querySelectorAll = selector => ({
+    '.op-gantt': [host], '[data-op-source], [data-op-target-source]': [host]
+  })[selector] || [];
+  p.OP.setup(OP => OP.data.define('Schedule', { type: 'value', value: [
+    { key: 'flat', start: 0, duration: 4, plannedStart: 0, 'Baseline days': 3 },
+    { key: 'nested', start: 4, duration: 4, planned: { start: 4, duration: 2 } }
+  ] }));
+
+  await p.start();
+
+  assert.deepEqual(Array.from(p.OP.diagnostics.list(), item => item.message), []);
+  assert.equal(descendants(host).filter(node => node.className === 'op-gantt-planned').length, 2);
+});
+
 test('Sankey charts mount named sources and preserve the fallback when flows contain a cycle', async () => {
   const config = { profile: 'none', features: { 'chart-sankey': true, data: true },
     sources: { Routes: { recordKey: 'ID', fields: { Items: { label: 'Item count', unit: 'packages' } } } },

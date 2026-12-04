@@ -1,6 +1,6 @@
 # Categorical grids
 
-Enable `"chart-grid": true` in site or page `features` (loads [SVG charts](charts.md)). Use `data-op-chart="grid"` with a JSON spec, a table, or a named source. Risk matrices (zones + items) and confusion matrices (counts + derived totals, shares, rates). For pivoted tables with interchangeable supplied measures use [evaluation matrices](matrix.md) instead.
+`chart-grid` is detected from `data-op-chart="grid"` or `type: "grid"` in a host's inline spec or chart options (loads [SVG charts](charts.md)); a chart created only from script needs `"chart-grid": true` in `features`. Use `data-op-chart="grid"` with a JSON spec, a table, or a named source. Risk matrices (zones + items) and confusion matrices (counts + derived totals, shares, rates). For pivoted tables with interchangeable supplied measures use [evaluation matrices](matrix.md) instead.
 
 ```html
 <div id="risks" data-op-chart="grid" data-op-selection-group="risk">

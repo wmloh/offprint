@@ -1,6 +1,6 @@
 # Concept tables
 
-Use `table[data-op-concept]` inside `.op-page` for text comparisons. Link `offprint.css` for static styling, including labelled [tags](../reading/tags.md).
+Use `table[data-op-concept]` inside `.op-page` for text comparisons (detects `concept-tables`, which loads `base`). Link `offprint.css` for static styling, including labelled [tags](../reading/tags.md).
 
 ```html
 <table data-op-concept>

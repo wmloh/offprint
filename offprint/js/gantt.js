@@ -430,7 +430,7 @@
   }
 
   var FIELDS = ['key', 'label', 'start', 'end', 'duration', 'group', 'progress', 'milestone', 'depends',
-    'plannedStart', 'plannedEnd', 'revealStep'];
+    'plannedStart', 'plannedEnd', 'plannedDuration', 'revealStep'];
 
   function sourceBinding(host) {
     if (sources.has(host)) return sources.get(host);

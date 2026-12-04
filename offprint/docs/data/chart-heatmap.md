@@ -1,6 +1,6 @@
 # Heatmaps
 
-Enable `"chart-heatmap": true` in site or page `features` (loads [SVG charts](charts.md)). Use `data-op-chart="heatmap"` with a direct JSON spec or table, or a named source.
+`chart-heatmap` is detected from `data-op-chart="heatmap"` or `type: "heatmap"` in a host's inline spec or chart options (loads [SVG charts](charts.md)); a chart created only from script needs `"chart-heatmap": true` in `features`. Use `data-op-chart="heatmap"` with a direct JSON spec or table, or a named source.
 
 ```html
 <div id="traffic" data-op-chart="heatmap" data-op-selection-group="slot">

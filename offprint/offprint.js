@@ -34,7 +34,7 @@
     'concept-tables': { markup: 'table[data-op-concept]', needs: ['base'] },
     // Presentation and infographic pages enable grid unless their features turn it off, since its presets lay out
     // their fixed canvases.
-    grid: { markup: '[data-op-grid], [data-op-grid-preset], .op-stat, .op-content-card, .op-title-banner, .op-billboard',
+    grid: { markup: '[data-op-grid], [data-op-grid-preset], .op-stat, .op-content-card, .op-banner, .op-billboard',
       needs: ['base'], css: ['grid'], script: 'grid' },
     theme: { markup: '[data-op-theme-toggle]', option: function (options) { return own(options.theme || {}, 'mode'); },
       needs: ['tokens'], css: ['theme'], script: 'theme', api: '_theme' },

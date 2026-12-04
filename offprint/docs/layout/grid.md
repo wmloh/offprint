@@ -1,6 +1,6 @@
 # Grids, content cards, stat tiles, banners, and billboards
 
-`grid` is detected from `[data-op-grid]`, `[data-op-grid-preset]`, `.op-stat`, `.op-content-card`, or `.op-billboard`; presentation and infographic pages enable it unless `features` names `grid`. `.op-banner` alone is not detected: on a reading page with no other grid marker, set `features.grid: true`. Works on reading pages, slides, and infographic canvases (which follow the slide rules below). Without script, in print, and in Reader handouts, children stack in map reading order.
+`grid` is detected from `[data-op-grid]`, `[data-op-grid-preset]`, `.op-stat`, `.op-content-card`, `.op-banner`, or `.op-billboard`; presentation and infographic pages enable it unless `features` names `grid`. Works on reading pages, slides, and infographic canvases (which follow the slide rules below). Without script, in print, and in Reader handouts, children stack in map reading order.
 
 ```html
 <div data-op-grid="m1 m2 m3 / chart chart note" data-op-grid-rows="auto 1fr" data-op-grid-cols="1fr 1fr 1fr"

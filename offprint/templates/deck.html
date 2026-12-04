@@ -43,6 +43,13 @@
   - Colour: one accent per slide. Highlight the series or tile that carries the claim; keep context gray.
     Pictograms (inline SVG, currentColor) help recall on title, process, and option slides.
   - Text: no more than ~30 words of body text per slide. Detail goes to backup slides or a detail region.
+  - Text roles: one class="op-lead" paragraph under a headline or title; class="op-claim" for the one bold
+    sentence in a card (a question or recommendation). Both take the slide type scale. An accent on a card
+    (data-op-color or data-op-role on .op-content-card) adds a coloured edge and tint: one per slide at most.
+  - Large type: data-op-slide-style="bold" on <main> (or one slide) enlarges headlines, leads, and claims and
+    widens the inset. Run Rehearsal afterwards; bigger type leaves less room for evidence.
+  - Replacing groups: wrap a prompt and its answer in class="op-stack" so they share one area and the layout
+    stays still ("hide prompt, answer"). Page view, print, and Reader list both in source order.
 
   STEP GRAMMAR (data-op-slide-steps on the slide)
   "a; b, dim a; focus b; zoom c; show all"  ";" separates steps, "," clauses in one step.
@@ -76,20 +83,21 @@
       </svg>
       <p class="op-eyebrow">Support operations · Pilot review</p>
       <h1>A three-question triage form cut resolution time by a third</h1>
-      <p data-op-slide-group="ask">Today we ask to roll it out to every support queue, starting with billing in December.</p>
+      <p class="op-lead" data-op-slide-group="ask">Today we ask to roll it out to every support queue, starting with billing in December.</p>
     </section>
 
     <!-- ┌─ SLIDE: THE DECISION ─────────────────────────────────────────────────────────────────────────────────┐
          JOB        Tell the audience what they are being asked to decide before showing evidence, so they know
                     what to look for in every later slide.
-         LAYOUT     split preset (a a b): the wide card holds the question; the narrow card the constraints.
+         LAYOUT     split preset (a a b): the wide accented card holds the question as an .op-claim; the narrow
+                    card the constraints.
          STEPS      decision → context → focus decision (lift it back while you pause for questions).
     └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
     <section id="decision" data-op-slide data-op-grid-preset="split" data-op-slide-steps="decision; context; focus decision">
       <h2>We need one decision: should every queue use the form?</h2>
-      <div class="op-content-card" data-op-slide-group="decision">
+      <div class="op-content-card" data-op-color="blue" data-op-slide-group="decision">
         <p class="op-eyebrow">Decision for this meeting</p>
-        <p><strong>Roll the triage form out to all four queues by January?</strong></p>
+        <p class="op-claim">Roll the triage form out to all four queues by January?</p>
         <p>The next slides show what changed in the pilot, what it costs, and the one category where it helped least.</p>
       </div>
       <aside class="op-content-card" data-op-slide-group="context">
@@ -292,7 +300,7 @@
 
     <!-- ┌─ SLIDE: OPTIONS (compare in turn, then recommend) ────────────────────────────────────────────────────┐
          JOB        Present the realistic choices and make the recommendation visibly different.
-         STEPS      option A → option B while A dims → focus B. The recommendation's eyebrow carries the only accent.
+         STEPS      option A → option B while A dims → focus B. The recommended card carries the only accent.
     └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
     <section id="options" data-op-slide data-op-grid-preset="columns"
              data-op-slide-steps="option-a; option-b, dim option-a; focus option-b">
@@ -306,8 +314,8 @@
           <li>No second check of the result</li>
         </ul>
       </article>
-      <article class="op-content-card" data-op-slide-group="option-b">
-        <p class="op-eyebrow" data-op-color="green">Option B · Recommended</p>
+      <article class="op-content-card" data-op-color="green" data-op-slide-group="option-b">
+        <p class="op-eyebrow">Option B · Recommended</p>
         <h3>Billing first, then the rest</h3>
         <ul>
           <li>Confirms the result on a second team</li>
@@ -324,7 +332,7 @@
     <section id="ask" data-op-slide data-op-slide-layout="title" data-op-slide-steps="criterion">
       <p class="op-eyebrow">The ask</p>
       <h2>Approve the billing pilot for December</h2>
-      <p>If billing tickets resolve at least 20% faster, the form goes to every queue in January.</p>
+      <p class="op-lead">If billing tickets resolve at least 20% faster, the form goes to every queue in January.</p>
       <p data-op-slide-group="criterion">We will report the billing result at the January review.</p>
     </section>
 

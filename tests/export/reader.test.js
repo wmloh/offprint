@@ -565,3 +565,23 @@ test('Shared focus blocks blur each element inside plain wrappers, never the tit
   }), [false, true, false, true]);
   assert.equal(reading.jumpChain, 1000);
 });
+
+test('Reader deck handouts unstack replaced groups in source order and keep the bold preset off the handout stage', async () => {
+  const p = stagePage(`<main class="op-page" data-op-slide-style="bold">
+    <section data-op-slide id="swap" data-op-slide-steps="hide prompt, answer">
+      <h2>Ask, then answer</h2>
+      <div class="op-stack">
+        <div class="op-content-card" data-op-slide-group="prompt"><p class="op-claim">Noise, or a change?</p></div>
+        <div class="op-content-card" data-op-slide-group="answer"><p>A change.</p></div>
+      </div>
+    </section>
+  </main>`, 'file:///site/deck.html?present#swap', {}, { readerState: true });
+  assert.deepEqual(p.diagnostics, []);
+  assert.equal(p.document.querySelector('[data-op-slide-group="answer"]').hasAttribute('data-op-slide-unrevealed'), true);
+  const { body, issues } = await captureHandout(p);
+  const stage = body.querySelector('main');
+  assert.equal(issues.length, 0);
+  assert.equal(stage.classList.contains('op-presentation-stage'), false, 'stack and preset rules need the live stage');
+  assert.deepEqual(stage.querySelectorAll('.op-stack > *').map(card => card.textContent.trim()), ['Noise, or a change?', 'A change.']);
+  assert.equal(stage.querySelector('[data-op-slide-unrevealed], [inert]'), null);
+});

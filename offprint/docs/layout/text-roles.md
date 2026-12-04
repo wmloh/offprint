@@ -1,6 +1,6 @@
 # Text roles
 
-Loads with `base` (reading profile and `offprint.css`); CSS only, no script. Two roles for visual hierarchy: eyebrows and labelled fields. Tokens in [tokens](tokens.md).
+Loads with `base` (reading profile and `offprint.css`); CSS only, no script. Four roles for visual hierarchy: eyebrows, labelled fields, lead paragraphs, and claims. Tokens in [tokens](tokens.md).
 
 ```html
 <p class="op-eyebrow">Incident review</p>
@@ -9,6 +9,8 @@ Loads with `base` (reading profile and `offprint.css`); CSS only, no script. Two
   <dt>Input</dt><dd>Standardized window</dd>
   <dt data-op-role="alert">Alert when</dt><dd>Residual above 0.80</dd>
 </dl>
+<p class="op-lead">The residual alert fired twice in one hour.</p>
+<p class="op-claim" data-op-color="blue"><strong>Raise the threshold to 0.85.</strong></p>
 ```
 
 ## Eyebrow `.op-eyebrow`
@@ -26,5 +28,16 @@ Loads with `base` (reading profile and `offprint.css`); CSS only, no script. Two
 - Accent labels: `data-op-color`/`data-op-role` on one `dt`, a pair `<div>`, or the whole list (values stay body colour).
 - `container-type: inline-size`; below 30em of list width rows stack (label above value), e.g. split panes, step details, phones. Container sizing means the list collapses inside shrink-to-fit parents (inline-block, floats, `fit-content` grid tracks); give it a definite width there.
 - Use for short facts with recurring labels (Inputs, Outputs, Why it happens). Use a table for comparisons across items, a concept table for definitions side by side.
+
+## Lead `.op-lead`
+
+- One opening paragraph a step above body text, right after a heading, title, or eyebrow: the summary a scanning reader takes away. `--op-lead-size` (1.25em), line height 1.4, `text-wrap: pretty`. One per section or slide; not for every paragraph.
+- On slides: `--op-slide-lead-size` (34px; 36px bold) and at most 62ch wide. A lead right after a slide grid's heading stays a full-width header row. Title-layout slides already set every non-heading child at lead size (48ch).
+
+## Claim `.op-claim`
+
+- One bold sentence to remember: a recommendation, question, or finding, usually inside a card. `--op-claim-size` (1.5em), `--op-claim-weight` (700), line height 1.15, `text-wrap: balance`. In `.op-page`: 0.6em above and below, none as first or last child or after an eyebrow.
+- `data-op-color`/`data-op-role` on the claim colours its `strong` words with the accent (sets `--op-strong`); the rest stays body colour.
+- On slides: `--op-slide-claim-size` (44px; 54px bold). Title layouts keep its claim size. Use the slide headline for the slide's own claim; `.op-claim` is for a card or cell within it. Use `.op-billboard` for a poster-scale finding. [Grids](grid.md)
 
 [Tags](../reading/tags.md) · [Buttons](buttons.md) · [Stylesheet](../../css/text.css)

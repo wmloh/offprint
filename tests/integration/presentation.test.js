@@ -953,6 +953,10 @@ test('the docs decks mount their layouts, grids, steps, and live charts without 
   const claim = demo.document.querySelector('#claim-first.op-content-card');
   assert.ok(claim?.hasAttribute('data-op-grid-cell'), 'the recommendation card mounts as a grid cell');
   assert.equal(claim.getAttribute('data-op-slide-group'), 'claim');
+  assert.equal(demo.stage.getAttribute('data-op-slide-style'), 'bold');
+  assert.equal(demo.document.querySelector('.op-stack').getAttribute('data-op-grid-cell'), 'notes');
+  assert.ok(demo.document.querySelectorAll('.op-lead').length >= 7 && demo.document.querySelectorAll('.op-claim').length === 3);
+  assert.doesNotMatch(fs.readFileSync(new URL('../../docs/assets/site.css', 'file://' + __filename), 'utf8'), /slideology/);
   assert.deepEqual([...demo.deck.slides].map(layouts),
     ['title', 'split', 'columns', 'metrics', 'columns', 'range range notes', 'figure', null, 'thirds']);
   const charts = demo.document.querySelectorAll('[data-op-chart]');
@@ -1381,4 +1385,57 @@ test('slide grids take header rows and fill-height tracks, and rehearsal reports
   p.mutate(note, 'style');
   p.flush();
   assert.deepEqual(rows(), []);
+});
+
+const stackSource = `<!doctype html><html lang="en"><head><title>Stack deck</title></head><body>
+<main class="op-page" data-op-slide-style="bold">
+  <section data-op-slide id="swap" data-op-grid="chart notes" data-op-slide-steps="hide prompt, answer">
+    <h2>Ask, then answer in one place</h2>
+    <p class="op-lead">Fictional sample.</p>
+    <figure data-op-cell="chart"><figcaption>Chart</figcaption></figure>
+    <div class="op-stack" data-op-cell="notes">
+      <div class="op-content-card" data-op-slide-group="prompt"><p class="op-claim">Noise, or a change?</p></div>
+      <div class="op-content-card" data-op-color="blue" data-op-slide-group="answer"><p>A change.</p></div>
+    </div>
+  </section>
+  <section data-op-slide id="overlap" data-op-slide-style="loud">
+    <h2>Both cards show at rest</h2>
+    <div class="op-stack"><p data-op-slide-group="first" data-op-slide-style="bold">One</p><p data-op-slide-group="second">Two</p></div>
+  </section>
+</main></body></html>`;
+
+test('stacked groups share one area and show one child per step, and the bold preset applies to decks and slides', () => {
+  const p = presentation(stackSource, '', undefined, { modules: ['grid'] });
+  assert.deepEqual(p.diagnostics.map(entry => entry.code + ': ' + entry.message), [
+    'slide-attribute: Unknown data-op-slide-style value "loud".',
+    'slide-attribute: data-op-slide-style applies only to the deck or a slide section.',
+    'slide-stack: Slide "overlap": 2 stacked children show together at step 2.'
+  ]);
+  const shown = () => ['prompt', 'answer'].filter(key =>
+    !p.document.querySelector(`[data-op-slide-group="${key}"]`).hasAttribute('data-op-slide-unrevealed'));
+  assert.deepEqual(shown(), ['answer'], 'page view rests on the answer');
+  const pill = p.stage.children[p.stage.children.indexOf(p.document.getElementById('swap')) - 1].querySelector('.op-deck-steps');
+  pill.querySelector('.op-pill-reset').click();
+  assert.deepEqual(shown(), ['prompt']);
+  pill.querySelector('.op-pill-next').click();
+  assert.deepEqual(shown(), ['answer']);
+  assert.equal(p.document.querySelector('.op-stack').getAttribute('data-op-grid-cell'), 'notes');
+
+  const stage = stagePresentation(stackSource, '#swap', undefined, { modules: ['grid'] });
+  const prompt = stage.document.querySelector('[data-op-slide-group="prompt"]');
+  assert.equal(prompt.hasAttribute('data-op-slide-unrevealed'), false);
+  stage.key('ArrowRight');
+  assert.equal(prompt.hasAttribute('data-op-slide-unrevealed'), true);
+
+  const css = fs.readFileSync(new URL('css/presentation.css', library), 'utf8');
+  const [screen, print] = css.split('@media print');
+  assert.match(screen, /\.op-presentation-stage \.op-stack,\n\s*\.op-presentation-stage \[data-op-grid-context="slide"\] > \[data-op-grid-cell\]\.op-stack \{\n\s*display: grid;/);
+  assert.match(screen, /\.op-presentation-stage \.op-stack > \* \{\n\s*grid-area: 1 \/ 1;/);
+  assert.doesNotMatch(print, /op-stack|data-op-slide-style/);
+  const bold = screen.slice(screen.indexOf('.op-presentation-stage[data-op-slide-style="bold"],'));
+  assert.match(bold, /^[^}]*\.op-presentation-stage > \[data-op-slide\]\[data-op-slide-style="bold"\] \{[^}]*--op-slide-headline-size: 72px;[^}]*--op-slide-claim-size: 54px;/);
+  assert.match(screen, /font: var\(--op-slide-body-size, 28px\)/);
+  assert.match(screen, /--op-lead-size: var\(--op-slide-lead-size, 34px\);\n\s*--op-claim-size: var\(--op-slide-claim-size, 44px\);/);
+  const tokens = fs.readFileSync(new URL('css/tokens.css', library), 'utf8');
+  ['title', 'headline', 'lead', 'claim', 'body'].forEach(name => assert.match(tokens, new RegExp(`--op-slide-${name}-size: \\d+px;`)));
 });

@@ -54,8 +54,9 @@
     cue ≈ 40. Overflow is reported in the browser console as infographic-overflow, naming the tile.
 
   TOUR (data-op-tour on the root only)
-    Steps separated by ";". A step names cells to glow, "enter <child-id>" zooms in, "leave" zooms out. Names in a
-    step resolve in the canvas the step ends on. One glow per idea, in speaking order; leave before returning.
+    Steps separated by ";". A step names cells to glow; a name not on the shown canvas zooms to the one canvas
+    that has it. Write canvas-id:cell for a name several canvases share, and keep one step's cells on one canvas.
+    One glow per idea, in speaking order.
   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
   -->
   <link rel="stylesheet" href="../offprint.css">
@@ -71,7 +72,7 @@
     <section data-op-canvas id="poster" aria-label="Triage form pilot poster"
       data-op-grid="method finding evidence / method stats evidence"
       data-op-grid-cols="1fr 1.6fr 1fr" data-op-grid-rows="1fr auto"
-      data-op-tour="finding; stats; method; enter method, process; checks; leave, evidence; enter evidence, trend; categories; quality; leave, finding">
+      data-op-tour="finding; stats; method; process; checks; evidence; trend; categories; quality; finding">
 
       <!-- ┌─ BANNER ─────────────────────────────────────────────────────────────────────────────────────────────┐
            As the leading child, a header.op-banner becomes a full-width header row. Title on the left (2.4em),

@@ -27,7 +27,7 @@ Add the deck to the site manifest like any other page. Set its mode in `script[t
 ## Markup
 
 - Direct `section[data-op-slide]` children of one `main.op-page` in `body`. Page-unique slide IDs and a semantic heading per slide. Visible deck content inside slides. Invalid decks use the reading layout and report `slide-markup`.
-- Authored attributes: `data-op-slide`, `-layout`, `-steps`, `-transition` (slide section only); `-group`, `-reveal` (group elements); `-detail` (scroll regions). Any other `data-op-slide-*`, a slide-only attribute elsewhere, `-reveal` off a group, or an unknown `-layout` value → `slide-attribute`. `data-op-slide-build` was replaced by `-group`; `data-op-slide-layout="figure|columns"` by grid presets. Unknown `-transition`/`-reveal` values → `slide-motion`.
+- Authored attributes: `data-op-slide`, `-layout`, `-steps`, `-transition` (slide section only); `-style` (deck `main` or slide section); `-group`, `-reveal` (group elements); `-detail` (scroll regions). Any other `data-op-slide-*`, a slide-only attribute elsewhere, `-reveal` off a group, or an unknown `-layout` or `-style` value → `slide-attribute`. `data-op-slide-build` was replaced by `-group`; `data-op-slide-layout="figure|columns"` by grid presets. Unknown `-transition`/`-reveal` values → `slide-motion`.
 
 ## Page view and stage
 
@@ -39,11 +39,30 @@ Add the deck to the site manifest like any other page. Set its mode in `script[t
 
 ## Layouts
 
-- Default: slide content flows from the top inside the inset; the first heading is 2em.
-- `data-op-slide-layout="title"`: vertically centred opening or closing slide. Large `h1`/`h2` (16ch max), other direct children as a 48ch lead, `.op-eyebrow` as an accent label.
+- Default: slide content flows from the top inside the inset; the first heading (after an optional leading `.op-eyebrow`) is the headline. Sizes from the [type scale](#type-scale).
+- `data-op-slide-layout="title"`: vertically centred opening or closing slide. `h1`/`h2` at the title size (16ch max), other direct children except `.op-claim` at the lead size (48ch), `.op-eyebrow` as an accent label.
 - Grids: `data-op-grid-preset="columns|thirds|split|metrics|figure"` or a `data-op-grid` area map on the section (eyebrow, heading, and lead become header rows) or on a nested element. Cells fill the canvas; charts without `height` fill their cell. Stat tiles (`.op-stat`) for headline numbers. [Grids and stat tiles](grid.md)
 - Layout and grid slides: direct `.op-eyebrow` accent, chart text 18px, smaller figure captions. Print and Reader follow source (map) order.
 - Custom fixed layouts: scope styles to `.op-presentation-stage` inside `@media screen`; keep the reading layout for no-script, print, and Reader.
+
+## Type scale
+
+```html
+<main class="op-page" data-op-slide-style="bold">
+  <section data-op-slide id="decision" data-op-grid-preset="split">
+    <h2>We need one decision today</h2>
+    <p class="op-lead">The pilot ends in December.</p>
+    <div class="op-content-card" data-op-color="blue"><p class="op-claim">Roll out to every queue?</p></div>
+    <aside class="op-content-card">…</aside>
+  </section>
+</main>
+```
+
+- Tokens (tokens.css, canvas px): `--op-slide-title-size` 105, `--op-slide-headline-size` 56, `--op-slide-headline-weight` 600, `--op-slide-headline-tracking` `normal`, `--op-slide-lead-size` 34, `--op-slide-claim-size` 44, `--op-slide-body-size` 28 (slide font). Override on `.op-presentation-stage` or one slide in `site.css`. Headlines balance their lines.
+- Text roles: `.op-lead` for the one paragraph under a headline (62ch max; a header row in slide grids), `.op-claim` for the bold sentence in a card or cell. Slides map `--op-lead-size`/`--op-claim-size` to the slide tokens. [Text roles](text-roles.md)
+- `data-op-slide-style="bold"` on the deck's `main.op-page` (every slide) or one slide: headline 72px at weight 720 and −0.035em tracking, title 108px, lead 36px, claim 54px, body unchanged, `--op-slide-padding` `104px 128px`, `--op-card-padding` 32px, `--op-slide-glow` 30% on title-layout slides. Only value `bold`; omit for the standard scale. Rerun Rehearsal after switching: larger type leaves less room.
+- Accented cards (`data-op-color`/`data-op-role` on `.op-content-card`) mark the one card a slide is about. `.op-stack` shares one area among groups that replace each other. [Grids](grid.md#stack)
+- Screen only: print and Reader handouts use reading sizes.
 
 ## Groups and steps
 
@@ -51,7 +70,7 @@ Add the deck to the site manifest like any other page. Set its mode in `script[t
 - Steps: `data-op-slide-steps="intro; chart, dim intro; focus chart; zoom table; hide intro"`. `;` separates steps, `,` clauses. Clause `[verb] key…`; verbs `show` (default), `hide`, `dim`, `focus`, `zoom`; `all` = every key on the slide. No script → each group (not cell) shows in first-occurrence order. Errors → `slide-steps`; a step whose clauses all fail stays as a no-op.
 - State from step 0: keys first named by `show` start hidden, all else visible. `show`/`hide`/`dim` persist (`show` clears dim). `focus`/`zoom` last one step, skip hidden groups, and do not combine (zoom wins).
 - Dim: `--op-slide-dim-opacity` (0.35) + grayscale, still interactive. Focus: targets lift (`--op-slide-focus-scale` 1.04, shadow); siblings up to the slide dim except the headline and `.op-eyebrow`. Zoom: the targets' union scales (1–3×) to ≈80% of the canvas at its centre over `--op-slide-scrim` (92%) while the rest recedes to `--op-slide-zoom-backdrop-opacity` (0.12); nodes stay in place so widgets stay live; zoom block-level elements. Timing: `--op-slide-step-duration`, `--op-slide-zoom-duration`, `--op-slide-step-ease` on `.op-presentation-stage`.
-- Patterns: replace a prompt with its answer in one area (`hide prompt, answer`, both items in one CSS grid area); walk through items (`a; b, dim a; c, dim b; show all`); compare in turn (`focus left; focus right`); spotlight evidence (`zoom chart`).
+- Patterns: replace a prompt with its answer in one area (`hide prompt, answer` on two children of an `.op-stack`; two children shown at one step → `slide-stack`); walk through items (`a; b, dim a; c, dim b; show all`); compare in turn (`focus left; focus right`); spotlight evidence (`zoom chart`).
 - Reveal motion: `data-op-slide-reveal` on a group's first element: `fade` (default), `rise`, `stagger` (items in source order on one Next), `none`. Slide transition: `data-op-slide-transition` on the destination slide: `fade` (default), `slide`, `none`.
 - Page view: the step pill beside **Present from here** replays from step 0, Previous, Next; a last step with focus or zoom adds **Final state**. A link into a group hidden at rest replays the nearest step that shows it. Presenting or returning resets every slide to rest.
 
@@ -85,4 +104,4 @@ Add the deck to the site manifest like any other page. Set its mode in `script[t
 section[data-op-slide]#summary { --op-slide-accent: var(--op-green); --op-slide-glow: 30%; }
 ```
 
-Copyable templates: [`deck.html`](../../templates/deck.html) (annotated assertion–evidence deck: title, metrics, split, interval, walk-through, options, ask, and backup slides with builds) and [`deck-patterns.html`](../../templates/deck-patterns.html) (more slide types); copy and fix the head paths. [Page templates](../setup/templates.md) [Slide:ology docs demo](../../../docs/pages/hierarchy/slideology.html) (every grid preset, a custom map, five live charts, stat tiles, and each step verb) · [Offline search index](../tools/search-index.md)
+Copyable templates: [`deck.html`](../../templates/deck.html) (annotated assertion–evidence deck: title, metrics, split, interval, walk-through, options, ask, and backup slides with builds) and [`deck-patterns.html`](../../templates/deck-patterns.html) (more slide types); copy and fix the head paths. [Page templates](../setup/templates.md) [Slide:ology docs demo](../../../docs/pages/hierarchy/slideology.html) (bold preset, leads, claims, accented cards, a stack, every grid preset, a custom map, five live charts, stat tiles, and each step verb) · [Offline search index](../tools/search-index.md)

@@ -103,6 +103,9 @@
   --op-card-border: var(--op-border-strong);
   --op-card-radius: calc(2 * var(--op-radius-lg));
   --op-card-padding: var(--op-space-5);
+  /* Cards with data-op-color or data-op-role: leading edge width and how much of the accent tint covers the surface. */
+  --op-card-accent-width: var(--op-space-1);
+  --op-card-accent-tint: 70%;
 
   /* Page sections: space before top-level headings, and the h2 colour cycle with its left-margin line.
      The cycle lists named colours in order; sections.js reads it, and the no-script bars use the default order. */
@@ -122,6 +125,20 @@
   --op-eyebrow-tracking: 0.07em;
   --op-eyebrow-case: uppercase;
   --op-field-label-width: 11em;
+  /* Lead paragraphs and claims (text.css); slides map both to the slide type scale below. */
+  --op-lead-size: 1.25em;
+  --op-claim-size: 1.5em;
+  --op-claim-weight: 700;
+
+  /* Slide type scale for fixed 1920×1080 slide canvases (presentation.css), in canvas pixels. The title size applies
+     to title-layout headings, the headline to each slide's first heading, and the body to everything else. */
+  --op-slide-title-size: 105px;
+  --op-slide-headline-size: 56px;
+  --op-slide-headline-weight: 600;
+  --op-slide-headline-tracking: normal;
+  --op-slide-lead-size: 34px;
+  --op-slide-claim-size: 44px;
+  --op-slide-body-size: 28px;
 }
 
 /* Forced themes set by theme.js; without the attribute, the system preference applies. */

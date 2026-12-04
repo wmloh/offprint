@@ -61,7 +61,21 @@ Enable `"grid": true` in site or page `features` for reading pages; presentation
 
 - `.op-content-card` groups ordinary content with a neutral surface and border. Base CSS only; works outside grids and with scripts off. Interactive [card selectors](../interact/card-panels.md) use `.op-card-panel`.
 - Use `data-op-cell` in an area map; omit it outside a grid or in a preset. On 1080p slides and canvases, keep the contents within the cell's space. Use `data-op-portal` with a nested canvas to make a portal card; its generated Open link takes space below the summary. [Infographic pages](infographic.md)
+- Accent: `data-op-color` or `data-op-role` on the card adds a leading edge in the accent (`--op-card-accent-width`, 4px) over the accent tint mixed into the surface (`--op-card-accent-tint`, 70%), printed as shown. Text stays body colour; a direct `.op-eyebrow` takes the accent. Loud: at most one per slide or section, for the recommendation, decision, or answer.
 - Tokens: `--op-card-surface` and `--op-card-border` follow the theme; `--op-card-radius` and `--op-card-padding` control shape and spacing. Cards avoid breaks when they fit on a printed page, including Reader handouts.
+
+## Stack
+
+```html
+<div class="op-stack" data-op-cell="notes">
+  <div class="op-content-card" data-op-slide-group="prompt"><p class="op-claim">Noise, or a change?</p></div>
+  <div class="op-content-card" data-op-color="blue" data-op-slide-group="answer"><p>A change.</p></div>
+</div>
+```
+
+- `.op-stack` puts its children in one grid area so slide groups that replace each other (`hide prompt, answer`) keep the layout still. The area fits the tallest child; hidden groups keep their space. Works as a grid cell or anywhere in a slide. Styles in `presentation.css`.
+- Stacks only on the live stage (page view and presenting). Without the script, in print, and in Reader handouts, children follow in source order, so write each to read well before the next.
+- Give every child its own group and hide one as the next shows. Two children visible at one step → `slide-stack`.
 
 ## Stat tile
 

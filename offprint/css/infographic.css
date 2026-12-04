@@ -77,6 +77,8 @@
   }
 
   .op-infographic-stage > [data-op-canvas-inactive]:not([data-op-canvas-leaving]) { visibility: hidden; }
+  /* A canvas reached across branches waits hidden while the view first zooms out to the shared ancestor. */
+  .op-infographic-stage > [data-op-canvas-waiting] { visibility: hidden; }
   .op-infographic-stage[data-op-canvas-moving] > [data-op-canvas] { pointer-events: none; }
 
   /* While a canvas is entered or left: the tile's summary stretched with the outline, and the outline itself. */

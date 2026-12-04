@@ -7,7 +7,7 @@ Copyable, comment-heavy pages in [`templates/`](../../templates/) that show how 
 | `reading.html` | reading | Results report: answer-first header (lead claim, fields, stat tiles), claim-led evidence sections (annotated line, interval split view, stat pairs), visible method, explorable results table, limits and next steps |
 | `reading-patterns.html` | reading | Guide header, key numbers + chart map, compare options, process list, timeline, interactive card panel, brief inline help and peek bubble, warning, linked exploration, IMRaD order, chart and diagram chooser, checklist |
 | `deck.html` | presentation | Assertion–evidence decision deck: title claim, decision, metrics, claim + chart + zoom, interval split, walk-through build, quality pairs, options, the ask, backup detail region |
-| `deck-patterns.html` | presentation | Agenda stagger, divider, one big number, prompt → answer, compare in turn, spotlight table, pipeline evidence, billboard claim, bento status, quote, recap |
+| `deck-patterns.html` | presentation | Agenda stagger, divider, one big number, prompt → answer in a stack, compare in turn, spotlight table, pipeline evidence, billboard claim, bento status, quote, recap |
 | `infographic.html` | infographic | Billboard-centred poster: banner, central finding, stat tiles, method and evidence portals into child canvases, 10-step tour |
 | `infographic-patterns.html` | infographic | Gallery root of portal cards into IMRaD, pitch, bento, KPI strip, process (three levels), and compare canvases |
 
@@ -17,7 +17,7 @@ Copyable, comment-heavy pages in [`templates/`](../../templates/) that show how 
 - Match the manifest page title to the page's `h1`. OffPrint supplies the sidebar, the group eyebrow, and the site suffix in the browser title. Keep any authored eyebrow that carries information specific to the page.
 - Move page-JSON `options` used by several pages (roles, glossary tags, terms) to the manifest. Keep the component markup that lets OffPrint detect its features.
 - Data is fictional (a help-desk pilot); replace all words and numbers but keep the structure. No `<style>` or inline styles; per-slide accents and size tweaks go in `assets/site.css` with tokens.
-- Enclosure uses `.op-content-card` ([grid](../layout/grid.md#content-card)); pictograms are inline SVG with `stroke="currentColor"`, `data-op-color` on the `svg`, `aria-hidden="true"` beside text that carries the meaning.
+- Enclosure uses `.op-content-card` ([grid](../layout/grid.md#content-card)), with a `data-op-color` accent on the one card a slide is about; pictograms are inline SVG with `stroke="currentColor"`, `data-op-color` on the `svg`, `aria-hidden="true"` beside text that carries the meaning.
 
 ## Shared hierarchy rules
 
@@ -31,7 +31,7 @@ Copyable, comment-heavy pages in [`templates/`](../../templates/) that show how 
 ## Per mode
 
 - Reading: answer first (BLUF). Header = lead claim with bold number, fields (decision, data, limits), stat row. h2 = short label (outline, search); first sentence under it = claim (NN/g layer-cake scanning). One figure per claim; caption says what to notice. ≤ 1 callout per section, never beside a chart. Guided evidence, then reader-driven exploration last (Segel and Heer martini glass).
-- Presentation: every headline a full-sentence claim, ≤ 2 lines; body is evidence, ≤ ~30 words (Alley assertion–evidence; recall gains reported, replications mixed). Build most slides in speaking order: one idea per Next, dim covered points, focus or zoom what you are discussing (Mayer segmenting and signaling). Slides must read correctly at rest (page view, print, Reader). End on the ask; backups static.
-- Infographic: one plain-language finding in the centre (#betterposter; anecdotal support), banner title = finding. ≤ 25 words in the claim, ≤ 40 per tile, ≤ 6 tiles per canvas; depth in portal child canvases with their own claim headlines; ≤ 3 levels. Tour: one glow per idea, `leave` before returning. Poster eye-tracking: designed scan paths are often not followed; viewers dwell on intro and conclusion. Recognizable pictograms and titles aid recall (Borkin et al.), but memorable is not the same as clear.
+- Presentation: every headline a full-sentence claim, ≤ 2 lines; body is evidence, ≤ ~30 words (Alley assertion–evidence; recall gains reported, replications mixed). One `.op-lead` under a headline at most; questions and recommendations in cards as `.op-claim`. Build most slides in speaking order: one idea per Next, dim covered points, focus or zoom what you are discussing (Mayer segmenting and signaling). Slides must read correctly at rest (page view, print, Reader). End on the ask; backups static.
+- Infographic: one plain-language finding in the centre (#betterposter; anecdotal support), banner title = finding. ≤ 25 words in the claim, ≤ 40 per tile, ≤ 6 tiles per canvas; depth in portal child canvases with their own claim headlines; ≤ 3 levels. Tour: one glow per idea, tile keys only (they route to their canvas). Poster eye-tracking: designed scan paths are often not followed; viewers dwell on intro and conclusion. Recognizable pictograms and titles aid recall (Borkin et al.), but memorable is not the same as clear.
 
 [Authoring](../AUTHORING.md) · [Presentation](../layout/presentation.md) · [Infographic](../layout/infographic.md) · [Grid](../layout/grid.md)

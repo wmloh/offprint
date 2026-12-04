@@ -150,6 +150,15 @@ body:is(:has(> .op-sidebar), :where(html[data-op-sidebar-expected] body)) {
   break-inside: avoid;
 }
 
+/* An accented card keeps body-coloured text and gains a coloured leading edge over a light tint of the accent. */
+.op-content-card:is([data-op-color], [data-op-role]) {
+  border-inline-start: var(--op-card-accent-width) solid var(--op-accent);
+  background: color-mix(in srgb, var(--op-accent-bg) var(--op-card-accent-tint), var(--op-card-surface));
+  color: var(--op-text);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
 .op-content-card > :first-child { margin-block-start: 0; }
 .op-content-card > :last-child { margin-block-end: 0; }
 

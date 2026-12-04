@@ -73,7 +73,8 @@ Start a new page from the matching annotated template in `templates/` (reading, 
 
 - Put settings used by two or more pages in `site.js`, including shared feature overrides, `options.roles`, `options.tags`, `options.tooltips.terms`, `options.citations.entries`, `options.math.macros`, `options.shortcuts`, `selectionGroups`, `parameterScopes`, `sources`, and `assets`. [Manifest](setup/manifest.md)
 - Page JSON holds page-specific feature overrides and options. Add `"mode": "presentation"` there for a fixed-canvas deck, or `"mode": "infographic"` for a one-canvas poster, in a mixed site. [Presentation pages](layout/presentation.md) · [Infographic pages](layout/infographic.md)
-- Decks: arrange slides with `data-op-slide-layout="title"` or a grid preset or map, name step targets with `data-op-slide-group`, and order them in `data-op-slide-steps`. Use grids and `.op-stat` tiles on reading pages too instead of custom layout CSS. [Grids and stat tiles](layout/grid.md)
+- Decks: arrange slides with `data-op-slide-layout="title"` or a grid preset or map, name step targets with `data-op-slide-group`, and order them in `data-op-slide-steps`. Size text with `.op-lead`, `.op-claim`, the slide type-scale tokens, and `data-op-slide-style="bold"` on `main` for large type; mark the key card with `data-op-color` on `.op-content-card`; wrap groups that replace each other in `.op-stack`. Use grids and `.op-stat` tiles on reading pages too instead of custom layout CSS. [Presentation type scale](layout/presentation.md#type-scale) · [Grids and stat tiles](layout/grid.md)
+- Infographics: write `data-op-tour` steps as tile keys only; a key on another canvas zooms there and back. Write `canvas-id:key` only for a key that several canvases share, and keep each step's keys on one canvas. [Glow and tour](layout/infographic.md#glow-and-tour)
 - The manifest is strict JSON inside one `window.OffPrintSite = {…};` assignment: no comments, trailing commas, or expressions.
 - Register every page in `pages`. An unlisted page is missing from navigation, prev/next links, search, and export page pickers.
 
@@ -105,7 +106,7 @@ Take the first rung that works. Moving down a rung requires that every rung abov
 
 ## Styling
 
-- Order of preference: semantic classes and text roles (`.op-eyebrow`, `.op-fields`, callouts, tags), then `data-op-role` or `data-op-color`, then token overrides, then rules in `site.css`. [Tokens](layout/tokens.md) · [Roles](layout/roles.md) · [Text roles](layout/text-roles.md)
+- Order of preference: semantic classes and text roles (`.op-eyebrow`, `.op-fields`, `.op-lead`, `.op-claim`, callouts, tags), then `data-op-role` or `data-op-color`, then token overrides, then rules in `site.css`. [Tokens](layout/tokens.md) · [Roles](layout/roles.md) · [Text roles](layout/text-roles.md)
 - Restyle by overriding tokens on `:root` or a wrapper. Set `-light`/`-dark` inputs where a token has them.
 - One author stylesheet, `assets/site.css`. Its rules use token variables only (`var(--op-…)`): no literal colours, fonts, font sizes, or spacing. Do not restyle `.op-*` internals. Do not use `<style>` blocks or style-bearing `style=""` attributes in pages.
 - Reserve accent colours for a small set of site-wide meanings. Define a role with a tip and reuse it across prose, tags, callouts, SVG, and legends. Tags with the same purpose can share a colour. Use explicit labels or grouping to distinguish them.
@@ -114,7 +115,7 @@ Take the first rung that works. Moving down a rung requires that every rung abov
 ### Visual composition
 
 - Start with OffPrint’s reading styles. Decide what readers should notice first, then give that content the strongest emphasis. Use short, descriptive headings and lead each section with its main point so readers can scan for what they need.
-- Let heading size show the structure. Use bold for key words or action labels, and keep secondary labels subdued but readable. Keep labels and captions close to what they describe, give related items a consistent look, and leave more space between topics than within them.
+- Let heading size show the structure. Open a section or slide with one `.op-lead` paragraph and state a recommendation or question as one `.op-claim`. Use bold for key words or action labels, and keep secondary labels subdued but readable. Keep labels and captions close to what they describe, give related items a consistent look, and leave more space between topics than within them.
 - Keep section backgrounds neutral so accent colours can draw attention to specific content. Let OffPrint’s headings and section lines mark section boundaries. Reserve tinted backgrounds for small elements such as callouts and tags.
 - Use infographic tiles in regular reading pages to organize short, related blocks side by side and give key points more emphasis than surrounding prose. Vary the treatment where it helps readers scan or compare. Use short Markdown-formatted text, small graphs such as sparklines, or horizontal pill bars for comparisons and progress. Keep full charts and interactive card panels in their own page sections, outside the tiles. [Grids and stat tiles](layout/grid.md)
 - When a diagram, chart, or example makes a long explanation easier to grasp, lead with it and state the takeaway briefly. Keep essential context and caveats visible beside the visual.
@@ -181,6 +182,7 @@ Every page must work in both **Reader** and **Interactive** standalone export. [
 
 - Native `title` tooltips, untagged tips (red underline), unclassified tags (dashed outline), and a row of neutral tags for distinct meanings.
 - Literal hex, rgb, or px values in page markup or `site.css`, `<style>` blocks, and inline colour styles.
+- Custom lead, claim, callout-card, slide type-size, or overlap (`grid-area`) rules in `site.css` where `.op-lead`, `.op-claim`, card accents, slide tokens, or `.op-stack` apply.
 - Hand-built tabs, accordions, modals, tooltips, charts, diagrams, sortable tables, quizzes, or scroll animations.
 - `fetch`, ES modules, CDN links, `file://`, absolute or drive paths, and wrong-case paths.
 - Edits inside `offprint/`. Use of `OffPrint._*` internals. Hand-edited `generated/` files.

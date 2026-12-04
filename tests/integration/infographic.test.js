@@ -397,7 +397,7 @@ test('each canvas has a URL fragment with history, and links into nested content
   assert.equal(p.deck.current.id, 'results');
   p.navigate(base + '#protocol');
   assert.equal(p.deck.current.id, 'protocol');
-  assert.equal(p.animations.length, before + 14, 'sibling jumps switch without a zoom');
+  assert.equal(p.animations.length, before + 21, 'a jump between branches first zooms out to the shared ancestor');
   p.changeHash('#missing');
   assert.equal(p.deck.current.id, 'study');
 
@@ -473,7 +473,7 @@ test('the root tour parses glow, enter, and leave clauses and reports malformed 
     ['infographic-tour', 'study', 'Tour step 2: "zoom" is not a tour verb; tours only glow tiles and enter or leave canvases.'],
     ['infographic-tour', 'study', 'Tour step 3: "enter" names exactly one child canvas.'],
     ['infographic-tour', 'study', 'Tour step 4: "protocol" is not a child canvas of "study".'],
-    ['infographic-tour', 'study', 'Tour step 5: canvas "study" has no tile "nowhere".'],
+    ['infographic-tour', 'study', 'Tour step 5: no canvas has a tile "nowhere".'],
     ['infographic-tour', 'study', 'Tour step 6: "leave" cannot go above the root canvas.'],
     ['infographic-tour', 'study', 'Tour step 7: "leave" cannot go above the root canvas.'],
     ['infographic-tour', 'study', 'Tour step 8: a glow clause names no tile.']
@@ -599,6 +599,88 @@ test('history and Interactive replay store the shown canvas and tour step', () =
     globals: { history: { state: { offprintInfographic: { canvas: 'methods', tour: 3 } }, pushState() {}, replaceState() {} } } });
   assert.equal(reloaded.deck.tour.step, 3);
   assert.deepEqual(glowing(reloaded), ['setup']);
+});
+
+// Adds a tile to the protocol canvas and two to the results canvas, one repeating the methods canvas's "setup".
+function routedSource(script) {
+  return nestedSource.replace('<section data-op-canvas id="study"', `<section data-op-canvas id="study" data-op-tour="${script}"`)
+    .replace('<div class="op-anim" id="protocol-anim">Steps</div>', '<p data-op-cell="steps">Four steps.</p>')
+    .replace('<section data-op-canvas id="protocol">', '<section data-op-canvas id="protocol" data-op-grid="steps">')
+    .replace('<section data-op-canvas id="results" aria-label="Detailed results">',
+      '<section data-op-canvas id="results" aria-label="Detailed results" data-op-grid="runs setup">' +
+      '<p data-op-cell="runs">Three runs.</p><p data-op-cell="setup">Same sensor.</p>');
+}
+
+const routedScript = 'claim; steps; runs; methods:setup; claim, results; results:setup; setup';
+
+test('tour tile keys route to the canvas that defines them, and qualified keys pick among repeats', () => {
+  const p = nested(routedSource(routedScript));
+  assert.deepEqual(p.diagnostics, []);
+  p.button('Tour').click();
+  const seen = [[p.deck.current.id, glowing(p).join(' ')]];
+  for (let i = 0; i < 6; i++) {
+    p.key('ArrowRight');
+    seen.push([p.deck.current.id, glowing(p).join(' ')]);
+  }
+  assert.deepEqual(seen, [['study', 'claim'], ['protocol', 'steps'], ['results', 'runs'], ['methods', 'setup'],
+    ['study', 'claim results'], ['results', 'setup'], ['results', 'setup']], 'a key in the shown canvas wins');
+  assert.deepEqual(p.history.map(entry => [new URL(entry.href).hash, plain(entry.state.offprintInfographic)]),
+    [['#protocol', { canvas: 'protocol', tour: 2 }], ['#results', { canvas: 'results', tour: 3 }],
+      ['#methods', { canvas: 'methods', tour: 4 }], ['#study', { canvas: 'study', tour: 5 }],
+      ['#results', { canvas: 'results', tour: 7 }]]);
+
+  const broken = nested(routedSource('setup; nowhere; nobody:claim; study:nowhere; claim, runs'));
+  assert.deepEqual(broken.diagnostics.map(item => item.message), [
+    'Tour step 1: tile "setup" is on canvases "methods", "results"; write "methods:setup" or another canvas ID before it.',
+    'Tour step 2: no canvas has a tile "nowhere".',
+    'Tour step 3: "nobody:claim" names no canvas "nobody".',
+    'Tour step 4: canvas "study" has no tile "nowhere".',
+    'Tour step 5: tile "runs" is on canvas "results", not "study" with the step\'s other tiles; glow it in its own step.'
+  ]);
+  assert.equal(broken.deck.tour.length, 5);
+});
+
+test('a routed step between branches zooms out to the shared ancestor, then into the destination', () => {
+  const p = nested(routedSource(routedScript));
+  const canvas = id => p.document.getElementById(id);
+  p.deck.tour.go(2);
+  const before = p.animations.length;
+  p.key('ArrowRight');
+  assert.equal(p.deck.current.id, 'results');
+  const out = p.animations.slice(before);
+  assert.equal(out.length, 7);
+  assert.ok(out.every(animation => animation.options.direction === 'reverse'));
+  assert.ok(out.some(animation => animation.el === canvas('study')), 'the shared root is the outer layer');
+  assert.ok(canvas('results').hasAttribute('data-op-canvas-waiting'));
+  assert.ok(canvas('study').hasAttribute('data-op-canvas-leaving'));
+  out.at(-1).onfinish();
+  const into = p.animations.slice(before + 7);
+  assert.equal(into.length, 7);
+  assert.ok(into.every(animation => animation.options.direction === 'normal'));
+  assert.ok(into.some(animation => animation.el === canvas('results')));
+  assert.equal(canvas('results').hasAttribute('data-op-canvas-waiting'), false);
+  into.at(-1).onfinish();
+  assert.equal(p.stage.querySelector('[data-op-canvas-leaving], [data-op-canvas-waiting]'), null);
+
+  p.key('ArrowRight');
+  p.key('ArrowLeft');
+  assert.equal(p.document.querySelectorAll('[data-op-canvas-waiting]').length, 1);
+  p.deck.tour.go(5);
+  assert.equal(p.stage.querySelector('[data-op-canvas-waiting]'), null, 'a newer move settles the pending zoom');
+});
+
+test('Interactive replay resumes a routed tour step on its canvas', () => {
+  const routes = [];
+  const presentationRoute = (position, ...route) => routes.push([{ ...position }, ...route]);
+  const p = nested(routedSource(routedScript), { presentationRoute });
+  p.deck.show('', null, false);
+  p.deck.tour.go(3);
+  assert.deepEqual(routes.at(-1), [{ slide: 'results', step: 3 }, 'results', '', false, true]);
+  const saved = p.OP._readerState.capture();
+  const copy = nested(routedSource(routedScript), { presentationRoute });
+  assert.equal(copy.OP._readerState.replay(saved).issues.length, 0);
+  copy.deck.show('', null, false);
+  assert.deepEqual([copy.deck.current.id, copy.deck.tour.step, glowing(copy)], ['results', 3, ['runs']]);
 });
 
 test('count-ups and sparkline draws replay on page open and each time their canvas is shown', () => {

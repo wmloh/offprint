@@ -33,6 +33,7 @@
     billboard b a c           one big claim in the centre, support either side (fill order: a, b, c)
     bento    a a b c / a a d d / e f d d   dashboard mosaic, two big tiles and four small
     Or write your own map: data-op-grid="chart chart notes" and data-op-cell on each child.
+    Stack: class="op-stack" on a cell overlaps its children, for groups that replace each other.
   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
   -->
   <link rel="stylesheet" href="../offprint.css">
@@ -94,11 +95,12 @@
 
     <!-- ┌─ PROMPT, THEN ANSWER ─────────────────────────────────────────────────────────────────────────────────┐
          JOB      Ask the audience a question, let them look at the evidence, then reveal the answer.
-         LAYOUT   Custom map; the notes cell holds both cards. "hide prompt, answer" in one step swaps them.
-                  Hidden groups keep their space, so the answer appears below the faded prompt. To overlap them,
-                  stack both cards in one CSS grid area in site.css (scoped to .op-presentation-stage).
+         LAYOUT   Custom map; the notes cell is an .op-stack, so both cards share one area sized to the taller
+                  card and "hide prompt, answer" swaps them in place. The question is an .op-claim; the answer
+                  card's accent marks it as the resolution.
          STEPS    (rest: chart + prompt) → hide prompt, show answer → focus chart.
-         AT REST  Page view and Reader show BOTH cards: write the prompt so it still reads well beside the answer.
+         AT REST  Page view shows the answer. Print and Reader list BOTH cards in source order: write the prompt so
+                  it still reads well before the answer.
     └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘ -->
     <section id="pattern-prompt" data-op-slide data-op-grid="chart chart notes"
              data-op-slide-steps="hide prompt, answer; focus chart">
@@ -120,12 +122,12 @@
         </div>
         <figcaption>Fictional data.</figcaption>
       </figure>
-      <div data-op-cell="notes">
+      <div class="op-stack" data-op-cell="notes">
         <div class="op-content-card" data-op-slide-group="prompt">
           <p class="op-eyebrow">Your turn</p>
-          <p><strong>Look at weeks 1–4 against 5–8. Noise, or a change?</strong></p>
+          <p class="op-claim">Look at weeks 1–4 against 5–8. Noise, or a change?</p>
         </div>
-        <div class="op-content-card" data-op-slide-group="answer">
+        <div class="op-content-card" data-op-color="blue" data-op-slide-group="answer">
           <p class="op-eyebrow">Answer</p>
           <p>A change: <strong>every</strong> week after launch is lower than <strong>every</strong> week before it.</p>
         </div>

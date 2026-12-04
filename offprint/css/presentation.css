@@ -15,7 +15,7 @@
     height: 1080px;
     zoom: var(--op-slide-scale, 1);
     color: var(--op-text, #252a34);
-    font: 28px/1.45 var(--op-font, system-ui);
+    font: var(--op-slide-body-size, 28px)/1.45 var(--op-font, system-ui);
   }
 
   .op-deck-page [data-op-slide] { scroll-margin-block-start: calc(3.75rem / var(--op-slide-scale, 1)); }
@@ -157,10 +157,54 @@
     display: none;
   }
 
-  .op-presentation-stage > [data-op-slide] > :is(h1, h2, h3):first-child {
+  /* Slide type scale (tokens.css): the first heading, after an optional leading eyebrow, is the headline; leads and
+     claims take the slide sizes. */
+  .op-presentation-stage > [data-op-slide] > :is(h1, h2, h3):where(:first-child, .op-eyebrow:first-child + *) {
     margin: 0 0 0.5em;
-    font-size: 2em;
-    line-height: 1.15;
+    font-size: var(--op-slide-headline-size, 56px);
+    font-weight: var(--op-slide-headline-weight, 600);
+    line-height: 1.12;
+    letter-spacing: var(--op-slide-headline-tracking, normal);
+    text-wrap: balance;
+  }
+
+  .op-presentation-stage > [data-op-slide] {
+    --op-lead-size: var(--op-slide-lead-size, 34px);
+    --op-claim-size: var(--op-slide-claim-size, 44px);
+  }
+
+  .op-presentation-stage > [data-op-slide] .op-lead { max-inline-size: 62ch; }
+
+  /* Bold deck preset on the deck's main element or one slide: larger headlines, leads, and claims, a wider inset,
+     roomier cards, and a stronger glow on title slides. */
+  .op-presentation-stage[data-op-slide-style="bold"],
+  .op-presentation-stage > [data-op-slide][data-op-slide-style="bold"] {
+    --op-slide-padding: 104px 128px;
+    --op-slide-title-size: 108px;
+    --op-slide-headline-size: 72px;
+    --op-slide-headline-weight: 720;
+    --op-slide-headline-tracking: -0.035em;
+    --op-slide-lead-size: 36px;
+    --op-slide-claim-size: 54px;
+    --op-card-padding: var(--op-space-6, 32px);
+  }
+
+  :is(.op-presentation-stage[data-op-slide-style="bold"] > [data-op-slide], .op-presentation-stage > [data-op-slide][data-op-slide-style="bold"])[data-op-slide-layout="title"] {
+    --op-slide-glow: 30%;
+  }
+
+  /* Stack: children share one grid area, so groups that replace each other keep the layout still. Hidden groups keep
+     their space, and the area fits the tallest child. Only the live stage stacks; without the script, in print, and in
+     Reader handouts the children follow in source order. */
+  .op-presentation-stage .op-stack,
+  .op-presentation-stage [data-op-grid-context="slide"] > [data-op-grid-cell].op-stack {
+    display: grid;
+    align-content: start;
+  }
+
+  .op-presentation-stage .op-stack > * {
+    grid-area: 1 / 1;
+    margin: 0;
   }
 
   .op-presentation-stage [data-op-slide-detail] {
@@ -208,17 +252,17 @@
   .op-presentation-stage > [data-op-slide][data-op-slide-layout="title"] > :is(h1, h2) {
     max-inline-size: 16ch;
     margin: 0 0 0.4em;
-    font-size: 3.75em;
+    font-size: var(--op-slide-title-size, 105px);
     font-weight: 720;
     line-height: 1.05;
     letter-spacing: -0.03em;
     text-wrap: balance;
   }
 
-  .op-presentation-stage > [data-op-slide][data-op-slide-layout="title"] > :not(:is(h1, h2, .op-eyebrow)) {
+  .op-presentation-stage > [data-op-slide][data-op-slide-layout="title"] > :not(:is(h1, h2, .op-eyebrow, .op-claim)) {
     max-inline-size: 48ch;
     margin-block: 0 0.6em;
-    font-size: 1.2em;
+    font-size: var(--op-slide-lead-size, 34px);
     line-height: 1.4;
   }
 

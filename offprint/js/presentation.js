@@ -26,12 +26,13 @@
   var MEASURE = 'data-op-slide-measure';
   var EMPHASIS = [FOCUS, ZOOM, EMPHASIS_PATH, BACKDROP];
   var AUTHORED = ['data-op-slide', 'data-op-slide-group', 'data-op-slide-steps', 'data-op-slide-transition', 'data-op-slide-reveal',
-    'data-op-slide-detail', 'data-op-slide-layout'];
+    'data-op-slide-detail', 'data-op-slide-layout', 'data-op-slide-style'];
   var MARKERS = [INACTIVE, UNREVEALED, LEAVING, INERT, DIM, SPOTLIGHT, EASED, MEASURE].concat(EMPHASIS);
   var REPLACED = {
     'data-op-slide-build': 'Use data-op-slide-group="key"; groups without a data-op-slide-steps script show in order.'
   };
   var LAYOUTS = ['title'];
+  var STYLES = ['bold'];
   var ZOOM_FIT = 0.8;
   var ZOOM_MAX = 3;
   var MOTION = { slide: 220, enter: 190, exit: 130, stagger: 45, maxDelay: 180, easing: 'ease-out' };
@@ -150,6 +151,8 @@
                 'Choose ' + LAYOUTS.join(', ') + ', or arrange the slide with data-op-grid or data-op-grid-preset.',
               [name, attribute.value]);
           }
+        } else if (name === 'data-op-slide-style') {
+          checkStyle(el, el === slide);
         } else if ((name === 'data-op-slide-steps' || name === 'data-op-slide-transition') && el !== slide) {
           boot.report('slide-attribute', 'presentation', el, name + ' applies only to a slide section.',
             'Move it to section[data-op-slide].', name);
@@ -157,6 +160,34 @@
           boot.report('slide-attribute', 'presentation', el, 'data-op-slide-reveal applies only to a slide group.',
             'Add data-op-slide-group="key" to the element, or remove the reveal.', name);
         }
+      });
+    });
+  }
+
+  // The deck style preset belongs on the deck's main element or on one slide section.
+  function checkStyle(el, placed) {
+    var name = 'data-op-slide-style';
+    var value = el.getAttribute(name);
+    if (!placed) {
+      boot.report('slide-attribute', 'presentation', el, name + ' applies only to the deck or a slide section.',
+        'Move it to main.op-page or section[data-op-slide].', name);
+    } else if (!STYLES.includes(value)) {
+      boot.report('slide-attribute', 'presentation', el, 'Unknown ' + name + ' value "' + value + '".',
+        'Choose ' + STYLES.join(', ') + ', or remove the attribute for the standard type scale.', [name, value]);
+    }
+  }
+
+  // Children of a stack share one area, so at most one may be visible at any step (rest matches the last step).
+  function checkStacks(record) {
+    record.slide.querySelectorAll('.op-stack').forEach(function (stack) {
+      var kids = Array.from(stack.children);
+      record.states.some(function (state, step) {
+        var shown = kids.filter(function (kid) { return !hiddenIn(record, state, kid); });
+        if (shown.length < 2) return false;
+        boot.report('slide-stack', 'presentation', stack, 'Slide "' + record.slide.id + '": ' + shown.length +
+          ' stacked children show together at step ' + step + '.',
+          'Give each child of .op-stack its own group and hide one as the next shows, as in "hide prompt, answer".', step);
+        return true;
       });
     });
   }
@@ -295,6 +326,7 @@
       title: OP._slideHeading(slide)?.textContent.trim().replace(/\s+/g, ' ') || slide.id,
       motion: variant(slide, 'data-op-slide-transition', ['fade', 'slide', 'none']) };
     record.states = computeStates(record);
+    checkStacks(record);
     return record;
   }
 
@@ -1249,6 +1281,7 @@
     });
     if (!slides.length) return;
     stage = page;
+    if (stage.hasAttribute('data-op-slide-style')) checkStyle(stage, true);
     OP._searchHeadingIds(doc, stage);
     stage.classList.add('op-presentation-stage');
     html.classList.add('op-deck-page');

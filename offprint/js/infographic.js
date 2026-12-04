@@ -15,6 +15,7 @@
   var LEAVING = 'data-op-canvas-leaving';
   var INERT = 'data-op-canvas-inert';
   var MOVING = 'data-op-canvas-moving';
+  var WAITING = 'data-op-canvas-waiting';
   var READY = 'data-op-portal-ready';
   var TILE = 'data-op-tile';
   var GLOW = 'data-op-tile-glow';
@@ -42,7 +43,8 @@
   var MARKUP = 'Use one main.op-page directly inside body whose content is one section[data-op-canvas] with a unique ID.';
   var NESTING = 'Place each child section[data-op-canvas] with a unique ID inside its own data-op-portal tile.';
   var TOUR = 'Write data-op-tour on the root canvas as "[glow] tile…", "enter child-id", and "leave" clauses, "," within a ' +
-    'step and ";" between steps.';
+    'step and ";" between steps. A tile key routes to the canvas that defines it; write "canvas-id:tile" for a key ' +
+    'that several canvases use.';
   var FIT = 'Keep each canvas within its 1920×1080 frame: shorten text, shrink figures or stat tiles, or move detail ' +
     'into a child canvas behind a data-op-portal tile.';
   var listeners = new Map();
@@ -152,7 +154,10 @@
       animation.onfinish = null;
       animation.cancel();
     });
-    order.forEach(function (record) { record.canvas.removeAttribute(LEAVING); });
+    order.forEach(function (record) {
+      record.canvas.removeAttribute(LEAVING);
+      record.canvas.removeAttribute(WAITING);
+    });
     stage.querySelectorAll('.op-infographic-ghost, .op-infographic-frame').forEach(function (layer) { layer.remove(); });
     stage.removeAttribute(MOVING);
   }
@@ -195,12 +200,12 @@
   // through the portal on the path.
   function zoom(previous, next) {
     var entering = above(previous, next);
-    if (!entering && !above(next, previous)) return;
+    if (!entering && !above(next, previous)) return route(previous, next);
     var inner = entering ? next.canvas : previous.canvas;
     var outer = entering ? previous.canvas : next.canvas;
     var portal = childToward(entering ? next : previous, entering ? previous : next).portal;
     var r = rectIn(portal);
-    if (!r.w || !r.h || !inner.animate || !outer.animate) return;
+    if (!r.w || !r.h || !inner.animate || !outer.animate) return false;
     var look = root.getComputedStyle(portal);
     var radius = parseFloat(look.borderTopLeftRadius) || 0;
     var border = parseFloat(look.borderTopWidth) || 0;
@@ -247,6 +252,26 @@
     var timing = { duration: ZOOM.duration, fill: 'both', direction: entering ? 'normal' : 'reverse' };
     keys.forEach(function (pair) { motion.push(pair[0].animate(pair[1], timing)); });
     motion[motion.length - 1].onfinish = settleMotion;
+    return true;
+  }
+
+  // A move between branches zooms out to the nearest shared ancestor and then into the destination, which stays
+  // hidden until the second zoom starts.
+  function route(previous, next) {
+    var shared = previous.parent;
+    while (shared && !above(shared, next)) shared = shared.parent;
+    if (!shared) return false;
+    next.canvas.setAttribute(WAITING, '');
+    shared.canvas.setAttribute(LEAVING, '');
+    if (!zoom(previous, shared)) {
+      settleMotion();
+      return false;
+    }
+    motion[motion.length - 1].onfinish = function () {
+      settleMotion();
+      zoom(shared, next);
+    };
+    return true;
   }
 
   function show(next, target, focus, animate) {
@@ -472,8 +497,9 @@
     boot.report('infographic-tour', 'infographic', target, message, correction, detail);
   }
 
-  // Steps run from the root. Within a step, enter and leave clauses move in order, and tile keys resolve in the canvas
-  // the step ends on. A failed clause is dropped; a step whose clauses all fail only clears the glow.
+  // Steps run from the root. Within a step, enter and leave clauses move in order, then tile keys resolve in the canvas
+  // reached so far, or else route the step to the one canvas that defines them ("canvas-id:key" names it outright).
+  // One step glows tiles of one canvas. A failed clause is dropped; a step whose clauses all fail only clears the glow.
   function readTour() {
     stage.querySelectorAll('[data-op-tour]').forEach(function (el) {
       if (el !== canvas) tourIssue(el, 'data-op-tour applies only to the root canvas.', 'data-op-tour',
@@ -483,6 +509,7 @@
     if (script === null) return [];
     var steps = [];
     var at = order[0];
+    var byId = new Map(order.map(function (record) { return [record.canvas.id, record]; }));
     var parts = script.split(';');
     parts.forEach(function (part, index) {
       var number = steps.length + 1;
@@ -514,13 +541,40 @@
       });
       var tiles = [];
       keys.filter(function (key, i) { return keys.indexOf(key) === i; }).forEach(function (key) {
-        if (at.tiles.has(key)) tiles.push.apply(tiles, at.tiles.get(key));
-        else issue('canvas "' + at.canvas.id + '" has no tile "' + key + '".', key);
+        var target = tileCanvas(key, at, byId, issue);
+        if (!target) return;
+        if (target.record !== at && tiles.length) {
+          return issue('tile "' + key + '" is on canvas "' + target.record.canvas.id + '", not "' + at.canvas.id +
+            '" with the step\'s other tiles; glow it in its own step.', key);
+        }
+        at = target.record;
+        at.tiles.get(target.name).forEach(function (tile) { if (!tiles.includes(tile)) tiles.push(tile); });
       });
       steps.push({ record: at, tiles: tiles });
     });
     if (!steps.length) tourIssue(canvas, 'The tour has no steps.', script);
     return steps;
+  }
+
+  // The canvas a tour tile key glows in: the named one for "canvas-id:key", the current one when it has the key, or the
+  // only canvas that defines it.
+  function tileCanvas(key, at, byId, issue) {
+    var split = key.lastIndexOf(':');
+    if (split > 0) {
+      var id = key.slice(0, split);
+      var name = key.slice(split + 1);
+      var named = byId.get(id);
+      if (!named) return issue('"' + key + '" names no canvas "' + id + '".', key);
+      if (!named.tiles.has(name)) return issue('canvas "' + id + '" has no tile "' + name + '".', key);
+      return { record: named, name: name };
+    }
+    if (at.tiles.has(key)) return { record: at, name: key };
+    var found = order.filter(function (record) { return record.tiles.has(key); });
+    if (found.length === 1) return { record: found[0], name: key };
+    if (!found.length) return issue('no canvas has a tile "' + key + '".', key);
+    var names = found.map(function (record) { return '"' + record.canvas.id + '"'; }).join(', ');
+    return issue('tile "' + key + '" is on canvases ' + names + '; write "' + found[0].canvas.id + ':' + key +
+      '" or another canvas ID before it.', key);
   }
 
   function glow(tiles) {

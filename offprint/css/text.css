@@ -1,7 +1,9 @@
 /* Text roles for visual hierarchy. CSS only; tokens.css sets sizes, colour, and case.
    Eyebrow: <p class="op-eyebrow">What happens</p> placed directly before the heading or block it introduces.
    Labelled fields: <dl class="op-fields"><dt>Inputs</dt><dd>…</dd>…</dl>, optionally with <div> around each pair.
-   Colours come from data-op-color or data-op-role on the eyebrow, the list, or one label. */
+   Lead: <p class="op-lead">…</p>, the larger opening paragraph after a heading. Claim: <p class="op-claim">…</p>, a bold
+   one-sentence assertion. Colours come from data-op-color or data-op-role on the eyebrow, the list, one label, or the
+   claim. Slides map lead and claim sizes to the slide type scale (presentation.css). */
 
 /* Eyebrows: a few words of muted small caps that set context before the reader reaches the main text. Write them in
    sentence case; CSS capitalizes, so screen readers read words rather than letters. */
@@ -42,6 +44,32 @@
 /* In a page header, the eyebrow takes the title's own top margin (base.css h1: 2em at 1.875em), so titles keep
    their place across pages. */
 .op-page > header > .op-eyebrow:first-child:has(+ h1) { margin-top: calc(3.75 * var(--op-font-size)); }
+
+/* Lead: a short opening paragraph a step above body text, so it reads before the detail that follows. */
+.op-lead {
+  font-size: var(--op-lead-size);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+/* Claim: the one sentence a reader should remember. Its own space above and below sets it apart from the text around
+   it; an accent colours its bold words while the rest stays body colour. */
+.op-claim {
+  font-size: var(--op-claim-size);
+  font-weight: var(--op-claim-weight);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.op-page .op-claim:not(.op-eyebrow + *) { margin-block: 0.6em; }
+.op-page .op-claim:first-child { margin-block-start: 0; }
+.op-page .op-claim:last-child { margin-block-end: 0; }
+
+.op-claim:is([data-op-color], [data-op-role]) {
+  --op-strong: var(--op-accent);
+  color: var(--op-text);
+}
 
 /* Labelled fields: muted labels in an aligned column beside their values, one row per label. Rows stack when the
    list is narrow, such as in split views, cards, and phones. Cells stretch to the row so the hairlines between rows

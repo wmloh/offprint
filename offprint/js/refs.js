@@ -8,7 +8,6 @@
     return;
   }
 
-  var NAMES = { figure: 'Figure', table: 'Table', equation: 'Equation' };
   var MAX_AUTHORS = 6;
   var PREVIEW_DELAY = 250;
   var PREVIEW_BLOCKS = 3;
@@ -24,42 +23,13 @@
     return boot ? component.flag(el, name, 'references') : el.hasAttribute('data-op-' + name);
   }
 
-  function label(kind, n) {
-    return kind === 'equation' ? NAMES.equation + ' (' + n + ')' : NAMES[kind] + ' ' + n;
-  }
-
   // Numbers items per kind in the order given: [{ kind }] -> [{ kind, n, label }].
   function numberItems(items) {
     var counts = {};
     return items.map(function (item) {
       counts[item.kind] = (counts[item.kind] || 0) + 1;
-      return { kind: item.kind, n: counts[item.kind], label: label(item.kind, counts[item.kind]) };
+      return { kind: item.kind, n: counts[item.kind], label: OffPrint._numberLabel(item.kind, counts[item.kind]) };
     });
-  }
-
-  // What a numberable element is, or null. Figures and tables need a caption or an id (or data-op-number);
-  // display equations need an id unless the manifest asks for all of them.
-  function kindOf(el, allEquations) {
-    if (flag(el, 'no-number') || el.closest('.op-tooltip')) return null;
-    var asked = flag(el, 'number');
-    var tag = el.tagName;
-    if (tag === 'FIGURE') {
-      if (el.parentElement && el.parentElement.closest('figure')) return null;
-      if (!asked && !el.id && !el.querySelector(':scope > figcaption')) return null;
-      var hasTable = !!el.querySelector('table');
-      // Charts drawn from a table, pictures, and math outside the table make it a figure.
-      var visual = el.querySelector('svg, img, canvas, video, [data-op-chart], .op-math:not(table .op-math)');
-      return hasTable && !visual ? 'table' : 'figure';
-    }
-    if (tag === 'TABLE') {
-      if (el.closest('figure')) return null;
-      return asked || el.id || el.querySelector(':scope > caption') ? 'table' : null;
-    }
-    if (el.matches('.op-math[data-op-display]') && flag(el, 'display')) {
-      if (el.closest('figure, .op-tooltip')) return null;
-      return asked || el.id || allEquations ? 'equation' : null;
-    }
-    return null;
   }
 
   function addLabel(holder, text) {
@@ -68,39 +38,36 @@
     span.textContent = text;
     var hasText = holder.textContent.trim() !== '';
     holder.insertBefore(span, holder.firstChild);
-    if (hasText) span.after(' ');
+    if (hasText) holder.insertBefore(document.createTextNode(' '), span.nextSibling);
   }
 
-  function applyNumber(el, kind, n) {
-    var text = label(kind, n);
-    el.setAttribute('data-op-label', text);
-    if (kind === 'equation') {
+  function applyNumber(item) {
+    var el = item.el;
+    el.setAttribute('data-op-label', item.label);
+    if (item.kind === 'equation') {
       // An attribute rather than a child, so re-rendering the TeX keeps it.
-      el.setAttribute('data-op-equation-label', '(' + n + ')');
+      el.setAttribute('data-op-equation-label', '(' + item.n + ')');
       return;
     }
-    var caption = el.querySelector(el.tagName === 'TABLE' ? ':scope > caption' : ':scope > figcaption');
+    var caption = OffPrint._ownCaption(el);
     if (!caption) {
       caption = document.createElement(el.tagName === 'TABLE' ? 'caption' : 'figcaption');
       if (el.tagName === 'TABLE') el.insertBefore(caption, el.firstChild);
       else el.appendChild(caption);
     }
-    addLabel(caption, text);
+    addLabel(caption, item.caption);
   }
 
-  function numberPage(pages, site) {
+  function equationsOption(site) {
     var equations = boot ? component.option('references', null, 'equations', 'labeled', function (value) {
       return value === 'all' || value === 'labeled';
     }) : site.refs && site.refs.equations;
-    var allEquations = equations === 'all';
-    var found = [];
-    pages.forEach(function (page) {
-      OffPrint._all('figure, table, .op-math[data-op-display]', page).forEach(function (el) {
-        var kind = kindOf(el, allEquations);
-        if (kind) found.push({ el: el, kind: kind });
-      });
-    });
-    numberItems(found).forEach(function (item, i) { applyNumber(found[i].el, item.kind, item.n); });
+    return equations === 'all';
+  }
+
+  function numberPage(pages, site) {
+    var found = OffPrint._numbered(pages, equationsOption(site));
+    found.forEach(applyNumber);
     return found.length;
   }
 
@@ -257,6 +224,12 @@
         if (!isSitePage(url, site)) return;
         a.classList.add('op-ref', 'op-ref-page');
         remote = true;
+        // An empty link to a numbered item on another page takes its label from the search index.
+        if (empty && url.hash.length > 1 && OffPrint._search && OffPrint._search.find) {
+          OffPrint._search.find(url.href, function (hit) {
+            if (hit && hit.label && !a.textContent.trim()) a.textContent = hit.label;
+          });
+        }
         if (tooltip) {
           tooltip.attach(a, '', '', {
             content: function () { return remotePreview(url.href); },

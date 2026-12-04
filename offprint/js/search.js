@@ -53,19 +53,48 @@
     list.push(record);
   }
 
-  function pageMode(doc) {
+  function pageConfig(doc) {
     var config = doc.querySelector('script[data-op-page]');
     if (!config || config.getAttribute('type') !== 'application/json') return;
     try {
-      return JSON.parse(config.textContent)?.mode;
+      return JSON.parse(config.textContent);
     } catch (error) { /* Invalid configuration is diagnosed by the entry. */ }
   }
 
+  // Caption text without the generated number label.
+  function captionText(caption) {
+    var parts = [];
+    (function walk(node) {
+      node.childNodes.forEach(function (child) {
+        if (child.nodeType === 3) parts.push(child.nodeValue);
+        else if (child.nodeType === 1 && !child.matches('.op-label, ' + SKIP)) walk(child);
+      });
+    })(caption);
+    return clean(parts.join(''));
+  }
+
+  // Numbered items with ids, for cross-page reference labels and previews: [{ id, label, text }]. Equation numbering
+  // follows the page's options.references.equations, then the given or site value.
+  function numberedRefs(doc, main, config, equations) {
+    var option = config?.options?.references?.equations;
+    if (option !== 'all' && option !== 'labeled') option = equations || OffPrint._site?.refs?.equations;
+    var refs = [];
+    OffPrint._numbered([main], option === 'all').forEach(function (item) {
+      var el = item.el;
+      if (!el.id || el.parentElement.closest(SKIP) || component.closestFlag(el, 'no-search', 'search')) return;
+      var caption = item.kind === 'equation' ? null : OffPrint._ownCaption(el);
+      refs.push({ id: el.id, label: item.label, text: caption ? captionText(caption) : '' });
+    });
+    return refs;
+  }
+
   // Splits a page into its intro and h2/h3 sections of plain text, plus the inline tips and glossary terms used in
-  // them. Headings without ids get the ids nav.js would give them, so index links match the live page.
-  function extract(doc, title) {
+  // them, and the numbered items with ids. Headings without ids get the ids nav.js would give them, so index links
+  // match the live page. options.equations is the site's references.equations value.
+  function extract(doc, title, options) {
     var main = pageRoot(doc);
-    var mode = pageMode(doc);
+    var config = pageConfig(doc);
+    var mode = config?.mode;
     var presentation = doc === root.document && OffPrint._presentation;
     var infographic = doc === root.document && OffPrint._infographic;
     var slideNodes = presentation?.stage === main ? presentation.slides :
@@ -82,7 +111,7 @@
     var sections = [{ id: '', title: pageTitle, level: 1, text: '' }];
     var outline = [];
     if (component.closestFlag(main, 'no-search', 'search')) {
-      return { title: pageTitle, sections: sections, terms: [], outline: outline };
+      return { title: pageTitle, sections: sections, terms: [], outline: outline, refs: [] };
     }
     function includeInOutline(node) {
       return !node.closest(SKIP) && !component.closestFlag(node, 'no-outline', 'search') &&
@@ -138,7 +167,7 @@
       section.text = text.length > TEXT_CAP ? text.slice(0, TEXT_CAP).replace(/\s+\S*$/, '') : text;
     });
     return { title: pageTitle, sections: sections.filter(function (s, i) { return i === 0 || s.title; }),
-      terms: terms, outline: outline };
+      terms: terms, outline: outline, refs: numberedRefs(doc, main, config, options && options.equations) };
   }
 
   function tokens(query) {
@@ -326,7 +355,8 @@
     return out;
   }
 
-  // Looks up the index section for a URL, for previews of links to other pages: callback({ page, title, text }|null).
+  // Looks up the index section or numbered item for a URL, for previews of links to other pages:
+  // callback({ page, title, text, label? }|null). label is set for numbered items.
   function find(href, callback) {
     load(function (data) {
       if (!data) return callback(null);
@@ -345,6 +375,12 @@
         for (var j = 0; j < sections.length; j++) {
           if ((sections[j].id || '') === hash) {
             return callback({ page: page.title, title: sections[j].title || page.title, text: sections[j].text || '' });
+          }
+        }
+        var refs = Array.isArray(page.refs) ? page.refs : [];
+        for (var k = 0; k < refs.length; k++) {
+          if (hash && refs[k].id === hash) {
+            return callback({ page: page.title, title: refs[k].label, text: refs[k].text || '', label: refs[k].label });
           }
         }
         return callback({ page: page.title, title: page.title, text: sections.length ? sections[0].text || '' : '' });

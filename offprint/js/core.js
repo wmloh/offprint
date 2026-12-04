@@ -1478,6 +1478,74 @@
     return used;
   }
 
+  var NUMBER_NAMES = { figure: 'Figure', table: 'Table', equation: 'Equation' };
+
+  function numberLabel(kind, n) {
+    return kind === 'equation' ? NUMBER_NAMES.equation + ' (' + n + ')' : NUMBER_NAMES[kind] + ' ' + n;
+  }
+
+  // 0 -> a, 25 -> z, 26 -> aa.
+  function subLetter(i) {
+    var s = '';
+    for (i += 1; i > 0; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(97 + (i - 1) % 26) + s;
+    return s;
+  }
+
+  // The direct caption child, without :scope so the asset CLI's DOM can run it too.
+  function ownCaption(el) {
+    var tag = el.tagName === 'TABLE' ? 'CAPTION' : 'FIGCAPTION';
+    return Array.prototype.find.call(el.children, function (child) { return child.tagName === tag; }) || null;
+  }
+
+  function numberable(el) {
+    return attributeFlag(el, 'number', 'references') || !!el.id || !!ownCaption(el);
+  }
+
+  // Numbered figures, tables, and display equations in page order: [{ el, kind, n, label, caption, sub }]. Figures
+  // and tables need a caption, an id, or data-op-number; display equations need an id unless allEquations. A
+  // qualifying figure whose nearest figure ancestor is a numbered figure is a sub-figure: sub is its letter, n and
+  // kind are its parent's, label reads "Figure 2(a)", and caption is "(a)". Shared by refs.js and the search index.
+  function numbered(roots, allEquations) {
+    var counts = {};
+    var found = [];
+    var figures = new Map();
+    roots.forEach(function (page) {
+      all('figure, table, .op-math[data-op-display]', page).forEach(function (el) {
+        if (attributeFlag(el, 'no-number', 'references') || el.closest('.op-tooltip')) return;
+        var tag = el.tagName;
+        var kind = null;
+        if (tag === 'FIGURE') {
+          var outer = el.parentElement && el.parentElement.closest('figure');
+          if (outer) {
+            var parent = figures.get(outer);
+            if (!parent || parent.kind !== 'figure' || !numberable(el)) return;
+            var letter = subLetter(parent.subs++);
+            found.push({ el: el, kind: 'figure', n: parent.n, sub: letter, label: parent.label + '(' + letter + ')',
+              caption: '(' + letter + ')' });
+            return;
+          }
+          if (!numberable(el)) return;
+          // Charts drawn from a table, pictures, and math outside the table make it a figure.
+          var visual = el.querySelector('svg, img, canvas, video, [data-op-chart], .op-math:not(table .op-math)');
+          kind = el.querySelector('table') && !visual ? 'table' : 'figure';
+        } else if (tag === 'TABLE') {
+          if (el.closest('figure') || !numberable(el)) return;
+          kind = 'table';
+        } else {
+          if (!attributeFlag(el, 'display', 'references') || el.closest('figure')) return;
+          if (!allEquations && !el.id && !attributeFlag(el, 'number', 'references')) return;
+          kind = 'equation';
+        }
+        counts[kind] = (counts[kind] || 0) + 1;
+        var item = { el: el, kind: kind, n: counts[kind], label: numberLabel(kind, counts[kind]) };
+        item.caption = item.label;
+        if (tag === 'FIGURE') figures.set(el, { kind: kind, n: item.n, label: item.label, subs: 0 });
+        found.push(item);
+      });
+    });
+    return found;
+  }
+
   function roleColor(name, site) {
     var roles = (site || OffPrint._site || {}).roles || {};
     var key = String(name).trim().toLowerCase();
@@ -1847,6 +1915,9 @@
     _infographicCanvases: infographicCanvases,
     _canvasTitle: canvasTitle,
     _searchHeadingIds: searchHeadingIds,
+    _numbered: numbered,
+    _numberLabel: numberLabel,
+    _ownCaption: ownCaption,
     _warnOnce: warnOnce,
     _prepareClone: prepareClone,
     _tokens: TOKENS.slice(),

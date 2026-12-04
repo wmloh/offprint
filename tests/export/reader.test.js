@@ -21,6 +21,21 @@ test('Reader capture retains the manifest title, generated eyebrow, and heading 
   assert.equal(snapshot.issues.find(issue => issue.code === 'page-title-mismatch')?.target, 'heading');
 });
 
+test('Reader handouts keep sub-figure labels and filled reference text', async () => {
+  const p = stagePage(`<main class="op-page">
+    <figure id="arch"><figure id="enc"><svg></svg><figcaption>Encoder.</figcaption></figure>
+      <figure id="dec"><svg></svg></figure><figcaption>Model.</figcaption></figure>
+    <p><a id="ref" href="#dec"></a></p>
+  </main>`, 'file:///site/subfigures.html', {}, { reading: true, readerState: true, modules: ['refs'] });
+  const { body, issues } = await captureHandout(p);
+  const caption = id => body.querySelector('#' + id + ' > figcaption').textContent;
+  assert.equal(issues.length, 0);
+  assert.equal(caption('arch'), 'Figure 1 Model.');
+  assert.equal(caption('enc'), '(a) Encoder.');
+  assert.equal(caption('dec'), '(b)');
+  assert.equal(body.querySelector('#ref').textContent, 'Figure 1(b)');
+});
+
 test('Reader captures the selected compact card with its heading, group, and detail', async () => {
   const p = stagePage(`<main class="op-page">
     <div class="op-card-panel" id="cards" data-op-search data-op-numbered>

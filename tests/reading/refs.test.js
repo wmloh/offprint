@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { parseHTML } = require('../../offprint/tools/refresh-assets.js');
 
 const read = (file) => fs.readFileSync(path.join(__dirname, '../../offprint/js', file), 'utf8');
 
@@ -23,6 +24,69 @@ test('figures, tables, and equations are numbered separately in page order', () 
   assert.deepEqual(json(OffPrint._references.numberItems(items)).map((item) => item.label), [
     'Figure 1', 'Equation (1)', 'Figure 2', 'Table 1', 'Equation (2)'
   ]);
+});
+
+const PANELS = '<main class="op-page"><figure id="intro"><img alt=""><figcaption>Intro.</figcaption></figure>' +
+  '<figure id="arch"><figure id="enc"><img alt=""><figcaption>Encoder.</figcaption></figure>' +
+  '<figure data-op-no-number><img alt=""><figcaption>Skipped.</figcaption></figure>' +
+  '<figure><img alt=""></figure>' +
+  '<figure id="dec"><figure id="deep"><figcaption>Too deep.</figcaption></figure></figure>' +
+  '<figure data-op-number><img alt=""></figure><figcaption>Architecture.</figcaption></figure>' +
+  '<figure data-op-no-number><figure id="free"><figcaption>Free.</figcaption></figure></figure>' +
+  '<figure id="data"><table><tr><td>1</td></tr></table><figure id="inner"><figcaption>In.</figcaption></figure></figure>' +
+  '<p><a id="local" href="#enc"></a> <a id="remote" href="other.html#panel-b"></a> <a id="named" href="other.html#panel-b">see</a></p>' +
+  '</main>';
+
+test('figures nested in a numbered figure are lettered sub-figures unless opted out or too deep', () => {
+  const { OffPrint } = load([]);
+  const doc = parseHTML('<!doctype html><title>t</title><body>' + PANELS);
+  const items = OffPrint._numbered([doc.querySelector('main')], false)
+    .map(({ el, kind, n, sub, label, caption }) => [el.id || el.getAttribute('data-op-number'), kind, n, sub, label, caption]);
+  assert.deepEqual(json(items), [
+    ['intro', 'figure', 1, null, 'Figure 1', 'Figure 1'],
+    ['arch', 'figure', 2, null, 'Figure 2', 'Figure 2'],
+    ['enc', 'figure', 2, 'a', 'Figure 2(a)', '(a)'],
+    ['dec', 'figure', 2, 'b', 'Figure 2(b)', '(b)'],
+    ['', 'figure', 2, 'c', 'Figure 2(c)', '(c)'],
+    ['data', 'table', 1, null, 'Table 1', 'Table 1']
+  ]);
+});
+
+test('references fill sub-figure labels locally and from the search index across pages', async () => {
+  const warnings = [];
+  const context = vm.createContext({ URL, console: { warn: (message) => warnings.push(message) } });
+  context.window = context;
+  const doc = parseHTML('<!doctype html><title>t</title><body>' + PANELS);
+  const proto = Object.getPrototypeOf(doc.body);
+  proto.addEventListener = () => {};
+  Object.assign(context, { document: doc, location: { href: 'file:///site/pages/a.html', hash: '' } });
+  vm.runInContext(read('core.js'), context);
+  vm.runInContext(read('search.js'), context);
+  const OffPrint = context.OffPrint;
+  let init;
+  const register = OffPrint.register;
+  OffPrint.register = (name, fn) => { if (name === 'refs') init = fn; else register(name, fn); };
+  vm.runInContext(read('refs.js'), context);
+  const site = { provided: true, base: 'file:///site/pages/', order: [{ href: 'file:///site/pages/other.html' }] };
+  OffPrint._site = site;
+  OffPrint._page = 'file:///site/pages/a.html';
+  context.OffPrintSearch = { pages: [{ path: 'other.html', title: 'Other', sections: [{ id: '', title: 'Other' }],
+    refs: [{ id: 'panel-b', label: 'Figure 3(b)', text: 'Decoder.' }] }] };
+  init(site);
+  await new Promise((resolve) => setTimeout(resolve));
+  const caption = (id) => doc.getElementById(id).children.find((el) => el.tagName === 'FIGCAPTION').textContent;
+  assert.equal(caption('enc'), '(a) Encoder.');
+  assert.equal(caption('dec'), '(b)');
+  assert.equal(doc.getElementById('enc').getAttribute('data-op-label'), 'Figure 2(a)');
+  assert.equal(caption('arch'), 'Figure 2 Architecture.');
+  assert.equal(caption('deep'), 'Too deep.');
+  assert.equal(doc.getElementById('local').textContent, 'Figure 2(a)');
+  assert.equal(doc.getElementById('remote').textContent, 'Figure 3(b)');
+  assert.equal(doc.getElementById('named').textContent, 'see');
+  let hit;
+  OffPrint._search.find('file:///site/pages/other.html#panel-b', (value) => { hit = value; });
+  assert.deepEqual(json(hit), { page: 'Other', title: 'Figure 3(b)', text: 'Decoder.', label: 'Figure 3(b)' });
+  assert.deepEqual(warnings, []);
 });
 
 test('citations number by first use, skip repeats, and report unknown keys once', () => {

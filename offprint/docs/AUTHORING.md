@@ -154,7 +154,7 @@ if __name__ == '__main__':
 
 - Tooltip each unfamiliar acronym, metric, or technical term at first use, wrapping just the term: local `data-op-tip` with `data-op-tip-tags`, or a recurring manifest term marked with `data-op-term`. `OffPrint.util.hint(el, text)` for custom icon buttons. [Tooltips](reading/tooltips.md)
 - One consistent colour per tag meaning: `data-op-role` for site meanings, a named `data-op-color` for a local case, and a `color` or `role` on glossary tag entries. Distinct colours for distinct meanings, with explicit labels; every tag classified and tipped. [Tags](reading/tags.md)
-- Figures, tables, and equations get IDs and captions and are linked with reference markup, never typed "Figure 3". Cite manifest keys. [Cross-references](reading/references.md) · [Citations](reading/citations.md)
+- Figures, tables, and equations get IDs and captions and are linked with reference markup, never typed "Figure 3". Multi-panel figures nest one captioned `figure` per panel for (a), (b) labels and `Figure 2(a)` links. Cite manifest keys. [Cross-references](reading/references.md) · [Citations](reading/citations.md)
 - Explicit `id` on any heading another page links to, so changed text keeps the link. Formulas use `.op-math` with shared macros.
 - Content visible by default: no `<details>` or accordions for ordinary prose, methods, evidence, or caveats. Longer supplementary material goes in its own section or page; brief side remarks in [sidenotes](reading/sidenotes.md).
 - [Peek bubbles](reading/peek-bubbles.md) sparingly, for one optional aside of one or two short sentences that fits without internal scrolling.

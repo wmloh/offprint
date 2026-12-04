@@ -24,7 +24,7 @@ TeX math	Render TeX formulas offline with shared macros	reading/math.md
 Tooltips	Explain terms with inline tips and hold-to-expand cards	reading/tooltips.md
 Glossary	Collect definitions, filter by tag, and link to term uses	reading/glossary.md
 Code	Highlight, annotate, copy, and compare code blocks	reading/code.md
-Cross-references	Number figures, tables, and equations and preview references	reading/references.md
+Cross-references	Number figures, sub-figures, tables, and equations and preview references	reading/references.md
 Citations	Cite numbered sources and build a page bibliography	reading/citations.md
 Sidenotes	Show notes in the margin or at their markers	reading/sidenotes.md
 Search	Find text on the current page and in an offline site index	reading/search.md

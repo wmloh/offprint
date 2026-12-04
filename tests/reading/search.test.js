@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { parseHTML } = require('../../offprint/tools/refresh-assets.js');
 
 const read = (file) => fs.readFileSync(path.join(__dirname, '../../offprint/js', file), 'utf8');
 
@@ -71,4 +72,23 @@ test('indexed pages resolve URLs and carry outlines and glossary terms when pres
     { href: 'file:///notes/a/b.html', title: 'B', sections, outline: sections, terms: null },
     { href: 'file:///notes/c.html', title: 'B', sections, outline, terms }
   ]);
+});
+
+test('the index records numbered items with ids, sub-figure labels, and captions without their numbers', () => {
+  const search = load();
+  const page = (options) => parseHTML('<!doctype html><title>P</title>' +
+    (options ? '<script type="application/json" data-op-page>' + JSON.stringify({ options }) + '</script>' : '') +
+    '<body><main class="op-page"><h1>P</h1><figure id="arch"><figure id="enc"><img alt="">' +
+    '<figcaption><span class="op-label">(a)</span> Encoder <em>stack</em>.</figcaption></figure>' +
+    '<figcaption>Model.</figcaption></figure><figure><figcaption>No id.</figcaption></figure>' +
+    '<div class="op-math" data-op-display>x</div><div class="op-math" data-op-display id="eq">y</div>' +
+    '<section data-op-no-search><figure id="hidden"><figcaption>Hidden.</figcaption></figure></section></main>');
+  assert.deepEqual(json(search.extract(page()).refs), [
+    { id: 'arch', label: 'Figure 1', text: 'Model.' },
+    { id: 'enc', label: 'Figure 1(a)', text: 'Encoder stack.' },
+    { id: 'eq', label: 'Equation (1)', text: '' }
+  ]);
+  assert.equal(search.extract(page(), '', { equations: 'all' }).refs[2].label, 'Equation (2)');
+  assert.equal(search.extract(page({ references: { equations: 'labeled' } }), '', { equations: 'all' }).refs[2].label,
+    'Equation (1)');
 });

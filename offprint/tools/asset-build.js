@@ -142,6 +142,7 @@
         if (format === SEARCH) {
           job.inputs = pageInputs(normalized, rootPath, manifest, item.include);
           job.config = { terms: glossaryOptions(normalized.glossary), autoLink: normalized.terms.autoLink === true };
+          if (normalized.refs.equations === 'all') job.config.equations = 'all';
         } else {
           var file = resolve(item.source, rootPath);
           job.inputs = [{ file: file }];
@@ -258,9 +259,11 @@
           try {
             var doc = parseHTML(contents[i].text);
             linkTerms(doc, job.config);
-            var page = OP._search.extract(doc, input.title);
-            pages.push({ path: input.path, title: page.title || input.path, sections: page.sections,
-              terms: page.terms, outline: page.outline });
+            var page = OP._search.extract(doc, input.title, job.config);
+            var entry = { path: input.path, title: page.title || input.path, sections: page.sections,
+              terms: page.terms, outline: page.outline };
+            if (page.refs.length) entry.refs = page.refs;
+            pages.push(entry);
           } catch (error) {
             job.errors.push('Cannot index ' + input.file + ' — ' + error.message);
           }

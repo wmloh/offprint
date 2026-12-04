@@ -1,6 +1,6 @@
 # Site glossary page
 
-The default reading profile enables `glossary`, `tooltips`, and `search`. With `profile: "none"`, enable `glossary` to render the list and `search` to include indexed tips and term uses. Enable [math](math.md) for TeX in definitions.
+`glossary` is detected from `[data-op-glossary]` (reading profile; needs `tooltips`). Indexed tips and term uses need a configured search index. [Math](math.md) renders TeX in definitions when the page has `.op-math` or `features.math: true`.
 
 ```html
 <main class="op-page">

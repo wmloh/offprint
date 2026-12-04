@@ -1,6 +1,6 @@
 # Citations and reference lists
 
-Enable `citations`. Put sources in the site or page `options.citations.entries` map and cite their exact keys.
+`citations` is detected from `[data-op-cite]` or `[data-op-bibliography]` (reading profile; needs `tooltips`). Put sources in the site or page `options.citations.entries` map and cite their exact keys.
 
 ```html
 <p>See <cite data-op-cite="manual, report">the manual and report</cite>.</p>

@@ -1,6 +1,6 @@
 # Tooltips and glossary terms
 
-Enable the `tooltips` feature. Include [math](math.md) for `$…$` in definition text or extended cards. Use `\$` for a literal dollar when mixed math is enabled.
+`tooltips` (reading profile) is detected from `[data-op-tip]`, `[data-op-term]`, `[data-op-autolink]`, `[data-op-tag-class]`, or `options.tooltips.autoLink: true`. With [math](math.md) loaded, `$…$` in definition text and extended cards renders; `\$` is a literal dollar.
 
 ```html
 <span data-op-tip="The projection onto a unit vector." data-op-tip-tags="Geometry, Maths">component</span>

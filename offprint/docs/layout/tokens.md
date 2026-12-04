@@ -1,6 +1,6 @@
 # Design tokens
 
-Tokens load with `base` and are included in `offprint.css`. Override custom properties in a later stylesheet or on a wrapper for local styling.
+`tokens` loads with `base` (and on any `[data-op-theme]`) and is included in `offprint.css`. Override custom properties in a later stylesheet or on a wrapper for local styling. Module-specific tokens (slides, stat tiles, billboards, infographic canvases, grids) are listed in their module references.
 
 | Group | Tokens |
 | --- | --- |
@@ -13,7 +13,7 @@ Tokens load with `base` and are included in `offprint.css`. Override custom prop
 | Fonts | `--op-font`, `--op-font-serif`, `--op-font-mono`, `--op-font-size`, `--op-line-height`. |
 | Spacing | `--op-space-1` through `--op-space-8` (4, 8, 12, 16, 24, 32, 48, 64 px). |
 | Sections | `--op-space-h2` (56 px), `--op-space-h3` (32 px), `--op-section-offset` (14 px, 9 px narrow), `--op-section-line-width` (2 px), `--op-section-line-strength` (45 % line colour mix). See [section lines](sections.md). |
-| Text roles | `--op-text-label` (label colour, about 5:1 in light mode), `--op-eyebrow-size`, `--op-eyebrow-weight`, `--op-eyebrow-tracking`, `--op-eyebrow-case` (`uppercase`; `none` turns caps off), `--op-field-label-width` (11em), `--op-lead-size` (1.25em), `--op-claim-size` (1.5em), `--op-claim-weight` (700). See [text roles](text-roles.md). |
+| Text roles | `--op-text-label` (label colour, about 5:1 in light mode), `--op-eyebrow-size`, `--op-eyebrow-weight`, `--op-eyebrow-tracking`, `--op-eyebrow-case` (`uppercase`; `none` turns caps off), `--op-field-label-width` (11em), `--op-fields-gap` (16 px; set on the `.op-fields` element), `--op-field-label-scale` (0.9; set on the `dt`), `--op-lead-size` (1.25em), `--op-claim-size` (1.5em), `--op-claim-weight` (700). See [text roles](text-roles.md). |
 | Slide type scale | Canvas pixels on 1920×1080 slides: `--op-slide-title-size` (105), `--op-slide-headline-size` (56), `--op-slide-headline-weight` (600), `--op-slide-headline-tracking` (`normal`), `--op-slide-lead-size` (34), `--op-slide-claim-size` (44), `--op-slide-body-size` (28). Slides map `--op-lead-size` and `--op-claim-size` to them. `data-op-slide-style="bold"` raises them. See [presentation](presentation.md#type-scale). |
 | Content cards | `--op-card-surface`, `--op-card-border`, `--op-card-radius`, `--op-card-padding`, `--op-card-accent-width` (4 px edge), `--op-card-accent-tint` (70 % accent tint). See [grid](grid.md#content-card). |
 | Radii | `--op-radius-sm`, `--op-radius`, `--op-radius-lg` (3, 4, 8 px). |

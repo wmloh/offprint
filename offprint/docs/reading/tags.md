@@ -1,6 +1,6 @@
 # Inline tags
 
-Enable `tags` or link `offprint.css` for static styling. Put `.op-tag` on an inline element with a short, explicit label, a tooltip, and a tag class. No script is required for styling; shapes need `tooltips`.
+`tags` is detected from `.op-tag` (reading profile via `blocks`; static styles in `offprint.css`). Put `.op-tag` on an inline element with a short, explicit label, a tooltip, and a tag class. No script is required for styling; shapes need `tooltips`.
 
 ```html
 <span class="op-tag" data-op-role="default">On by default</span>  <!-- class from a listed label; tip from options.roles.tips -->

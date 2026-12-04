@@ -4,7 +4,7 @@ Add the deck to the site manifest like any other page. Set its mode in `script[t
 
 ```html
 <!-- head -->
-<script type="application/json" data-op-page>{"mode":"presentation","features":{"chart":true}}</script>
+<script type="application/json" data-op-page>{"mode":"presentation"}</script>
 <!-- body -->
 <main class="op-page">
   <section data-op-slide id="summary" data-op-slide-layout="title">

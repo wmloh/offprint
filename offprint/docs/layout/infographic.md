@@ -4,7 +4,7 @@ One fixed 1920×1080 poster per page: headline metrics, very short text, and liv
 
 ```html
 <!-- head -->
-<script type="application/json" data-op-page>{"mode":"infographic","features":{"chart":true}}</script>
+<script type="application/json" data-op-page>{"mode":"infographic"}</script>
 <!-- body -->
 <main class="op-page">
   <section data-op-canvas id="poster" data-op-grid="peak runs drop / chart chart note"

@@ -23,7 +23,7 @@ Loads with `base` (reading profile and `offprint.css`); CSS only, no script. Fou
 
 ## Labelled fields `.op-fields`
 
-- On `<dl>`: muted aligned labels (`dt`, 0.9em, 600, `--op-text-label`) in a `fit-content(--op-field-label-width)` (11em) column beside values (`dd`). Optional `<div>` around each `dt`/`dd` pair (subgrid). Several `dd` under one `dt` share a row group.
+- On `<dl>`: muted aligned labels (`dt`, `--op-field-label-scale` 0.9em, 600, `--op-text-label`) in a `fit-content(--op-field-label-width)` (11em) column beside values (`dd`), `--op-fields-gap` (16 px) between them. Both scale tokens are declared on the list and `dt`, so override them there, not on an ancestor. Optional `<div>` around each `dt`/`dd` pair (subgrid). Several `dd` under one `dt` share a row group.
 - Hairline `--op-border` between rows; first row tight. `dd` first/last child margins zeroed, so paragraphs, lists, math, and tags fit.
 - Accent labels: `data-op-color`/`data-op-role` on one `dt`, a pair `<div>`, or the whole list (values stay body colour).
 - `container-type: inline-size`; below 30em of list width rows stack (label above value), e.g. split panes, step details, phones. Container sizing means the list collapses inside shrink-to-fit parents (inline-block, floats, `fit-content` grid tracks); give it a definite width there.

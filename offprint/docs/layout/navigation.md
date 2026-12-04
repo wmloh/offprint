@@ -1,6 +1,6 @@
 # Sidebar and heading navigation
 
-OffPrint creates the sidebar from manifest `pages` and reserves its desktop space before startup when the manifest and entry run in the head. To provide a static fallback for readers with scripts off, place `<nav class="op-sidebar"><div data-op-nav>…</div></nav>` before `<main class="op-page">`. Navigation replaces the host contents when it starts.
+`navigation` (reading profile) builds the sidebar from manifest `pages`, reserving desktop space before first paint when manifest and entry are in the head. Optional no-script fallback: `<nav class="op-sidebar"><div data-op-nav>…</div></nav>` before `<main class="op-page">`; replaced at startup.
 
 - The group title appears as an eyebrow immediately before the page's `h1` inside its header. An existing `.op-eyebrow` wins. Use `<header data-op-no-eyebrow>` to suppress insertion. The nearest named group supplies the eyebrow in nested trees.
 - OffPrint fills an empty browser title from the manifest page title and appends the site title as `Page · Site` once. The first `h1` in the page content should match the manifest page title. A difference reports `page-title-mismatch`.

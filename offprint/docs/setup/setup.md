@@ -22,8 +22,8 @@ Copy `offprint/` with its CSS, scripts, and vendor assets. Open the HTML directl
 </html>
 ```
 
-- Optional `<script src="site.js" data-op-site></script>` before the synchronous entry in the head. Use ordinary page-relative URLs for the includes. Entry locates feature assets relative to its own script URL.
-- OffPrint detects features such as charts and tabs from the page markup and loads their dependencies. Use page JSON or the manifest for options, opt-outs, and features used only by scripts.
+- Optional `<script src="assets/site.js" data-op-site></script>` ([manifest](manifest.md)) and one `<script type="application/json" data-op-page>` (page options, features, mode) before the synchronous entry in the head. Page-relative URLs for includes; the entry locates feature assets from its own URL.
+- Features such as charts and tabs are detected from markup and load with their dependencies. Page JSON or the manifest set options, opt-outs, and script-only features. `data-op-profile="none"` on the entry starts without reading defaults.
 - Multi-page sites: follow [site structure](site-structure.md) so export can read every resource.
 - Load author scripts after the entry. See the [extension API](../extend/api.md) for setup, ready, and feature registration.
 

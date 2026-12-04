@@ -1,6 +1,6 @@
 # Sidenotes
 
-Enable `sidenotes`. Put `.op-note` inline at its reference point. Notes get page-wide numbers, stable author IDs or generated `op-note-<n>` IDs, and marker buttons.
+`sidenotes` is detected from `.op-note` (reading profile). Put `.op-note` inline at its reference point. Notes get page-wide numbers, stable author IDs or generated `op-note-<n>` IDs, and marker buttons.
 
 ```html
 <p>The data has a gap.<span class="op-note">The monitor was offline for one hour.</span></p>

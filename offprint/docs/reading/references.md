@@ -1,6 +1,6 @@
 # Numbering and cross-references
 
-Enable the `references` feature. Numbering runs on page content at initialization. Figure, table, and equation counters are independent and start at 1 per document.
+`references` loads with the reading profile, from `[data-op-number]` or a detection-only `[data-op-references]` marker, or with `options.references.equations: "all"`; under profile `none`, plain `href="#id"` links alone do not load it. Numbering runs on page content at initialization. Figure, table, and equation counters are independent and start at 1 per document.
 
 ```html
 <figure id="trace">

@@ -534,3 +534,160 @@ test('operators and marks read as names without script and in print, and glyphs 
   assert.match(outside, /:is\(\.op-pipe-glyph, \.op-pipe-shape, \.op-pipe-mark\) \{\n  display: none;/);
   assert.match(screen, /\.op-pipeline-ready \.op-pipe-op::before,\n  \.op-pipeline-ready \.op-pipe-block\[data-op-mark\]::after \{\n    content: none;/);
 });
+
+test('right-angled routes go around boxes, run down the middle of gaps, and meet halfway across narrow ones', () => {
+  const A = { x: 0, y: 0, w: 100, h: 40 };
+  const B = { x: 200, y: 80, w: 100, h: 40 };
+  const route = (extra, spec) => plain(P.orthogonal({ start: [100, 20], startDir: [1, 0], startRect: A, end: [200, 100], endDir: [1, 0],
+    endRect: B, rects: [A, B, ...extra], margin: 12, ...spec }));
+  assert.deepEqual(route([]), [[100, 20], [150, 20], [150, 100], [200, 100]]);
+  // A wall between the ends sends the line over it, centred in the gaps on both sides.
+  assert.deepEqual(route([{ x: 130, y: 0, w: 40, h: 140 }]), [[100, 20], [115, 20], [115, -12], [185, -12], [185, 100], [200, 100]]);
+  // A back edge loops under both boxes, and ends closer than two margins meet halfway.
+  assert.deepEqual(route([], { start: [250, 120], startDir: [0, 1], startRect: B, end: [50, 40], endDir: [0, -1], endRect: A }),
+    [[250, 120], [250, 132], [50, 132], [50, 40]]);
+  const near = { x: 0, y: 60, w: 100, h: 40 };
+  assert.deepEqual(route([], { start: [50, 40], startDir: [0, 1], end: [80, 60], endDir: [0, 1], endRect: near, rects: [A, near] }),
+    [[50, 40], [50, 50], [80, 50], [80, 60]]);
+
+  const segments = P.rounded([[0, 0], [50, 0], [50, 50]], 6);
+  assert.equal(segments.length, 3);
+  assert.deepEqual(plain(segments[1][0]), [44, 0]);
+  assert.deepEqual(plain(segments[1][3]), [50, 6]);
+  const hit = P.along([[0, 0], [10, 0], [10, 10]], 0.75, true);
+  assert.deepEqual(plain([hit.point, hit.tangent, hit.total]), [[10, 5], [0, 1], 20]);
+});
+
+test('skip links, lines onto lines, end labels, and route overrides mount, trace, describe, and report bad markup', () => {
+  let host, document;
+  const nodes = {};
+  const { OffPrint, warnings } = setup({
+    modules: ['detail', 'diagram', 'pipeline'],
+    animation: { addEventListener() {}, getComputedStyle: () => ({ columnGap: '40px', rowGap: '20px', position: 'fixed' }) },
+    enhance(_op, doc) {
+      document = doc;
+      document.readyState = 'complete';
+      const create = doc.createElement;
+      doc.createElement = (tag) => Object.assign(create(tag), { isConnected: true });
+      function add(parent, tag, attrs, size) {
+        const el = parent.appendChild(new Node(tag));
+        Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value));
+        if (size) {
+          Object.assign(el, { offsetWidth: size[0], offsetHeight: size[1] });
+          el.focus = () => {
+            document.activeElement = el;
+            el.dispatchEvent(new Event('focus'));
+          };
+        }
+        return el;
+      }
+      host = add(doc.body, 'figure', { id: 'res', class: 'op-pipeline', 'data-op-route': 'orthogonal' });
+      const list = add(host, 'ol', { class: 'op-pipe-blocks' });
+      const x = nodes.x = add(list, 'li', { id: 'x', class: 'op-pipe-block' }, [100, 40]);
+      add(x, 'a', { class: 'op-pipe-link', id: 'x-attn', href: '#attn', 'data-op-label-start': 'B×L×D', 'data-op-label-end': 'in' });
+      add(x, 'a', { class: 'op-pipe-link', href: '#sum', 'data-op-skip': '' });
+      add(x, 'a', { class: 'op-pipe-link', href: '#out', 'data-op-skip': 'top', 'data-op-route': 'curve', 'data-op-via': '2 2' });
+      nodes.attn = add(list, 'li', { id: 'attn', class: 'op-pipe-block', 'data-op-to': 'sum' }, [100, 40]);
+      nodes.sum = add(list, 'li', { id: 'sum', class: 'op-pipe-op', 'data-op-op': 'add', 'data-op-to': 'out', 'data-op-row': '1' }, [24, 24]);
+      const out = nodes.out = add(list, 'li', { id: 'out', class: 'op-pipe-block' }, [100, 40]);
+      add(out, 'a', { class: 'op-pipe-link', href: '#attn', 'data-op-skip': 'left', 'data-op-route': 'diagonal', 'data-op-at': '0.5' });
+      const gate = nodes.gate = add(list, 'li', { id: 'gate', class: 'op-pipe-block', 'data-op-row': '3', 'data-op-col': '1', 'data-op-to': 'sum' }, [100, 40]);
+      add(gate, 'a', { class: 'op-pipe-link', id: 'g-line', href: '#x-attn', 'data-op-at': '0.25', 'data-op-route': 'curve' });
+      add(gate, 'a', { class: 'op-pipe-link', id: 'self', href: '#self' });
+      add(gate, 'a', { class: 'op-pipe-link', href: '#g-line', 'data-op-at': '2' });
+    }
+  });
+  const { x, attn, sum, out, gate } = nodes;
+  assert.deepEqual(warnings, [
+    'A pipeline line ends on itself.',
+    'A pipeline skip link ignores data-op-via.',
+    'Invalid data-op-route value.',
+    'Invalid data-op-skip value.',
+    'data-op-at applies only to lines that end on another line.',
+    'Invalid data-op-at value.',
+    'A pipeline line ends on line "g-line", which itself ends on a line.',
+    'A pipeline skip link must point forward along the flow.'
+  ]);
+  const lines = host.querySelector('.op-pipe-lines');
+  const paths = lines.querySelectorAll('.op-pipe-path').map(p => p.getAttribute('d'));
+  // Both skips share a stem off x's top and the outer one stacks a lane above the inner one; they would bend past
+  // the top edge, so everything shifts down.
+  assert.deepEqual([x.style.top, attn.style.left, sum.style.left, out.style.left], ['46px', '172px', '312px', '376px']);
+  assert.equal(paths[8], 'M82 34L82 46');
+  assert.equal(paths[1], 'M82 34C82 30.7 82 27.3 82 24C82 20.7 84.7 18 88 18C164.7 18 241.3 18 318 18C321.3 18 324 20.7 324 24C324 32 324 40 324 48');
+  assert.equal(paths[2], 'M82 34C82 8 168 8 254 8C340 8 426 8 426 40');
+  // The back edge left after the bad skip loops under on right angles; the line onto x → attn meets it a quarter of the way along.
+  assert.match(paths[5], /^M426 86C.* 222 92$/);
+  assert.match(paths[7], /^M82 106C.* 140\.5 72$/);
+  assert.equal(paths[0], 'M132 66C143.3 66 154.7 66 166 66');
+  // Right-angled lines get crossing gaps like curves: gate → sum crosses the back edge's loop.
+  assert.match(paths[6], /^M132 126C.* 292 72C.* 306 66$/);
+  assert.deepEqual(lines.querySelectorAll('mask').map(mask => mask.getAttribute('id')), ['res-gap-6']);
+  // End labels sit above the line near each end and extend away from it.
+  assert.deepEqual(host.querySelectorAll('.op-pipe-label').map(l => [l.textContent, l.getAttribute('data-op-pipe-end'), l.style.left, l.style.transform]),
+    [['B×L×D', 'start', '138px', 'translate(0%, -100%)'], ['in', 'end', '160px', 'translate(-100%, -100%)']]);
+
+  assert.equal(x.querySelector('.op-pipe-sr').textContent, 'Leads to attn, Add (skip connection), out (skip connection).');
+  assert.equal(gate.querySelector('.op-pipe-sr').textContent, 'Leads to Add. Joins the line from x to attn.');
+  assert.equal(attn.querySelector('.op-pipe-sr').textContent, 'Leads to Add.');
+
+  // Tracing follows a line onto a line to where that line leads.
+  gate.dispatchEvent(Object.assign(new Event('pointermove'), { pointerType: 'mouse' }));
+  assert.deepEqual([x, attn, sum, out, gate].filter(el => el.hasAttribute('data-op-pipe-trace')).map(el => el.id), ['attn', 'sum', 'out', 'gate']);
+  const edges = lines.querySelectorAll('.op-pipe-edge');
+  assert.equal(edges[7].hasAttribute('data-op-pipe-trace'), true);
+  assert.equal(edges[0].hasAttribute('data-op-pipe-trace'), false);
+
+  // Without script and in print, skip links name themselves.
+  const css = fs.readFileSync(path.join(__dirname, '../../offprint/css/pipeline.css'), 'utf8');
+  const screen = css.slice(css.indexOf('@media screen'), css.indexOf('@keyframes'));
+  assert.match(css.replace(screen, ''), /\.op-pipe-link\[data-op-skip\]::after \{\n  content: " \(skip connection\)";/);
+});
+
+test('the paper preset only overrides pipeline tokens, with light and dark colours, and bad preset values are reported', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../../offprint/css/pipeline.css'), 'utf8');
+  const rule = (selector) => {
+    const body = css.slice(css.indexOf(selector + ' {') + selector.length + 2);
+    return Object.fromEntries(body.slice(0, body.indexOf('}')).split(';').map((d) => d.trim()).filter(Boolean)
+      .map((d) => [d.slice(0, d.indexOf(':')), d.slice(d.indexOf(':') + 1).trim()]));
+  };
+  const base = rule('.op-pipeline');
+  const paper = rule('.op-pipeline[data-op-pipe-style="paper"]');
+  Object.keys(paper).forEach((name) => assert.ok(name in base, name + ' overrides a default pipeline token'));
+  ['--op-pipe-line', '--op-pipe-border', '--op-pipe-group-line'].forEach((name) =>
+    assert.match(paper[name], /^light-dark\(.+, .+\)$/));
+  assert.equal(paper['--op-pipe-accent-bar'], '0px');
+  assert.equal(paper['--op-pipe-radius'], 'var(--op-radius-sm)');
+  assert.ok(parseFloat(paper['--op-pipe-line-width']) < parseFloat(base['--op-pipe-line-width']));
+  // Strokes come from tokens so the preset reaches lines, frames, and glyphs.
+  assert.doesNotMatch(css, /stroke-width:\s*[\d.]+\s*;/);
+
+  const hosts = {};
+  const { warnings } = setup({
+    modules: ['detail', 'diagram', 'pipeline'],
+    animation: { addEventListener() {}, getComputedStyle: (el) => ({
+      position: 'fixed', scrollMarginTop: el.classList?.contains('op-pipe-lines') ? '6px' : '' }) },
+    enhance(_op, doc) {
+      doc.readyState = 'complete';
+      const create = doc.createElement;
+      doc.createElement = (tag) => Object.assign(create(tag), { isConnected: true });
+      function add(parent, tag, attrs) {
+        const el = parent.appendChild(new Node(tag));
+        Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value));
+        return el;
+      }
+      ['paper', 'glossy'].forEach((style) => {
+        const host = hosts[style] = add(doc.body, 'figure', { id: style, class: 'op-pipeline', 'data-op-pipe-style': style });
+        const list = add(host, 'ol', { class: 'op-pipe-blocks' });
+        add(list, 'li', { id: style + '-a', class: 'op-pipe-block', 'data-op-to': style + '-b' });
+        add(list, 'li', { id: style + '-b', class: 'op-pipe-block' });
+      });
+    }
+  });
+  assert.deepEqual(warnings, ['Invalid data-op-pipe-style value.']);
+  // The arrow size token sets the head length.
+  const [tip, a, b] = hosts.paper.querySelector('.op-pipe-arrow').getAttribute('d').match(/-?[\d.]+(e-?\d+)?/g)
+    .map(Number).reduce((points, n, i) => (i % 2 ? points[points.length - 1].push(n) : points.push([n]), points), []);
+  assert.ok(Math.abs(Math.hypot(tip[0] - (a[0] + b[0]) / 2, tip[1] - (a[1] + b[1]) / 2) - 6) < 1e-6);
+  assert.equal(hosts.glossy.querySelectorAll('.op-pipe-edge').length, 1);
+});

@@ -1,4 +1,4 @@
-// Pipeline block diagrams: structured HTML blocks, operator glyphs, and nested groups placed in ranked columns and joined by curved SVG lines.
+// Pipeline block diagrams: structured HTML blocks, operator glyphs, and nested groups placed in ranked columns and joined by curved or right-angled SVG lines.
 (function (root) {
   'use strict';
 
@@ -17,6 +17,11 @@
   var STEM = 12;
   var ARROW = 8;
   var GAP = 5;
+  // Right-angled lines keep MARGIN from items and round corners by CORNER; skip lines clear items by CLEAR and stack LANE apart.
+  var MARGIN = 12;
+  var CORNER = 6;
+  var CLEAR = 16;
+  var LANE = 10;
   var KINDS = ['block', 'junction', 'group', 'op'];
   var NOUNS = { block: 'block', junction: 'junction', group: 'group', op: 'operator' };
   var REPEAT = /^(?:[1-9]\d{0,5}|[A-Za-z][A-Za-z0-9_']{0,7})$/;
@@ -450,6 +455,286 @@
     return points.includes(null) ? null : points;
   }
 
+  // ---- Right-angled routing (pure) ----
+
+  var DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  var EPS = 0.5;
+
+  function dirIndex(d) {
+    return d ? DIRS.findIndex(function (k) { return k[0] === Math.sign(Math.round(d[0])) && k[1] === Math.sign(Math.round(d[1])); }) : -1;
+  }
+
+  // The axis direction closest to a vector.
+  function axisOf(v) {
+    return Math.abs(v[0]) >= Math.abs(v[1]) ? [v[0] < 0 ? -1 : 1, 0] : [0, v[1] < 0 ? -1 : 1];
+  }
+
+  // Boxes are [x0, y0, x1, y1]; touching a box edge is allowed, entering its interior is not.
+  function hits(box, a, b) {
+    return Math.max(a[0], b[0]) > box[0] + EPS && Math.min(a[0], b[0]) < box[2] - EPS &&
+      Math.max(a[1], b[1]) > box[1] + EPS && Math.min(a[1], b[1]) < box[3] - EPS;
+  }
+
+  function clear(boxes, list) {
+    for (var i = 1; i < list.length; i++) {
+      for (var k = 0; k < boxes.length; k++) if (hits(boxes[k], list[i - 1], list[i])) return false;
+    }
+    return true;
+  }
+
+  function same(a, b) { return Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6; }
+
+  // Drop repeated points and the middle of straight runs.
+  function simplify(points) {
+    var out = [];
+    points.forEach(function (p) {
+      if (out.length && same(out[out.length - 1], p)) return;
+      if (out.length > 1) {
+        var a = out[out.length - 2];
+        var b = out[out.length - 1];
+        // Only a point inside a straight run goes; a turn back stays.
+        var run = (a[0] === b[0] && b[0] === p[0]) || (a[1] === b[1] && b[1] === p[1]);
+        if (run && (b[0] - a[0]) * (p[0] - b[0]) + (b[1] - a[1]) * (p[1] - b[1]) >= 0) out.pop();
+      }
+      out.push(p);
+    });
+    return out;
+  }
+
+  function sorted(values) {
+    return values.sort(function (a, b) { return a - b; }).filter(function (v, i, list) { return !i || v - list[i - 1] > 1e-6; });
+  }
+
+  function edgesOf(boxes, axis) {
+    var list = [];
+    boxes.forEach(function (b) { list.push(b[axis], b[axis + 2]); });
+    return list;
+  }
+
+  // The first point a stub reaches: the inflated edge of its own box, or a margin away from a bare point.
+  function stub(p, dir, rect, margin) {
+    if (!dir) return p;
+    if (!rect) return diagram.add(p, diagram.mul(dir, margin));
+    var q = p.slice();
+    var axis = dir[0] ? 0 : 1;
+    var lo = axis ? rect.y : rect.x;
+    var hi = lo + (axis ? rect.h : rect.w);
+    q[axis] = dir[axis] > 0 ? Math.max(p[axis], hi + margin) : Math.min(p[axis], lo - margin);
+    return q;
+  }
+
+  // Fewest bends, then shortest length, over a grid of the inflated box edges. Directions are travel directions; null leaves them free.
+  function gridRoute(a, startDir, z, endDir, boxes, bend) {
+    var xs = sorted([a[0], z[0]].concat(edgesOf(boxes, 0)));
+    var ys = sorted([a[1], z[1]].concat(edgesOf(boxes, 1)));
+    var nx = xs.length;
+    var ny = ys.length;
+    function find(list, v) { return list.findIndex(function (w) { return Math.abs(w - v) < 1e-6; }); }
+    var start = [find(xs, a[0]), find(ys, a[1])];
+    var goal = [find(xs, z[0]), find(ys, z[1])];
+    // Open grid steps: horizontal from (i, j) to (i + 1, j), vertical from (i, j) to (i, j + 1).
+    var openX = [];
+    var openY = [];
+    for (var j = 0; j < ny; j++) {
+      for (var i = 0; i < nx; i++) {
+        var p = [xs[i], ys[j]];
+        openX[j * nx + i] = i < nx - 1 && boxes.every(function (b) { return !hits(b, p, [xs[i + 1], ys[j]]); });
+        openY[j * nx + i] = j < ny - 1 && boxes.every(function (b) { return !hits(b, p, [xs[i], ys[j + 1]]); });
+      }
+    }
+    function open(i, j, k) {
+      if (k === 0) return openX[j * nx + i];
+      if (k === 2) return i > 0 && openX[j * nx + i - 1];
+      if (k === 1) return openY[j * nx + i];
+      return j > 0 && openY[(j - 1) * nx + i];
+    }
+    var first = dirIndex(startDir);
+    var last = dirIndex(endDir);
+    var cost = new Map();
+    var prev = new Map();
+    var heap = [];
+    function push(item) {
+      heap.push(item);
+      for (var n = heap.length - 1; n > 0;) {
+        var up = (n - 1) >> 1;
+        if (heap[up][0] <= heap[n][0]) break;
+        var t = heap[up]; heap[up] = heap[n]; heap[n] = t; n = up;
+      }
+    }
+    function pop() {
+      var top = heap[0];
+      var end = heap.pop();
+      if (heap.length) {
+        heap[0] = end;
+        for (var n = 0; ;) {
+          var l = 2 * n + 1;
+          var r = l + 1;
+          var m = n;
+          if (l < heap.length && heap[l][0] < heap[m][0]) m = l;
+          if (r < heap.length && heap[r][0] < heap[m][0]) m = r;
+          if (m === n) break;
+          var t = heap[m]; heap[m] = heap[n]; heap[n] = t; n = m;
+        }
+      }
+      return top;
+    }
+    var key0 = (start[1] * nx + start[0]) * 5 + first + 1;
+    cost.set(key0, 0);
+    push([0, start[0], start[1], first, key0]);
+    var best = null;
+    while (heap.length) {
+      var item = pop();
+      var c = item[0];
+      if (c > cost.get(item[4])) continue;
+      if (best && c >= best.cost) break;
+      var ci = item[1];
+      var cj = item[2];
+      var d = item[3];
+      if (ci === goal[0] && cj === goal[1]) {
+        if (last >= 0 && d === (last + 2) % 4) continue;
+        var total = c + (last >= 0 && d !== last ? bend : 0);
+        if (!best || total < best.cost) best = { cost: total, key: item[4] };
+        continue;
+      }
+      for (var k = 0; k < 4; k++) {
+        if (d >= 0 && k === (d + 2) % 4 || !open(ci, cj, k)) continue;
+        var ni = ci + DIRS[k][0];
+        var nj = cj + DIRS[k][1];
+        var next = c + Math.abs(xs[ni] - xs[ci]) + Math.abs(ys[nj] - ys[cj]) + (d >= 0 && k !== d ? bend : 0);
+        var key = (nj * nx + ni) * 5 + k + 1;
+        if (cost.has(key) && cost.get(key) <= next) continue;
+        cost.set(key, next);
+        prev.set(key, item[4]);
+        push([next, ni, nj, k, key]);
+      }
+    }
+    if (!best) return null;
+    var points = [];
+    for (var at = best.key; at !== undefined; at = prev.get(at)) {
+      var cell = Math.floor(at / 5);
+      points.unshift([xs[cell % nx], ys[Math.floor(cell / nx)]]);
+    }
+    return points;
+  }
+
+  // Slide each inner segment to the middle of the free span between its neighbours, so lines run down the gaps.
+  // End segments keep at least margin, and the boxes holding the end points are left out.
+  function nudge(points, boxes, margin) {
+    var list = points.map(function (p) { return p.slice(); });
+    var last = list.length - 1;
+    boxes = boxes.filter(function (b) { return ![list[0], list[last]].some(function (p) { return within(b, p); }); });
+    for (var k = 1; k + 2 <= last; k++) {
+      var axis = list[k][0] === list[k + 1][0] ? 0 : 1;
+      var before = list[k - 1][axis];
+      var after = list[k + 2][axis];
+      var lo = Math.min(before, after);
+      var hi = Math.max(before, after);
+      var now = list[k][axis];
+      if (now < lo - 1e-6 || now > hi + 1e-6 || hi - lo < 1e-6) continue;
+      if (k === 1) { if (before === lo) lo += margin; else hi -= margin; }
+      if (k + 2 === last) { if (after === lo) lo += margin; else hi -= margin; }
+      if (lo > hi || now < lo - 1e-6 || now > hi + 1e-6) continue;
+      var test = function (v) {
+        var p = list[k].slice();
+        var q = list[k + 1].slice();
+        p[axis] = v;
+        q[axis] = v;
+        return clear(boxes, [list[k - 1], p, q, list[k + 2]]);
+      };
+      var cuts = sorted([lo, hi, now].concat(edgesOf(boxes, axis)).filter(function (v) { return v >= lo && v <= hi; }));
+      var at = cuts.findIndex(function (v) { return Math.abs(v - now) < 1e-6; });
+      if (at < 0) continue;
+      var left = at;
+      var right = at;
+      while (left > 0 && test((cuts[left - 1] + cuts[left]) / 2)) left--;
+      while (right < cuts.length - 1 && test((cuts[right] + cuts[right + 1]) / 2)) right++;
+      var v = (cuts[left] + cuts[right]) / 2;
+      if (test(v)) {
+        list[k][axis] = v;
+        list[k + 1][axis] = v;
+      }
+    }
+    return list;
+  }
+
+  function within(b, p) {
+    return p[0] > b[0] + EPS && p[0] < b[2] - EPS && p[1] > b[1] + EPS && p[1] < b[3] - EPS;
+  }
+
+  // A right-angled route from start to end around the rects (stage {x, y, w, h}), through optional via points.
+  function orthogonal(spec) {
+    var margin = spec.margin;
+    var boxes = spec.rects.map(function (r) { return [r.x - margin, r.y - margin, r.x + r.w + margin, r.y + r.h + margin]; });
+    var a = stub(spec.start, spec.startDir, spec.startRect, margin);
+    var z = stub(spec.end, spec.endDir && diagram.mul(spec.endDir, -1), spec.endRect, margin);
+    // Facing ends closer than two margins meet halfway instead.
+    if (spec.startDir && spec.endDir && !(spec.via || []).length) {
+      var axis = spec.startDir[0] ? 0 : 1;
+      var d = spec.startDir[axis];
+      if (spec.endDir[axis] === d && (z[axis] - a[axis]) * d < 0) {
+        a = a.slice();
+        z = z.slice();
+        a[axis] = z[axis] = (spec.start[axis] + spec.end[axis]) / 2;
+      }
+    }
+    var stops = [a].concat(spec.via || [], [z]);
+    // A stop inside an inflated box (a tight layout) frees that box.
+    boxes = boxes.filter(function (b) { return !stops.some(function (p) { return within(b, p); }); });
+    var path = [];
+    for (var i = 1; i < stops.length; i++) {
+      var leg = gridRoute(stops[i - 1], i === 1 ? spec.startDir : null, stops[i], i === stops.length - 1 ? spec.endDir : null, boxes, spec.bend || 40);
+      // With no way around, cross the items rather than leave the grid.
+      leg = leg || gridRoute(stops[i - 1], i === 1 ? spec.startDir : null, stops[i], i === stops.length - 1 ? spec.endDir : null, [], spec.bend || 40);
+      path = path.concat(leg || [stops[i - 1], stops[i]]);
+    }
+    return simplify(nudge(simplify([spec.start].concat(path, [spec.end])), boxes, margin));
+  }
+
+  // Cubic segments for a polyline, with corners rounded by up to radius.
+  function rounded(points, radius) {
+    var segments = [];
+    function line(a, b) {
+      if (!same(a, b)) segments.push([a, diagram.add(a, diagram.mul(diagram.sub(b, a), 1 / 3)), diagram.add(a, diagram.mul(diagram.sub(b, a), 2 / 3)), b]);
+    }
+    var at = points[0];
+    for (var i = 1; i < points.length - 1; i++) {
+      var p = points[i];
+      var din = diagram.sub(p, points[i - 1]);
+      var dout = diagram.sub(points[i + 1], p);
+      var r = Math.min(radius, diagram.length(din) / 2, diagram.length(dout) / 2);
+      var u = diagram.unit(din);
+      var w = diagram.unit(dout);
+      var a = diagram.sub(p, diagram.mul(u, r));
+      var b = diagram.add(p, diagram.mul(w, r));
+      line(at, a);
+      if (r > 0) segments.push([a, diagram.add(a, diagram.mul(u, r * 0.55)), diagram.sub(b, diagram.mul(w, r * 0.55)), b]);
+      at = b;
+    }
+    line(at, points[points.length - 1]);
+    if (!segments.length) line(points[0], diagram.add(points[0], [0.01, 0]));
+    return segments;
+  }
+
+  // The point and travel direction at a distance along a polyline (a fraction of its length when fraction is true).
+  function along(poly, at, fraction) {
+    var lengths = [];
+    var total = 0;
+    for (var i = 1; i < poly.length; i++) {
+      lengths.push(diagram.length(diagram.sub(poly[i], poly[i - 1])));
+      total += lengths[i - 1];
+    }
+    var want = Math.min(Math.max(fraction ? at * total : at, 0), total);
+    for (i = 0; i < lengths.length; i++) {
+      if (want <= lengths[i] || i === lengths.length - 1) {
+        var t = lengths[i] ? Math.min(want / lengths[i], 1) : 0;
+        var d = diagram.sub(poly[i + 1], poly[i]);
+        return { point: diagram.add(poly[i], diagram.mul(d, t)), tangent: diagram.unit(d), total: total };
+      }
+      want -= lengths[i];
+    }
+    return { point: poly[0], tangent: [1, 0], total: 0 };
+  }
+
   // ---- Authored markup ----
 
   function issue(host, message, correction) {
@@ -588,24 +873,36 @@
     return models.get(host);
   }
 
-  function readEdges(host, nodes, stepIndex) {
+  // Lines between items, plus lines that end on another line (their href or data-op-to names that line's link ID).
+  function readEdges(host, nodes, stepIndex, down) {
     var index = new Map(nodes.map(function (node, i) { return [node.el.id, i]; }));
+    var named = new Map();
+    nodes.forEach(function (node) {
+      OffPrint._all('.op-pipe-link', node.el).forEach(function (link) {
+        if (owner(link) === node.el && link.id && !index.has(link.id)) named.set(link.id, link);
+      });
+    });
     var edges = [];
     var pairs = new Map();
     function add(from, id, link) {
       var to = index.get(id);
-      if (to === undefined || to === from) {
-        issue(nodes[from].el, to === undefined ? 'A pipeline line points to a missing block "' + id + '".' : 'A pipeline block links to itself.',
-          'Use the ID of another block, junction, or group in the same pipeline.');
+      var onto = to === undefined ? named.get(id) : null;
+      if (onto === link && link) {
+        issue(link, 'A pipeline line ends on itself.', 'Point the link at another line or item.');
         return;
       }
-      var key = from + '>' + to;
+      if (!onto && (to === undefined || to === from)) {
+        issue(nodes[from].el, to === undefined ? 'A pipeline line points to a missing block "' + id + '".' : 'A pipeline block links to itself.',
+          'Use the ID of another block, junction, operator, group, or line link in the same pipeline.');
+        return;
+      }
+      var key = from + '>' + (onto ? '#' + id : to);
       if (pairs.has(key)) {
         if (link) edges[pairs.get(key)].link = link;
         return;
       }
       pairs.set(key, edges.length);
-      edges.push({ from: from, to: to, link: link || null });
+      edges.push({ from: from, to: onto ? -1 : to, ontoLink: onto || null, link: link || null });
     }
     nodes.forEach(function (node, from) {
       (node.el.getAttribute('data-op-to') || '').split(/\s+/).filter(Boolean).forEach(function (id) { add(from, id); });
@@ -617,6 +914,8 @@
       });
     });
     var flowAll = items.flag(host, 'flow', 'pipeline');
+    var hostRoute = routeOf(host, 'curve');
+    var across = down ? ['left', 'right'] : ['top', 'bottom'];
     edges.forEach(function (edge) {
       var link = edge.link;
       var get = function (name) { return link ? link.getAttribute('data-op-' + name) : null; };
@@ -630,11 +929,13 @@
           issue(link, 'Invalid data-op-' + name + ' side.', 'Use top, right, bottom, or left.');
         }
       });
-      var arrow = get('arrow') || (nodes[edge.to].junction ? 'none' : 'end');
+      var arrow = get('arrow') || (edge.to >= 0 && nodes[edge.to].junction ? 'none' : 'end');
       if (!/^(none|end|start|both)$/.test(arrow)) arrow = 'end';
       var line = get('line') || 'solid';
       if (!/^(solid|dashed|dotted)$/.test(line)) line = 'solid';
       edge.label = get('label') || '';
+      edge.labelStart = get('label-start') || '';
+      edge.labelEnd = get('label-end') || '';
       edge.line = line;
       edge.arrow = arrow;
       edge.color = get('color');
@@ -642,10 +943,56 @@
       edge.flow = link && link.hasAttribute('data-op-flow') ? items.flag(link, 'flow', 'pipeline') : flowAll;
       edge.exit = SIDES[get('exit')] ? get('exit') : null;
       edge.enter = SIDES[get('enter')] ? get('enter') : null;
+      edge.route = link ? routeOf(link, hostRoute) : hostRoute;
+      edge.skip = null;
+      if (link && link.hasAttribute('data-op-skip')) {
+        var side = get('skip').trim();
+        if (edge.ontoLink) {
+          issue(link, 'A pipeline skip link cannot end on another line.', 'Point data-op-skip links at a block, junction, operator, or group.');
+        } else {
+          if (side && side !== 'auto' && !across.includes(side)) {
+            issue(link, 'Invalid data-op-skip value.', 'Use auto, ' + across.join(', or ') + ' (the sides across the flow).');
+            side = '';
+          }
+          edge.skip = side && side !== 'auto' ? side : 'auto';
+          if (via.length) {
+            issue(link, 'A pipeline skip link ignores data-op-via.', 'Remove data-op-via or data-op-skip.');
+            via = [];
+          }
+        }
+      }
+      edge.at = 0.5;
+      if (get('at') !== null) {
+        var at = Number(get('at'));
+        if (!edge.ontoLink) issue(link, 'data-op-at applies only to lines that end on another line.', 'Point the link at a line link ID, or remove data-op-at.');
+        else if (get('at').trim() === '' || !(at >= 0 && at <= 1)) issue(link, 'Invalid data-op-at value.', 'Use a fraction from 0 to 1 along the target line.');
+        else edge.at = at;
+      }
       edge.via = via;
       edge.step = link ? stepIndex(link, null) : null;
     });
-    return edges;
+    // A line may end on a drawn line that ends on an item, never on another line.
+    edges.forEach(function (edge) {
+      if (!edge.ontoLink) return;
+      var host = edges.find(function (other) { return other.link === edge.ontoLink; });
+      var where = edge.link || nodes[edge.from].el;
+      var id = edge.ontoLink.id;
+      if (!host) issue(where, 'A pipeline line ends on line "' + id + '", which draws nothing.', 'Point it at a .op-pipe-link that draws a line to an item.');
+      else if (host.ontoLink) issue(where, 'A pipeline line ends on line "' + id + '", which itself ends on a line.', 'Point it at a line that ends on an item.');
+      else {
+        edge.host = host;
+        edge.to = host.to;
+      }
+    });
+    return edges.filter(function (edge) { return !edge.ontoLink || edge.host; });
+  }
+
+  function routeOf(el, fallback) {
+    var value = el.getAttribute('data-op-route');
+    if (value === null) return fallback;
+    if (/^(curve|orthogonal)$/.test(value)) return value;
+    issue(el, 'Invalid data-op-route value.', 'Use curve or orthogonal.');
+    return fallback;
   }
 
   // ---- Mounted diagram ----
@@ -656,6 +1003,9 @@
     var down = host.getAttribute('data-op-direction') === 'down';
     if (host.hasAttribute('data-op-direction') && !/^(right|down)$/.test(host.getAttribute('data-op-direction'))) {
       issue(host, 'Invalid data-op-direction value.', 'Use right or down.');
+    }
+    if (host.hasAttribute('data-op-pipe-style') && host.getAttribute('data-op-pipe-style') !== 'paper') {
+      issue(host, 'Invalid data-op-pipe-style value.', 'Use paper, or remove the attribute for the default style.');
     }
     var flowSide = down ? 'bottom' : 'right';
     var backSide = down ? 'right' : 'bottom';
@@ -707,28 +1057,43 @@
       if (parent !== -1) nodes[parent].members.push(i);
       nodes.push(node);
     });
-    var edges = readEdges(host, nodes, stepIndex);
-    var graph = nest(parents, edges, nodes.map(function (node) { return node.col; }), nodes.map(function (node) { return node.row; }));
+    var edges = readEdges(host, nodes, stepIndex, down);
+    // Lines onto lines take no part in ranking; they follow the line they end on.
+    var ranked = edges.filter(function (edge) { return !edge.host; });
+    var graph = nest(parents, ranked, nodes.map(function (node) { return node.col; }), nodes.map(function (node) { return node.row; }));
     var rank = graph.rank;
     var h = graph.h;
-    edges.forEach(function (edge, i) {
+    var kept = new Set();
+    ranked.forEach(function (edge, i) {
       var link = graph.lifted[i];
       if (!link) {
         issue(edge.link || nodes[edge.from].el, 'A pipeline line joins a group and its own member.',
           'Link a group only to blocks, junctions, or groups outside it.');
         return;
       }
+      kept.add(edge);
       var backward = rank[link.b] < rank[link.a] || graph.back.has(i);
       var same = rank[link.b] === rank[link.a];
+      if (edge.skip && (backward || same)) {
+        issue(edge.link, 'A pipeline skip link must point forward along the flow.', 'Point data-op-skip links at an item in a later column, or remove data-op-skip.');
+        edge.skip = null;
+      }
       var exit = same ? (h[link.b] > h[link.a] ? (down ? 'right' : 'bottom') : (down ? 'left' : 'top')) : backward ? backSide : flowSide;
       var enter = same ? opposite[exit] : backward ? backSide : opposite[flowSide];
-      // Operators aim lines at the other end unless a side was authored.
+      // Operators aim lines at the other end, and skip links leave and enter across the flow, unless a side was authored.
       edge.fixed = { exit: Boolean(edge.exit), enter: Boolean(edge.enter) };
       edge.exit = edge.exit || exit;
       edge.enter = edge.enter || enter;
       if (!edge.step) edge.step = Math.max(nodes[edge.from].step, nodes[edge.to].step);
     });
-    edges = edges.filter(function (_, i) { return graph.lifted[i]; });
+    edges = edges.filter(function (edge) { return edge.host ? kept.has(edge.host) : kept.has(edge); });
+    edges.forEach(function (edge) {
+      if (!edge.host) return;
+      edge.onto = edges.indexOf(edge.host);
+      edge.fixed = { exit: Boolean(edge.exit), enter: true };
+      edge.enter = null;
+      if (!edge.step) edge.step = Math.max(nodes[edge.from].step, edge.host.step);
+    });
     var selectIndex = model.selectable.map(function (el) { return model.els.indexOf(el); });
     var containers = [-1].concat(nodes.map(function (node, i) { return node.group && node.members.length ? i : null; })
       .filter(function (i) { return i !== null; }));
@@ -1065,17 +1430,23 @@
     nodes.forEach(function (node, i) {
       if (node.junction || node.el.querySelector(':scope > .op-pipe-links')) return;
       var targets = [];
+      var joins = [];
       var seen = new Set([i]);
       (function walk(v) {
         edges.forEach(function (edge) {
-          if (edge.from !== v || seen.has(edge.to)) return;
+          if (edge.from !== v) return;
+          if (edge.host) {
+            joins.push('the line from ' + name(edge.host.from) + ' to ' + name(edge.host.to));
+            return;
+          }
+          if (seen.has(edge.to)) return;
           seen.add(edge.to);
           if (nodes[edge.to].junction) walk(edge.to);
-          else targets.push(name(edge.to));
+          else targets.push(name(edge.to) + (edge.skip ? ' (skip connection)' : ''));
         });
       })(i);
       var note = node.el.querySelector(':scope > .op-pipe-sr');
-      if (!targets.length) {
+      if (!targets.length && !joins.length) {
         if (note) note.remove();
         return;
       }
@@ -1084,7 +1455,8 @@
         note.className = 'op-pipe-sr';
         node.el.appendChild(note);
       }
-      var text = 'Leads to ' + targets.join(', ') + '.';
+      var text = [targets.length && 'Leads to ' + targets.join(', ') + '.', joins.length && 'Joins ' + joins.join(', ') + '.']
+        .filter(Boolean).join(' ');
       if (note.textContent !== text) note.textContent = text;
     });
   }
@@ -1120,7 +1492,9 @@
     var crossAxis = 1 - main;
     var pad = 32;
     var local = [];
-    var offset = { '-1': [pad, pad] };
+    // Lines that bend past the top or left edge shift everything by state.shift.
+    var shift = state.shift || [0, 0];
+    var offset = { '-1': [pad + shift[0], pad + shift[1]] };
     var top = null;
     nodes.forEach(function (node, i) { if (node.group && !node.members.length) sizes[i] = groupBox(node, [0, 0], offset, i); });
 
@@ -1175,10 +1549,12 @@
       node.drawn = drawn;
       drawGlyph(node.glyph || node.shape, node.svg, node.box);
     });
-    var total = [top.content[0] + pad * 2, top.content[1] + pad * 2];
+    var total = [top.content[0] + pad * 2 + shift[0], top.content[1] + pad * 2 + shift[1]];
     stage.style.width = total[0] + 'px';
     stage.style.height = total[1] + 'px';
-    state.grid = { main: main, bands: top.bands, c: top.c, pad: pad };
+    state.grid = { main: main, bands: top.bands, c: top.c, pad: [pad + shift[0], pad + shift[1]] };
+    // Right-angled lines keep under half the narrower gap from items, so every gap stays a channel.
+    state.margin = Math.min(MARGIN, Math.max(4, Math.min(gapX, gapY) / 2 - 2));
     draw(state, total);
   }
 
@@ -1200,8 +1576,8 @@
   function gridPoint(state, via) {
     var g = state.grid;
     var p = [];
-    p[g.main] = diagram.interpolate(g.bands, via[0]) + g.pad;
-    p[1 - g.main] = diagram.interpolate(g.c, via[1]) + g.pad;
+    p[g.main] = diagram.interpolate(g.bands, via[0]) + g.pad[g.main];
+    p[1 - g.main] = diagram.interpolate(g.c, via[1]) + g.pad[1 - g.main];
     return p;
   }
 
@@ -1209,6 +1585,7 @@
     var nodes = state.nodes;
     var edges = state.edges;
     var lines = state.lines;
+    var arrowSize = parseFloat(root.getComputedStyle(lines).scrollMarginTop) || ARROW;
     lines.replaceChildren();
     state.labels.replaceChildren();
     lines.setAttribute('width', total[0]);
@@ -1229,11 +1606,77 @@
       }, lines);
     });
 
-    // Fork and merge stems: two or more lines sharing a block side share one short straight stem.
+    function centre(i) {
+      var rect = nodes[i].rect;
+      return [rect.x + rect.w / 2, rect.y + rect.h / 2];
+    }
+    var c = state.down ? 0 : 1;
+    var m = 1 - c;
+
+    // Items a line keeps clear of: those in the containers it runs through, apart from the groups it leaves or enters.
+    function obstacles(ends) {
+      var open = new Set([-1]);
+      ends.forEach(function (i) { for (var p = nodes[i].parent; p !== -1; p = nodes[p].parent) open.add(p); });
+      return nodes.map(function (_, i) { return i; }).filter(function (i) {
+        return !nodes[i].junction && !open.has(i) && open.has(nodes[i].parent);
+      });
+    }
+
+    // How far across the flow a skip line runs to clear the items between its ends.
+    function level(list, lo, hi, sign, ends) {
+      var band = [Math.min(ends[0], ends[1]), Math.max(ends[0], ends[1])];
+      var at = sign < 0 ? band[0] - CLEAR : band[1] + CLEAR;
+      for (var moved = true; moved;) {
+        moved = false;
+        list.forEach(function (i) {
+          var r = nodes[i].rect;
+          var r0 = [r.x, r.y];
+          var r1 = [r.x + r.w, r.y + r.h];
+          if (r1[m] <= lo + EPS || r0[m] >= hi - EPS) return;
+          if (r1[c] <= Math.min(band[0], at) + EPS || r0[c] >= Math.max(band[1], at) - EPS) return;
+          var next = sign < 0 ? r0[c] - CLEAR : r1[c] + CLEAR;
+          if (sign < 0 ? next < at : next > at) {
+            at = next;
+            moved = true;
+          }
+        });
+      }
+      return at;
+    }
+
+    // Skip links pick the side across the flow with the shorter detour, unless one was authored, and leave and enter on it.
+    edges.forEach(function (edge) {
+      if (!edge.skip) return;
+      var list = obstacles([edge.from, edge.to]).filter(function (i) { return i !== edge.from && i !== edge.to; });
+      var span = [centre(edge.from)[m], centre(edge.to)[m]].sort(function (x, y) { return x - y; });
+      function face(i, sign) { var r = nodes[i].rect; return sign < 0 ? [r.x, r.y][c] : [r.x + r.w, r.y + r.h][c]; }
+      function detour(sign) {
+        var ends = [face(edge.from, sign), face(edge.to, sign)];
+        return Math.abs(level(list, span[0], span[1], sign, ends) - (sign < 0 ? Math.min(ends[0], ends[1]) : Math.max(ends[0], ends[1])));
+      }
+      var sides = state.down ? ['left', 'right'] : ['top', 'bottom'];
+      edge.skipSide = edge.skip !== 'auto' ? edge.skip : detour(1) < detour(-1) ? sides[1] : sides[0];
+      edge.skipList = list;
+      edge.skipSpan = span;
+      if (!edge.fixed.exit) edge.exit = edge.skipSide;
+      if (!edge.fixed.enter) edge.enter = edge.skipSide;
+    });
+    // A line onto a line leaves the side facing the point it joins, unless one was authored.
+    edges.forEach(function (edge) {
+      if (!edge.host || edge.fixed.exit) return;
+      var from = centre(edge.host.from);
+      var guess = diagram.add(from, diagram.mul(diagram.sub(centre(edge.host.to), from), edge.at));
+      var d = diagram.sub(guess, centre(edge.from));
+      edge.exit = Object.keys(SIDES).sort(function (x, y) {
+        return SIDES[y][0] * d[0] + SIDES[y][1] * d[1] - SIDES[x][0] * d[0] - SIDES[x][1] * d[1];
+      })[0];
+    });
+
+    // Fork and merge stems: two or more lines sharing a block side share one short straight stem, then fan.
     var groups = new Map();
     edges.forEach(function (edge, i) {
       [['out', edge.from, edge.exit], ['in', edge.to, edge.enter]].forEach(function (end) {
-        if (nodes[end[1]].junction || nodes[end[1]].op) return;
+        if (end[0] === 'in' && edge.host || nodes[end[1]].junction || nodes[end[1]].op) return;
         var key = end.join(':');
         if (!groups.has(key)) groups.set(key, { kind: end[0], node: end[1], side: end[2], edges: [] });
         groups.get(key).edges.push(i);
@@ -1248,11 +1691,6 @@
       stemAt[key] = tip;
       stems.push({ group: group, port: port, tip: tip });
     });
-
-    function centre(i) {
-      var rect = nodes[i].rect;
-      return [rect.x + rect.w / 2, rect.y + rect.h / 2];
-    }
 
     // Block sides, or a glyph's port in stage coordinates; toward is the outward direction of the line.
     function sidePoint(i, side, toward) {
@@ -1269,37 +1707,126 @@
       return nodes[node].junction ? centre(node) : sidePoint(node, side, toward);
     }
 
-    var shapes = edges.map(function (edge) {
+    // A skip line: out across the flow, along past the items between its ends, and back in. Nested skips stack outward.
+    var lanes = [];
+    function skipLine(edge, a, startDir, b, endDir) {
+      var sign = SIDES[edge.skipSide][c];
+      var p = startDir[c] ? a : diagram.add(a, diagram.mul(startDir, MARGIN));
+      var q = endDir[c] ? b : diagram.sub(b, diagram.mul(endDir, MARGIN));
+      var at = level(edge.skipList, edge.skipSpan[0], edge.skipSpan[1], sign, [p[c], q[c]]);
+      var lo = Math.min(p[m], q[m]);
+      var hi = Math.max(p[m], q[m]);
+      for (var moved = true; moved;) {
+        moved = false;
+        lanes.forEach(function (lane) {
+          if (lane.sign !== sign || lane.hi <= lo + EPS || lane.lo >= hi - EPS) return;
+          if (sign < 0 ? at > lane.at - LANE : at < lane.at + LANE) {
+            at = lane.at + sign * LANE;
+            moved = true;
+          }
+        });
+      }
+      lanes.push({ sign: sign, lo: lo, hi: hi, at: at });
+      var p1 = p.slice();
+      var q1 = q.slice();
+      p1[c] = at;
+      q1[c] = at;
+      return simplify([a, p, p1, q1, q, b]);
+    }
+
+    // Curved skips rise along their first leg, flatten over the run, and fall into the target.
+    function skipCurve(poly) {
+      if (poly.length !== 4) return rounded(poly, CORNER * 3);
+      var apex = diagram.mul(diagram.add(poly[1], poly[2]), 0.5);
+      var t = diagram.unit(diagram.sub(poly[2], poly[1]));
+      var k = diagram.length(diagram.sub(poly[2], poly[1])) / 4;
+      return [[poly[0], poly[1], diagram.sub(apex, diagram.mul(t, k)), apex], [apex, diagram.add(apex, diagram.mul(t, k)), poly[2], poly[3]]];
+    }
+
+    function build(edge, shapes) {
       var from = nodes[edge.from];
-      var to = nodes[edge.to];
+      var to = edge.host ? null : nodes[edge.to];
+      var ortho = edge.route === 'orthogonal';
+      // Right-angled and skip lines leave and enter along their sides, operators included.
+      var square = ortho || Boolean(edge.skip);
       var vias = edge.via.map(function (via) { return gridPoint(state, via); });
+      var onto = null;
+      if (edge.host) {
+        var hit = along(shapes[edge.onto].poly, edge.at, true);
+        var n = [-hit.tangent[1], hit.tangent[0]];
+        var rel = diagram.sub(hit.point, vias.length ? vias[vias.length - 1] : centre(edge.from));
+        if (n[0] * rel[0] + n[1] * rel[1] < 0) n = diagram.mul(n, -1);
+        onto = { point: hit.point, dir: ortho ? axisOf(n) : n };
+      }
       // An operator end aims at the nearest via point or the other end, unless its side was authored.
       function aim(i, side, fixed, target) {
-        return fixed ? SIDES[side] : diagram.unit(diagram.sub(target, centre(i)));
+        return fixed || square ? SIDES[side] : diagram.unit(diagram.sub(target, centre(i)));
       }
       var start = from.op ? null : endpoint(edge.from, edge.exit, 'out', SIDES[edge.exit]);
-      var end = to.op ? null : endpoint(edge.to, edge.enter, 'in', SIDES[edge.enter]);
+      var end = onto ? onto.point : to.op ? null : endpoint(edge.to, edge.enter, 'in', SIDES[edge.enter]);
       var out = from.op && aim(edge.from, edge.exit, edge.fixed.exit, vias[0] || end || centre(edge.to));
       if (out) start = endpoint(edge.from, edge.exit, 'out', out);
-      var into = to.op && aim(edge.to, edge.enter, edge.fixed.enter, vias[vias.length - 1] || start);
+      var into = !onto && to.op && aim(edge.to, edge.enter, edge.fixed.enter, vias[vias.length - 1] || start);
       if (into) end = endpoint(edge.to, edge.enter, 'in', into);
-      var merged = Boolean(stemAt[['in', edge.to, edge.enter].join(':')]);
+      var merged = !onto && Boolean(stemAt[['in', edge.to, edge.enter].join(':')]);
       var forked = Boolean(stemAt[['out', edge.from, edge.exit].join(':')]);
-      var endDir = into ? diagram.mul(into, -1) : diagram.mul(SIDES[edge.enter], -1);
+      var endDir = onto ? onto.dir : into ? diagram.mul(into, -1) : diagram.mul(SIDES[edge.enter], -1);
       var startDir = out || SIDES[edge.exit];
-      if (to.junction) endDir = diagram.unit(diagram.sub(end, start));
-      if (from.junction) startDir = diagram.unit(diagram.sub(end, start));
+      if (!square) {
+        if (to && to.junction) endDir = diagram.unit(diagram.sub(end, start));
+        if (from.junction) startDir = diagram.unit(diagram.sub(end, start));
+      }
       var endArrow = !merged && (edge.arrow === 'end' || edge.arrow === 'both');
       var startArrow = !forked && (edge.arrow === 'start' || edge.arrow === 'both');
-      var a = startArrow ? diagram.add(start, diagram.mul(startDir, ARROW - 2)) : start;
-      var b = endArrow ? diagram.sub(end, diagram.mul(endDir, ARROW - 2)) : end;
-      var points = [a].concat(vias, [b]);
-      var segments = diagram.curve(points, startDir, endDir);
+      var a = startArrow ? diagram.add(start, diagram.mul(startDir, arrowSize - 2)) : start;
+      var b = endArrow ? diagram.sub(end, diagram.mul(endDir, arrowSize - 2)) : end;
+      var segments;
+      var poly;
+      if (edge.skip) {
+        poly = skipLine(edge, a, startDir, b, endDir);
+        segments = ortho ? rounded(poly, CORNER) : skipCurve(poly);
+        if (!ortho) poly = diagram.sample(segments, 20);
+      } else if (ortho) {
+        poly = orthogonal({
+          start: start, startDir: startDir, startRect: from.junction ? null : from.rect,
+          end: end, endDir: endDir, endRect: onto || to.junction ? null : to.rect, via: vias, margin: state.margin,
+          rects: obstacles(edge.host ? [edge.from, edge.host.from, edge.host.to] : [edge.from, edge.to]).map(function (i) { return nodes[i].rect; })
+        });
+        poly[0] = a;
+        poly[poly.length - 1] = b;
+        segments = rounded(poly, CORNER);
+      } else {
+        segments = diagram.curve([a].concat(vias, [b]), startDir, endDir);
+        poly = diagram.sample(segments, 20);
+      }
       return {
-        segments: segments, poly: diagram.sample(segments, 20),
+        segments: segments, poly: poly,
+        mid: square ? along(poly, 0.5, true).point : diagram.midpoint(segments),
         arrows: [startArrow && [start, diagram.mul(startDir, -1)], endArrow && [end, endDir]].filter(Boolean)
       };
+    }
+
+    // Plain lines first, then skips from the shortest span out, then lines that end on them.
+    var shapes = [];
+    edges.map(function (edge, i) {
+      return [edge.host ? 2 : edge.skip ? 1 + Math.abs(edge.skipSpan[1] - edge.skipSpan[0]) / 1e7 : 0, i];
+    }).sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; }).forEach(function (pair) {
+      shapes[pair[1]] = build(edges[pair[1]], shapes);
     });
+
+    // Shift everything when a line bends past the top or left edge, then draw again.
+    var least = shapes.reduce(function (most, shape) {
+      shape.poly.forEach(function (p) { most[0] = Math.min(most[0], p[0]); most[1] = Math.min(most[1], p[1]); });
+      return most;
+    }, [Infinity, Infinity]);
+    var need = least.map(function (v) { return Math.max(0, Math.ceil(8 - v)); });
+    if ((need[0] || need[1]) && !state.shifting) {
+      var shift = state.shift || [0, 0];
+      state.shift = [shift[0] + need[0], shift[1] + need[1]];
+      state.shifting = true;
+      try { layout(state); } finally { state.shifting = false; }
+      return;
+    }
 
     // Grow the stage when a loop bends past its edge, so the scroll area keeps it in view.
     var far = shapes.reduce(function (most, shape) {
@@ -1313,9 +1840,35 @@
     var gaps = edges.map(function () { return []; });
     for (var i = 0; i < edges.length; i++) {
       for (var j = i + 1; j < edges.length; j++) {
-        var shared = [edges[i].from, edges[i].to].some(function (n) { return n === edges[j].from || n === edges[j].to; });
+        var shared = [edges[i].from, edges[i].to].some(function (n) { return n === edges[j].from || n === edges[j].to; }) ||
+          edges[i].host === edges[j] || edges[j].host === edges[i];
         if (!shared) gaps[j] = gaps[j].concat(diagram.crossings(shapes[i].poly, shapes[j].poly, GAP));
       }
+    }
+
+    function tag(edge, text, at, end, transform) {
+      var el = document.createElement('span');
+      el.className = 'op-pipe-label';
+      if (edge.color) el.setAttribute('data-op-color', edge.color);
+      if (edge.role) el.setAttribute('data-op-role', edge.role);
+      if (end) el.setAttribute('data-op-pipe-end', end);
+      el.textContent = text;
+      el.style.left = at[0] + 'px';
+      el.style.top = at[1] + 'px';
+      if (transform) el.style.transform = transform;
+      state.labels.appendChild(el);
+      edge.tags.push(el);
+    }
+
+    // End labels sit beside the line near that end, above a run across or right of a run down, and extend away from the end.
+    function endTag(edge, poly, which, text) {
+      var total = along(poly, 0).total;
+      var hit = along(poly, which === 'end' ? total - 6 : 6);
+      var away = diagram.mul(hit.tangent, which === 'end' ? -1 : 1);
+      var flat = Math.abs(hit.tangent[0]) >= Math.abs(hit.tangent[1]);
+      var at = diagram.add(hit.point, flat ? [0, -2] : [4, 0]);
+      var transform = flat ? 'translate(' + (away[0] > 0 ? 0 : -100) + '%, -100%)' : 'translate(0, ' + (away[1] > 0 ? 0 : -100) + '%)';
+      tag(edge, text, at, which, transform);
     }
 
     state.paths = edges.map(function (edge, index) {
@@ -1326,24 +1879,16 @@
       var mask = null;
       if (gaps[index].length) {
         mask = uid + '-gap-' + index;
-        var m = diagram.svg('mask', { id: mask, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: total[0], height: total[1] }, defs);
-        diagram.svg('rect', { x: 0, y: 0, width: total[0], height: total[1], fill: 'white' }, m);
-        gaps[index].forEach(function (p) { diagram.svg('circle', { cx: p[0], cy: p[1], r: GAP, fill: 'black' }, m); });
+        var mk = diagram.svg('mask', { id: mask, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: total[0], height: total[1] }, defs);
+        diagram.svg('rect', { x: 0, y: 0, width: total[0], height: total[1], fill: 'white' }, mk);
+        gaps[index].forEach(function (p) { diagram.svg('circle', { cx: p[0], cy: p[1], r: GAP, fill: 'black' }, mk); });
       }
       diagram.svg('path', { class: 'op-pipe-path', d: diagram.pathData(shapes[index].segments), mask: mask && 'url(#' + mask + ')' }, g);
-      shapes[index].arrows.forEach(function (arrow) { arrowHead(g, arrow[0], arrow[1]); });
-      if (edge.label) {
-        var tag = document.createElement('span');
-        tag.className = 'op-pipe-label';
-        if (edge.color) tag.setAttribute('data-op-color', edge.color);
-        if (edge.role) tag.setAttribute('data-op-role', edge.role);
-        tag.textContent = edge.label;
-        var at = diagram.midpoint(shapes[index].segments);
-        tag.style.left = at[0] + 'px';
-        tag.style.top = at[1] + 'px';
-        state.labels.appendChild(tag);
-        edge.tag = tag;
-      }
+      shapes[index].arrows.forEach(function (arrow) { arrowHead(g, arrow[0], arrow[1], arrowSize); });
+      edge.tags = [];
+      if (edge.label) tag(edge, edge.label, shapes[index].mid);
+      if (edge.labelStart) endTag(edge, shapes[index].poly, 'start', edge.labelStart);
+      if (edge.labelEnd) endTag(edge, shapes[index].poly, 'end', edge.labelEnd);
       return g;
     });
 
@@ -1353,17 +1898,17 @@
       var inward = stem.group.kind === 'in';
       var arrow = inward && stem.group.edges.some(function (e) { return /end|both/.test(edges[e].arrow); });
       var dir = diagram.mul(SIDES[stem.group.side], -1);
-      var end = arrow ? diagram.sub(stem.port, diagram.mul(dir, ARROW - 2)) : stem.port;
+      var end = arrow ? diagram.sub(stem.port, diagram.mul(dir, arrowSize - 2)) : stem.port;
       diagram.svg('path', { class: 'op-pipe-path', d: 'M' + stem.tip[0] + ' ' + stem.tip[1] + 'L' + end[0] + ' ' + end[1] }, g);
-      if (arrow) arrowHead(g, stem.port, dir);
+      if (arrow) arrowHead(g, stem.port, dir, arrowSize);
       return { g: g, edges: stem.group.edges };
     });
     reveal(state);
   }
 
-  function arrowHead(g, tip, dir) {
-    var base = diagram.sub(tip, diagram.mul(dir, ARROW));
-    var n = [-dir[1] * ARROW * 0.55, dir[0] * ARROW * 0.55];
+  function arrowHead(g, tip, dir, size) {
+    var base = diagram.sub(tip, diagram.mul(dir, size));
+    var n = [-dir[1] * size * 0.55, dir[0] * size * 0.55];
     var a = diagram.add(base, n);
     var b = diagram.sub(base, n);
     diagram.svg('path', { class: 'op-pipe-arrow', d: 'M' + tip.join(' ') + 'L' + a.join(' ') + 'L' + b.join(' ') + 'Z' }, g);
@@ -1422,7 +1967,7 @@
     var active = state.edges.map(function (edge) { return index !== null && on(edge); });
     state.paths.forEach(function (g, i) {
       g.toggleAttribute('data-op-pipe-trace', active[i]);
-      if (state.edges[i].tag) state.edges[i].tag.toggleAttribute('data-op-pipe-trace', active[i]);
+      (state.edges[i].tags || []).forEach(function (tag) { tag.toggleAttribute('data-op-pipe-trace', active[i]); });
     });
     state.stems.forEach(function (stem) {
       stem.g.toggleAttribute('data-op-pipe-trace', stem.edges.some(function (i) { return active[i]; }));
@@ -1439,7 +1984,7 @@
     });
     state.paths.forEach(function (g, i) {
       g.toggleAttribute('data-op-pipe-hidden', !shown[i]);
-      if (state.edges[i].tag) state.edges[i].tag.toggleAttribute('data-op-pipe-hidden', !shown[i]);
+      (state.edges[i].tags || []).forEach(function (tag) { tag.toggleAttribute('data-op-pipe-hidden', !shown[i]); });
     });
     state.stems.forEach(function (stem) {
       stem.g.toggleAttribute('data-op-pipe-hidden', !stem.edges.some(function (i) { return shown[i]; }));
@@ -1449,6 +1994,7 @@
 
   OffPrint._pipeline = {
     ranks: ranks, rows: rows, nest: nest, parseVia: parseVia, isEmpty: isEmpty, glyphPort: glyphPort,
+    orthogonal: orthogonal, rounded: rounded, along: along,
     glyph: function (name) { return glyphs.get(name) || null; },
     get: function (target) { return hosts.get(items.target(target)) || null; }
   };

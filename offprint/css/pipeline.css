@@ -1,4 +1,4 @@
-/* Pipeline block diagrams. Without scripts and in print, blocks read as a numbered list, groups as labelled nested sections, and operators by name. */
+/* Pipeline block diagrams. Without scripts and in print, blocks read as a numbered list, groups as labelled nested sections, operators by name, and skip links as marked links. */
 .op-pipeline {
   --op-pipe-block-width: 12rem;
   --op-pipe-gap-x: 4.5rem;
@@ -12,7 +12,42 @@
   --op-pipe-depth: 0.5rem;
   --op-pipe-glyph-line: var(--op-text-muted);
   --op-pipe-glyph-fill: var(--op-pipe-surface);
+  --op-pipe-pad: var(--op-space-2) var(--op-space-3);
+  --op-pipe-radius: var(--op-radius-lg);
+  --op-pipe-border: var(--op-border);
+  --op-pipe-line-width: 1.5px;
+  --op-pipe-frame-width: 1px;
+  --op-pipe-font-size: 1em;
+  --op-pipe-accent-bar: 3px;
+  --op-pipe-accent-fill: 55%;
+  --op-pipe-junction-size: 10px;
+  --op-pipe-arrow: 8px;
   container-type: inline-size;
+}
+
+/* Paper preset for print-style figures: compact blocks, thin dark strokes, smaller type, small corners, and flat fills
+   without the accent bar. Every value is a token, so authors can still override any of them. */
+.op-pipeline[data-op-pipe-style="paper"] {
+  --op-pipe-block-width: 9rem;
+  --op-pipe-gap-x: 2.5rem;
+  --op-pipe-gap-y: 0.75rem;
+  --op-pipe-pad: 0.3rem 0.5rem;
+  --op-pipe-radius: var(--op-radius-sm);
+  --op-pipe-line: light-dark(rgba(55, 53, 47, 0.78), rgba(255, 255, 255, 0.6));
+  --op-pipe-border: light-dark(rgba(55, 53, 47, 0.6), rgba(255, 255, 255, 0.38));
+  --op-pipe-group-line: light-dark(rgba(55, 53, 47, 0.45), rgba(255, 255, 255, 0.3));
+  --op-pipe-group-fill: transparent;
+  --op-pipe-group-pad: var(--op-space-2);
+  --op-pipe-glyph-line: var(--op-pipe-line);
+  --op-pipe-line-width: 1px;
+  --op-pipe-frame-width: 1px;
+  --op-pipe-font-size: 0.8125em;
+  --op-pipe-accent-bar: 0px;
+  --op-pipe-accent-fill: 100%;
+  --op-pipe-op-size: 1.125rem;
+  --op-pipe-depth: 0.375rem;
+  --op-pipe-junction-size: 6px;
+  --op-pipe-arrow: 6px;
 }
 
 .op-pipe-block {
@@ -43,7 +78,7 @@
 
 .op-pipe-description {
   color: var(--op-text-muted);
-  font-size: 0.875rem;
+  font-size: 0.875em;
   line-height: 1.45;
 }
 
@@ -132,6 +167,11 @@
   font-size: 0.875rem;
 }
 
+/* Skip links say so in the no-script and print list, and to screen readers. */
+.op-pipe-link[data-op-skip]::after {
+  content: " (skip connection)";
+}
+
 :is(.op-pipe-glyph, .op-pipe-shape, .op-pipe-mark) {
   display: none;
 }
@@ -210,23 +250,24 @@
 
   .op-pipeline-ready .op-pipe-block {
     width: var(--op-pipe-block-width);
-    padding: var(--op-space-2) var(--op-space-3);
-    border: 1px solid var(--op-border);
-    border-radius: var(--op-radius-lg);
+    padding: var(--op-pipe-pad);
+    border: var(--op-pipe-frame-width) solid var(--op-pipe-border);
+    border-radius: var(--op-pipe-radius);
     background: var(--op-pipe-surface);
+    font-size: var(--op-pipe-font-size);
     color: var(--op-text);
     cursor: default;
     overflow-wrap: anywhere;
   }
 
   .op-pipeline-ready .op-pipe-block:is([data-op-color], [data-op-role]) {
-    border-color: color-mix(in srgb, var(--op-accent) 45%, var(--op-border));
-    background: color-mix(in srgb, var(--op-accent-bg) 55%, var(--op-pipe-surface));
-    box-shadow: inset 3px 0 0 var(--op-accent);
+    border-color: color-mix(in srgb, var(--op-accent) 45%, var(--op-pipe-border));
+    background: color-mix(in srgb, var(--op-accent-bg) var(--op-pipe-accent-fill), var(--op-pipe-surface));
+    box-shadow: inset var(--op-pipe-accent-bar) 0 0 var(--op-accent);
   }
 
   .op-pipeline-ready[data-op-direction="down"] .op-pipe-block:is([data-op-color], [data-op-role]) {
-    box-shadow: inset 0 3px 0 var(--op-accent);
+    box-shadow: inset 0 var(--op-pipe-accent-bar) 0 var(--op-accent);
   }
 
   .op-pipeline-ready .op-pipe-block:has(> .op-pipe-display) > .op-pipe-display {
@@ -253,7 +294,7 @@
     display: block;
     box-sizing: border-box;
     padding: var(--op-pipe-group-pad);
-    border-radius: var(--op-radius-lg);
+    border-radius: var(--op-pipe-radius);
     cursor: default;
   }
 
@@ -265,7 +306,7 @@
     width: max-content;
     margin: 0 0 var(--op-space-2);
     color: var(--op-text-label);
-    font-size: 0.8125rem;
+    font-size: calc(var(--op-pipe-font-size) * 0.8125);
     line-height: 1.4;
     transition: opacity 0.25s ease-out;
   }
@@ -286,7 +327,7 @@
     top: var(--op-pipe-group-pad);
     right: var(--op-pipe-group-pad);
     color: var(--op-text-muted);
-    font-size: 0.8125rem;
+    font-size: calc(var(--op-pipe-font-size) * 0.8125);
     font-weight: 600;
     line-height: 1.4;
     transition: opacity 0.25s ease-out;
@@ -304,17 +345,17 @@
   .op-pipe-group-frame {
     fill: var(--op-pipe-group-fill);
     stroke: var(--op-pipe-group-line);
-    stroke-width: 1;
+    stroke-width: var(--op-pipe-frame-width);
     transition: opacity 0.25s ease-out, visibility 0.25s;
   }
 
   .op-pipe-group-frame:is([data-op-color], [data-op-role]) {
     fill: color-mix(in srgb, var(--op-accent-bg) 45%, transparent);
-    stroke: color-mix(in srgb, var(--op-accent) 45%, var(--op-border));
+    stroke: color-mix(in srgb, var(--op-accent) 45%, var(--op-pipe-border));
   }
 
   .op-pipe-group-frame.op-pipe-line-dashed { stroke-dasharray: 6 4; }
-  .op-pipe-group-frame.op-pipe-line-dotted { stroke-dasharray: 0.1 4; stroke-linecap: round; stroke-width: 1.5; }
+  .op-pipe-group-frame.op-pipe-line-dotted { stroke-dasharray: 0.1 4; stroke-linecap: round; stroke-width: calc(var(--op-pipe-frame-width) * 1.5); }
 
   /* Glyphs: operator symbols, block outlines, and marks drawn from the glyph tokens. */
   .op-pipeline-ready .op-pipe-op {
@@ -342,13 +383,13 @@
   .op-pipeline-ready .op-pipe-op:is([data-op-color], [data-op-role]),
   .op-pipeline-ready .op-pipe-block:is([data-op-color], [data-op-role]) > .op-pipe-shape {
     --op-pipe-glyph-line: var(--op-accent);
-    --op-pipe-glyph-fill: color-mix(in srgb, var(--op-accent-bg) 55%, var(--op-pipe-surface));
+    --op-pipe-glyph-fill: color-mix(in srgb, var(--op-accent-bg) var(--op-pipe-accent-fill), var(--op-pipe-surface));
   }
 
   .op-pipeline-ready .op-pipe-op[aria-current="true"] .op-pipe-glyph-fill,
   .op-pipeline-ready .op-pipe-block[aria-current="true"] > .op-pipe-shape .op-pipe-glyph-fill {
     stroke: var(--op-accent, var(--op-blue));
-    stroke-width: 2;
+    stroke-width: calc(var(--op-pipe-line-width) + 0.5px);
   }
 
   .op-pipeline-ready .op-pipe-op:focus-visible {
@@ -382,7 +423,7 @@
   .op-pipe-glyph-fill {
     fill: var(--op-pipe-glyph-fill);
     stroke: var(--op-pipe-glyph-line);
-    stroke-width: 1.25;
+    stroke-width: calc(var(--op-pipe-frame-width) * 1.25);
   }
 
   .op-pipe-glyph-back {
@@ -396,7 +437,7 @@
   .op-pipe-glyph-line {
     fill: none;
     stroke: var(--op-pipe-glyph-line);
-    stroke-width: 1.5;
+    stroke-width: var(--op-pipe-line-width);
     stroke-linecap: round;
   }
 
@@ -427,8 +468,8 @@
   }
 
   .op-pipeline-ready .op-pipe-junction {
-    width: 10px;
-    height: 10px;
+    width: var(--op-pipe-junction-size);
+    height: var(--op-pipe-junction-size);
     padding: 0;
     border-radius: 50%;
     background: var(--op-pipe-line);
@@ -443,6 +484,8 @@
     inset: 0;
     overflow: visible;
     pointer-events: none;
+    /* Carries the arrow token so the script can read it in pixels. */
+    scroll-margin-top: var(--op-pipe-arrow);
   }
 
   .op-pipe-edge {
@@ -457,7 +500,7 @@
   .op-pipe-path {
     fill: none;
     stroke: var(--op-pipe-stroke);
-    stroke-width: 1.5;
+    stroke-width: var(--op-pipe-line-width);
     stroke-linecap: round;
   }
 
@@ -466,7 +509,7 @@
   }
 
   .op-pipe-line-dashed .op-pipe-path { stroke-dasharray: 6 5; }
-  .op-pipe-line-dotted .op-pipe-path { stroke-dasharray: 0.1 5; stroke-width: 2; }
+  .op-pipe-line-dotted .op-pipe-path { stroke-dasharray: 0.1 5; stroke-width: calc(var(--op-pipe-line-width) + 0.5px); }
 
   .op-pipe-flow .op-pipe-path {
     stroke-dasharray: 6 5;
@@ -491,7 +534,7 @@
     border-radius: var(--op-radius-sm);
     background: var(--op-pipe-surface);
     color: var(--op-text-muted);
-    font-size: 0.75rem;
+    font-size: calc(var(--op-pipe-font-size) * 0.75);
     line-height: 1.5;
     white-space: nowrap;
     transform: translate(-50%, -50%);
@@ -500,6 +543,14 @@
 
   .op-pipe-label:is([data-op-color], [data-op-role]) {
     color: var(--op-accent);
+  }
+
+  /* End labels (tensor shapes) sit beside the line; the script sets which way they extend. */
+  .op-pipe-label[data-op-pipe-end] {
+    padding: 0 0.2rem;
+    background: transparent;
+    font-size: calc(var(--op-pipe-font-size) * 0.6875);
+    font-variant-numeric: tabular-nums;
   }
 
   /* Hovering or focusing a block keeps its upstream and downstream path in full colour. */
@@ -513,7 +564,7 @@
   }
 
   .op-pipe-tracing .op-pipe-edge[data-op-pipe-trace] .op-pipe-path {
-    stroke-width: 2;
+    stroke-width: calc(var(--op-pipe-line-width) + 0.5px);
   }
 
   .op-pipeline-ready [data-op-pipe-hidden] {

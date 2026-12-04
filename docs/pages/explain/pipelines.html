@@ -183,6 +183,81 @@
     <p class="op-eyebrow" data-op-role="try">Try it</p>
     <p>Point at the ⊕ symbol to trace what feeds it. With scripts off, each symbol is listed by name.</p>
 
+    <h2 id="routing">Draw right angles and skip connections</h2>
+    <p>Lines curve by default. Switch a whole diagram, or a single line, to right angles for the squared-off look of a paper figure; right-angled lines steer around blocks and groups. A skip connection bends around the blocks it jumps over, the way a residual path rejoins the main line. A line can also end partway along another line, and small labels at either end of a line can give the shape of the data it carries.</p>
+    <figure class="op-pipeline" id="skip-flow" data-op-route="orthogonal" data-op-detail-layout="side" data-op-block-width="8rem">
+      <ol class="op-pipe-blocks">
+        <li class="op-pipe-block" id="layer-in">
+          <p class="op-pipe-headline">Input</p>
+          <p class="op-pipe-links">Leads to
+            <a class="op-pipe-link" id="main-line" href="#attend" data-op-label-start="n × d">Attention</a> and
+            <a class="op-pipe-link" href="#residual" data-op-skip>the sum</a>
+          </p>
+        </li>
+        <li class="op-pipe-block" id="attend" data-op-to="residual"><p class="op-pipe-headline">Attention</p></li>
+        <li class="op-pipe-op" id="residual" data-op-op="add" data-op-to="layer-norm"></li>
+        <li class="op-pipe-block" id="layer-norm">
+          <p class="op-pipe-headline">Norm</p>
+          <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#layer-out" data-op-label-end="n × d">Output</a></p>
+        </li>
+        <li class="op-pipe-block" id="layer-out"><p class="op-pipe-headline">Output</p></li>
+        <li class="op-pipe-block" id="mask" data-op-col="1" data-op-row="3">
+          <p class="op-pipe-headline">Mask</p>
+          <p class="op-pipe-links">Joins <a class="op-pipe-link" href="#main-line" data-op-at="0.6" data-op-line="dashed">the line from Input to Attention</a></p>
+        </li>
+      </ol>
+      <div class="op-detail-pane">
+        <div data-op-key="layer-in"><p>A sequence of n pieces, each described by d numbers.</p></div>
+        <div data-op-key="attend"><p>Each piece looks at the others to pick up context.</p></div>
+        <div data-op-key="residual"><p>The input skips past Attention and is added back to its result.</p></div>
+        <div data-op-key="layer-norm"><p>Values are rescaled to keep training steady.</p></div>
+        <div data-op-key="layer-out"><p>The same shape as the input, ready for the next layer.</p></div>
+        <div data-op-key="mask"><p>The mask joins the input on its way into Attention.</p></div>
+      </div>
+      <figcaption>A residual layer drawn with right angles: the input skips past Attention to the sum, and a mask joins the line into Attention.</figcaption>
+    </figure>
+    <p class="op-eyebrow" data-op-role="try">Try it</p>
+    <p>Point at Mask to trace where its line leads once it joins the main line. With scripts off, the skip connection is marked in the list.</p>
+
+    <h2 id="paper-style">Draw in a paper style</h2>
+    <p>Figures in papers are small and plain: tight boxes, thin dark lines, small text, and flat colour. Add <code>data-op-pipe-style="paper"</code> to a pipeline for that look, in light and dark themes alike. Selection, tracing, steps, and details work as before. Each part of the look is a <a href="../shape/customize.html#diagram-styles">design token</a>, so you can still change any one of them.</p>
+    <figure class="op-pipeline" id="paper-flow" data-op-pipe-style="paper" data-op-route="orthogonal" data-op-detail-layout="side">
+      <ol class="op-pipe-blocks">
+        <li class="op-pipe-op" id="paper-tokens" data-op-op="tokens" data-op-count="4" aria-label="Input tokens" data-op-to="paper-layer"></li>
+        <li class="op-pipe-group" id="paper-layer" data-op-repeat="N" data-op-to="paper-head">
+          <p class="op-pipe-group-label">Encoder layer</p>
+          <ol class="op-pipe-blocks">
+            <li class="op-pipe-block" id="paper-norm">
+              <p class="op-pipe-headline">Norm</p>
+              <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#paper-attn">Attention</a> and <a class="op-pipe-link" href="#paper-add-1" data-op-skip>the first sum</a></p>
+            </li>
+            <li class="op-pipe-block" id="paper-attn" data-op-to="paper-add-1"><p class="op-pipe-headline">Attention</p></li>
+            <li class="op-pipe-op" id="paper-add-1" data-op-op="add">
+              <p class="op-pipe-links">Leads to <a class="op-pipe-link" href="#paper-ffn">Feed forward</a> and <a class="op-pipe-link" href="#paper-add-2" data-op-skip>the second sum</a></p>
+            </li>
+            <li class="op-pipe-block" id="paper-ffn" data-op-to="paper-add-2"><p class="op-pipe-headline">Feed forward</p></li>
+            <li class="op-pipe-op" id="paper-add-2" data-op-op="add"></li>
+          </ol>
+        </li>
+        <li class="op-pipe-block" id="paper-head" data-op-mark="trainable" data-op-to="paper-probs"><p class="op-pipe-headline">Head</p></li>
+        <li class="op-pipe-op" id="paper-probs" data-op-op="softmax"></li>
+      </ol>
+      <div class="op-detail-pane">
+        <div data-op-key="paper-tokens"><p>The input, split into tokens.</p></div>
+        <div data-op-key="paper-layer"><p>One encoder layer, repeated N times.</p></div>
+        <div data-op-key="paper-norm"><p>Values are rescaled before Attention.</p></div>
+        <div data-op-key="paper-attn"><p>Each token looks at the others to pick up context.</p></div>
+        <div data-op-key="paper-add-1"><p>The layer's input skips past Attention and is added back.</p></div>
+        <div data-op-key="paper-ffn"><p>A small network applied to each token on its own.</p></div>
+        <div data-op-key="paper-add-2"><p>The sum skips past Feed forward and is added back again.</p></div>
+        <div data-op-key="paper-head"><p>A trained layer that turns the result into scores.</p></div>
+        <div data-op-key="paper-probs"><p>Softmax turns the scores into probabilities.</p></div>
+      </div>
+      <figcaption>An encoder drawn in the paper style, with the same markup a default pipeline would use.</figcaption>
+    </figure>
+    <p class="op-eyebrow" data-op-role="try">Try it</p>
+    <p>Switch themes with <kbd>T</kbd> and watch the lines stay dark on light and light on dark. Remove the attribute and the same figure returns to the roomier default look.</p>
+
     <h2 id="adjust">Adjust a block by hand</h2>
     <p>Blocks are placed automatically, but you can pin one to a column or row, change its size, or give it a different look. A block with its own look still takes its words from the eyebrow, headline, and description, so editing those updates the picture too. When two lines have to cross, the line underneath gets a small gap.</p>
     <figure class="op-pipeline" id="hand-tuned" data-op-block-width="10rem">
@@ -246,7 +321,7 @@
     <p>Use a <span data-op-term="pipeline diagram">pipeline diagram</span> when order and connections matter: stages that split, run side by side, and come back together. For a single list of choices without connections, a <a href="cards.html">card panel</a> is simpler.</p>
 
     <h2 id="for-every-reader">For every reader</h2>
-    <p>Point at, tap, or focus a block, symbol, or group to select it. Arrow keys follow the lines forward and back, or move between blocks in the same column. Enter steps into a group and Escape steps back out. Each block also says where it leads for screen readers, each symbol says which operation it is, and each group says its name and how many times it repeats. With scripts off, or when printed, the diagram becomes a numbered list, groups become labelled nested sections with their count, symbols and marks are named in words, and every detail is shown.</p>
+    <p>Point at, tap, or focus a block, symbol, or group to select it. Arrow keys follow the lines forward and back, or move between blocks in the same column. Enter steps into a group and Escape steps back out. Each block also says where it leads for screen readers, including which lines are skip connections and which line another line joins; each symbol says which operation it is, and each group says its name and how many times it repeats. With scripts off, or when printed, the diagram becomes a numbered list, groups become labelled nested sections with their count, symbols and marks are named in words, skip connections are marked, and every detail is shown.</p>
 
     <h2 id="related">Related</h2>
     <ul>

@@ -35,6 +35,33 @@
 - Position: automatic ranks (longest path; cycles broken at DFS back edges; sources pulled next to their first successor) and half-row cross positions (barycentre ordering, forks/merges centred). Per block `data-op-col` (whole, 1-based rank) and `data-op-row` (1-based, steps of 0.5) pin. Gaps: `--op-pipe-gap-x` (4.5rem), `--op-pipe-gap-y` (1.25rem).
 - Host `data-op-direction="right|down"` (default right).
 
+## Style tokens and paper preset
+
+- Host `data-op-pipe-style="paper"`: compact, print-style figures for papers. It only overrides `--op-pipe-*` tokens on the host, so a later stylesheet or the host `style` can still change any of them. Other values report a diagnostic and keep the default style. Works in pinned-theme blocks (colours use `light-dark()`, resolved where used), zoom (the host moves with its attribute), Reader handouts, and Interactive exports.
+- Tokens (default → paper):
+
+| Token | Default | Paper | Drives |
+| --- | --- | --- | --- |
+| `--op-pipe-block-width` | 12rem | 9rem | Block width |
+| `--op-pipe-gap-x` / `-gap-y` | 4.5rem / 1.25rem | 2.5rem / 0.75rem | Rank and row gaps |
+| `--op-pipe-pad` | `--op-space-2` `--op-space-3` | 0.3rem 0.5rem | Block padding |
+| `--op-pipe-radius` | `--op-radius-lg` | `--op-radius-sm` | Block and group corners (frame `rx`) |
+| `--op-pipe-font-size` | 1em | 0.8125em | Block text; group labels and ×N 0.8125×, line labels 0.75×, end labels 0.6875× |
+| `--op-pipe-line-width` | 1.5px | 1px | Lines, glyph strokes; traced/dotted lines and selected glyphs +0.5px |
+| `--op-pipe-frame-width` | 1px | 1px | Block borders, group frames; glyph outlines 1.25× |
+| `--op-pipe-border` | `--op-border` | dark ink, `light-dark()` | Block borders; mixed 45 % with the accent on accented blocks and groups |
+| `--op-pipe-line` | `--op-text-faint` | dark ink, `light-dark()` | Lines, arrows, junctions; paper glyph strokes |
+| `--op-pipe-group-line` / `-group-fill` | `--op-border-strong` / 3 % text tint | mid ink / transparent | Group frames |
+| `--op-pipe-group-pad` | `--op-space-3` | `--op-space-2` | Group padding |
+| `--op-pipe-accent-bar` | 3px | 0px | Inset accent edge on accented blocks |
+| `--op-pipe-accent-fill` | 55% | 100% | Accent tint strength of accented block and glyph fills (flat `--op-accent-bg` in paper) |
+| `--op-pipe-op-size` | 1.5rem | 1.125rem | Operator height |
+| `--op-pipe-depth` | 0.5rem | 0.375rem | `box3d`/`stack` depth |
+| `--op-pipe-junction-size` | 10px | 6px | Junction dot |
+| `--op-pipe-arrow` | 8px | 6px | Arrowhead length (read in px through `scroll-margin-top` on `.op-pipe-lines`) |
+
+- Unchanged by the preset: `--op-pipe-surface` (`--op-bg`), `--op-pipe-glyph-fill`, focus and selection rings.
+
 ## Groups
 
 ```html
@@ -74,13 +101,32 @@
 
 ## Lines
 
-- Shorthand: `data-op-to="id id"` on a block or junction. Styled/fallback form: `.op-pipe-link` inside the source, target from `href="#id"` or `data-op-to`. A link replaces the shorthand edge for the same pair. Put links in `.op-pipe-links` for a visible no-script "Leads to" line; otherwise a visually hidden `.op-pipe-sr` sentence is generated (resolved through junctions).
-- Link attributes: `data-op-label` (text at the curve midpoint), `data-op-line="solid|dashed|dotted"` (default solid), `data-op-arrow="end|start|both|none"` (default end; none into junctions); unknown line or arrow values fall back to the default silently, `data-op-color`/`data-op-role`, `data-op-flow` (moving dashes; host `data-op-flow` enables all), `data-op-exit`/`data-op-enter` = `top|right|bottom|left`, `data-op-via="col row; col row"` (1-based grid units, fractional allowed), `data-op-reveal-step`.
-- Routing: cubic curves; default exit is the flow side and entry the opposite side. Same-rank edges use the facing cross sides; backward edges loop out of and into the cross-positive side (bottom for right, right for down).
+- Shorthand: `data-op-to="id id"` on a block or junction (IDs of items or of line links). Styled/fallback form: `.op-pipe-link` inside the source, target from `href="#id"` or `data-op-to`. A link replaces the shorthand edge for the same pair. Put links in `.op-pipe-links` for a visible no-script "Leads to" line; otherwise a visually hidden `.op-pipe-sr` sentence is generated (resolved through junctions).
+- Link attributes: `data-op-label` (text at the line's midpoint; arc-length midpoint for right-angled and skip lines), `data-op-label-start`/`data-op-label-end` (small text beside the line near that end, e.g. tensor shapes), `data-op-line="solid|dashed|dotted"` (default solid), `data-op-arrow="end|start|both|none"` (default end; none into junctions); unknown line or arrow values fall back to the default silently, `data-op-color`/`data-op-role`, `data-op-flow` (moving dashes; host `data-op-flow` enables all), `data-op-exit`/`data-op-enter` = `top|right|bottom|left`, `data-op-via="col row; col row"` (1-based grid units, fractional allowed), `data-op-route`, `data-op-skip`, `data-op-at` (see below), `data-op-reveal-step`.
+- Default sides: exit is the flow side and entry the opposite side. Same-rank edges use the facing cross sides; backward edges loop out of and into the cross-positive side (bottom for right, right for down).
 - Fork/merge: two or more lines on one block side share a 12px straight stem, then fan. One arrowhead on a merge stem.
-- Junctions: 10px dots; lines meet at the centre. Many-to-many relays (`A, B → • → C, D`). No selection or focus. Use an operator for a labelled meeting point.
-- Crossings: lines not sharing a block or junction are intersected numerically (20 samples per segment); the later line in document order gets a 5px masked gap.
+- Junctions: `--op-pipe-junction-size` (10px) dots; lines meet at the centre. Many-to-many relays (`A, B → • → C, D`). No selection or focus. Use an operator for a labelled meeting point.
+- Crossings: lines not sharing a block or junction (or a line and the line it ends on) are intersected numerically (curves at 20 samples per segment, right-angled lines as polylines); the later line in document order gets a 5px masked gap.
 - Colour: `--op-pipe-line` (default `--op-text-faint`); label surface `--op-pipe-surface` (default `--op-bg`); group frames `--op-pipe-group-line` (`--op-border-strong`) and `--op-pipe-group-fill` (3 % text tint).
+
+## Routing, skips, and line targets
+
+```html
+<figure class="op-pipeline" data-op-route="orthogonal">…
+  <li class="op-pipe-block" id="x"><p class="op-pipe-links">
+    <a class="op-pipe-link" id="x-attn" href="#attn" data-op-label-start="n × d">Attention</a>
+    <a class="op-pipe-link" href="#sum" data-op-skip>sum</a></p></li>
+  <li class="op-pipe-block" id="mask"><p class="op-pipe-links">Joins
+    <a class="op-pipe-link" href="#x-attn" data-op-at="0.6">the line from x to Attention</a></p></li>
+```
+
+- `data-op-route="curve|orthogonal"` on the host (default `curve`); the same attribute on a link overrides it for that line. Existing pipelines keep curves.
+- Orthogonal: right angles with 6px rounded corners. Ends leave and enter along their sides (operators too, no aiming). Route = fewest bends then shortest length over a grid of item edges inflated by a margin (12px, capped below half the narrower gap so every gap stays a channel); inner segments then slide to the middle of their free span, so lines run down gap centres. Obstacles: blocks, operators, and groups in the containers the line runs through, except groups it leaves or enters (their members are covered by the group box); junctions are not obstacles. Facing ends closer than two margins meet halfway. `data-op-via` points are waypoints. With no way around, a route ignores obstacles rather than fail.
+- Skip links: `data-op-skip` on a `.op-pipe-link` (`auto`/empty, or a side across the flow: `top|bottom` for right, `left|right` for down). The line leaves the source and enters the target on that side, runs 16px past every item between its ends (iterating until clear), and returns. `auto` picks the side with the shorter detour (ties: top/left). Nested skips on one side stack 10px apart, shortest span innermost. Two skips on one side share a fork stem. Orthogonal: rounded polyline; curve: rises along the first leg, flattens over the run, falls into the target. Authored `data-op-exit`/`data-op-enter` on the flow side add a stub. Skips take part in ranking like other lines and must point forward (later rank in their shared container).
+- Line targets: a link whose `href="#id"` or `data-op-to` names another `.op-pipe-link` ID in the pipeline ends on that line, at its arc-length midpoint or `data-op-at` (0–1). It arrives square to the line (axis-aligned when orthogonal), with its arrow tip on the line; the source leaves on the side facing the target point unless `data-op-exit` is set. Target lines may be curves, right-angled, or skips, but not lines that themselves end on a line. Line targets skip ranking, stems, and merges; for tracing, keys, steps, and "Leads to" they lead where the target line leads. Default reveal step is the later of the source and the target line.
+- Stage shift: when a line would pass within 8px of the top or left edge (stacked skips, loops), the whole layout shifts by the overflow; right and bottom overflow grows the stage.
+- Screen readers: the generated sentence marks skips (`Leads to Add (skip connection).`) and names joined lines (`Joins the line from Gate to Attention.`). Authored `.op-pipe-links` text is read as written, so name the joined line in it; `.op-pipe-link[data-op-skip]::after` adds ` (skip connection)` on screen readers, without script, and in print.
+- End labels: `.op-pipe-label[data-op-pipe-end="start|end"]`, 0.6875 × `--op-pipe-font-size` tabular numerals, no surface; 6px from that end, above a run across (2px) or right of a run down (4px), extending away from the end. They dim, trace, and reveal with their line.
 
 ## Interaction
 
@@ -97,9 +143,9 @@
 
 ## Fallback and events
 
-- No script or print: numbered list of blocks with fields and authored links; groups become nested sections with the label and `×N` (CSS from `data-op-repeat`) and a left rule styled by `data-op-line`; the pane shows every detail; lines, frames, labels, and the pill are omitted. Empty junctions are hidden. Reader handouts keep the mounted layout with frames; items hidden by steps are dropped. Interactive exports replay group selection and steps.
+- No script or print: numbered list of blocks with fields and authored links (skip links marked ` (skip connection)`); groups become nested sections with the label and `×N` (CSS from `data-op-repeat`) and a left rule styled by `data-op-line`; the pane shows every detail; lines, frames, labels, and the pill are omitted. Empty junctions are hidden. Reader handouts keep the mounted layout with frames, routed lines, and end labels; items hidden by steps are dropped. Interactive exports replay group selection and steps. Interactive exports keep `#id` hrefs of pipeline links, so line targets resolve.
 - Horizontal overflow scrolls inside `.op-pipe-scroll`; the host keeps the figure width cap. Relayout on block resize, field mutation, font load, and page load. Hidden hosts lay out when shown.
 - `op:pipeline:change` bubbles from the host with `{current, previous, origin}` and `{key, index, blockId}` states. For stepped diagrams, use `OffPrint.sequence.get(idOrHost)` for the [shared controller](../interact/step-contract.md).
-- Diagnostics (`component-input`, feature `pipeline`): missing list or blocks, missing link targets, self links, group-to-own-member links, groups without a label or member list, invalid `data-op-repeat` or group `data-op-line`, group sizes, operators without `data-op-op`, unknown operators, shapes, or marks (the operator mounts as a plain ring; the block keeps its rectangle), `data-op-shape`/`data-op-mark` on non-blocks, `data-op-count` outside 1–32, glyph draw errors, duplicate keys, invalid col/row/sides/via/direction/layout, unknown reveal keys.
+- Diagnostics (`component-input`, feature `pipeline`): missing list or blocks, missing link targets, self links, group-to-own-member links, groups without a label or member list, invalid `data-op-repeat` or group `data-op-line`, group sizes, operators without `data-op-op`, unknown operators, shapes, or marks (the operator mounts as a plain ring; the block keeps its rectangle), `data-op-shape`/`data-op-mark` on non-blocks, `data-op-count` outside 1–32, glyph draw errors, invalid `data-op-route` (host or link; falls back to the host value or curve), invalid `data-op-skip` sides (treated as `auto`), skips with `data-op-via` (via dropped), skips pointing backward or within a rank (drawn as plain lines), skips onto lines, lines ending on themselves, on lines that draw nothing, or on lines that end on lines (dropped), `data-op-at` outside 0–1 or on a line that ends on an item, duplicate keys, invalid col/row/sides/via/direction/layout, `data-op-pipe-style` other than `paper`, unknown reveal keys.
 
 [Detail panes](../interact/detail-panes.md) · [Card panels](../interact/card-panels.md) · [Source](../../js/pipeline.js)

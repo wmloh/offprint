@@ -357,7 +357,7 @@
   OffPrint._diagram = {
     sides: SIDES, sideOf: sideOf, svg: svg,
     centers: centers, bands: bands, interpolate: interpolate, mean: mean,
-    add: add, sub: sub, mul: mul, unit: unit,
+    add: add, sub: sub, mul: mul, unit: unit, length: length,
     curve: curve, midpoint: midpoint, sample: sample, crossings: crossings, pathData: pathData,
     prepareNodes: prepareNodes, selection: selection, connectDetails: connectDetails,
     element: element, position: position, recordDiagram: recordDiagram, selectOnHover: selectOnHover

@@ -114,6 +114,9 @@
     </figure>
     <p>The <a href="colour.html#see-it">colour guide</a> shows the nine named text-and-background pairs that roles use. Text, borders, and interactive details like the outline around a focused control have their own settings too.</p>
 
+    <h3 id="diagram-styles">Diagram styles</h3>
+    <p>Pipelines have their own tokens for block size, gaps, corners, text size, line width, and line colour. A preset sets many of them at once: <code>data-op-pipe-style="paper"</code> gives a pipeline the compact, thin-lined look of a figure in a paper. Override any single token to adjust it further. The <a href="../explain/pipelines.html#paper-style">pipelines guide</a> shows the preset.</p>
+
     <h3 id="local-tokens">Change tokens for one block</h3>
     <p>A shared stylesheet suits settings for the whole site. To change one sample or section, set tokens in that block’s <code>style</code> attribute, as the tuned samples above do. Everything inside the block uses the new values. Keep that attribute to tokens only. OffPrint records a <span data-op-term="problem report">problem report</span> when it sets anything else, such as a plain colour or font size, or names a token that does not exist. Use a library class, a <a href="colour.html#pinned-theme">pinned theme</a>, or your own stylesheet for the rest.</p>
 

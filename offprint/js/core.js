@@ -26,7 +26,9 @@
     'heat-color heatmap-high heatmap-low hold infographic-accent infographic-background infographic-font-size ' +
     'infographic-frame-color infographic-padding laser-red lead-size line-height link list-tint list-tint-bg mark ' +
     'matrix-strength max-width note-gap note-shift note-width orange orange-bg page-gutter page-max-width ' +
-    'page-width pane-delay pink pink-bg pipe-block-width pipe-depth pipe-gap-x pipe-gap-y pipe-glyph-fill pipe-glyph-line pipe-group-fill pipe-group-line pipe-group-pad pipe-line pipe-op-size pipe-stroke pipe-surface ' +
+    'page-width pane-delay pink pink-bg pipe-accent-bar pipe-accent-fill pipe-arrow pipe-block-width pipe-border pipe-depth ' +
+    'pipe-font-size pipe-frame-width pipe-gap-x pipe-gap-y pipe-glyph-fill pipe-glyph-line pipe-group-fill pipe-group-line ' +
+    'pipe-group-pad pipe-junction-size pipe-line pipe-line-width pipe-op-size pipe-pad pipe-radius pipe-stroke pipe-surface ' +
     'presenter-scale purple purple-bg quiz-bad quiz-bad-bg quiz-blank-width quiz-ok quiz-ok-bg quiz-part ' +
     'quiz-part-bg quiz-tone quiz-tone-bg radius radius-lg radius-sm red red-bg reveal-delay ripple-size ripple-x ' +
     'ripple-y row-tint section-color section-line section-line-strength section-line-width section-offset ' +

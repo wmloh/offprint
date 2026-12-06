@@ -87,7 +87,7 @@ test('sidebar width stays between 200px and the smaller of 480px and 40% of the 
   assert.equal(nav.clampWidth(300, 400), 200);
 });
 
-test('heading links replace any hash and encode the section id', () => {
+test('outline links replace any hash and encode the section id', () => {
   const { _navigation: nav } = load();
   assert.equal(nav.headingUrl('file:///notes/page.html#old', 'basis'), 'file:///notes/page.html#basis');
   assert.equal(nav.headingUrl('file:///notes/page.html?x=1', 'a b#c'), 'file:///notes/page.html?x=1#a%20b%23c');

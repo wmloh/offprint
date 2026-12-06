@@ -12,10 +12,16 @@
 
   var TRIGGERS = '.op-page img, .op-page figure, [data-op-zoom]';
   var DIAGRAMS = 'figure.op-timeline, figure.op-gantt, figure.op-sequence, figure.op-tree-diagram';
+  // A page figure zooms by default only when it shows a graphic: a chart, diagram, picture, or authored SVG.
+  // Figures of tables, data views, code, or controls zoom only with data-op-zoom.
+  var GRAPHICS = 'img, canvas, video, [data-op-chart], [data-op-facets], .op-chart, .op-pipeline, .op-timeline, .op-gantt, ' +
+    '.op-sequence, .op-tree-diagram';
+  var CONTROL = 'a, button, label, summary, [role="button"], .op-anim-controls, .op-tree, .op-data, [data-op-data-view]';
   // Focusable regions without a control role, such as chart plots, still open the zoom view.
   var SKIP = 'a, button, input, select, textarea, label, summary, [contenteditable], [role="button"], [role="link"], ' +
     '[role="tab"], [role="slider"], [role="checkbox"], [role="switch"], [role="option"], [role="menuitem"], ' +
-    '[tabindex][aria-describedby], [data-op-term], [data-op-tip], .op-anim-controls, .op-anim-caption';
+    '[role="treeitem"], [aria-expanded], [tabindex][aria-describedby], [data-op-term], [data-op-tip], .op-anim-controls, ' +
+    '.op-anim-caption, .op-tree, .op-data, [data-op-data-view]';
   var CLOSE_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" ' +
     'stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
   var CLOSE_MS = 260;
@@ -368,11 +374,20 @@
     return trigger;
   }
 
+  function graphic(figure) {
+    if (figure.matches(GRAPHICS) || figure.querySelector(GRAPHICS)) return true;
+    return Array.prototype.some.call(figure.querySelectorAll('svg'), function (svg) {
+      return !svg.parentElement?.closest('svg') && !svg.closest(CONTROL);
+    });
+  }
+
   function isTrigger(el) {
     var diagram = el.closest(DIAGRAMS);
-    if (diagram) return el === diagram && component.flag(el, 'zoom', 'zoom');
-    return el.matches('.op-page img, .op-page figure') ||
-      (boot ? component.flag(el, 'zoom', 'zoom') : el.hasAttribute('data-op-zoom'));
+    if (diagram) return el === diagram && (boot ? component.flag(el, 'zoom', 'zoom', true) : el.getAttribute('data-op-zoom') !== 'false');
+    if (el.getAttribute('data-op-zoom') === 'false') return false;
+    if (boot ? component.flag(el, 'zoom', 'zoom') : el.hasAttribute('data-op-zoom')) return true;
+    if (el.matches('.op-page img')) return true;
+    return el.matches('.op-page figure') && graphic(el);
   }
 
   OffPrint.register('zoom', function () {

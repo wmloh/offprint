@@ -1,9 +1,14 @@
 # Figure zoom
 
-`zoom` (with `figure-png`) is detected from `[data-op-zoom]` other than `data-op-zoom="false"` or `[data-op-no-zoom]`; add it to a figure or other block. Figures and images inside `.op-page` then become triggers. Use `data-op-no-zoom` to opt an element and its descendants out. A trigger within a figure opens that figure. Timeline, Gantt, sequence, and tree figures require `data-op-zoom` on the figure for click and keyboard zoom.
+On by default for graphics: `zoom` (with `figure-png`) is detected from an `img` in `.op-page`, a page figure holding a graphic, or `[data-op-zoom]`, unless opted out. A page figure is a trigger with no attribute when it is or contains a chart (`[data-op-chart]`, `[data-op-facets]`), a pipeline, timeline, Gantt, sequence, or tree diagram, an `img`, `canvas`, or `video`, or an authored `svg` outside controls, data views, and data trees. Figures of only tables, data views, code, tabs, or controls stay in place unless given `data-op-zoom`. A trigger within a figure opens that figure.
+
+- Opt out one element and its descendants with `data-op-no-zoom` (also on `.op-page` or `<body>` for a whole page), or one figure or image with `data-op-zoom="false"`. Opt out site- or page-wide with `features: { zoom: false }`.
+- Opt in a non-graphic figure (table, data view) or another block, such as a callout, with `data-op-zoom`.
+- Cursor: zoomable elements (`.op-zoomable`) show one custom cursor, the full-screen icon of four outward square corners, falling back to `zoom-in`; the backdrop shows the exit icon of four inward corners, falling back to `zoom-out`. Controls, data views, trees, selectable marks, and pipeline blocks keep their own cursors.
+- The view always shows the [zoom tool pill](zoom-tools.md); zoom loads `zoom-tools` and it cannot be turned off separately.
 
 - Click or focus the zoomable element and press Enter or Space. Escape, backdrop click, and the close button dismiss the dialog. Tab is contained in the open dialog and closing restores focus to the opener. The real element moves into the stage, leaving a sized placeholder, then returns to its prior position. Live controls and figure state move with it.
-- Links, form controls, terms and tips, and animation controls are excluded from figure click activation. Chart plot clicks can open the figure unless handled by keyed selection or range brushing. Without JS the figure stays in the page.
+- Links, form controls, disclosure and tree items, data views, terms and tips, and animation controls are excluded from figure click activation. Chart plot clicks can open the figure unless handled by keyed selection or range brushing. Without JS the figure stays in the page.
 - On `document`, `op:zoom:closing` fires before restoration and `op:zoom:change` fires after each commit. Detail is `{current, previous, origin}`. An open state is `{target, overlay, stage}` with live elements. A closed state is `null`.
 
 ## Save PNG

@@ -12,9 +12,9 @@
   var PREVIEW_DELAY = 250;
   var PREVIEW_BLOCKS = 3;
   var FLASH = 1400;
-  var NO_PREVIEW = '.op-sidebar, .op-pager, .op-outline, .op-heading-link, .op-cite, .op-note-ref, .op-references, ' +
+  var NO_PREVIEW = '.op-sidebar, .op-pager, .op-outline, .op-cite, .op-note-ref, .op-references, ' +
     '.op-tooltip, .op-controls';
-  var STRIP = 'script, .op-heading-link, .op-code-copy, .op-anim-controls, .op-param input';
+  var STRIP = 'script, .op-code-copy, .op-anim-controls, .op-param input';
   var hasOwn = Object.prototype.hasOwnProperty;
   var boot = OffPrint._boot;
   var component = OffPrint._component;

@@ -24,7 +24,7 @@
     </div>
 
     <h2 id="at-a-glance">Pilot at a glance</h2>
-    <div data-op-grid-preset="thirds">
+    <div class="op-tiles">
       <div class="op-stat">
         <p class="op-stat-label">Median resolution</p>
         <p class="op-stat-value" data-op-count>18<span class="op-stat-unit">h</span></p>
@@ -43,7 +43,13 @@
         </p>
       </div>
     </div>
-    <p>The stat strip puts three numbers on one row when space permits. On a narrow screen, the tiles stack in the same order.</p>
+    <p>The tile row fits as many tiles side by side as the page allows and keeps each one as small as its text, so a few short tiles do not stretch across the page. On a narrow screen, the tiles wrap and stack in the same order.</p>
+    <div class="op-tiles" data-op-tile-size="small">
+      <div class="op-stat"><p class="op-stat-label">Tickets</p><p class="op-stat-value">1,240</p></div>
+      <div class="op-stat"><p class="op-stat-label">Weeks</p><p class="op-stat-value">8</p></div>
+      <div class="op-stat"><p class="op-stat-label">Team</p><p class="op-stat-value">1</p></div>
+    </div>
+    <p>Very short tiles, such as a number with a one-word label, use the small size. Keep related tiles in one row rather than splitting them into rows of two, and move longer explanations into a card or the text.</p>
 
     <h2 id="evidence">What changed after launch</h2>
     <h3>Resolution time dropped in week 5</h3>

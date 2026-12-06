@@ -15,7 +15,7 @@
     'button:not(.op-step-panel button[data-op-key]), ' +
     'svg, canvas, select, textarea, [hidden], ' +
     '[aria-hidden="true"], .op-math, .katex, .op-sidebar, .op-controls, .op-tooltip, .op-note-ref, ' +
-    '.op-sidenote-num, .op-heading-link, .op-code-bar';
+    '.op-sidenote-num, .op-code-bar';
   var BLOCK = /^(P|LI|DIV|SECTION|ARTICLE|ASIDE|BLOCKQUOTE|PRE|TABLE|TR|TD|TH|CAPTION|FIGURE|FIGCAPTION|DL|DT|DD|UL|OL|H[1-6]|BR|HR|HEADER|FOOTER|MAIN|DETAILS|SUMMARY|BUTTON)$/;
   var hasOwn = Object.prototype.hasOwnProperty;
   var component = OffPrint._component;

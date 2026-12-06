@@ -1,10 +1,32 @@
 /* Figure zoom from zoom.js: images and figures open in a frosted full-screen view. */
-img.op-zoomable,
-figure.op-zoomable :is(svg, img),
-figure.op-zoomable:not(.op-zoomed):is(.op-timeline, .op-sequence, .op-tree-diagram),
-figure.op-zoomable:not(.op-zoomed):is(.op-pipeline, :has(> .op-pipeline)) > figcaption,
-.op-zoomable:not(figure, img) {
-  cursor: zoom-in;
+/* One cursor marks everywhere a click opens the view: four outward corners of a square (the full-screen icon)
+   drawn as thin strokes; the backdrop shows inward corners to exit. Controls, selectable marks, and diagram blocks
+   keep their own cursors. Cursor images cannot follow light-dark(), so each theme scope sets inherited cursor
+   properties: dark strokes on light themes, light strokes on dark ones, with the system preference as default. */
+:root,
+[data-op-theme="light"] {
+  --op-zoom-cursor-in: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4' fill='none' stroke='%231d1d1f' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 10 10;
+  --op-zoom-cursor-out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M7 3v4H3M13 3v4h4M17 13h-4v4M3 13h4v4' fill='none' stroke='%231d1d1f' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 10 10;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-op-theme="light"]) {
+    --op-zoom-cursor-in: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4' fill='none' stroke='%23f5f5f5' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 10 10;
+    --op-zoom-cursor-out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M7 3v4H3M13 3v4h4M17 13h-4v4M3 13h4v4' fill='none' stroke='%23f5f5f5' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 10 10;
+  }
+}
+
+[data-op-theme="dark"] {
+  --op-zoom-cursor-in: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4' fill='none' stroke='%23f5f5f5' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 10 10;
+  --op-zoom-cursor-out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M7 3v4H3M13 3v4h4M17 13h-4v4M3 13h4v4' fill='none' stroke='%23f5f5f5' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 10 10;
+}
+
+.op-zoomable:not(.op-zoomed) {
+  cursor: var(--op-zoom-cursor-in), zoom-in;
+}
+
+.op-zoomable:not(.op-zoomed) :is(.op-anim-caption, .op-tree, .op-data, [data-op-data-view]) {
+  cursor: auto;
 }
 
 figure.op-zoomable:focus-visible,
@@ -32,7 +54,7 @@ html.op-zoom-open {
   backdrop-filter: blur(18px) saturate(1.5);
   opacity: 0;
   transition: opacity 0.25s ease;
-  cursor: zoom-out;
+  cursor: var(--op-zoom-cursor-out), zoom-out;
 }
 
 .op-zoom.is-open {

@@ -113,6 +113,20 @@
 
 [data-op-grid-ready] > * { order: var(--op-grid-order, 0); }
 
+/* Tile row: as many equal tiles per row as fit at the minimum width. Empty tracks stay, so a few short tiles keep
+   their compact size instead of stretching across the column; data-op-tiles="fill" lets them share the full row. */
+.op-tiles {
+  --op-tile-min: 11rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--op-tile-min)), 1fr));
+  gap: var(--op-tile-gap, var(--op-space-3, 12px));
+}
+
+.op-tiles[data-op-tile-size="small"] { --op-tile-min: 8rem; }
+.op-tiles[data-op-tile-size="large"] { --op-tile-min: 15rem; }
+.op-tiles[data-op-tiles="fill"] { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--op-tile-min)), 1fr)); }
+.op-tiles > * { min-inline-size: 0; margin: 0; }
+
 /* Stat tile: a large value with its unit, a label, and an optional change and context line. The change carries its
    direction in words; data-op-trend adds an arrow and data-op-tone a colour, never as the only signal. */
 .op-stat {

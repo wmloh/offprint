@@ -365,3 +365,10 @@ test('every catalog feature starts alone because prerequisites are declared befo
     }
   }
 });
+
+test('figure zoom always brings its tool pill, even when zoom tools are turned off', async () => {
+  const p = page({ entryProfile: 'none', config: { features: { zoom: true, 'zoom-tools': false } } });
+  await p.start();
+  assert.equal(p.OP._boot.enabled('zoom-tools'), true);
+  assert.ok(['offprint/js/zoom.js', 'offprint/js/laser.js', 'offprint/js/zoomtools.js'].every(path => p.loads.includes(path)));
+});

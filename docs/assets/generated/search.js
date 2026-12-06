@@ -1710,25 +1710,25 @@ window.OffPrintSearch = {
         "file": "pages/hierarchy/reading-tiles.html",
         "path": "../pages/hierarchy/reading-tiles.html",
         "title": "Infographic tiles on a reading page",
-        "sha256": "3dc140591c5ada520e9eb86d0eff22df3b2fe6c8b25bb9529780cbabf96d7b66"
+        "sha256": "c9732fcc154a472c5a37bae1a6cf125d11160162da6d83482db22da5b149a3a4"
       },
       {
         "file": "pages/hierarchy/slideology.html",
         "path": "../pages/hierarchy/slideology.html",
         "title": "Help the audience see what matters",
-        "sha256": "72d0ddb8329de9a60da8546b0d3b47b018841d9b8f90f2b4311961b27e7ab432"
+        "sha256": "bb51292bee76db751030865519d646be8f942c530bab9e70eaadae8c260eb412"
       },
       {
         "file": "pages/hierarchy/research-poster.html",
         "path": "../pages/hierarchy/research-poster.html",
         "title": "A five-minute walk restores attention after a long task",
-        "sha256": "026d1feb862aa80f422ac34c88a9359c460968a4f71ba15eaf4e230a9730f944"
+        "sha256": "94fe5a3fa4e15a4d045b63fe9d48ba849d8de2eaf1baa90dfd7374506d777723"
       },
       {
         "file": "pages/hierarchy/offprint-pitch.html",
         "path": "../pages/hierarchy/offprint-pitch.html",
         "title": "Interactive reports that open from one folder, with no server and no install.",
-        "sha256": "90a2826ba0dd2a5a712b3083a5a7fa7fb693bd995a15127477388353eabe9526"
+        "sha256": "9c946c90d595d2309026cb269a554b8f4d2c55355e1ee037b973b4ba9aed2c2c"
       },
       {
         "file": "pages/write/text.html",
@@ -1788,7 +1788,7 @@ window.OffPrintSearch = {
         "file": "pages/shape/navigation.html",
         "path": "../pages/shape/navigation.html",
         "title": "Navigation and reading controls",
-        "sha256": "de26c47f734ac359396087f759c791ec931d810e5f96b2ed8f561816afff6f77"
+        "sha256": "c5f84025a8ed5042880833e3d768139f192a38e07a8d6d450854fee2217d5e8f"
       },
       {
         "file": "pages/shape/search.html",
@@ -1800,7 +1800,7 @@ window.OffPrintSearch = {
         "file": "pages/shape/customize.html",
         "path": "../pages/shape/customize.html",
         "title": "Design tokens",
-        "sha256": "aec72226235af63a37520e7202b5f80e3c9c950801baaf1edd074ff4ce5d26fb"
+        "sha256": "7bafea9dd89e0efb3ae8f49560ce8b09e9bfb0ae824eef8a9b9720cd2fadc742"
       },
       {
         "file": "pages/shape/infographics.html",
@@ -1824,31 +1824,31 @@ window.OffPrintSearch = {
         "file": "pages/explain/pipelines.html",
         "path": "../pages/explain/pipelines.html",
         "title": "Pipeline diagrams",
-        "sha256": "646be578757ab677618eee185d79a6d48cbfb2d7ea1384ee9a21604d60d7af32"
+        "sha256": "9d938a9ee9129ebaa00c759331d9557bd0b95014ace44de3b54350403fba1a9e"
       },
       {
         "file": "pages/explain/timelines.html",
         "path": "../pages/explain/timelines.html",
         "title": "Timeline diagrams",
-        "sha256": "a53ba8855142dac0692e8c42a7639731474819c47c7582fa91f46de42514cba4"
+        "sha256": "7c55eb5ce3a2db8791c4dbfe6a0a6453b7e864e93099743a0cbd0e28d75ed694"
       },
       {
         "file": "pages/explain/gantt.html",
         "path": "../pages/explain/gantt.html",
         "title": "Gantt charts",
-        "sha256": "62f80114fce08c5f57b91a3ef665bb4ef6515e57d599b2155140db44f5152cbb"
+        "sha256": "963d471efc3f449e56e5a4061fa1beefd4cb3ec52aa29258372aa390567673de"
       },
       {
         "file": "pages/explain/sequences.html",
         "path": "../pages/explain/sequences.html",
         "title": "Sequence diagrams",
-        "sha256": "9854b75b99e40e5f958220e3c0ea9140e90b683bb19d5abf3df7ba8f8a1ed335"
+        "sha256": "0ba353b4697ae7af3ee761335cfcc4c84bdd672af6dbb512834e91651581d116"
       },
       {
         "file": "pages/explain/tree-diagrams.html",
         "path": "../pages/explain/tree-diagrams.html",
         "title": "Tree diagrams",
-        "sha256": "d59b86f67e123cecd60b48a0f7e6e229d000cea01e062195dd0daf3e1e5e650e"
+        "sha256": "42515903b8d83c2deb7b50987f92fb12ee7044d0a4c91a998367231e438261a7"
       },
       {
         "file": "pages/explain/animations.html",
@@ -1890,7 +1890,7 @@ window.OffPrintSearch = {
         "file": "pages/explain/zoom.html",
         "path": "../pages/explain/zoom.html",
         "title": "Figure zoom and zoom tools",
-        "sha256": "216361f01b49831e368ec1ed098c635c6d2fa096a2f412b1e308c114580e3f75"
+        "sha256": "a1683f3a3745072ac5f9b0c1b20d1846684db7691743756f339f12aa84e396ca"
       },
       {
         "file": "pages/data/sources.html",
@@ -1998,19 +1998,19 @@ window.OffPrintSearch = {
         "file": "pages/recipes/model-architecture-gallery.html",
         "path": "../pages/recipes/model-architecture-gallery.html",
         "title": "Draw model architecture figures",
-        "sha256": "7d4b754fa89afc14b5b05db9618815cc11b4ddff2e9cf8e08b6839a90bffa04d"
+        "sha256": "c734a523ac028f82f14d4bbc5735b3fb3386c0d5264899f846ca21fd01055694"
       },
       {
         "file": "pages/recipes/present-and-publish.html",
         "path": "../pages/recipes/present-and-publish.html",
         "title": "Present and publish a site",
-        "sha256": "aa34206afb23a2c3ad5da230a046f1250b7ae810ce9df949a44a34e5b50e1c18"
+        "sha256": "e41f4619f7ed3453ee5df6e9c06315a7eb4c6b09e3cd38c4cbba0cef96f51ac3"
       },
       {
         "file": "pages/reference/features.html",
         "path": "../pages/reference/features.html",
         "title": "Feature directory",
-        "sha256": "f900fc46844f80766ca0bcfe98abd55c9b2e4bc9120a1cb1c1e95f25e058fbbf"
+        "sha256": "c0651898d68593d69862e7aa69d1423c260404b57076ebd2beb15eccf1f92842"
       },
       {
         "file": "pages/reference/behind-the-scenes.html",
@@ -3413,7 +3413,7 @@ window.OffPrintSearch = {
           "id": "at-a-glance",
           "title": "Pilot at a glance",
           "level": 2,
-          "text": "Median resolution 18h 8 h faster than baseline Reopened tickets 6.1% Down 3.3 percentage points Queues using the form 3/ 4 Rollout progress 75% The stat strip puts three numbers on one row when space permits. On a narrow screen, the tiles stack in the same order."
+          "text": "Median resolution 18h 8 h faster than baseline Reopened tickets 6.1% Down 3.3 percentage points Queues using the form 3/ 4 Rollout progress 75% The tile row fits as many tiles side by side as the page allows and keeps each one as small as its text, so a few short tiles do not stretch across the page. On a narrow screen, the tiles wrap and stack in the same order. Tickets 1,240 Weeks 8 Team 1 Very short tiles, such as a number with a one-word label, use the small size. Keep related tiles in one row rather than splitting them into rows of two, and move longer explanations into a card or the text."
         },
         {
           "id": "evidence",
@@ -5775,9 +5775,9 @@ window.OffPrintSearch = {
         },
         {
           "id": "heading-and-page-links",
-          "title": "Heading links and the pager",
+          "title": "Section links and the pager",
           "level": 3,
-          "text": "Point at a heading or reach its chain button with Tab to copy a link that opens the page there. The pager shows Previous and Next links at the bottom of a page, in the site’s reading order. Find this page’s pager at the bottom, or visit Colour, roles, and theme and use its Next link to come back. A page can hide its pager, for example when it ends with its own set of choices. Authors can also leave individual headings out of the outline and section rail. The heading below remains visible in the text. Optional outline detail Try it Compare the headings here with the sidebar. The outline shows only the first-level heading, Navigation and reading controls."
+          "text": "Every heading gets an address, so an outline entry or a link copied from the address bar after following it opens the page at that section. The pager shows Previous and Next links at the bottom of a page, in the site’s reading order. Find this page’s pager at the bottom, or visit Colour, roles, and theme and use its Next link to come back. A page can hide its pager, for example when it ends with its own set of choices. Authors can also leave individual headings out of the outline and section rail. The heading below remains visible in the text. Optional outline detail Try it Compare the headings here with the sidebar. The outline shows only the first-level heading, Navigation and reading controls."
         },
         {
           "id": "when-to-use",
@@ -5865,6 +5865,11 @@ window.OffPrintSearch = {
           "section": "sidebar-modes"
         },
         {
+          "text": "outline",
+          "term": "outline",
+          "section": "heading-and-page-links"
+        },
+        {
           "text": "link",
           "term": "link",
           "section": "heading-and-page-links"
@@ -5872,11 +5877,6 @@ window.OffPrintSearch = {
         {
           "text": "pager",
           "term": "pager",
-          "section": "heading-and-page-links"
-        },
-        {
-          "text": "outline",
-          "term": "outline",
           "section": "heading-and-page-links"
         },
         {
@@ -6157,7 +6157,7 @@ window.OffPrintSearch = {
           "id": "type-and-space",
           "title": "Fonts, spacing, and corners",
           "level": 3,
-          "text": "Default Following a page Use the outline to see the main ideas. Follow a heading link to jump to a section. Roomier Following a page Use the outline to see the main ideas. Follow a heading link to jump to a section. The roomier sample uses larger lettering with small strokes at the ends, more space between lines and blocks, and rounder corners. The font settings choose the shape and size of letters and the space between lines. The spacing scale is a set of repeatable gaps. Corner radius sets how rounded a corner is. Eyebrow and labelled-field settings also control the size and weight of small labels and how much room they get."
+          "text": "Default Following a page Use the outline to see the main ideas. Follow an outline link to jump to a section. Roomier Following a page Use the outline to see the main ideas. Follow an outline link to jump to a section. The roomier sample uses larger lettering with small strokes at the ends, more space between lines and blocks, and rounder corners. The font settings choose the shape and size of letters and the space between lines. The spacing scale is a set of repeatable gaps. Corner radius sets how rounded a corner is. Eyebrow and labelled-field settings also control the size and weight of small labels and how much room they get."
         },
         {
           "id": "reading-and-figure-widths",
@@ -7042,7 +7042,7 @@ window.OffPrintSearch = {
           "id": "paper-style",
           "title": "Draw in a paper style",
           "level": 2,
-          "text": "Figures in papers are small and plain: tight boxes, thin dark lines, small text, and flat colour. Add data-op-pipe-style=\"paper\" to a pipeline for that look, in light and dark themes alike. Selection, tracing, steps, and details work as before. Each part of the look is a design token, so you can still change any one of them. Encoder layer Norm Leads to Attention and the first sum Attention Leads to Feed forward and the second sum Feed forward Head The input, split into tokens. One encoder layer, repeated N times. Values are rescaled before Attention. Each token looks at the others to pick up context. The layer's input skips past Attention and is added back. A small network applied to each token on its own. The sum skips past Feed forward and is added back again. A trained layer that turns the result into scores. Softmax turns the scores into probabilities. An encoder drawn in the paper style, with the same markup a default pipeline would use. Try it Switch themes with T and watch the lines stay dark on light and light on dark. Remove the attribute and the same figure returns to the roomier default look."
+          "text": "Figures in papers are small and plain: tight boxes, thin dark lines, small text, and flat colour. Add data-op-pipe-style=\"paper\" to a pipeline for that look, in light and dark themes alike. Selection, tracing, steps, and details work as before. Each part of the look is a design token, so you can still change any one of them. Encoder layer Leads to Norm and the first sum Norm Attention Leads to Feed forward and the second sum Feed forward Head The input, split into tokens. One encoder layer, repeated N times. Values are rescaled before Attention. Each token looks at the others to pick up context. The layer's input skips past Attention and is added back. A small network applied to each token on its own. The sum skips past Feed forward and is added back again. A trained layer that turns the result into scores. Softmax turns the scores into probabilities. An encoder drawn in the paper style, with the same markup a default pipeline would use. Try it Switch themes with T and watch the lines stay dark on light and light on dark. Remove the attribute and the same figure returns to the roomier default look."
         },
         {
           "id": "adjust",
@@ -9140,13 +9140,13 @@ window.OffPrintSearch = {
           "id": "what-it-does",
           "title": "Which blocks can open",
           "level": 2,
-          "text": "Images and figures in the reading area open automatically when Figure zoom is enabled. A page can also opt a plain block in or keep a figure in place. Try these two examples. Opted-in block. Click or focus this reading tip to enlarge it. Use the outline to return to a section. This small outline sketch opts out. Clicking it leaves it in place."
+          "text": "Charts, diagrams, and pictures in the reading area open in full screen by default. When the pointer is over one, it turns into the full-screen icon, four corners of a square. In full screen, the pointer over the backdrop shows the exit icon with the corners turned inward, and a click there closes the view. Figures of tables, data views, or code stay in place unless an author opts them in, and an author can also keep a chart in place by opting it out. Try these two examples. Opted-in block. Click or focus this reading tip to enlarge it. Use the outline to return to a section. This small outline sketch opts out. Clicking it leaves it in place."
         },
         {
           "id": "zoom-tools",
           "title": "Tools and shortcut keys",
           "level": 3,
-          "text": "These are the default keys. Site authors can change them for a site or page. Tool Key What it does Cursor 1 Use the figure’s own controls as usual. Magnifier 2 Move a circular lens over the figure; the pointer hides so the lens shows everything. It starts at 2.5×. Scroll or use [ and ] to adjust between 1.5× and 6×. Laser pointer 3 Hold the mouse button and move to draw a red laser line. It slowly fades after you let go. Pen 4 Drag to draw a thin line. Highlighter 5 Drag to draw a wide, translucent mark. Eraser 7 With Pen or Highlighter chosen, pick the eraser left of the swatches and drag over marks. Any mark it touches disappears whole. Press 7 again to go back to drawing. Crosshair or ruler 6 Read chart coordinates under the pointer, or drag a ruler on a picture. Hold Shift to constrain the ruler’s direction. Pen and Highlighter have red, blue, green, yellow and purple swatches. Each remembers its own colour while the view is open. Use Undo (Ctrl+Z or Cmd+Z) to remove the last mark or bring back what the eraser removed, or Clear ink for all marks. Closing the view clears the marks and measurements."
+          "text": "The tool bar appears every time a chart, table, diagram, or picture opens in full screen. These are the default keys. Site authors can change them for a site or page. Tool Key What it does Cursor 1 Use the figure’s own controls as usual. Magnifier 2 Move a circular lens over the figure; the pointer hides so the lens shows everything. It starts at 2.5×. Scroll or use [ and ] to adjust between 1.5× and 6×. Laser pointer 3 Hold the mouse button and move to draw a red laser line. It slowly fades after you let go. Pen 4 Drag to draw a thin line. Highlighter 5 Drag to draw a wide, translucent mark. Eraser 7 With Pen or Highlighter chosen, pick the eraser left of the swatches and drag over marks. Any mark it touches disappears whole. Press 7 again to go back to drawing. Crosshair or ruler 6 Read chart coordinates under the pointer, or drag a ruler on a picture. Hold Shift to constrain the ruler’s direction. Pen and Highlighter have red, blue, green, yellow and purple swatches. Each remembers its own colour while the view is open. Use Undo (Ctrl+Z or Cmd+Z) to remove the last mark or bring back what the eraser removed, or Clear ink for all marks. Closing the view clears the marks and measurements."
         },
         {
           "id": "chart-crosshair",
@@ -9216,14 +9216,19 @@ window.OffPrintSearch = {
           "section": ""
         },
         {
-          "text": "Figure zoom",
-          "term": "figure zoom",
+          "text": "chart",
+          "term": "chart",
           "section": "what-it-does"
         },
         {
           "text": "outline",
           "term": "outline",
           "section": "what-it-does"
+        },
+        {
+          "text": "chart",
+          "term": "chart",
+          "section": "zoom-tools"
         },
         {
           "text": "chart",
@@ -13268,13 +13273,13 @@ window.OffPrintSearch = {
           "id": "transformer",
           "title": "Transformer",
           "level": 2,
-          "text": "Embed the tokens Encode the input Decode the output Predict the next token Input embedding Encoder Leads to the decoder’s cross-attention Leads to Multi-head attention and the first Add & Norm Multi-head attention Add & Norm Leads to Feed forward and the second Add & Norm Feed forward Add & Norm Output embedding Decoder Leads to Masked attention and the first Add & Norm Masked multi-head attention Add & Norm Leads to Cross-attention and the second Add & Norm Multi-head attention Add & Norm Leads to Feed forward and the third Add & Norm Feed forward Add & Norm Linear The sentence to translate, split into tokens. Each token becomes a vector of numbers. A positional encoding is added, so the model knows the order of the tokens. One encoder layer, stacked N times. The original paper uses six. Every token looks at every other token. shows what happens inside. The layer’s input skips past attention and is added back, then the values are rescaled. A small network applied to each token on its own. The translation so far, shifted one place to the right. One decoder layer, stacked N times. Each token looks only at the tokens before it, so the model cannot peek ahead. Cross-attention: the decoder’s queries meet the encoder’s keys and values. Turns each vector into one score per word in the vocabulary. Softmax turns the scores into probabilities for the next token. A Transformer in the style of the original paper: an encoder and a decoder side by side, each repeated N times, with a skip connection around every sublayer. Try it Press Next to build the figure one stage at a time. Then point at Cross-attention in the decoder: the line from the encoder lights up, and the pane explains the block."
+          "text": "Embed the tokens Encode the input Decode the output Predict the next token Input embedding Encoder Leads to Multi-head attention and the first Add & Norm Multi-head attention Add & Norm Leads to Feed forward and the second Add & Norm Feed forward Add & Norm Leads to the decoder’s cross-attention Output embedding Decoder Leads to Masked attention and the first Add & Norm Masked multi-head attention Add & Norm Leads to Cross-attention and the second Add & Norm Cross-attention Add & Norm Leads to Feed forward and the third Add & Norm Feed forward Add & Norm Linear The sentence to translate, split into tokens. Each token becomes a vector of numbers. A positional encoding is added, so the model knows the order of the tokens. One encoder layer, stacked N times. The original paper uses six. Every token looks at every other token. shows what happens inside. The layer’s input skips past attention and is added back, then the values are rescaled. A small network applied to each token on its own. The translation so far, shifted one place to the right. One decoder layer, stacked N times. Each token looks only at the tokens before it, so the model cannot peek ahead. Cross-attention: the decoder’s queries meet the encoder’s keys and values. Turns each vector into one score per word in the vocabulary. Softmax turns the scores into probabilities for the next token. A Transformer in the style of the original paper: an encoder and a decoder side by side, each repeated N times, with a skip connection around every sublayer. Try it Press Next to build the figure one stage at a time. Then point at Cross-attention in the decoder: the line from the encoder lights up, and the pane explains the block."
         },
         {
           "id": "attention",
           "title": "Attention, in two panels",
           "level": 2,
-          "text": "Papers often put related diagrams side by side as lettered panels inside one figure. Place two figures inside a figure and give each a caption: OffPrint letters them (a) and (b), and links to them read like “Figure 2(a)”. Here, each head in runs the steps in . Q K V MatMul Scale Optional Mask Leads to Softmax MatMul Scaled dot-product attention. V K Q Linear Linear Linear Heads Scaled dot-product attention Linear Multi-head attention runs h heads side by side and joins their results. Attention, drawn as two panels of one figure. Try it Pause over the two links above the figure to preview each panel. Then point at the ⊕ and other symbols: each one names its operation."
+          "text": "Papers often put related diagrams side by side as lettered panels inside one figure. Place two figures inside a figure and give each a caption: OffPrint letters them (a) and (b), and links to them read like “Figure 2(a)”. Here, each head in runs the steps in . Q K V MatMul Scale Optional Mask Leads to Softmax MatMul Scaled dot-product attention. Q K V Linear Linear Linear Heads Scaled dot-product attention Linear Multi-head attention runs h heads side by side and joins their results. Attention, drawn as two panels of one figure. Try it Pause over the two links above the figure to preview each panel. Then point at the final MatMul to trace how Q, K, and V reach it."
         },
         {
           "id": "u-net",
@@ -13286,19 +13291,19 @@ window.OffPrintSearch = {
           "id": "vision-transformer",
           "title": "Vision Transformer",
           "level": 2,
-          "text": "A Vision Transformer cuts an image into patches and treats them like words. The paper shows an overview and a close-up of one encoder layer, so this figure does the same with two panels: and . Linear projection Class token Position embeddings Leads to the Transformer encoder ×L Transformer encoder MLP head The image, cut into small square patches and flattened. Each patch becomes a vector of d numbers. An extra learned token whose final value describes the whole image. The class token goes in front of the n patch vectors. A learned table of position codes, one per token. Each token’s position code is added to it. L encoder layers in a row. Panel (b) shows one of them. Reads the class token and gives one score per class. Softmax turns the scores into class probabilities. Overview: patches, class token, and positions go into the encoder. Encoder layer Leads to Norm and the first sum Norm Multi-head attention Leads to Norm and the second sum Norm MLP One encoder layer, normalizing before each sublayer. A Vision Transformer, as an overview and a close-up. Try it Point at the ⊕ in the overview to see the patch vectors and position codes meet. In the close-up, Tab to the layer box and press Enter to step inside it."
+          "text": "A Vision Transformer cuts an image into patches and treats them like words. The paper shows an overview and a close-up of one encoder layer, so this figure does the same with two panels: and . Linear projection Class token Position embeddings Leads to the Transformer encoder ×L Transformer encoder MLP head The image, cut into small square patches and flattened. Each patch becomes a vector of d numbers. An extra learned token whose final value describes the whole image. The class token goes in front of the n patch vectors. A learned table of position codes, one per token. Each token’s position code is added to it. L encoder layers in a row. Panel (b) shows one of them. Reads the class token and gives one score per class. Softmax turns the scores into class probabilities. Overview: patches, class token, and positions go into the encoder. Encoder layer Leads to Norm and the first sum Norm Multi-head attention Leads to Norm and the second sum Norm MLP One pre-norm encoder layer. A Vision Transformer, as an overview and a close-up. Try it Point at the ⊕ in the overview to see the patch vectors and position codes meet. In the close-up, Tab to the layer box and press Enter to step inside it."
         },
         {
           "id": "latent-diffusion",
           "title": "Latent diffusion",
           "level": 2,
-          "text": "A latent diffusion model learns to remove noise step by step, working on a compressed version of the image. A text prompt steers each step through cross-attention. Trapezoids show the encoder and decoder squeezing and restoring the image, and the snowflake marks a part that stays frozen. Image Encoder Leads to Add noise Forward Add noise Leads to the denoising U-Net Text encoder Leads to Cross-attention Denoising U-Net Leads to the decoder Down Cross-attention Up Decoder Image A training image. A pretrained encoder squeezes the image into a small latent z. It stays frozen. Noise is added over T steps until z is pure noise. Nothing here is learned. The prompt that describes the picture, split into tokens. A frozen text encoder turns the prompt into keys and values. The trained part: it predicts the noise to remove, and runs once per step, T times. The U-Net’s way down, shrinking the latent. The latent looks at the prompt, so each step moves towards the description. The U-Net’s way back up. The pretrained decoder turns the clean latent back into an image. The generated image. A latent diffusion model: frozen encoder and decoder around a denoising U-Net that runs T times, steered by a frozen text encoder. Try it Point at Cross-attention to trace both inputs that meet there: the noisy latent and the encoded prompt."
+          "text": "A latent diffusion model learns to remove noise step by step, working on a compressed version of the image. A text prompt steers each step through cross-attention. Trapezoids show the encoder and decoder squeezing and restoring the image, and the snowflake marks a part that stays frozen. Image Encoder Leads to Add noise Forward Add noise Leads to the denoising U-Net Text encoder Leads to Cross-attention Denoising U-Net Down Cross-attention Up Leads to the decoder Decoder Image A training image. A pretrained encoder squeezes the image into a small latent z. It stays frozen. Noise is added over T steps until z is pure noise. Nothing here is learned. The prompt that describes the picture, split into tokens. A frozen text encoder turns the prompt into keys and values. The trained part: it predicts the noise to remove, and runs once per step, T times. The U-Net’s way down, shrinking the latent. The latent looks at the prompt, so each step moves towards the description. The U-Net’s way back up. The pretrained decoder turns the clean latent back into an image. The generated image. A latent diffusion model: frozen encoder and decoder around a denoising U-Net that runs T times, steered by a frozen text encoder. Try it Point at Cross-attention to trace both inputs that meet there: the noisy latent and the encoded prompt."
         },
         {
           "id": "save-for-a-paper",
           "title": "Save a figure for a paper",
           "level": 2,
-          "text": "Choose any figure on this page to enlarge it, then use the download button beside Close to save it as a PNG picture. Pick 3× or 4× for print, and Light for a white page whatever theme you are reading in. To save both panels of a figure together, choose its bottom caption; to save one panel, choose inside that panel. Try it Enlarge the U-Net, open the download menu, choose 4× and Light, and press Save PNG."
+          "text": "Click a caption to enlarge its figure, then use the download button beside Close to save it as a PNG picture. Pick 3× or 4× for print, and Light for a white page whatever theme you are reading in. Click the bottom caption to save both panels together, or a panel’s own caption to save it separately. The PNG includes the full diagram even when you have to scroll sideways to see it. Try it Enlarge the U-Net, open the download menu, choose 4× and Light, and press Save PNG."
         },
         {
           "id": "build-your-own",
@@ -13336,6 +13341,11 @@ window.OffPrintSearch = {
           "section": "attention"
         },
         {
+          "text": "caption",
+          "term": "caption",
+          "section": "save-for-a-paper"
+        },
+        {
           "text": "download",
           "term": "download",
           "section": "save-for-a-paper"
@@ -13346,8 +13356,8 @@ window.OffPrintSearch = {
           "section": "save-for-a-paper"
         },
         {
-          "text": "caption",
-          "term": "caption",
+          "text": "scroll",
+          "term": "scroll",
           "section": "save-for-a-paper"
         },
         {
@@ -13457,7 +13467,7 @@ window.OffPrintSearch = {
         {
           "id": "vit-encoder",
           "label": "Figure 4(b)",
-          "text": "One encoder layer, normalizing before each sublayer."
+          "text": "One pre-norm encoder layer."
         },
         {
           "id": "diffusion-figure",
@@ -13796,7 +13806,7 @@ window.OffPrintSearch = {
           "id": "explain-step-by-step",
           "title": "Explain step by step",
           "level": 3,
-          "text": "Feature Availability Signal strength Needs Purpose Card panels On request Strong Detail panes Choose a card to see its details beside or below it. Figure steps On request Strong Detail panes; SVG animations for moving steps Show the state of a figure that matches each step. Pipeline diagrams On request Strong Detail panes; Linked selection to follow a stepper Show the stages of a process as connected blocks with details on hover. Choice groups On request Medium Base layout Pick one or several options from chips or a searchable list. Detail panes On request Strong Base layout Show more about the selected card, step, block, or event anywhere on the page. Figure zoom On request Quiet Base layout and a figure or image Open a figure full screen and return it to the page. Gantt charts On request Strong Detail panes and choice chips; Data for named sources Plan tasks with dependency arrows, progress, planned dates, and the critical path. Linked selection On request Loud Base layout and matching items in linked views Highlight the same choice wherever it appears. Parameters On request Medium Base layout and values for readers to change; Linked selection for shared choices Let readers change values with sliders, chips, or searchable lists, and link them to charts or blocks that appear on cue. Quizzes On request Strong SVG charts; Named data sources for quizzes kept in files Check understanding with timed quiz stacks and a results chart. Sequence diagrams On request Strong Detail panes; Data for named sources Show messages between participants in order. Tree diagrams On request Strong Detail panes; Data for named sources Explore a hierarchy with collapsible branches. SVG animations On request Strong Base layout and an SVG picture Play or step through changes in a drawing. Scroll reveals On request Medium Base layout Bring a block gently into view as the reader scrolls. Step sequences On request Strong A stepped feature, such as a stepper or figure steps Share one set of step controls and keep stepped views in sync. Tabs On request Strong Base layout Switch among related panels in the same space. Timeline diagrams On request Strong Detail panes; Data for named sources Show milestones and durations in lanes on one time axis. Worked-example steppers On request Strong Base layout and an ordered sequence Walk through an example with Previous, Next, and Reset. Zoom tools On request Loud Figure zoom Point, magnify, draw, or measure on an enlarged figure."
+          "text": "Feature Availability Signal strength Needs Purpose Card panels On request Strong Detail panes Choose a card to see its details beside or below it. Figure steps On request Strong Detail panes; SVG animations for moving steps Show the state of a figure that matches each step. Pipeline diagrams On request Strong Detail panes; Linked selection to follow a stepper Show the stages of a process as connected blocks with details on hover. Choice groups On request Medium Base layout Pick one or several options from chips or a searchable list. Detail panes On request Strong Base layout Show more about the selected card, step, block, or event anywhere on the page. Figure zoom On by default Quiet Base layout and a chart, diagram, or picture Open a figure full screen and return it to the page. Gantt charts On request Strong Detail panes and choice chips; Data for named sources Plan tasks with dependency arrows, progress, planned dates, and the critical path. Linked selection On request Loud Base layout and matching items in linked views Highlight the same choice wherever it appears. Parameters On request Medium Base layout and values for readers to change; Linked selection for shared choices Let readers change values with sliders, chips, or searchable lists, and link them to charts or blocks that appear on cue. Quizzes On request Strong SVG charts; Named data sources for quizzes kept in files Check understanding with timed quiz stacks and a results chart. Sequence diagrams On request Strong Detail panes; Data for named sources Show messages between participants in order. Tree diagrams On request Strong Detail panes; Data for named sources Explore a hierarchy with collapsible branches. SVG animations On request Strong Base layout and an SVG picture Play or step through changes in a drawing. Scroll reveals On request Medium Base layout Bring a block gently into view as the reader scrolls. Step sequences On request Strong A stepped feature, such as a stepper or figure steps Share one set of step controls and keep stepped views in sync. Tabs On request Strong Base layout Switch among related panels in the same space. Timeline diagrams On request Strong Detail panes; Data for named sources Show milestones and durations in lanes on one time axis. Worked-example steppers On request Strong Base layout and an ordered sequence Walk through an example with Previous, Next, and Reset. Zoom tools On by default Loud Figure zoom Point, magnify, draw, or measure on an enlarged figure; always shown in full screen."
         },
         {
           "id": "show-data",

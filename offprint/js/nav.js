@@ -86,41 +86,6 @@
     return String(href).split('#')[0] + '#' + encodeURIComponent(id);
   }
 
-  var LINK_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" ' +
-    'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.1-2.1a3 3 0 0 0-4.2-4.2l-.9.9"/>' +
-    '<path d="M9.5 6.5a3 3 0 0 0-4.2 0L3.2 8.6a3 3 0 0 0 4.2 4.2l.9-.9"/></svg>';
-  var DONE_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" ' +
-    'stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
-
-  // A button after the heading text copies the section's URL; if copying is blocked, the URL goes to the address bar.
-  function linkHeading(h) {
-    if (h.querySelector('.op-heading-link')) return;
-    var button = make('button', 'op-heading-link');
-    button.type = 'button';
-    button.innerHTML = LINK_ICON;
-    button.setAttribute('aria-label', 'Copy link to this section');
-    OffPrint.util.hint(button, 'Copy link');
-    var timer = 0;
-    button.addEventListener('click', function () {
-      var url = headingUrl(root.location.href, h.id);
-      OffPrint.util.copyText(url).then(function () {
-        button.classList.add('is-done');
-        button.innerHTML = DONE_ICON;
-        OffPrint.util.hint(button, 'Link copied');
-        clearTimeout(timer);
-        timer = setTimeout(function () {
-          button.classList.remove('is-done');
-          button.innerHTML = LINK_ICON;
-          OffPrint.util.hint(button, 'Copy link');
-        }, 1600);
-      }, function () {
-        if (root.history && root.history.replaceState) root.history.replaceState(null, '', url);
-      });
-    });
-    h.appendChild(button);
-  }
-
   function renderOutline(sections, href, links) {
     var list = make('ul', 'op-outline');
     sections.forEach(function (section) {
@@ -626,7 +591,6 @@
     var infographic = OffPrint._infographic?.stage ? OffPrint._infographic : null;
     var deck = !infographic && OffPrint._presentation?.stage ? OffPrint._presentation : null;
     var anchorHeadings = collectHeadings(main);
-    anchorHeadings.forEach(function (h) { linkHeading(h.el); });
     var sections = infographic ? infographic.canvases.filter(function (canvas) {
       return !OffPrint._component.closestFlag(canvas, 'no-outline', 'navigation');
     }).map(function (canvas) {

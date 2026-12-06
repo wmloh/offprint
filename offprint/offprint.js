@@ -34,7 +34,7 @@
     'concept-tables': { markup: 'table[data-op-concept]', needs: ['base'] },
     // Presentation and infographic pages enable grid unless their features turn it off, since its presets lay out
     // their fixed canvases.
-    grid: { markup: '[data-op-grid], [data-op-grid-preset], .op-stat, .op-content-card, .op-banner, .op-billboard',
+    grid: { markup: '[data-op-grid], [data-op-grid-preset], .op-tiles, .op-stat, .op-content-card, .op-banner, .op-billboard',
       needs: ['base'], css: ['grid'], script: 'grid' },
     theme: { markup: '[data-op-theme-toggle]', option: function (options) { return own(options.theme || {}, 'mode'); },
       needs: ['tokens'], css: ['theme'], script: 'theme', api: '_theme' },
@@ -121,7 +121,11 @@
       needs: ['base'], script: 'sections', api: '_sections' },
     controls: { option: function (options) { return object(options.controls); },
       needs: ['base'], css: ['controls'], script: 'controls', api: '_controls' },
-    zoom: { markup: '[data-op-zoom]:not([data-op-zoom="false"], [data-op-no-zoom])',
+    // Images and figures showing a chart, diagram, or SVG zoom by default; data-op-no-zoom or data-op-zoom="false" opts out.
+    zoom: { markup: ['.op-page img', '.op-page figure svg', '.op-page figure canvas', '.op-page figure video',
+      '.op-page figure [data-op-chart]', '.op-page figure [data-op-facets]', '[data-op-zoom]'].concat(
+      ['pipeline', 'timeline', 'gantt', 'sequence', 'tree-diagram'].map(function (name) { return '.op-page .op-' + name; }))
+      .map(function (s) { return s + ':not([data-op-zoom="false"], [data-op-no-zoom])'; }).join(', '),
       needs: ['base'], css: ['zoom'], scripts: ['figure-png', 'zoom'], api: '_zoom' },
     'zoom-tools': { markup: '[data-op-zoom-tools]',
       needs: ['zoom'], css: ['laser', 'zoomtools'], scripts: ['laser', 'zoomtools'], api: '_zoomTools' }
@@ -414,6 +418,8 @@
       } else wanted.set(id, true);
     });
     if (own(stageModes, mode) && !wanted.has('grid')) wanted.set('grid', true);
+    // The full-screen view always carries its tool pill, so zoom brings its tools even when they are turned off.
+    if (wanted.get('zoom')) wanted.set('zoom-tools', true);
 
     function include(id) {
       if (selected.has(id)) return selected.get(id);

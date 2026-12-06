@@ -1,6 +1,6 @@
 # Zoom presentation tools
 
-Put `data-op-zoom-tools` on `<body>` to activate the tools and their `zoom` dependency. The add-on listens for the zoom lifecycle events and creates a fresh tool session on each open.
+Always on with [figure zoom](figure-zoom.md): whenever `zoom` is enabled, `zoom-tools` is too, and `features: { 'zoom-tools': false }` is overridden, so every full-screen chart, table, diagram, or image shows the tool pill. `data-op-zoom-tools` on `<body>` still enables both explicitly. The add-on listens for the zoom lifecycle events and creates a fresh tool session on each open.
 
 | Tool ID | Key | Behavior |
 | --- | --- | --- |

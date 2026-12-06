@@ -8,7 +8,7 @@
   <script src="../../assets/site.js" data-op-site></script>
   <script src="../../../offprint/offprint.js"></script>
 </head>
-<body data-op-zoom-tools>
+<body>
   <main class="op-page">
     <header>
       <h1>Gantt charts</h1>
@@ -23,7 +23,7 @@
     </header>
 
     <h2 id="see-it">See it</h2>
-    <figure class="op-gantt" id="chapter-plan" data-op-zoom data-op-weekends data-op-as-of="2026-06-10"
+    <figure class="op-gantt" id="chapter-plan" data-op-weekends data-op-as-of="2026-06-10"
             data-op-selection-group="chapter-plan">
       <ol class="op-gantt-tasks">
         <li data-op-key="brief" data-op-start="2026-06-01" data-op-end="2026-06-03" data-op-progress="100"
@@ -60,7 +60,7 @@
 
     <h2 id="dependencies">Dependencies</h2>
     <p>An arrow means one task has to wait for another. Most arrows are <em>finish to start</em>: the next task starts when the previous one finishes. Three other kinds cover work that overlaps. Any of them can add a lag, such as “a day after drafting starts”. When the dates break a dependency, the arrow turns into a dashed orange line and the late task is outlined, so the problem is easy to spot.</p>
-    <figure class="op-gantt" id="dependency-kinds" data-op-zoom>
+    <figure class="op-gantt" id="dependency-kinds">
       <ol class="op-gantt-tasks">
         <li data-op-key="pour" data-op-start="0" data-op-end="4" data-op-label="Pour foundation">Days 0–4 · Pour foundation</li>
         <li data-op-key="frame" data-op-start="4" data-op-end="9" data-op-depends="pour" data-op-label="Frame walls">Days 4–9 · Frame walls · finish to start</li>
@@ -118,7 +118,7 @@ edit,Edit chapter,Review,10,15,0,draft
 proof,Proof figures,Review,10,12,0,figures
 publish,Publish,,15,15,,edit proof
     </script>
-    <figure class="op-gantt" id="chapter-days" data-op-zoom data-op-source="chapter-days" data-op-collapsed="Writing"
+    <figure class="op-gantt" id="chapter-days" data-op-source="chapter-days" data-op-collapsed="Writing"
             data-op-selection-group="chapter-plan">
       <ol class="op-gantt-tasks">
         <li>Days 0–3 · Agree the brief</li>

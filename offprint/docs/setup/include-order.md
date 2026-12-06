@@ -11,7 +11,7 @@ Head order: optional static `offprint.css` → optional `script[data-op-site]` m
 - Charts: host type, inline spec `type`, or site/page chart options for that host select the type add-on; a layer field or `data-op-<layer>` attribute selects `chart-fits` (`fits`, `residuals`) or `chart-annotations`. Facet matrices with `diagonal: "histogram"` add `chart-histogram`.
 - Data views: `data-op-data-view="tree"` or `"markdown"` (or `auto` over a Markdown source) add `tree` or `markdown`; `code` adds the code view.
 - `mode: "presentation"` or `"infographic"` adds `grid` unless `features` names it.
-- Page-wide tools that also work with ordinary HTML: put `data-op-zoom-tools` or `data-op-peek-bubbles` on `<body>`. `data-op-zoom` activates figure zoom alone; `data-op-reveal` activates entrances. Pages without these markers keep native image and disclosure behavior.
+- Page-wide tools that also work with ordinary HTML: put `data-op-peek-bubbles` on `<body>`. Charts, diagrams, and pictures activate figure zoom and its tool pill by default (`data-op-no-zoom` opts out; `data-op-zoom` opts in tables and other blocks); `data-op-reveal` activates entrances. Pages without these markers keep native image and disclosure behavior.
 - Reader capture and Interactive packaging resolve features per exported page; Interactive pages start exactly the packaged set.
 
 ## Overrides and dependencies

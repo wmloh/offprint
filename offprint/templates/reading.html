@@ -100,9 +100,10 @@
         <dt>Data</dt><dd>1,240 tickets from one team, four weeks before and four weeks after the form (fictional)</dd>
         <dt>Read with care</dt><dd>One team and eight weeks; no randomised control group</dd>
       </dl>
-      <!-- Stat row: a thirds preset keeps the three tiles equal and collapses to one column on narrow screens.
+      <!-- Stat row: .op-tiles keeps tiles equal and only as wide as their content needs, wrapping on narrow screens;
+           "large" suits tiles with sparklines or bars, "small" a value with a 1–3-word label. Keep related tiles in one row.
            data-op-count counts the value up once when it scrolls into view; the authored text is the end state. -->
-      <div data-op-grid-preset="thirds">
+      <div class="op-tiles" data-op-tile-size="large">
         <div class="op-stat">
           <p class="op-stat-label">Median resolution time</p>
           <p class="op-stat-value" data-op-count>18<span class="op-stat-unit">h</span></p>

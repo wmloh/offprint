@@ -35,7 +35,7 @@ test('custom figures expose keyed animation state and committed zoom lifecycle e
   assert.equal(zoom.open('custom-figure'), true);
   const open = zoom.snapshot();
   assert.equal(zoom.open(figure), true);
-  assert.equal(open.overlay.lastChild.getAttribute('aria-keyshortcuts'), 'Q');
+  assert.equal(open.overlay.childNodes.find(child => child.className === 'op-zoom-close').getAttribute('aria-keyshortcuts'), 'Q');
   assert.equal(p.key('Escape', open.overlay).defaultPrevented, false);
   assert.equal(p.key('q', open.overlay).defaultPrevented, true);
   assert.equal(p.events.at(-1).type, 'op:zoom:closing');
@@ -68,7 +68,8 @@ test('the zoom view saves a PNG at the chosen scale and theme and asks for the s
   const find = (node, name) => node.childNodes.find(child => child.className === name);
   const button = find(overlay, 'op-zoom-save');
   const menu = find(overlay, 'op-zoom-save-menu');
-  assert.equal(overlay.lastChild.className, 'op-zoom-close');
+  assert.ok(find(overlay, 'op-zoom-close'));
+  assert.ok(find(overlay, 'op-zoomtools'), 'the tool pill is always present');
   assert.equal(button.getAttribute('aria-label'), 'Save PNG');
   assert.equal(button.getAttribute('aria-controls'), menu.id);
   assert.equal(button.title, 'Save PNG');
@@ -115,15 +116,16 @@ test('the zoom view saves a PNG at the chosen scale and theme and asks for the s
   assert.notEqual(again.id, menu.id);
 });
 
-test('diagram fullscreen requires an opt-in and opens from the background or keyboard', async () => {
+test('graphic figures and diagrams zoom by default, others need an opt-in, and they open from the background or keyboard', async () => {
   const p = page({ config: { profile: 'none', features: { zoom: true } } });
-  const figures = ['op-timeline', 'op-sequence', 'op-tree-diagram', 'regular'].map((cls, i) => {
+  // The fourth and fifth figures hold a chart; the sixth holds only a data view.
+  const figures = ['op-timeline', 'op-sequence', 'op-tree-diagram', 'regular', 'regular', 'regular'].map((cls, i) => {
     const figure = p.body.appendChild(element('figure'));
     const background = figure.appendChild(element('div'));
     const control = figure.appendChild(element('button'));
     if (i === 0) figure.setAttribute('data-op-zoom', '');
-    if (i === 1) figure.setAttribute('data-op-zoom', 'false');
-    figure.matches = (selector) => selector === '.op-page img, .op-page figure';
+    if (i === 1 || i === 4) figure.setAttribute('data-op-zoom', 'false');
+    figure.matches = (selector) => selector === '.op-page figure' || (i === 3 || i === 4) && selector.includes('[data-op-chart]');
     for (const target of [figure, background, control]) {
       target.closest = (selector) => {
         if (selector.includes('figure.' + cls) || selector.includes('.op-page figure')) return figure;
@@ -135,11 +137,16 @@ test('diagram fullscreen requires an opt-in and opens from the background or key
   });
   p.body.querySelectorAll = (selector) => selector.startsWith('.op-page img') ? figures.map(({ figure }) => figure) : [];
   await p.start();
-  assert.deepEqual(figures.map(({ figure }) => figure.classList.contains('op-zoomable')), [true, false, false, true]);
+  assert.deepEqual(figures.map(({ figure }) => figure.classList.contains('op-zoomable')), [true, false, true, true, false, false]);
   p.click(figures[1].background);
-  p.click(figures[2].background);
+  p.click(figures[4].background);
+  p.click(figures[5].background);
   p.click(figures[0].control);
   assert.equal(p.OP._zoom.snapshot(), null);
+  p.click(figures[2].background);
+  assert.equal(p.OP._zoom.snapshot().target, figures[2].figure);
+  p.OP._zoom.close();
+  p.OP._zoom.snapshot().overlay.dispatchEvent(new Event('transitionend'));
   p.click(figures[0].background);
   const open = p.OP._zoom.snapshot();
   assert.equal(open.target, figures[0].figure);

@@ -54,7 +54,7 @@ Set `data-op-reveal-sequence="<sequence id>"` on the host. Tasks take `data-op-r
 - Hover, click, tap, Enter, or Space selects a row. Up/Down move between shown rows, Home/End jump, Left collapses a group or moves to it, Right expands a group or enters it. Selecting a task inside a collapsed group (e.g. from a linked view) opens the group. Arrows of the selected row darken.
 - Direct detail panes link automatically; external panes use `data-op-detail-for="<id>"`; detail children use task or group keys.
 - `data-op-selection-group` (detects `selection`) with `data-op-selection-mode` and `data-op-selection-seed` as on other diagrams.
-- `data-op-zoom` gives background-click fullscreen ([figure zoom](../interact/figure-zoom.md)); with `data-op-zoom-tools` on `<body>`, its crosshair reads the date or position and the row.
+- Background click gives fullscreen by default (`data-op-zoom="false"` opts out) ([figure zoom](../interact/figure-zoom.md)); with `data-op-zoom-tools` on `<body>`, its crosshair reads the date or position and the row.
 - Script disabled or invalid initial data: the authored list stays visible; invalid data reports `component-input` (feature `gantt`). Print shows a list of rows with dates, progress, dependencies, and float.
 - Interactive export restores selection, collapsed groups, and layer chips; Reader export removes chips and toggles and keeps the current view.
 

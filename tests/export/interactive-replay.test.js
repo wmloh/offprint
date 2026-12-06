@@ -307,9 +307,9 @@ test('Interactive zoom uses the live figure and tears down before the reader rep
   const svg = figure.appendChild(p.document.createElement('svg'));
   const mark = svg.appendChild(p.document.createElement('circle'));
   figure.getBoundingClientRect = () => ({ left: 0, top: 0, right: 100, bottom: 100, width: 100, height: 100 });
-  figure.querySelectorAll = selector => selector === 'svg, img' ? [svg] : [];
+  figure.querySelectorAll = selector => selector === 'svg, img' || selector === 'svg' ? [svg] : [];
   figure.closest = selector => selector.includes('.op-page figure') ? figure : null;
-  figure.matches = selector => selector === '.op-page img, .op-page figure';
+  figure.matches = selector => selector === '.op-page figure';
   p.body.querySelectorAll = selector => selector.startsWith('.op-page img') ? [figure] : [];
   const controller = new AbortController();
   const saved = [];

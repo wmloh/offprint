@@ -28,7 +28,7 @@
 - Initial selection uses the first node, a node marked `data-op-initial`, or a matching followed group key. Selecting a hidden key opens its ancestors. Collapsing a branch containing the selection selects the branch instead.
 - Inline details link automatically. External panes use `data-op-detail-for="<figure id>"`. Detail children match node keys.
 - Set `data-op-selection-group` (detects `selection`) to link views. Supports `data-op-selection-mode="both|publish|follow"` and `data-op-selection-seed`.
-- Horizontal overflow stays inside the figure. `data-op-zoom` on the figure gives background-click fullscreen ([figure zoom](../interact/figure-zoom.md)); with `data-op-zoom-tools` on `<body>`, every [zoom tool](../interact/zoom-tools.md) except measure. The authored hierarchy remains visible without script or on invalid initial input.
+- Horizontal overflow stays inside the figure. Background click gives fullscreen by default (`data-op-zoom="false"` opts out) ([figure zoom](../interact/figure-zoom.md)); with `data-op-zoom-tools` on `<body>`, every [zoom tool](../interact/zoom-tools.md) except measure. The authored hierarchy remains visible without script or on invalid initial input.
 
 ## Named sources
 

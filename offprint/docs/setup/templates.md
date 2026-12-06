@@ -23,7 +23,7 @@ Copyable, comment-heavy pages in [`templates/`](../../templates/) that show how 
 
 - Decide the one thing readers must notice first; give it the strongest signal and keep neighbours quiet. Signal ladder: loud (callouts, tags, shading, accents) rarely; strong (headings, charts, tables, tiles) a few per view; medium (eyebrows, fields, bold, links) freely; quiet (text, notes, bubbles, tooltips) everywhere else.
 - Colour carries meaning: site roles or one accent per slide/canvas; claim series in accent, context gray. Same measure → same scale and units across views; bars from zero; fallback tables kept.
-- Numbers need context: label, unit, comparison or target, change in words (Few). 3–5 stat tiles per view.
+- Numbers need context: label, unit, comparison or target, change in words (Few). 3–5 stat tiles per view, sized to their content in one `.op-tiles` row.
 - Longer supporting material goes in sections, backup slides, or child canvases. [Content conventions](../AUTHORING.md#content-conventions)
 - [Chart and diagram chooser](../../templates/reading-patterns.html#chart-choice) · [Chart and diagram conventions](../AUTHORING.md#charts-and-diagrams)
 - Run the squint test (focus mode) or glance test (3 s per slide, Duarte); check both themes, Reader export, and the 1080p budget.

@@ -1,32 +1,42 @@
 /* Hover tooltips for data-op-tip and glossary terms from tooltip.js, with hold-to-expand cards and auto-linked terms. */
+/* The dotted underline is a repeating background on each line box, so it runs unbroken under the spaces of a
+   multi-word term and breaks only where the term wraps; text-decoration would skip the spaces. */
 .op-tip,
 .op-term {
-  text-decoration: underline dotted;
-  text-decoration-color: color-mix(in srgb, currentColor 80%, transparent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
+  --op-tip-line: color-mix(in srgb, currentColor 80%, transparent);
+  --op-tip-dot: 2px;
+  background-image: radial-gradient(circle closest-side, var(--op-tip-line) 95%, transparent);
+  background-position: 0 100%;
+  background-size: calc(var(--op-tip-dot) * 2) var(--op-tip-dot);
+  background-repeat: repeat-x;
+  -webkit-box-decoration-break: slice;
+  box-decoration-break: slice;
   cursor: help;
 }
 
 .op-tip:hover,
 .op-term:hover {
-  text-decoration-color: currentColor;
+  --op-tip-line: currentColor;
 }
 
 /* Tags and role-legend entries keep their tooltips and help cursor but never show the dotted underline. */
 :is(.op-tag, .op-legend-item):is(.op-tip, .op-term),
 :is(.op-tag, .op-legend-item) :is(.op-tip, .op-term) {
-  text-decoration: none;
+  background-image: none;
 }
 
-.op-term-auto {
-  text-decoration-color: var(--op-text-muted);
-  text-decoration-thickness: 1.5px;
-  transition: text-decoration-color 0.15s, text-decoration-thickness 0.15s;
-}
+@media print {
+  .op-tip,
+  .op-term {
+    background-image: none;
+    text-decoration: underline dotted var(--op-tip-line) var(--op-tip-dot);
+    text-underline-offset: 0.2em;
+  }
 
-.op-term-auto:hover {
-  text-decoration-thickness: 2px;
+  :is(.op-tag, .op-legend-item):is(.op-tip, .op-term),
+  :is(.op-tag, .op-legend-item) :is(.op-tip, .op-term) {
+    text-decoration: none;
+  }
 }
 
 /* Long presses on terms with extended text must not open touch callouts or select text. */
@@ -41,13 +51,13 @@ html.op-term-holding * {
 }
 
 .op-term-missing {
-  text-decoration-color: var(--op-red);
+  --op-tip-line: var(--op-red);
   cursor: default;
 }
 
 /* A running-text tip without a glossary tag. */
 .op-tip-untagged {
-  text-decoration-color: var(--op-red);
+  --op-tip-line: var(--op-red);
 }
 
 /* The term's glossary tags under its definition. */

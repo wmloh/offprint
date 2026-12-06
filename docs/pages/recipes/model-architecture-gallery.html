@@ -27,7 +27,7 @@
     <p>Draw four well-known model designs the way papers draw them: a Transformer, a U-Net, a Vision Transformer, and a latent diffusion model. Each figure uses the same building blocks: boxed groups that repeat, small symbols where values meet, skip connections, and labels for the shape of the data. Readers can still point at any part to trace it and read about it, and you can save any figure as a picture for slides or a paper.</p>
 
     <h2 id="transformer">Transformer</h2>
-    <figure class="op-pipeline" id="transformer-figure" data-op-zoom data-op-pipe-style="paper" data-op-route="orthogonal" data-op-direction="down" data-op-detail-layout="side" style="--op-pipe-gap-x: 2.25rem; --op-pipe-gap-y: 1.125rem">
+    <figure class="op-pipeline" id="transformer-figure" data-op-pipe-style="paper" data-op-route="orthogonal" data-op-direction="down" data-op-detail-layout="side" style="--op-pipe-gap-x: 2.25rem; --op-pipe-gap-y: 1.125rem">
       <ol data-op-pipeline-steps>
         <li data-op-key="embed" data-op-initial><span data-op-step-label>Embed the tokens</span></li>
         <li data-op-key="encode"><span data-op-step-label>Encode the input</span></li>
@@ -108,7 +108,7 @@
 
     <h2 id="attention">Attention, in two panels</h2>
     <p>Papers often put related diagrams side by side as lettered panels inside one figure. Place two figures inside a figure and give each a caption: OffPrint letters them (a) and (b), and links to them read like “Figure 2(a)”. Here, each head in <a href="#multi-head-attention"></a> runs the steps in <a href="#scaled-attention"></a>.</p>
-    <figure id="attention-panels" data-op-zoom data-op-grid="scaled multi / caption caption" style="--op-grid-collapse: 54rem">
+    <figure id="attention-panels" data-op-grid="scaled multi / caption caption" style="--op-grid-collapse: 54rem">
       <figure class="op-pipeline" id="scaled-attention" data-op-cell="scaled" data-op-pipe-style="paper" data-op-route="orthogonal" data-op-direction="down" data-op-block-width="6rem" style="--op-pipe-gap-x: 1.5rem">
         <ol class="op-pipe-blocks">
           <li class="op-pipe-block" id="sdp-q" data-op-to="sdp-matmul-1"><p class="op-pipe-headline">Q</p></li>
@@ -152,7 +152,7 @@
 
     <h2 id="u-net">U-Net</h2>
     <p>A U-Net shrinks an image step by step, then grows it back, copying each level across to the matching level on the way up. Pinning each block to a row draws the U; right-angled lines keep the copies straight.</p>
-    <figure class="op-pipeline" id="u-net-figure" data-op-zoom data-op-pipe-style="paper" data-op-route="orthogonal" data-op-block-width="5.5rem" style="--op-pipe-gap-x: 1.5rem">
+    <figure class="op-pipeline" id="u-net-figure" data-op-pipe-style="paper" data-op-route="orthogonal" data-op-block-width="5.5rem" style="--op-pipe-gap-x: 1.5rem">
       <ol class="op-pipe-blocks">
         <li class="op-pipe-block" id="unet-image" data-op-row="1" data-op-width="4.5rem" data-op-to="unet-down-1"><p class="op-pipe-headline">Image</p></li>
         <li class="op-pipe-block" id="unet-down-1" data-op-role="ml-transform" data-op-row="1" data-op-shape="stack" data-op-count="2">
@@ -209,7 +209,7 @@
 
     <h2 id="vision-transformer">Vision Transformer</h2>
     <p>A Vision Transformer cuts an image into patches and treats them like words. The paper shows an overview and a close-up of one encoder layer, so this figure does the same with two panels: <a href="#vit-overview"></a> and <a href="#vit-encoder"></a>.</p>
-    <figure id="vit-figure" data-op-zoom data-op-grid="overview encoder / caption caption" data-op-grid-cols="1fr 14.5rem" style="--op-grid-collapse: 69.5rem">
+    <figure id="vit-figure" data-op-grid="overview encoder / caption caption" data-op-grid-cols="1fr 14.5rem" style="--op-grid-collapse: 69.5rem">
       <figure class="op-pipeline" id="vit-overview" data-op-cell="overview" data-op-pipe-style="paper" data-op-route="orthogonal" data-op-block-width="7rem" style="--op-pipe-gap-x: 1.625rem">
         <ol class="op-pipe-blocks">
           <li class="op-pipe-op" id="vit-patches" data-op-op="tokens" data-op-count="5" aria-label="Image patches" data-op-to="vit-project"></li>
@@ -268,7 +268,7 @@
 
     <h2 id="latent-diffusion">Latent diffusion</h2>
     <p>A latent diffusion model learns to remove noise step by step, working on a compressed version of the image. A text prompt steers each step through cross-attention. Trapezoids show the encoder and decoder squeezing and restoring the image, and the snowflake marks a part that stays frozen.</p>
-    <figure class="op-pipeline" id="diffusion-figure" data-op-zoom data-op-pipe-style="paper" data-op-route="orthogonal" data-op-block-width="5.5rem" style="--op-pipe-gap-x: 1.75rem; --op-pipe-gap-y: 2rem; --op-pipe-group-pad: 0.875rem">
+    <figure class="op-pipeline" id="diffusion-figure" data-op-pipe-style="paper" data-op-route="orthogonal" data-op-block-width="5.5rem" style="--op-pipe-gap-x: 1.75rem; --op-pipe-gap-y: 2rem; --op-pipe-group-pad: 0.875rem">
       <ol class="op-pipe-blocks">
         <li class="op-pipe-block" id="ldm-image" data-op-row="1" data-op-width="4.5rem" data-op-to="ldm-encoder"><p class="op-pipe-headline">Image</p></li>
         <li class="op-pipe-block" id="ldm-encoder" data-op-row="1" data-op-role="ml-transform" data-op-shape="trapezoid" data-op-mark="frozen">

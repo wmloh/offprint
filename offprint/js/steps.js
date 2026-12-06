@@ -66,7 +66,7 @@
 
   function labelText(source) {
     if (!source) return '';
-    var extras = '.op-tag, .op-heading-link';
+    var extras = '.op-tag';
     if (source.querySelectorAll(extras).length) {
       source = source.cloneNode(true);
       source.querySelectorAll(extras).forEach(function (node) { node.remove(); });

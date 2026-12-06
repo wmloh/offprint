@@ -14,7 +14,7 @@ Navigation	Navigate the page tree, heading outline, and adjacent pages	layout/na
 Reading controls	Track reading progress, toggle focus mode, and control the sidebar	layout/controls.md
 Presentation pages	Author addressable slides in page and stage view, title and grid layouts, a slide type scale with a bold preset, slide groups with non-linear show, hide, dim, focus, and zoom steps, rehearsal, a private presenter window with local notes, and Reader or Interactive exports	layout/presentation.md
 Infographic pages	Open a root canvas as a fitted 1920×1080 poster with grid layout, live widgets, nested child canvases entered by zooming from portal tiles with a breadcrumb trail and URL fragments, glowing tiles, a guided tour whose tile keys route across levels, a toolbar pill for fullscreen, laser, navigation, search, theme, and export, and linear Reader handouts or live Interactive exports	layout/infographic.md
-Grids, content cards, and stat tiles	Arrange reading pages, slides, and infographic canvases with named-area grids and poster presets, group content in neutral or accented cards or portal tiles, stack slide groups that replace each other, and use title banners, billboard findings, and stat tiles with sparklines, before-and-after bars, progress bars, and count-ups	layout/grid.md
+Grids, content cards, and stat tiles	Arrange reading pages, slides, and infographic canvases with named-area grids and poster presets, group content in neutral or accented cards or portal tiles, stack slide groups that replace each other, size tile rows to their content, and use title banners, billboard findings, and stat tiles with sparklines, before-and-after bars, progress bars, and count-ups	layout/grid.md
 Text roles	Introduce blocks with eyebrows, align labels with values, and set lead paragraphs and bold claims	layout/text-roles.md
 Buttons	Style actions as tinted pills and step controls as a frosted pill	layout/buttons.md
 Tags	Mark phrases with class shapes and required tooltips	reading/tags.md
@@ -38,8 +38,8 @@ Detail panes	Display keyed details from cards, steps, diagrams, or selections	in
 Figure steps	Select figure states and show their details	interact/figure-steps.md
 Scroll reveals	Animate blocks as they approach the viewport centre	interact/reveals.md
 Split views	Arrange responsive panes with staggered reveals	interact/split-views.md
-Figure zoom	Enlarge a live figure in a full-screen dialog and save it as a PNG at 2×–4× in either theme	interact/figure-zoom.md
-Zoom tools	Magnify, point, draw, erase, and measure in the zoom dialog	interact/zoom-tools.md
+Figure zoom	Enlarge charts, diagrams, and pictures (on by default, opt-out; tables and other blocks opt in) in a full-screen dialog and save it as a PNG at 2×–4× in either theme	interact/figure-zoom.md
+Zoom tools	Magnify, point, draw, erase, and measure in the zoom dialog, always shown with figure zoom	interact/zoom-tools.md
 Choice groups	Choose one or more options with chips or a combobox	interact/choices.md
 Parameters	Define scoped values and source-derived choices linked to controls, plots, and selections	interact/parameters.md
 Linked selection	Synchronize keyed controls, charts, and passive views	interact/linked-highlighting.md

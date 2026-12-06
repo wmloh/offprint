@@ -24,7 +24,7 @@
 - Select by hovering, clicking, tapping, or using Enter or Space. Left and Right select the previous or next event in lane order. Home and End select the first or last event. Initial selection is the first event unless a markup item has `data-op-initial` or the linked group supplies a matching key.
 - Direct detail panes link automatically. External panes use `data-op-detail-for="<timeline id>"`. Detail children use event keys.
 - Set `data-op-selection-group` (detects `selection`) on the host for linked views. Supports `data-op-selection-mode="both|publish|follow"` and `data-op-selection-seed`.
-- The time axis fills the figure width and scrolls inside narrow figures. `data-op-zoom` on the figure gives background-click fullscreen ([figure zoom](../interact/figure-zoom.md)); with `data-op-zoom-tools` on `<body>`, its crosshair reads the axis position and lane. With script disabled or initial data invalid, the authored list stays visible. Include readable times and lanes in that list when needed. Print shows a list of the current events and their dates or numeric positions.
+- The time axis fills the figure width and scrolls inside narrow figures. Background click gives fullscreen by default (`data-op-zoom="false"` opts out) ([figure zoom](../interact/figure-zoom.md)); with `data-op-zoom-tools` on `<body>`, its crosshair reads the axis position and lane. With script disabled or initial data invalid, the authored list stays visible. Include readable times and lanes in that list when needed. Print shows a list of the current events and their dates or numeric positions.
 
 ## Named sources
 

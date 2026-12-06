@@ -26,7 +26,7 @@
     </header>
 
     <h2 id="see-it">See it</h2>
-    <figure class="op-pipeline" id="publish-flow" data-op-zoom data-op-detail-layout="side" data-op-block-width="11rem">
+    <figure class="op-pipeline" id="publish-flow" data-op-detail-layout="side" data-op-block-width="11rem">
       <ol class="op-pipe-blocks">
         <li class="op-pipe-block" id="write" data-op-to="check-links check-terms" data-op-role="on-request">
           <p class="op-pipe-eyebrow">Start</p>
@@ -109,7 +109,7 @@
 
     <h2 id="groups">Group blocks into a unit</h2>
     <p>Put blocks inside a group to show that they belong together, such as the layers of one model part. A group draws a labelled box around its blocks and keeps them together, and a count like ×6 says the unit repeats. Groups can hold other groups, and lines can start or end on a whole group.</p>
-    <figure class="op-pipeline" id="model-flow" data-op-zoom data-op-block-width="8rem" style="--op-pipe-gap-x: 2.75rem">
+    <figure class="op-pipeline" id="model-flow" data-op-block-width="8rem" style="--op-pipe-gap-x: 2.75rem">
       <ol class="op-pipe-blocks">
         <li class="op-pipe-block" id="tokens" data-op-to="encoder">
           <p class="op-pipe-eyebrow">Input</p>
@@ -155,7 +155,7 @@
 
     <h2 id="operators">Show operations and block shapes</h2>
     <p>Small symbols mark where values meet: add (⊕), multiply (⊗), concatenate, sigmoid, and softmax, plus a row of tokens. They connect like blocks and can be selected for their own detail. Blocks can also take a shape: a trapezoid for a part that shrinks or grows its input, a 3D box, or a stack of feature maps. A small corner mark shows whether a part is frozen or still trained.</p>
-    <figure class="op-pipeline" id="residual-flow" data-op-zoom data-op-detail-layout="side" data-op-block-width="9rem">
+    <figure class="op-pipeline" id="residual-flow" data-op-detail-layout="side" data-op-block-width="9rem">
       <ol class="op-pipe-blocks">
         <li class="op-pipe-op" id="patches" data-op-op="tokens" data-op-count="4" aria-label="Image patches" data-op-to="backbone"></li>
         <li class="op-pipe-block" id="backbone" data-op-role="ml-transform" data-op-shape="trapezoid" data-op-mark="frozen" data-op-to="add-codes">
@@ -185,7 +185,7 @@
 
     <h2 id="routing">Draw right angles and skip connections</h2>
     <p>Lines curve by default. Switch a whole diagram, or a single line, to right angles for the squared-off look of a paper figure; right-angled lines steer around blocks and groups. A skip connection bends around the blocks it jumps over, the way a residual path rejoins the main line. A line can also end partway along another line, and small labels at either end of a line can give the shape of the data it carries.</p>
-    <figure class="op-pipeline" id="skip-flow" data-op-zoom data-op-route="orthogonal" data-op-detail-layout="side" data-op-block-width="8rem">
+    <figure class="op-pipeline" id="skip-flow" data-op-route="orthogonal" data-op-detail-layout="side" data-op-block-width="8rem">
       <ol class="op-pipe-blocks">
         <li class="op-pipe-block" id="layer-in">
           <p class="op-pipe-headline">Input</p>
@@ -221,7 +221,7 @@
 
     <h2 id="paper-style">Draw in a paper style</h2>
     <p>Figures in papers are small and plain: tight boxes, thin dark lines, small text, and flat colour. Add <code>data-op-pipe-style="paper"</code> to a pipeline for that look, in light and dark themes alike. Selection, tracing, steps, and details work as before. Each part of the look is a <a href="../shape/customize.html#diagram-styles">design token</a>, so you can still change any one of them.</p>
-    <figure class="op-pipeline" id="paper-flow" data-op-zoom data-op-pipe-style="paper" data-op-route="orthogonal" data-op-detail-layout="side" data-op-block-width="7rem" style="--op-pipe-gap-x: 1.75rem">
+    <figure class="op-pipeline" id="paper-flow" data-op-pipe-style="paper" data-op-route="orthogonal" data-op-detail-layout="side" data-op-block-width="7rem" style="--op-pipe-gap-x: 1.75rem">
       <ol class="op-pipe-blocks">
         <li class="op-pipe-op" id="paper-tokens" data-op-op="tokens" data-op-count="4" aria-label="Input tokens" data-op-to="paper-input"></li>
         <li class="op-pipe-group" id="paper-layer" data-op-repeat="N">

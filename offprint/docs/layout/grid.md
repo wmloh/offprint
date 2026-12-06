@@ -1,6 +1,6 @@
 # Grids, content cards, stat tiles, banners, and billboards
 
-`grid` is detected from `[data-op-grid]`, `[data-op-grid-preset]`, `.op-stat`, `.op-content-card`, `.op-banner`, or `.op-billboard`; presentation and infographic pages enable it unless `features` names `grid`. Works on reading pages, slides, and infographic canvases (which follow the slide rules below). Without script, in print, and in Reader handouts, children stack in map reading order.
+`grid` is detected from `[data-op-grid]`, `[data-op-grid-preset]`, `.op-tiles`, `.op-stat`, `.op-content-card`, `.op-banner`, or `.op-billboard`; presentation and infographic pages enable it unless `features` names `grid`. Works on reading pages, slides, and infographic canvases (which follow the slide rules below). Without script, in print, and in Reader handouts, children stack in map reading order.
 
 ```html
 <div data-op-grid="m1 m2 m3 / chart chart note" data-op-grid-rows="auto 1fr" data-op-grid-cols="1fr 1fr 1fr"
@@ -91,6 +91,24 @@
 - `.op-stat-value` required; `.op-stat-label`, `.op-stat-unit` (inside the value), `.op-stat-delta`, `.op-stat-context` optional. Value scales with the tile width (`--op-stat-value-size`), tabular figures. Padding `--op-stat-padding`.
 - Delta: `data-op-trend` `up|down|flat` adds an arrow; `data-op-tone` `good|bad|neutral` adds colour. Always state the change in words. Unknown values, missing value, or empty delta → `stat-markup`.
 - Works anywhere; pairs with the `metrics` preset. Tiles avoid page breaks in print.
+
+### Tile sizing
+
+```html
+<div class="op-tiles" data-op-tile-size="small">
+  <div class="op-stat"><p class="op-stat-label">Runs</p><p class="op-stat-value">12</p></div>
+  <div class="op-stat"><p class="op-stat-label">Median</p><p class="op-stat-value">36<span class="op-stat-unit">s</span></p></div>
+</div>
+```
+
+- `.op-tiles`: CSS-only tile row for `.op-stat` or `.op-content-card` children; no script, works in print and Reader. Equal tiles per row = as many as fit at `--op-tile-min`; wraps when the row runs out; one column below the minimum. Unused tracks stay empty, so 2 short tiles take 2 small slots, left-aligned, not the whole row. Tiles in a row share its height.
+- `data-op-tile-size`: `small` (8rem; value + 1–3-word label), default (11rem; + delta or one context line), `large` (15rem; sparkline, pair, or progress bar). Override with `--op-tile-min`; gap `--op-tile-gap`.
+- `data-op-tiles="fill"`: tracks collapse so the tiles share the full row (KPI strip under a banner, slide footer). Use only when equal full-width spacing is the point.
+- Size the tile by its content, never by the column. Short text → small tiles in one row. Do not put short tiles in `columns`/`thirds` presets or `data-op-grid` maps on reading pages; those stretch each tile to a full track. Use a preset or map only when tiles sit beside a chart or note in a designed layout.
+- Keep related tiles in one `.op-tiles` row (one row of 3–6 beats two rows of 2). Do not split tiles across rows to fill width; do not pad with filler tiles.
+- One tile alone: inline `.op-stat` in a `.op-tiles` row, or state the number in the lead sentence instead.
+- Text budget: label ≤ 4 words, value ≤ 6 characters plus unit, delta ≤ 6 words, context ≤ 1 short line. More text → `.op-content-card` (in `.op-tiles` with `large`, or a grid cell) or prose.
+- Slides and canvases: `.op-tiles` inside a grid cell for a metric strip; the `metrics` preset when three tiles share a designed layout.
 
 ### Stat visuals (no chart feature needed)
 

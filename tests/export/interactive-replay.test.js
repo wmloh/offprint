@@ -576,16 +576,21 @@ test('Interactive Gantt charts restore selection, collapsed groups, and layer to
   assert.equal(first.controller.snapshot().key, 'design');
   assert.equal(first.controller.snapshot().critical, true);
   assert.deepEqual(Array.from(first.view.layers()), ['critical', 'planned']);
-  const apiArrow = () => descendants(first.host).find(node => node.getAttribute('data-op-to') === 'api')
-    .children.find(node => node.getAttribute('class') === 'op-gantt-link-head').getAttribute('d');
+  // The API starts as the design ends, so its arrow drops onto the bar's top; collapsed, onto the group summary.
+  const apiTip = () => descendants(first.host).find(node => node.getAttribute('data-op-to') === 'api')
+    .children.find(node => node.getAttribute('class') === 'op-gantt-link-head').getAttribute('d')
+    .match(/^M([\d.]+) ([\d.]+)/).slice(1).map(Number);
+  const within = (tip, el) => tip[0] > parseFloat(el.style.left) &&
+    tip[0] < parseFloat(el.style.left) + parseFloat(el.style.width);
   const apiBar = descendants(first.host).find(node => node.getAttribute('data-op-key') === 'api' && node.localName === 'button')
     .children.find(node => node.className === 'op-gantt-bar');
-  assert.ok(apiArrow().startsWith(`M${parseFloat(apiBar.style.left)} `));
+  const open = apiTip();
+  assert.ok(within(open, apiBar));
   first.controller.select('ship');
   assert.equal(first.view.setCollapsed('Build', true), true);
   const summary = descendants(first.host).find(node => node.className === 'op-gantt-summary');
-  assert.ok(parseFloat(summary.style.left) < parseFloat(apiBar.style.left));
-  assert.ok(apiArrow().startsWith(`M${parseFloat(summary.style.left)} `));
+  assert.ok(within(apiTip(), summary));
+  assert.ok(apiTip()[1] < open[1]);
   assert.equal(first.view.setLayer('planned', false), true);
   assert.equal(first.host.classList.contains('op-gantt-hide-planned'), true);
 

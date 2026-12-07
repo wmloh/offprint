@@ -153,7 +153,16 @@
   transition: opacity 0.3s ease;
 }
 
-.op-gantt-planned.is-point { margin-left: -1px; }
+.op-gantt-planned.is-point {
+  top: 11px;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border: 1.5px solid var(--op-text-muted);
+  border-radius: 1px;
+  background: none;
+  transform: rotate(45deg);
+}
 
 .op-gantt-summary {
   top: 11px;

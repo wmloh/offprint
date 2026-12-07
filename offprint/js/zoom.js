@@ -13,7 +13,7 @@
   var TRIGGERS = '.op-page img, .op-page figure, [data-op-zoom]';
   var DIAGRAMS = 'figure.op-timeline, figure.op-gantt, figure.op-sequence, figure.op-tree-diagram';
   // A page figure zooms by default only when it shows a graphic: a chart, diagram, picture, or authored SVG.
-  // Figures of tables, data views, code, or controls zoom only with data-op-zoom.
+  // Figures of tables, data views, code, controls, or card panels zoom only with data-op-zoom.
   var GRAPHICS = 'img, canvas, video, [data-op-chart], [data-op-facets], .op-chart, .op-pipeline, .op-timeline, .op-gantt, ' +
     '.op-sequence, .op-tree-diagram';
   var CONTROL = 'a, button, label, summary, [role="button"], .op-anim-controls, .op-tree, .op-data, [data-op-data-view]';
@@ -375,6 +375,7 @@
   }
 
   function graphic(figure) {
+    if (figure.querySelector('.op-card-panel')) return false;
     if (figure.matches(GRAPHICS) || figure.querySelector(GRAPHICS)) return true;
     return Array.prototype.some.call(figure.querySelectorAll('svg'), function (svg) {
       return !svg.parentElement?.closest('svg') && !svg.closest(CONTROL);

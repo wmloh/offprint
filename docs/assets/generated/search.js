@@ -1710,7 +1710,7 @@ window.OffPrintSearch = {
         "file": "pages/hierarchy/reading-tiles.html",
         "path": "../pages/hierarchy/reading-tiles.html",
         "title": "Infographic tiles on a reading page",
-        "sha256": "c9732fcc154a472c5a37bae1a6cf125d11160162da6d83482db22da5b149a3a4"
+        "sha256": "ed779d20cbf0e47dfc10fee38766c2beda8e8919ef37dde6ad1bbb8ac1a90fbd"
       },
       {
         "file": "pages/hierarchy/slideology.html",
@@ -1890,7 +1890,7 @@ window.OffPrintSearch = {
         "file": "pages/explain/zoom.html",
         "path": "../pages/explain/zoom.html",
         "title": "Figure zoom and zoom tools",
-        "sha256": "a1683f3a3745072ac5f9b0c1b20d1846684db7691743756f339f12aa84e396ca"
+        "sha256": "04aa13124c3128922ec30c5ea8a8d1a627507fed814c61d5f52c098c74518c45"
       },
       {
         "file": "pages/data/sources.html",
@@ -3413,7 +3413,7 @@ window.OffPrintSearch = {
           "id": "at-a-glance",
           "title": "Pilot at a glance",
           "level": 2,
-          "text": "Median resolution 18h 8 h faster than baseline Reopened tickets 6.1% Down 3.3 percentage points Queues using the form 3/ 4 Rollout progress 75% The tile row fits as many tiles side by side as the page allows and keeps each one as small as its text, so a few short tiles do not stretch across the page. On a narrow screen, the tiles wrap and stack in the same order. Tickets 1,240 Weeks 8 Team 1 Very short tiles, such as a number with a one-word label, use the small size. Keep related tiles in one row rather than splitting them into rows of two, and move longer explanations into a card or the text."
+          "text": "Median resolution 18h 8 h faster than baseline Reopened tickets 6.1% Down 3.3 percentage points Queues using the form 3/ 4 Rollout progress 75% The tile row fits as many tiles side by side as the page allows and keeps each one as small as its text, so a few short tiles sit centred instead of stretching across the page. On a narrow screen, the tiles wrap and stack in the same order. Tickets 1,240 Weeks 8 Team 1 Very short tiles, such as a number with a one-word label, use the small size. Keep related tiles in one row rather than splitting them into rows of two, and move longer explanations into a card or the text."
         },
         {
           "id": "evidence",
@@ -9140,7 +9140,7 @@ window.OffPrintSearch = {
           "id": "what-it-does",
           "title": "Which blocks can open",
           "level": 2,
-          "text": "Charts, diagrams, and pictures in the reading area open in full screen by default. When the pointer is over one, it turns into the full-screen icon, four corners of a square. In full screen, the pointer over the backdrop shows the exit icon with the corners turned inward, and a click there closes the view. Figures of tables, data views, or code stay in place unless an author opts them in, and an author can also keep a chart in place by opting it out. Try these two examples. Opted-in block. Click or focus this reading tip to enlarge it. Use the outline to return to a section. This small outline sketch opts out. Clicking it leaves it in place."
+          "text": "Charts, diagrams, and pictures in the reading area open in full screen by default. When the pointer is over one, it turns into the full-screen icon, four corners of a square. In full screen, the pointer over the backdrop shows the exit icon with the corners turned inward, and a click there closes the view. Figures of tables, data views, code, or card panels stay in place unless an author opts them in, and an author can also keep a chart in place by opting it out. Try these two examples. Opted-in block. Click or focus this reading tip to enlarge it. Use the outline to return to a section. This small outline sketch opts out. Clicking it leaves it in place."
         },
         {
           "id": "zoom-tools",

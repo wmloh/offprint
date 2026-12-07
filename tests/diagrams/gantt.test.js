@@ -131,8 +131,15 @@ test('Gantt axes and arrows stay readable', () => {
   assert.deepEqual(weeks, ['1 Jun', '8 Jun', '15 Jun', '22 Jun', '29 Jun', '6 Jul', '13 Jul', '20 Jul']);
   const months = Array.from(ticks(day('2026-10-15'), day('2027-03-01'), true), t => t.label);
   assert.deepEqual(months, ['Nov', 'Dec', 'Jan 2027', 'Feb', 'Mar']);
-  // Finish-to-start with room bends once; without room it doubles back between the rows.
+  // Finish-to-start with room bends once; without room or boxes it doubles back between the rows.
   assert.deepEqual(Array.from(route(100, 15, 1, 200, 45, 1), p => Array.from(p)), [[100, 15], [108, 15], [108, 45], [200, 45]]);
   assert.equal(route(200, 15, 1, 150, 45, 1).length, 6);
   assert.deepEqual(Array.from(route(100, 15, -1, 150, 45, 1), p => p[0]), [100, 92, 92, 150]);
+  // With boxes, a tight finish-to-start enters the target's top, and a milestone below the finish is met from beneath.
+  const bar = { left: 100, right: 180, top: 38, bottom: 52 };
+  const from = { left: 40, right: 100, top: 8, bottom: 22 };
+  assert.deepEqual(Array.from(route(100, 15, 1, 100, 45, 1, from, bar), p => Array.from(p)), [[100, 15], [108, 15], [108, 38]]);
+  const milestone = { left: 93, right: 107, top: 38, bottom: 52, column: 100 };
+  assert.deepEqual(Array.from(route(100, 15, 1, 93, 45, 1, from, milestone), p => Array.from(p)), [[100, 22], [100, 38]]);
+  assert.equal(route(200, 15, 1, 150, 45, 1, from, { left: 150, right: 160, top: 38, bottom: 52 }).length, 6);
 });

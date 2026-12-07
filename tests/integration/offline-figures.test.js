@@ -158,6 +158,16 @@ test('graphic figures and diagrams zoom by default, others need an opt-in, and t
   assert.equal(p.OP._zoom.snapshot().target, figures[0].figure);
 });
 
+test('figures holding a card panel stay in place unless they opt in to zoom', () => {
+  const fs = require('node:fs');
+  const { stagePage } = require('../support/stage-page');
+  const url = new URL('../../docs/pages/explain/cards.html', 'file://' + __filename);
+  const source = fs.readFileSync(url, 'utf8').replace('<figure id="extras-demo">', '<figure id="extras-demo" data-op-zoom>');
+  const p = stagePage(source, url.href, {}, { reading: true, modules: ['detail', 'steps', 'figure-png', 'zoom'] });
+  assert.equal(p.document.getElementById('see-it-demo').classList.contains('op-zoomable'), false);
+  assert.equal(p.document.getElementById('extras-demo').classList.contains('op-zoomable'), true);
+});
+
 test('the model architecture gallery mounts every paper-style pipeline with panels, references, steps, and details', () => {
   const fs = require('node:fs');
   const { stagePage } = require('../support/stage-page');

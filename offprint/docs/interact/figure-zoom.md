@@ -1,6 +1,6 @@
 # Figure zoom
 
-On by default for graphics: `zoom` (with `figure-png`) is detected from an `img` in `.op-page`, a page figure holding a graphic, or `[data-op-zoom]`, unless opted out. A page figure is a trigger with no attribute when it is or contains a chart (`[data-op-chart]`, `[data-op-facets]`), a pipeline, timeline, Gantt, sequence, or tree diagram, an `img`, `canvas`, or `video`, or an authored `svg` outside controls, data views, and data trees. Figures of only tables, data views, code, tabs, or controls stay in place unless given `data-op-zoom`. A trigger within a figure opens that figure.
+On by default for graphics: `zoom` (with `figure-png`) is detected from an `img` in `.op-page`, a page figure holding a graphic, or `[data-op-zoom]`, unless opted out. A page figure is a trigger with no attribute when it is or contains a chart (`[data-op-chart]`, `[data-op-facets]`), a pipeline, timeline, Gantt, sequence, or tree diagram, an `img`, `canvas`, or `video`, or an authored `svg` outside controls, data views, and data trees. Figures of only tables, data views, code, tabs, or controls, and any figure holding a card panel, stay in place unless given `data-op-zoom`. A trigger within a figure opens that figure.
 
 - Opt out one element and its descendants with `data-op-no-zoom` (also on `.op-page` or `<body>` for a whole page), or one figure or image with `data-op-zoom="false"`. Opt out site- or page-wide with `features: { zoom: false }`.
 - Opt in a non-graphic figure (table, data view) or another block, such as a callout, with `data-op-zoom`.

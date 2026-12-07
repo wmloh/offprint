@@ -477,8 +477,10 @@
   }
 
   // A right-angled route from an anchor on one row to an anchor on another. out and into are travel directions:
-  // +1 leaves an end or enters a start moving right, -1 the reverse.
-  function route(x1, y1, out, x2, y2, into) {
+  // +1 leaves an end or enters a start moving right, -1 the reverse. Optional source and target boxes
+  // ({left, right, top, bottom, column}) let a link without room for a side elbow enter the target from above or
+  // below instead of doubling back; column is a milestone's centre, the only place its outline can be met vertically.
+  function route(x1, y1, out, x2, y2, into, source, target) {
     var stub = 8;
     var low = out > 0 ? x1 + stub : -Infinity;
     var high = out > 0 ? Infinity : x1 - stub;
@@ -490,6 +492,17 @@
       var vx = out > 0 ? lo : hi;
       return [[x1, y1], [vx, y1], [vx, y2], [x2, y2]];
     }
+    if (source && target && y1 !== y2) {
+      var down = y2 > y1;
+      var edge = down ? target.top : target.bottom;
+      var cx = target.column !== undefined ? target.column :
+        out > 0 ? Math.max(x1 + stub, target.left + stub) : Math.min(x1 - stub, target.right - stub);
+      var fits = target.column !== undefined || (cx >= target.left + 2 && cx <= target.right - 2);
+      if (fits && (cx - x1) * out >= 4) return [[x1, y1], [cx, y1], [cx, edge]];
+      if (fits && cx >= source.left - 4 && cx <= source.right + 4) {
+        return [[cx, down ? source.bottom : source.top], [cx, edge]];
+      }
+    }
     var ym = y1 + (y2 >= y1 ? 1 : -1) * ROW / 2;
     var xa = x1 + out * stub;
     var xc = x2 - into * stub;
@@ -497,11 +510,20 @@
   }
 
   function pathOf(points) {
-    return points.map(function (p, i) { return (i ? 'L' : 'M') + Math.round(p[0] * 10) / 10 + ' ' + p[1]; }).join('');
+    return points.map(function (p, i) { return (i ? 'L' : 'M') + Math.round(p[0] * 10) / 10 + ' ' + Math.round(p[1] * 10) / 10; }).join('');
   }
 
-  function arrowHead(x, y, into) {
-    return 'M' + x + ' ' + y + 'L' + (x - into * 6) + ' ' + (y - 4) + 'L' + (x - into * 6) + ' ' + (y + 4) + 'Z';
+  // Points along the route's last segment, which is always horizontal or vertical.
+  function arrowHead(points) {
+    var tip = points[points.length - 1];
+    var prev = points[points.length - 2];
+    var dx = Math.sign(tip[0] - prev[0]);
+    var dy = Math.sign(tip[1] - prev[1]);
+    var r = function (v) { return Math.round(v * 10) / 10; };
+    var bx = tip[0] - dx * 6;
+    var by = tip[1] - dy * 6;
+    return 'M' + r(tip[0]) + ' ' + r(tip[1]) + 'L' + r(bx - dy * 4) + ' ' + r(by - dx * 4) +
+      'L' + r(bx + dy * 4) + ' ' + r(by + dx * 4) + 'Z';
   }
 
   function draw(host, scene, scroll, state) {
@@ -571,8 +593,8 @@
           var planned = revealAttr(make('span', 'op-gantt-planned', button), scene.reveal.planned);
           var px1 = x(row.planned[0]);
           planned.style.left = px1 + 'px';
-          planned.style.width = Math.max(2, x(row.planned[1]) - px1) + 'px';
           if (row.planned[0] === row.planned[1]) planned.classList.add('is-point');
+          else planned.style.width = Math.max(2, x(row.planned[1]) - px1) + 'px';
         }
         if (row.milestone) {
           var diamond = make('span', 'op-gantt-milestone', button);
@@ -652,13 +674,20 @@
       drawLinks();
     }
 
-    // Hidden tasks connect at the visible summary's start or finish edge.
-    function anchor(task, end) {
+    // The visible shape a link meets, including a critical outline. Hidden tasks connect at their group's summary.
+    function box(task) {
       var row = hiddenRow(task) ? scene.groups.get(task.group) : task;
+      var top = place.y[row.index];
+      var cy = top + ROW / 2;
       var start = x(row.start);
-      var px = row.milestone ? start + (end ? DIAMOND : -DIAMOND) :
-        end ? Math.max(start + 2, x(row.end)) : start;
-      return [px, place.y[row.index] + ROW / 2];
+      var outlined = row.kind === 'task' && scene.links.length && row.critical;
+      if (row.milestone) {
+        var half = outlined ? 8 * Math.SQRT2 : DIAMOND;
+        return { left: start - half, right: start + half, top: cy - half, bottom: cy + half, cy: cy, column: start };
+      }
+      var pad = outlined ? 4 : 0;
+      var inset = row.kind === 'group' ? 4 : outlined ? 10 : 7;
+      return { left: start - pad, right: Math.max(start + 2, x(row.end)) + pad, top: cy - inset, bottom: cy + inset, cy: cy };
     }
 
     function drawLinks() {
@@ -669,16 +698,16 @@
         var fromEnd = link.type[0] === 'F';
         var toEnd = link.type[1] === 'F';
         if (link.from.group === link.to.group && hiddenRow(link.from)) return;
-        var a = anchor(link.from, fromEnd);
-        var b = anchor(link.to, toEnd);
+        var a = box(link.from);
+        var b = box(link.to);
         var into = toEnd ? -1 : 1;
-        var points = route(a[0], a[1], fromEnd ? 1 : -1, b[0], b[1], into);
+        var points = route(fromEnd ? a.right : a.left, a.cy, fromEnd ? 1 : -1, toEnd ? b.right : b.left, b.cy, into, a, b);
         [base].concat(link.critical && !link.unmet ? [critical] : []).forEach(function (parent) {
           var outer = revealAttr(diagram.svg('g', {}, parent), link.from.revealStep);
           var g = revealAttr(diagram.svg('g', { class: 'op-gantt-link' + (link.unmet ? ' is-unmet' : ''),
             'data-op-from': link.from.key, 'data-op-to': link.to.key }, outer), link.to.revealStep);
           diagram.svg('path', { d: pathOf(points), class: 'op-gantt-link-line' }, g);
-          diagram.svg('path', { d: arrowHead(b[0], b[1], into), class: 'op-gantt-link-head' }, g);
+          diagram.svg('path', { d: arrowHead(points), class: 'op-gantt-link-head' }, g);
         });
       });
       state.paint();

@@ -101,9 +101,10 @@
 </div>
 ```
 
-- `.op-tiles`: CSS-only tile row for `.op-stat` or `.op-content-card` children; no script, works in print and Reader. Equal tiles per row = as many as fit at `--op-tile-min`; wraps when the row runs out; one column below the minimum. Unused tracks stay empty, so 2 short tiles take 2 small slots, left-aligned, not the whole row. Tiles in a row share its height.
-- `data-op-tile-size`: `small` (8rem; value + 1–3-word label), default (11rem; + delta or one context line), `large` (15rem; sparkline, pair, or progress bar). Override with `--op-tile-min`; gap `--op-tile-gap`.
-- `data-op-tiles="fill"`: tracks collapse so the tiles share the full row (KPI strip under a banner, slide footer). Use only when equal full-width spacing is the point.
+- `.op-tiles`: CSS-only tile row for `.op-stat` or `.op-content-card` children; no script, works in print and Reader. Tiles are `--op-tile-min` wide; each row holds as many as fit, wrapping when the row runs out; one full-width column below the minimum. Unused tracks collapse and the tiles are centred by default, so 2 short tiles sit as 2 small slots in the middle, not across the whole row; wrapped rows share columns, so a short last row starts under the first column. Tiles in a row share its height.
+- `data-op-tile-size`: `small` (8rem; value + 1–3-word label), default (12rem, with 24px top and bottom stat padding (`--op-tile-pad-block`) for a slightly taller tile; + delta or one context line), `large` (15rem; sparkline, pair, or progress bar). Override with `--op-tile-min`; gap `--op-tile-gap`.
+- `data-op-tiles="start"`: left-align the row instead of centring (tiles under a left-aligned heading in a designed cell). Any `justify-content` value also works through `--op-tiles-justify`.
+- `data-op-tiles="fill"`: tracks stretch so the tiles share the full row (KPI strip under a banner, slide footer). Use only when equal full-width spacing is the point.
 - Size the tile by its content, never by the column. Short text → small tiles in one row. Do not put short tiles in `columns`/`thirds` presets or `data-op-grid` maps on reading pages; those stretch each tile to a full track. Use a preset or map only when tiles sit beside a chart or note in a designed layout.
 - Keep related tiles in one `.op-tiles` row (one row of 3–6 beats two rows of 2). Do not split tiles across rows to fill width; do not pad with filler tiles.
 - One tile alone: inline `.op-stat` in a `.op-tiles` row, or state the number in the lead sentence instead.

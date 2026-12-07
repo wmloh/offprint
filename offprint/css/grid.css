@@ -113,17 +113,21 @@
 
 [data-op-grid-ready] > * { order: var(--op-grid-order, 0); }
 
-/* Tile row: as many equal tiles per row as fit at the minimum width. Empty tracks stay, so a few short tiles keep
-   their compact size instead of stretching across the column; data-op-tiles="fill" lets them share the full row. */
+/* Tile row: as many equal tiles per row as fit at the tile width. Empty tracks collapse and the row is centred, so a
+   few short tiles keep their compact size instead of stretching across the column; data-op-tiles="start" aligns the
+   row left and data-op-tiles="fill" lets the tiles share the full row. */
 .op-tiles {
-  --op-tile-min: 11rem;
+  --op-tile-min: 12rem;
+  --op-tile-pad-block: var(--op-space-5, 24px);
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--op-tile-min)), 1fr));
+  grid-template-columns: repeat(auto-fit, min(100%, var(--op-tile-min)));
+  justify-content: var(--op-tiles-justify, center);
   gap: var(--op-tile-gap, var(--op-space-3, 12px));
 }
 
-.op-tiles[data-op-tile-size="small"] { --op-tile-min: 8rem; }
-.op-tiles[data-op-tile-size="large"] { --op-tile-min: 15rem; }
+.op-tiles[data-op-tile-size="small"] { --op-tile-min: 8rem; --op-tile-pad-block: var(--op-space-4, 16px); }
+.op-tiles[data-op-tile-size="large"] { --op-tile-min: 15rem; --op-tile-pad-block: var(--op-space-4, 16px); }
+.op-tiles[data-op-tiles="start"] { justify-content: start; }
 .op-tiles[data-op-tiles="fill"] { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--op-tile-min)), 1fr)); }
 .op-tiles > * { min-inline-size: 0; margin: 0; }
 
@@ -136,7 +140,8 @@
   gap: var(--op-space-1, 4px);
   box-sizing: border-box;
   min-inline-size: 0;
-  padding: var(--op-stat-padding, var(--op-space-4, 16px));
+  /* Default-size tile rows add block padding, so their tiles grow taller in proportion than wider. */
+  padding: var(--op-stat-padding, var(--op-tile-pad-block, var(--op-space-4, 16px)) var(--op-space-4, 16px));
   border: 1px solid var(--op-border, #e3e4e6);
   border-radius: var(--op-radius-lg, 8px);
   background: var(--op-bg-subtle, transparent);

@@ -41,7 +41,7 @@
     'split-cols split-count stat-bar-color stat-bar-size stat-padding stat-share stat-spark-color stat-spark-height ' +
     'stat-track stat-value-size step-pane-max strong strong-dark strong-light swatch table-hover tag-shape ' +
     'tag-shape-size text text-faint text-label text-muted tile-gap tile-glow-angle tile-glow-duration tile-glow-offset ' +
-    'tile-glow-radius tile-glow-second tile-glow-width tile-min tip-dot tip-line tooltip-bg venn-tint xref yellow yellow-bg ' +
+    'tile-glow-radius tile-glow-second tile-glow-width tile-min tile-pad-block tiles-justify tip-dot tip-line tooltip-bg venn-tint xref yellow yellow-bg ' +
     'zoom-cursor-in zoom-cursor-out'
   ).split(' ').map(function (name) { return '--op-' + name; });
   var hasOwn = Object.prototype.hasOwnProperty;

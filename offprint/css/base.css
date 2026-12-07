@@ -240,13 +240,29 @@ body:is(:has(> .op-sidebar), :where(html[data-op-sidebar-expected] body)) {
     color: var(--op-list-tint);
     font-size: 0.75em;
     font-weight: 600;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums proportional-nums;
     line-height: 1.6667em;
     text-align: center;
+    white-space: nowrap;
   }
 
   &:is(ol ol) > li::before { content: counter(list-item, lower-alpha); }
   &:is(ol ol ol) > li::before { content: counter(list-item, lower-roman); }
+
+  /* Line-height centring follows the font's ascent and descent, not its glyphs, so digits sit low. Where supported,
+     trim the line to the glyph edges (cap height for digits, x-height for letters) and pad it equally above and below. */
+  @supports (text-box: trim-both cap alphabetic) and (height: 1cap) {
+    &:is(ol) > li::before {
+      padding-block: calc((1.6667em - 1cap) / 2);
+      line-height: 1;
+      text-box: trim-both cap alphabetic;
+    }
+
+    &:is(ol ol) > li::before {
+      padding-block: calc((1.6667em - 1ex) / 2);
+      text-box-edge: ex alphabetic;
+    }
+  }
 
   &:is(ul) > li::before {
     top: 0.6125em;

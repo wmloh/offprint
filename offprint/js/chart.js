@@ -3255,13 +3255,21 @@
       if (at.x < g.left || at.x > g.right || at.y < g.top || at.y > g.bottom) return;
       chart.drag = { from: at.x, to: at.x, id: event.pointerId, moved: false };
     });
+    // A pointer over a mark that a click would select shows a pointer cursor instead of the zoom cursor.
+    function markPickable() {
+      chart.plot.classList.toggle('is-pickable', !chart.drag && !!keyedSpot(chart));
+    }
     chart.plot.addEventListener('pointermove', function (event) {
       if (chart.drag) dragTo(chart, event);
       else if (chart.svg) pick(chart, event);
+      markPickable();
     });
     chart.plot.addEventListener('pointerup', function () { endDrag(chart, true); });
-    chart.plot.addEventListener('pointercancel', function () { endDrag(chart, false); leaveInspection(chart); });
-    chart.plot.addEventListener('pointerleave', function () { if (!chart.drag) leaveInspection(chart); });
+    chart.plot.addEventListener('pointercancel', function () { endDrag(chart, false); leaveInspection(chart); markPickable(); });
+    chart.plot.addEventListener('pointerleave', function () {
+      if (!chart.drag) leaveInspection(chart);
+      markPickable();
+    });
     chart.plot.addEventListener('focus', function () {
       if (chart.plot.matches(':focus-visible')) inspectSpot(chart, Math.max(0, chart.active));
     });

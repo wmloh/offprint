@@ -25,7 +25,12 @@
   cursor: var(--op-zoom-cursor-in), zoom-in;
 }
 
-.op-zoomable:not(.op-zoomed) :is(.op-anim-caption, .op-tree, .op-data, [data-op-data-view]) {
+/* Descendants that zoom.js skips (its SKIP list) do not open the view, so they drop the zoom cursor. Zero specificity
+   lets any module's own cursor win. */
+:where(.op-zoomable:not(.op-zoomed)) :where(a, button, input, select, textarea, label, summary, [contenteditable],
+  [role="button"], [role="link"], [role="tab"], [role="slider"], [role="checkbox"], [role="switch"], [role="option"],
+  [role="menuitem"], [role="treeitem"], [aria-expanded], [tabindex][aria-describedby], [data-op-term], [data-op-tip],
+  .op-anim-controls, .op-anim-caption, .op-tree, .op-data, [data-op-data-view]) {
   cursor: auto;
 }
 

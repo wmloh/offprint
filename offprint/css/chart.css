@@ -371,6 +371,11 @@
   cursor: crosshair;
 }
 
+/* A click on a keyed mark selects it rather than opening the zoom view, so it shows a pointer. */
+.op-chart .op-chart-plot.is-pickable > svg {
+  cursor: pointer;
+}
+
 .op-chart.is-brushing .op-chart-plot {
   user-select: none;
   -webkit-user-select: none;

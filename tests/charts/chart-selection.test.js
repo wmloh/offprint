@@ -8,6 +8,10 @@ test('a click commits the keyed point nearest the pointer, even where series sha
     [['trace', 'a1'], ['trace', 'a2'], ['trace', 'b1'], ['trace', 'b2']]);
   c.point(c.mark('b1'), 'pointermove');
   assert.equal(c.selection.group('trace').get(), null, 'hovering only previews');
+  assert.ok(c.plot.classList.contains('is-pickable'), 'a selectable mark swaps the zoom cursor for a pointer');
+  c.fire('pointerleave', {});
+  assert.ok(!c.plot.classList.contains('is-pickable'));
+  c.point(c.mark('b1'), 'pointermove');
   assert.equal(c.point(c.mark('b1'), 'click').defaultPrevented, true, 'a handled click leaves a zoomable figure alone');
   assert.equal(c.selection.group('trace').get(), 'b1');
   assert.match(c.tip().textContent, /Selected/);
@@ -67,6 +71,8 @@ test('bars and scatter points are keyed, and charts without a group keep one rea
   const legacy = draw(Object.assign({}, shared, { selectionGroup: undefined }));
   assert.equal(legacy.marks().length, 0);
   const dot = legacy.host.all().find((el) => el.classList.contains('op-chart-dot'));
+  legacy.point(dot, 'pointermove');
+  assert.ok(!legacy.plot.classList.contains('is-pickable'), 'a click that opens the zoom view keeps its cursor');
   assert.equal(legacy.point(dot, 'click').defaultPrevented, false);
   assert.deepEqual(legacy.sets, []);
   legacy.fire('keydown', { key: 'Home' });

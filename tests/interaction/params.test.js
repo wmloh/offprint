@@ -19,6 +19,8 @@ class FakeElement extends EventTarget {
     this.className = '';
     const classes = new Set();
     this.classList = { add: (...names) => names.forEach((c) => classes.add(c)), contains: (c) => classes.has(c) };
+    const styles = new Map();
+    this.style = { setProperty: (name, value) => styles.set(name, value), getPropertyValue: (name) => styles.get(name) || '' };
   }
   getAttribute(name) { return this.attrs.has(name) ? this.attrs.get(name) : null; }
   setAttribute(name, value) { this.attrs.set(name, String(value)); }
@@ -85,6 +87,7 @@ test('legacy parameter hosts and per-control options are ignored', () => {
   assert.deepEqual(['min', 'max', 'step', 'value'].map(key => current.find('input')[key]), ['0', '5', '0.5', '2']);
   assert.equal(current.find('label').textContent, 'k');
   assert.equal(current.find('output').textContent, '2.0');
+  assert.equal(current.find('input').style.getPropertyValue('--op-param-fill'), '40%');
   assert.equal(parameters.scope().get('k'), 2);
   assert.deepEqual(warned, []);
 });

@@ -20,6 +20,73 @@
   cursor: pointer;
 }
 
+/* Sliders draw a thin recessive track, an accent fill up to the knob, and a small knob matching the toggle. */
+.op-param-input[type="range"] {
+  --op-param-track: var(--op-border-strong);
+  --op-param-tint: var(--op-accent, var(--op-gray));
+  appearance: none;
+  height: 1.3em;
+  background: transparent;
+}
+
+.op-param-input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--op-param-tint) var(--op-param-fill, 0%), var(--op-param-track) var(--op-param-fill, 0%));
+}
+
+.op-param-input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--op-param-track);
+}
+
+.op-param-input[type="range"]::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--op-param-tint);
+}
+
+.op-param-input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 2px solid var(--op-param-tint);
+  border-radius: 50%;
+  background: var(--op-bg);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.op-param-input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--op-param-tint);
+  border-radius: 50%;
+  background: var(--op-bg);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.op-param-input[type="range"]:hover::-webkit-slider-thumb,
+.op-param-input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 4px var(--op-bg-hover), 0 1px 2px rgb(0 0 0 / 0.25);
+}
+
+.op-param-input[type="range"]:hover::-moz-range-thumb,
+.op-param-input[type="range"]:active::-moz-range-thumb {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 4px var(--op-bg-hover), 0 1px 2px rgb(0 0 0 / 0.25);
+}
+
+.op-param-input[type="range"]:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
 .op-param-value {
   padding: 0.05em 0.45em;
   border-radius: var(--op-radius-sm);

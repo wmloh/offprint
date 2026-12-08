@@ -580,6 +580,9 @@
       input.addEventListener('input', function () { change(input.valueAsNumber); });
       return function (value) {
         input.value = String(value);
+        // The filled part of the track, which WebKit and Blink cannot style without a gradient stop.
+        var span = def.max - def.min;
+        input.style.setProperty('--op-param-fill', (span > 0 ? Math.min(100, Math.max(0, (input.valueAsNumber - def.min) / span * 100)) : 0) + '%');
         if (output) output.textContent = format(value, places === null ? def.digits : Number(places));
       };
     }

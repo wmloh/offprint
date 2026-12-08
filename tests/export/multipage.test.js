@@ -138,7 +138,11 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
       custom.setAttribute('data-op-export-resources', JSON.stringify([html === 'home' ? 'author.txt' : '../author.txt']));
       const unavailable = element('script', 'unavailable()');
       unavailable.setAttribute('data-op-export-dependencies', '["missing.js"]');
+      // An empty link to a numbered item on another page, which live pages label from the search index.
+      const numberedLink = element('a');
+      numberedLink.href = 'nested/index.html#arch';
       doc.body.append(heading, link, custom);
+      if (html === 'home') doc.body.append(numberedLink);
       const consumer = element('figure');
       consumer.id = 'runs-figure';
       consumer.setAttribute('data-op-chart', 'scatter');
@@ -264,7 +268,10 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
     const accented = element('h2', 'Café');
     accented.id = 'café/more';
     body.append(title, section, excluded, crossLink);
-    if (nested) body.append(accented);
+    const numbered = element('figure');
+    numbered.id = 'arch';
+    numbered.setAttribute('data-op-label', 'Figure 3');
+    if (nested) body.append(accented, numbered);
     const image = element('img');
     image.setAttribute('src', (nested ? '../copy.png' : 'image.png') + '#view&detail');
     image.setAttribute('srcset', 'image.png 2x, missing.png 3x');
@@ -473,6 +480,7 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
   assert.doesNotThrow(() => new vm.Script('(' + /<script>\((function reader.*?)<\/script>/s.exec(interactiveHTML)[1]));
   const liveHTML = runtime._exportReader.assemble(packed.pages[0].interactive.markup, packed.assets);
   assert.match(liveHTML, /class="op-pager-link op-pager-next" rel="next" href="#page-2" data-export-destination=""/);
+  assert.match(liveHTML, /<a href="#page-2\/arch" data-export-destination="">Figure 3<\/a>/);
   assert.match(liveHTML, /data-op-chart="scatter" data-op-source="runs"><script type="application\/json">\{"x":"Run"/);
   assert.match(liveHTML, /class="op-pipe-link" href="#flow-2">Next block/);
   assert.ok(!interactive.issues.some(issue => issue.target === '#flow-2'));

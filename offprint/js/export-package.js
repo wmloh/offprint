@@ -269,7 +269,7 @@
     var target = pages.get(key);
     var fragment = fragmentID(url.hash);
     if (target && (!fragment || target.targets.has(fragment) || fragment.toLowerCase() === 'top')) {
-      return { route: route(target.id, fragment) };
+      return { route: route(target.id, fragment), label: fragment ? target.labels?.get(fragment) : undefined };
     }
     return { missingFragment: !!(target && fragment) };
   }
@@ -291,6 +291,8 @@
       var fragment = page.interactive && value.trim().startsWith('#');
       if (!fragment) node.setAttribute(attr, target.route);
       node.setAttribute('data-export-destination', fragment ? target.route : '');
+      // Live pages fill empty links to numbered items on other pages from the search index, which exports omit.
+      if (target.label && !node.textContent.trim() && !node.querySelector('img,svg')) node.textContent = target.label;
     } else {
       node.removeAttribute(attr);
       node.setAttribute('role', 'link');
@@ -541,6 +543,9 @@
 
   function collectHeadings(page) {
     page.targets = targets(page.document);
+    page.labels = new Map(Array.from(page.document.querySelectorAll('[data-op-label]'), function (node) {
+      return [node.id, node.getAttribute('data-op-label')];
+    }).filter(function (entry) { return entry[0]; }));
     var headings = OP._exportReader.headings(page.document);
     // Match live navigation's anchor allocation order for pages rendered without navigation.
     for (var heading of headings.filter(function (node) { return node.localName !== 'h1'; })

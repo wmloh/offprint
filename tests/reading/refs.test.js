@@ -34,7 +34,8 @@ const PANELS = '<main class="op-page"><figure id="intro"><img alt=""><figcaption
   '<figure data-op-number><img alt=""></figure><figcaption>Architecture.</figcaption></figure>' +
   '<figure data-op-no-number><figure id="free"><figcaption>Free.</figcaption></figure></figure>' +
   '<figure id="data"><table><tr><td>1</td></tr></table><figure id="inner"><figcaption>In.</figcaption></figure></figure>' +
-  '<p><a id="local" href="#enc"></a> <a id="remote" href="other.html#panel-b"></a> <a id="named" href="other.html#panel-b">see</a></p>' +
+  '<p><a id="local" href="#enc"></a> <a id="remote" href="other.html#panel-b"></a> <a id="named" href="other.html#panel-b">see</a> ' +
+  '<a id="routed" href="#page-2/panel-b" data-export-destination="">Figure 3(b)</a></p>' +
   '</main>';
 
 test('figures nested in a numbered figure are lettered sub-figures unless opted out or too deep', () => {
@@ -83,6 +84,10 @@ test('references fill sub-figure labels locally and from the search index across
   assert.equal(doc.getElementById('local').textContent, 'Figure 2(a)');
   assert.equal(doc.getElementById('remote').textContent, 'Figure 3(b)');
   assert.equal(doc.getElementById('named').textContent, 'see');
+  // An Interactive export's route to another page is a cross-page link, not a missing same-page target.
+  const routed = doc.getElementById('routed');
+  assert.equal(routed.getAttribute('class'), 'op-ref op-ref-page');
+  assert.equal(routed.textContent, 'Figure 3(b)');
   let hit;
   OffPrint._search.find('file:///site/pages/other.html#panel-b', (value) => { hit = value; });
   assert.deepEqual(json(hit), { page: 'Other', title: 'Figure 3(b)', text: 'Decoder.', label: 'Figure 3(b)' });

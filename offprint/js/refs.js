@@ -190,6 +190,12 @@
     pages.forEach(function (page) {
       OffPrint._all('a[href]', page).forEach(function (a) {
         if (a.closest(NO_PREVIEW) || component.closestFlag(a, 'no-preview', 'references')) return;
+        // An Interactive export routes links to its other pages through the shell, so their #page/section href
+        // is not a same-page target. Exports carry no search index, so these links have no previews.
+        if (a.getAttribute('data-export-destination') === '') {
+          a.classList.add('op-ref', 'op-ref-page');
+          return;
+        }
         var raw = a.getAttribute('href');
         var url;
         try {

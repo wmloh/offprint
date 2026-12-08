@@ -57,13 +57,12 @@
   }
 }
 
-/* Preview cards reuse the tooltip box from tooltip.css. */
+/* Preview cards reuse the tooltip box from tooltip.css and, like it, take the pointer so they stay open while hovered. */
 .op-tooltip.op-peek {
   width: min(440px, calc(100vw - 16px));
   max-width: min(440px, calc(100vw - 16px));
   max-height: min(360px, calc(100vh - 16px));
   overflow: hidden;
-  pointer-events: none;
 }
 
 /* Cut-off previews fade out at the bottom. An overlay rather than a mask keeps the card's outline and shadow,

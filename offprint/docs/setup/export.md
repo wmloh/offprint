@@ -4,9 +4,8 @@ Reading-pill **Export** (footer link when `controls` is off) builds one offline 
 
 ## Dialog
 
-- Pick the open page's site root (dialog: site folder; pages, manifest, assets). Pages are listed in manifest order and start unchecked. Select pages or groups, then build a preview and download. Bundled library styles and KaTeX fonts are included. Changing mode, pages, or consent needs a fresh preview.
-- Start state: active page's committed live view; other pages' browser-local saved views; else authored defaults. Preview lists view sources, fallbacks, import-derived content, missing assets, unavailable links, and exact HTML bytes.
-- **Saved reading data**: clears this browser's saved views and imports for the site after confirmation and discards the preview. Hidden when browser-local state is off.
+- Pick the open page's site root (dialog: site folder; pages, manifest, assets). Pages are listed in manifest order and start checked. Untick pages or groups to omit them, then build a preview and download. Bundled library styles and KaTeX fonts are included. Changing mode or pages needs a fresh preview.
+- Start state: every page, including the open one, is replayed from its authored HTML. The exporting reader's current selections, browser-local saved views, and imports are never included. Preview lists Reader fallbacks, missing assets, unavailable links, and exact HTML bytes.
 
 ## Modes
 
@@ -14,7 +13,7 @@ Reading-pill **Export** (footer link when `controls` is off) builds one offline 
 - **Interactive** (default): restarts the active page's supported built-in controls from authored inputs: card panels and nested controls, timed SVG animations, pipelines, sequences, trees, timelines, Gantt charts, charts and playback, linked views, zoom tools, and [Save PNG](../interact/figure-zoom.md#save-png), which the shell downloads for the frame. Motion matches the live page (chart tweens and entrances, row animation, autoplay on first view); committed changes replay on revisits within the open file and show in place. Missing inputs or failed startup fall back to that page's Reader capture.
 - Presentation pages can ship alongside reading pages in either mode. Reader lays out every slide and build as a linear handout. Interactive opens in page view with **Present**, a slide outline, and live widgets. The stage offers builds, Overview, laser, and fullscreen through the export shell. The handout is also the Interactive fallback. [Presentation pages](../layout/presentation.md)
 - Infographic pages ship in either mode. Reader and print: a linear handout, root canvas first, then each child canvas after its parent, depth-first; every tile, table, and final stat value visible; no enter cues, glow, trail, or tour pill. Interactive: opens on the fitted canvas with nesting, zoom, breadcrumbs, glow, and the tour live; the sidebar outlines canvases by nesting level; canvas and tour step are history entries (`#page-N/canvas-id`); shell fullscreen; arrow keys step a running tour and Escape exits it, else goes up. Broken canvas markup falls back to the handout. [Infographic pages](../layout/infographic.md)
-- Interactive embeds authored data automatically. **Include full imported datasets** opts in per page and file revision; preview lists bytes and consumers. A page needing an omitted import uses its Reader capture, which can still show values from that file; reset imports and clear saved data first to exclude them.
+- Interactive embeds authored data automatically. Reader-imported files are never exported.
 
 ## Exported file
 
@@ -24,7 +23,7 @@ Reading-pill **Export** (footer link when `controls` is off) builds one offline 
 
 ## Local author scripts
 
-Interactive only. Build a preview, tick **Include local author scripts** per page, rebuild. Dependencies and resources list under their owner; paths resolve against the authored page and must stay in the selected folder; unavailable ones are flagged. Clearing consent drops payloads only those scripts used.
+Interactive only. Every local author script on a selected page is packaged automatically, with its declared dependencies and resources. Paths resolve against the authored page and must stay in the selected folder. A script that is not an ordered classic script or has an unavailable file is left out and listed in the preview's issues.
 
 ```html
 <script src="widgets.js"
@@ -35,6 +34,6 @@ Interactive only. Build a preview, tick **Include local author scripts** per pag
 - Ordered classic scripts run on open; dependencies run in declaration order before the first enabled script needing them; external `defer` scripts run after ordinary ones. `OffPrint.setup`/`ready` order is kept; listeners get a replayed `DOMContentLoaded`.
 - In the export frame: `OffPrintExportFiles.text("labels.json")` reads a declared UTF-8 file; `OffPrintExportFiles.url("marker.svg")` gives a declared image or font URL. Use normal paths on the original page.
 - Isolated frame: page DOM, classic globals, and the OffPrint lifecycle only; no storage, network or file reads, popups, or parent access. Navigate with exported routes. Unsupported: modules, `async`, parser-time APIs, browser dialogs.
-- Startup or uncaught script errors switch the page to its Reader capture. Enable only trusted scripts.
+- Startup or uncaught script errors switch the page to its Reader capture. Export only sites whose scripts you trust.
 
 [Authoring: export rules](../AUTHORING.md#export-hard-requirement) · [Reader state](../../js/reader-state.js) · [Package source](../../js/export-package.js)

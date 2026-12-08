@@ -98,7 +98,7 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
   function decodeSheet(url) {
     return Buffer.from(url.split(',')[1], 'base64').toString();
   }
-  let authorCode = 'doNotPackageThisAuthorScript()';
+  const authorCode = 'authorWidget()';
   let nestedDeck = false;
   let malformedDeck = false;
   const deckConfig = { mode: 'presentation', profile: 'none' };
@@ -244,12 +244,7 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
   const overrideCSS = 'p{color:red;background:url(image.png)}';
   let css = 'p::before{content:"cancelled"}';
   let stepCount = 0;
-  let committedImport = false;
-  let staleImport = false;
   let noPager = false;
-  let savedSibling = true;
-  let revision = 1;
-  const importText = 'id,name\n1,private full record café <script>';
   runtime._boot.loadExport('js/page-snapshot.js');
   const authoredText = 'id,name\n1,authored record';
   const wrapper = (name, path) => 'Object.defineProperty(window.OffPrintData || (window.OffPrintData = Object.create(null)), ' +
@@ -284,7 +279,6 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
     svg.append(svgImage);
     const script = element('script', 'sourceScript()');
     body.append(element('p', 'op-export-asset-0-ref &lt;/script&gt; café'), image, svg, script);
-    if (committedImport && nested) body.append(element('p', 'Rendered chart data from import'));
     if (stepCount) {
       const options = Array.from({ length: stepCount }, (_, i) => [`step-${i}`, `Step ${i + 1}`, [i % 2], '']);
       const controls = element('div', 'Step 1');
@@ -303,15 +297,9 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
     }
     if (nested && nestedDeck) wrapSlides(body, true);
     return {
-      view: nested ? (savedSibling ? 'saved' : 'default') : 'live',
-      title: 'An example', issues: staleImport && nested ? [{ code: 'saved-import', target: 'shared', message: 'stale' }] : [],
-      htmlAttributes: [], body, imports: [],
-      committed: options.interactive && (!nested || savedSibling) ? {
-        views: [['tabs', { value: nested ? 'results' : 'overview' }]],
-        imports: committedImport && nested ? [['shared', { name: 'private.csv', revision: [revision],
-          bytes: Buffer.byteLength(importText), target: '["source","alias"]' }]] : []
-      } : undefined,
-      importPayloads: new Map([['shared', importText]]),
+      view: 'default', title: 'An example', issues: [], htmlAttributes: [], body, imports: [],
+      // A stale committed view must not reach the export, which always starts from the authored page.
+      committed: options.interactive ? { views: [['tabs', { value: 'results' }]], imports: [] } : undefined,
       styles: [{ href: 'base.css' }, { text: overrideCSS }, { text: css, media: 'print' }]
     };
   };
@@ -461,22 +449,20 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
   const packed = readBundle(interactiveHTML);
   assert.equal(packed.version, 1);
   assert.equal(packed.mode, 'interactive');
-  assert.deepEqual(Array.from(result.pages, page => page.view), ['live', 'saved']);
-  assert.deepEqual(Array.from(interactive.pages, page => page.view), ['live', 'saved']);
   assert.deepEqual(packed.pages.map(page => runtime._exportReader.assemble(page.markup, packed.assets)),
     bundle.pages.map(page => runtime._exportReader.assemble(page.markup, bundle.assets)));
   assert.ok(packed.pages.every(page => page.interactive), JSON.stringify(interactive.issues));
-  assert.equal(packed.shared.length, 7); // Manifest, four scripts, and two dataset revisions.
+  assert.equal(packed.shared.length, 9); // Manifest, four scripts, two dataset revisions, and the author script and resource.
   assert.deepEqual(packed.pages[0].interactive.inlineData, packed.pages[1].interactive.inlineData);
   assert.equal(packed.shared[packed.pages[0].interactive.inlineData[0]], 'id,value\ninline-record,7');
   assert.equal(packed.pages[0].interactive.data[0][1], packed.pages[1].interactive.data[0][1]);
   assert.deepEqual(packed.pages.map(page => page.interactive.data.map(([name]) => name)), [['runs'], ['alias']]);
   assert.deepEqual(packed.pages[0].interactive.modules, packed.pages[1].interactive.modules);
   assert.equal(packed.pages[0].interactive.site, packed.pages[1].interactive.site);
-  assert.equal(packed.pages[1].interactive.state.views[0][1].value, 'results');
+  assert.ok(packed.pages.every(page => page.interactive.state === null && !page.interactive.imports.length));
   assert.equal(packed.pages[1].interactive.url, 'file:///work/project/nested/index.html');
   assert.deepEqual(packed.pages[0].interactive.styles, ['css/tabs.css']);
-  assert.doesNotMatch(interactiveHTML, /doNotPackageThisAuthorScript|sourceScript|sourceHandler/);
+  assert.doesNotMatch(interactiveHTML, /sourceScript|sourceHandler/);
   assert.doesNotThrow(() => new vm.Script('(' + /<script>\((function reader.*?)<\/script>/s.exec(interactiveHTML)[1]));
   const liveHTML = runtime._exportReader.assemble(packed.pages[0].interactive.markup, packed.assets);
   assert.match(liveHTML, /class="op-pager-link op-pager-next" rel="next" href="#page-2" data-export-destination=""/);
@@ -501,12 +487,6 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
     `(${interactive.bytes - interactiveOne.bytes} additional bytes), including ${fallbackBytes} bytes of fallback markup. ` +
     `Fixed shell JavaScript: ${Buffer.byteLength(interactiveScript)} bytes. Identical shared payloads: ${sharedBytes} bytes.`);
 
-  savedSibling = false;
-  const authoredDefault = await prepared.build(selected, { mode: 'interactive' });
-  assert.equal(authoredDefault.pages[1].view, 'default');
-  assert.equal(readBundle(await authoredDefault.blob.text()).pages[1].interactive.state, null);
-  savedSibling = true;
-
   const distinctText = authoredText.replace('authored record', 'distinct record');
   const distinctInput = files.map(input => input.webkitRelativePath === 'project/alias.js' ?
     asset('alias.js', wrapper('alias', 'alias.js').replace('authored record', 'distinct record')) : input);
@@ -520,66 +500,13 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
   assert.equal(distinctBundle.shared[distinctBundle.pages[0].interactive.data[0][1]].text, authoredText);
   t.diagnostic(`Distinct authored dataset: ${distinct.bytes - interactive.bytes} additional HTML bytes.`);
 
-  const scriptChoices = interactive.scriptChoices.filter(choice => choice.available);
-  assert.equal(scriptChoices.length, 2);
+  // Local author scripts are always packaged; one with a missing dependency is reported and left out.
   assert.ok(interactive.issues.some(issue => issue.code === 'author-script' && issue.message.includes('missing.js')));
-  assert.ok(scriptChoices.every(choice => !choice.selected));
-  assert.doesNotMatch(interactiveHTML, /author-only resource/);
-  const scriptIDs = scriptChoices.map(choice => choice.id);
-  const scriptExport = await prepared.build(selected, { mode: 'interactive', includeScripts: scriptIDs });
-  const scriptHTML = await scriptExport.blob.text();
-  const savedScripts = readBundle(scriptHTML);
-  assert.match(scriptHTML, /script-src 'unsafe-inline' 'unsafe-eval' blob:; frame-src 'none'/);
-  assert.doesNotThrow(() => new vm.Script('(' + /<script>\((function reader.*?)<\/script>/s.exec(scriptHTML)[1]));
-  assert.equal(savedScripts.shared.filter(value => value === authorCode).length, 1);
-  assert.equal(savedScripts.shared.filter(value => value === 'author-only resource').length, 1);
-  assert.ok(savedScripts.pages.every(page => page.interactive.author.after.length === 1));
-  assert.equal(scriptExport.scriptChoices.filter(choice => choice.included).length, 2);
-  const oneScript = await prepared.build(selected, { mode: 'interactive', includeScripts: scriptIDs.slice(0, 1) });
-  const oneScriptHTML = await oneScript.blob.text();
-  assert.equal(oneScript.bytes, Buffer.byteLength(oneScriptHTML));
-  assert.equal(scriptExport.bytes, Buffer.byteLength(scriptHTML));
-  assert.deepEqual(readBundle(oneScriptHTML).shared, savedScripts.shared);
-  assert.equal(await (await prepared.build(selected, { mode: 'interactive', includeScripts: [] })).blob.text(), interactiveHTML);
-  t.diagnostic(`Author scripts: ${oneScript.bytes - interactive.bytes} additional HTML bytes for first opt-in, ` +
-    `${scriptExport.bytes - oneScript.bytes} for a second page sharing its files.`);
-  authorCode += ';';
-  const changedScriptExport = await prepared.build(selected, { mode: 'interactive', includeScripts: scriptIDs });
-  assert.ok(changedScriptExport.scriptChoices.every(choice => !choice.selected));
-  assert.equal(await changedScriptExport.blob.text(), interactiveHTML);
-
-  committedImport = true;
-  const fallback = await prepared.build(selected, { mode: 'interactive' });
-  const fallbackHTML = await fallback.blob.text();
-  assert.equal(readBundle(fallbackHTML).pages[1].interactive, null);
-  assert.doesNotMatch(fallbackHTML, /private\.csv/);
-  assert.doesNotMatch(fallbackHTML, /private full record/);
-  assert.match(fallbackHTML, /Rendered chart data from import/);
-  assert.ok(fallback.issues.some(issue => issue.page === selected[1] && issue.code === 'interactive-fallback'));
-  const [choice] = fallback.importChoices;
-  assert.equal(choice.selected, false);
-  assert.equal(choice.available, true);
-  assert.equal(choice.bytes, Buffer.byteLength(importText));
-  assert.deepEqual(Array.from(choice.consumers), ['#runs-figure']);
-  const accepted = await prepared.build(selected, { mode: 'interactive', includeImports: [choice.id] });
-  const acceptedHTML = await accepted.blob.text();
-  const acceptedBundle = readBundle(acceptedHTML);
-  assert.equal(accepted.importChoices[0].included, true);
-  assert.equal(acceptedBundle.shared[acceptedBundle.pages[1].interactive.imports[0][1]], importText);
-  assert.equal(accepted.bytes, Buffer.byteLength(acceptedHTML));
-  assert.equal(fallback.bytes, Buffer.byteLength(fallbackHTML));
-  assert.ok(accepted.bytes > fallback.bytes);
-  const revoked = await prepared.build(selected, { mode: 'interactive', includeImports: [] });
-  assert.equal(await revoked.blob.text(), fallbackHTML);
-  revision++;
-  const changed = await prepared.build(selected, { mode: 'interactive', includeImports: [choice.id] });
-  assert.equal(changed.importChoices[0].selected, false);
-  assert.equal(await changed.blob.text(), fallbackHTML);
-  staleImport = true;
-  const stale = await prepared.build(selected, { mode: 'interactive', includeImports: [changed.importChoices[0].id] });
-  assert.equal(stale.importChoices[0].available, false);
-  assert.doesNotMatch(await stale.blob.text(), /private full record/);
-  t.diagnostic(`Consent preview: ${choice.bytes} import bytes, ${fallback.bytes} export bytes without inclusion, ${accepted.bytes} with inclusion.`);
+  assert.match(interactiveHTML, /script-src 'unsafe-inline' 'unsafe-eval' blob:; frame-src 'none'/);
+  assert.equal(packed.shared.filter(value => value === authorCode).length, 1);
+  assert.equal(packed.shared.filter(value => value === 'author-only resource').length, 1);
+  assert.ok(packed.pages.every(page => page.interactive.author.after.length === 1));
+  assert.doesNotMatch(interactiveHTML, /unavailable\(\)/);
 
   const configured = JSON.parse((await files[3].text()).replace(/^window\.OffPrintSite = /, '').replace(/;$/, ''));
   configured.parameterScopes = { page: { run: { type: 'select', choices: { source: 'alias', field: 'name' } } } };
@@ -591,25 +518,15 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
   assert.ok(choicePayload.features.includes('parameters'));
   assert.deepEqual(choicePayload.data.map(([name]) => name), ['runs', 'alias']);
 
-  staleImport = false;
   nestedDeck = true;
   runtime._page = 'file:///work/project/nested/index.html';
   const mixed = await runtime._exportPackage.prepare(files);
   assert.equal(mixed.active, selected[1]);
-  const mixedFallback = await mixed.build(selected, { mode: 'interactive' });
-  const readingDeck = readBundle(await mixedFallback.blob.text());
-  assert.equal(readingDeck.pages[1].interactive, null);
-  const handout = runtime._exportReader.assemble(readingDeck.pages[1].markup, readingDeck.assets);
-  assert.match(handout.split('</head>')[1], /data-op-snapshot-deck.*?id="intro".*?Opening build.*?id="evidence".*?Rendered chart data from import/s);
-  const includeImports = mixedFallback.importChoices.map(choice => choice.id);
-  const mixedPreview = await mixed.build(selected, { mode: 'interactive', includeImports });
-  const mixedPreviewHTML = await mixedPreview.blob.text();
-  const trustedBundle = readBundle(mixedPreviewHTML);
-  assert.equal(trustedBundle.pages[1].interactive.author, undefined);
-  const mixedReport = await mixed.build(selected, { mode: 'interactive', includeImports,
-    includeScripts: mixedPreview.scriptChoices.filter(choice => choice.available).map(choice => choice.id) });
+  const mixedReport = await mixed.build(selected, { mode: 'interactive' });
   const mixedReportHTML = await mixedReport.blob.text();
   const mixedBundle = readBundle(mixedReportHTML);
+  const handout = runtime._exportReader.assemble(mixedBundle.pages[1].markup, mixedBundle.assets);
+  assert.match(handout.split('</head>')[1], /data-op-snapshot-deck.*?id="intro".*?Opening build.*?id="evidence"/s);
   const liveDeck = mixedBundle.pages[1].interactive;
   assert.deepEqual(liveDeck.slides, [['intro', 'Opening', 1], ['evidence', 'Café', 1]]);
   assert.equal(mixedBundle.pages[0].interactive.slides, undefined);
@@ -621,8 +538,9 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
   assert.match(deckMarkup, /data-op-slide-group="opening">Opening build/);
   assert.doesNotMatch(deckMarkup, /op-pager-link/);
   const presentationCSS = fs.readFileSync(new URL('../../offprint/css/presentation.css', 'file://' + __filename), 'utf8');
-  for (const [html, bundle] of [[mixedPreviewHTML, trustedBundle], [mixedReportHTML, mixedBundle]]) {
-    const shell = html.split('<script id="export-bundle"')[0];
+  {
+    const shell = mixedReportHTML.split('<script id="export-bundle"')[0];
+    const bundle = mixedBundle;
     assert.match(shell, /#export-page\{[^}]*padding-top:var\(--bar\)/);
     assert.match(shell, /@media screen and \(min-width:760px\)\{:root:fullscreen\[data-export-deck\] #export-page\{padding-top:0\}\}/);
     const frame = runtime._exportReader.assemble(bundle.pages[1].interactive.markup, bundle.assets);
@@ -634,7 +552,7 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
   assert.match(runtime._exportReader.assemble(mixedBundle.pages[0].interactive.markup, mixedBundle.assets),
     /href="#page-2\/caf%C3%A9%2Fmore"/);
   malformedDeck = true;
-  const invalid = await mixed.build(selected, { mode: 'interactive', includeImports: mixedFallback.importChoices.map(choice => choice.id) });
+  const invalid = await mixed.build(selected, { mode: 'interactive' });
   assert.equal(readBundle(await invalid.blob.text()).pages[1].interactive, null);
   assert.ok(invalid.issues.some(issue => issue.code === 'interactive-fallback' && /unique/.test(issue.message)));
 });

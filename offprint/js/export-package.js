@@ -567,37 +567,7 @@
     return consumers;
   }
 
-  function pageImports(page, consumers, consent, preview) {
-    var imports = page.snapshot.committed?.imports || [];
-    var blocked = false;
-    var data = [];
-    for (var [key, item] of imports) {
-      var text = page.snapshot.importPayloads?.get(key);
-      var bytes = item.bytes;
-      var available = !item.missing && typeof text === 'string' && new Blob([text]).size === bytes &&
-        !page.snapshot.issues.some(function (issue) { return issue.code === 'saved-import' && issue.target === key; });
-      var id = JSON.stringify([page.id, page.url, key, item.revision]);
-      var included = available && consent.has(id);
-      var target;
-      try { target = JSON.parse(item.target); } catch (error) {}
-      var name = target?.[1];
-      var affected = target?.[0] === 'source' ? Array.from(consumers.get(name) || []) :
-        target?.[0] === 'target' ? ['#' + name] : [];
-      if (!affected.length) {
-        var host;
-        try { host = JSON.parse(item.host)?.[1]; } catch (error) {}
-        affected.push(name || (host?.[0] === 'id' ? '#' + host[1] : 'File dropzone'));
-      }
-      preview.push({ id: id, page: page.id, title: page.snapshot.title || page.title, name: item.name,
-        bytes: bytes, consumers: affected, available: available, selected: included, included: false });
-      if (included) data.push([key, text]);
-      else blocked = true;
-    }
-    if (blocked) throw Error('One or more imports needed for Interactive playback are unavailable or require inclusion.');
-    return data;
-  }
-
-  async function authorScripts(source, page, folder, resources, consent, preview, signal) {
+  async function authorScripts(source, page, folder, resources, signal) {
     var base = address(source.querySelector('base[href]')?.getAttribute('href') || page.url, page.url);
     var scripts = { before: [], after: [], files: [] };
     var candidates = [];
@@ -644,31 +614,19 @@
         continue;
       }
       var name = src || 'Inline script ' + (++inline);
-      var entry = { page: page.id, title: page.snapshot.title || page.title, name: name,
-        dependencies: [], resources: [], available: false, selected: false, included: false };
-      preview.push(entry);
       try {
-        entry.dependencies = manifest(node, 'data-op-export-dependencies');
-        entry.resources = manifest(node, 'data-op-export-resources');
         if (type === 'module' || node.hasAttribute('nomodule') || src !== null && node.hasAttribute('async')) {
           throw Error('Only ordered classic scripts can be included.');
         }
-        var dependencies = await Promise.all(entry.dependencies.map(function (value) { return local(value, false); }));
-        var files = await Promise.all(entry.resources.map(function (value) { return local(value, true); }));
+        var dependencies = await Promise.all(manifest(node, 'data-op-export-dependencies')
+          .map(function (value) { return local(value, false); }));
+        var files = await Promise.all(manifest(node, 'data-op-export-resources')
+          .map(function (value) { return local(value, true); }));
         var main = src === null ? [null, name, node.textContent] : await local(src, false);
-        // Consent covers the exact code and files shown in the preview, including changes between builds.
-        var signature = JSON.stringify([dependencies, main, files]);
-        var bytes = new TextEncoder().encode(signature);
-        var digest = new Uint8Array(await root.crypto.subtle.digest('SHA-256', bytes));
-        entry.id = JSON.stringify([page.id, preview.length, root.btoa(String.fromCharCode(...digest))]);
-        entry.available = !!consent;
-        entry.selected = !!consent?.has(entry.id);
-        if (!entry.available) entry.issue = 'Interactive playback is unavailable for this page.';
-        if (entry.selected) candidates.push({ dependencies: dependencies, main: main, files: files,
+        candidates.push({ dependencies: dependencies, main: main, files: files,
           defer: src !== null && node.hasAttribute('defer') });
       } catch (error) {
         signal?.throwIfAborted();
-        entry.issue = error.message;
         page.report('author-script', name, error.message);
       }
     }
@@ -723,7 +681,7 @@
     });
   }
 
-  async function interactivePage(input, page, folder, signal, consent, preview) {
+  async function interactivePage(input, page, folder, signal) {
     var source = new root.DOMParser().parseFromString(input.html, 'text/html');
     var consumers = datasetConsumers(source);
     var entry = OP._boot.entryURL;
@@ -751,7 +709,6 @@
       if (!consumers.has(name)) consumers.set(name, new Set());
       consumers.get(name).add('Parameter choices');
     });
-    var imports = pageImports(page, consumers, consent, preview);
     var staged = ['presentation', 'infographic'].includes(plan.mode);
     var deck = staged ? source.querySelector('.op-page') : null;
     var slides = staged ? stageSections(plan.mode, source, deck) : undefined;
@@ -839,8 +796,8 @@
     });
     live.payload = { url: page.url, base: base.href, siteURL: input.siteURL || page.url, entryURL: entry,
       profile: profile, site: input.site || null, combined: combined, features: plan.features,
-      modules: modules, data: data, inlineData: inlineData, imports: imports,
-      identities: identities, state: page.snapshot.committed || null, ...(slides ? { slides: slides } : {}),
+      modules: modules, data: data, inlineData: inlineData, imports: [],
+      identities: identities, state: null, ...(slides ? { slides: slides } : {}),
       ...(plan.mode === 'infographic' ? { infographic: true } : {}) };
     return live;
   }
@@ -1043,10 +1000,6 @@
     signal?.throwIfAborted();
     if (interactive && !OP._exportRuntime) throw Error('The trusted OffPrint export modules could not load.');
     var issues = [];
-    var importPreview = [];
-    var scriptPreview = [];
-    var includeScripts = new Set(options?.includeScripts || []);
-    var consent = new Set(options?.includeImports || []);
     var pages = new Map();
     var resources = OP._exportResources.setup(resourceFiles(folder), signal);
 
@@ -1087,14 +1040,13 @@
         copied.report = report;
         pages.set(page.key, copied);
         if (interactive) {
-          try { copied.live = await interactivePage(input, copied, folder, signal, consent, importPreview); }
+          try { copied.live = await interactivePage(input, copied, folder, signal); }
           catch (error) {
             signal?.throwIfAborted();
             report('interactive-fallback', page.url, error.message);
           }
-          try {
-            var localScripts = await authorScripts(source, copied, folder, resources, copied.live ? includeScripts : null,
-              scriptPreview, signal);
+          if (copied.live) try {
+            var localScripts = await authorScripts(source, copied, folder, resources, signal);
             if (localScripts) copied.live.payload.author = localScripts;
           } catch (error) {
             signal?.throwIfAborted();
@@ -1157,21 +1109,16 @@
     signal?.throwIfAborted();
     var included = includedPages.map(function (page) {
       return { id: page.id, title: page.snapshot.title || page.title, markup: page.markup,
-        url: page.url, noPager: page.noPager, targets: Array.from(page.targets), payload: page.live?.payload,
-        view: page.snapshot.view, imports: page.snapshot.imports };
+        url: page.url, noPager: page.noPager, targets: Array.from(page.targets), payload: page.live?.payload };
     });
     var blob = new Blob([serialize(site, included, resources.assets, interactive)],
       { type: 'text/html;charset=utf-8' });
     signal?.throwIfAborted();
     var filename = site.title.replace(/[<>:"/\\|?*\x00-\x1f]/g, '-').trim().replace(/[. ]+$/, '').slice(0, 120);
     options?.onProgress?.({ phase: 'done', completed: completed, total: chosen.size });
-    var livePages = new Set(included.filter(function (page) { return page.payload; }).map(function (page) { return page.id; }));
-    for (var entry of importPreview) entry.included = entry.selected && livePages.has(entry.page);
-    for (var entry of scriptPreview) entry.included = entry.selected && livePages.has(entry.page);
     return { blob: blob, bytes: blob.size, filename: (filename || 'OffPrint export') + '.html', issues: issues,
-      importChoices: importPreview, scriptChoices: scriptPreview,
       pages: included.map(function (page) {
-        return { id: page.id, title: page.title, view: page.view, imports: page.imports,
+        return { id: page.id, title: page.title,
           ...(interactive ? { interactive: !!page.payload } : {}) };
       }) };
   }

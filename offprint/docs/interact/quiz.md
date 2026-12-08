@@ -180,7 +180,7 @@ OffPrint.setup((op) => {
 
 ## Export
 
-- Interactive: runs as on the page, starting a new attempt. Inline quiz scripts and consented named sources travel with the page.
+- Interactive: runs as on the page, starting a new attempt. Inline quiz scripts and authored named sources travel with the page.
 - Reader: `section.op-quiz-sheet` lists every bank question with prompts, lettered options, blank placeholders (dropdowns as `[a / b]`), and match columns. Never answers, hints, or explanations.
 - Print hides the action bars.
 

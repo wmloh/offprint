@@ -45,6 +45,7 @@
         var label = make('label');
         var check = make('input');
         check.type = 'checkbox';
+        check.checked = true;
         label.append(check, make('span', node.title));
         item.append(label);
         if (branch) {
@@ -95,28 +96,12 @@
     parent.append(details);
   }
 
-  function viewLabel(view) {
-    if (view === 'live') return 'Current view';
-    if (view === 'saved') return 'Saved view';
-    if (view === 'oversized') return 'Default or partial saved view · Saved data exceeds the storage limit';
-    if (view === 'stale') return 'Default view · Saved view is out of date';
-    if (view === 'unavailable') return 'Default view · Saved storage is unavailable';
-    return 'Default view';
-  }
-
   function showPreview(panel, result) {
     var pages = make('ul');
     for (var page of result.pages) {
       var item = make('li');
-      item.append(make('strong', page.title), make('span', ' — ' + viewLabel(page.view)));
+      item.append(make('strong', page.title));
       if (page.interactive === false) item.append(make('span', ' · Reader fallback'));
-      if (page.imports.length) {
-        var imports = make('ul');
-        for (var entry of page.imports) {
-          imports.append(make('li', (entry.name || 'Unnamed import') + ' → ' + entry.target));
-        }
-        item.append(make('div', 'Includes rendered data from these imports'), imports);
-      }
       pages.append(item);
     }
     var size = count(result.pages.length, 'page') + ' · ' + formatSize(result.bytes);
@@ -197,25 +182,8 @@
     var heading = make('h3', 'Preview');
     heading.tabIndex = -1;
     var summary = make('div');
-    var importOptions = make('fieldset');
-    importOptions.hidden = true;
-    var scriptOptions = make('fieldset');
-    scriptOptions.hidden = true;
-    preview.append(heading, importOptions, scriptOptions, summary);
-    var saved = make('section');
-    saved.className = 'op-export-saved';
-    saved.hidden = !OP._readerState?.enabled?.();
-    var forget = button('Clear saved views and imports');
-    var confirmation = make('div');
-    confirmation.className = 'op-export-confirm';
-    confirmation.hidden = true;
-    var confirmClear = button('Clear');
-    var keep = button('Keep');
-    confirmation.append(make('p', 'Clear them for every page of this site on this browser?'), confirmClear, keep);
-    saved.append(make('h3', 'Saved reading data'), make('p', 'This browser keeps reading choices and accepted ' +
-      'imports from this site so pages that are not open export with them. Without them, those pages ' +
-      'export their starting view.'), forget, confirmation);
-    content.append(intro, modes, documents.row, fieldset, preview, saved);
+    preview.append(heading, summary);
+    content.append(intro, modes, documents.row, fieldset, preview);
 
     var footer = make('footer');
     var status = make('p');
@@ -228,14 +196,12 @@
     footer.append(status, actions);
     modal.append(header, content, footer);
 
-    var task, prepared, picker, result, clearing;
-    var consent = new Set();
-    var scriptConsent = new Set();
+    var task, prepared, picker, result;
 
     function update() {
-      var busy = !!task || !!clearing;
+      var busy = !!task;
       var selected = picker?.ids().length || 0;
-      documents.button.disabled = modes.disabled = fieldset.disabled = forget.disabled = importOptions.disabled = scriptOptions.disabled = busy;
+      documents.button.disabled = modes.disabled = fieldset.disabled = busy;
       build.hidden = !prepared || busy;
       build.disabled = !selected;
       stop.hidden = !task;
@@ -243,93 +209,11 @@
       if (picker) countLabel.textContent = count(selected, 'page') + ' selected';
     }
 
-    function clearPreview(keepChoices) {
+    function clearPreview() {
       result = null;
       summary.textContent = '';
-      if (keepChoices) {
-        preview.querySelectorAll('[data-op-export-included]').forEach(function (label) { label.remove(); });
-      } else {
-        consent.clear();
-        importOptions.replaceChildren();
-        importOptions.hidden = true;
-        scriptConsent.clear();
-        scriptOptions.replaceChildren();
-        scriptOptions.hidden = true;
-      }
-      preview.hidden = importOptions.hidden && scriptOptions.hidden;
+      preview.hidden = true;
       build.textContent = 'Build preview';
-    }
-
-    function showImports(choices) {
-      var list = make('ul');
-      var current = new Set();
-      for (let entry of choices) {
-        let check = make('input');
-        check.type = 'checkbox';
-        check.checked = entry.selected;
-        check.disabled = !entry.available;
-        if (entry.selected) current.add(entry.id);
-        var label = make('label');
-        var size = Number.isSafeInteger(entry.bytes) ? exact.format(entry.bytes) +
-          (entry.bytes === 1 ? ' byte' : ' bytes') : 'Size unavailable';
-        label.append(check, make('span', (entry.name || 'Unnamed import') + ' · ' + size));
-        var item = make('li');
-        var detail = make('small', entry.title + ' · ' + entry.consumers.join(', ') +
-          (entry.available ? '' : ' · Unavailable'));
-        if (entry.included) {
-          var included = make('span', ' · Included');
-          included.setAttribute('data-op-export-included', '');
-          detail.append(included);
-        }
-        item.append(label, detail);
-        list.append(item);
-        check.addEventListener('change', function () {
-          if (check.checked) consent.add(entry.id);
-          else consent.delete(entry.id);
-          clearPreview(true);
-          status.textContent = 'Import choices changed. Build a new preview.';
-          update();
-        });
-      }
-      consent = current;
-      importOptions.replaceChildren(make('legend', 'Include full imported datasets'),
-        make('p', 'Select the files to embed. Pages that need an omitted file use their captured Reader view.'), list);
-      importOptions.hidden = !choices.length;
-    }
-
-    function showScripts(choices) {
-      scriptConsent.clear();
-      var list = make('ul');
-      for (let entry of choices) {
-        var check = make('input');
-        check.type = 'checkbox';
-        check.checked = entry.selected;
-        check.disabled = !entry.available;
-        if (entry.selected) scriptConsent.add(entry.id);
-        var label = make('label');
-        label.append(check, make('span', entry.name));
-        var detail = make('small', entry.title + (entry.issue ? ' · ' + entry.issue : ''));
-        if (entry.included) {
-          var included = make('span', ' · Included');
-          included.setAttribute('data-op-export-included', '');
-          detail.append(included);
-        }
-        var item = make('li');
-        item.append(label, detail);
-        if (entry.dependencies.length) item.append(make('div', 'Dependencies · ' + entry.dependencies.join(', ')));
-        if (entry.resources.length) item.append(make('div', 'Resources · ' + entry.resources.join(', ')));
-        list.append(item);
-        check.addEventListener('change', function (event) {
-          if (event.target.checked) scriptConsent.add(entry.id);
-          else scriptConsent.delete(entry.id);
-          clearPreview(true);
-          status.textContent = 'Script choices changed. Build a new preview.';
-          update();
-        });
-      }
-      scriptOptions.replaceChildren(make('legend', 'Include local author scripts'),
-        make('p', 'Select scripts you trust. They run automatically when their pages open in the download.'), list);
-      scriptOptions.hidden = !choices.length;
     }
 
     async function run(message, action, onFinish, onError, focusAfter) {
@@ -406,40 +290,11 @@
       }
     });
 
-    forget.addEventListener('click', function () {
-      forget.hidden = true;
-      confirmation.hidden = false;
-      confirmClear.focus();
-    });
-    keep.addEventListener('click', function () {
-      confirmation.hidden = true;
-      forget.hidden = false;
-      forget.focus();
-    });
-    confirmClear.addEventListener('click', async function () {
-      if (task || clearing) return;
-      clearing = true;
-      confirmClear.disabled = keep.disabled = true;
-      update();
-      var cleared = await OP._readerState.clear();
-      clearing = false;
-      if (!modal.open) return;
-      var hadPreview = !preview.hidden;
-      if (cleared && hadPreview) clearPreview();
-      status.textContent = cleared ? 'Saved views and imports cleared.' + (hadPreview ? ' Build a new preview.' : '')
-        : 'Saved views and imports could not be cleared.';
-      confirmClear.disabled = keep.disabled = false;
-      confirmation.hidden = true;
-      forget.hidden = false;
-      update();
-      forget.focus();
-    });
-
     build.addEventListener('click', function () {
-      if (task || clearing || !prepared) return;
-      clearPreview(true);
+      if (task || !prepared) return;
+      clearPreview();
       run('Preparing the export…', function (signal) {
-        return prepared.build(picker.ids(), { mode: mode, includeImports: consent, includeScripts: scriptConsent, signal: signal, onProgress: function (event) {
+        return prepared.build(picker.ids(), { mode: mode, signal: signal, onProgress: function (event) {
           if (signal.aborted || event.phase === 'done') return;
           if (event.phase === 'capture') {
             status.textContent = 'Capturing page ' + (event.completed + 1) + ' of ' + event.total + ' · ' + event.title;
@@ -450,8 +305,6 @@
           return new Promise(function (resolve) { root.setTimeout(resolve, 0); });
         } });
       }, function (output) {
-        showImports(output.importChoices);
-        showScripts(output.scriptChoices || []);
         showPreview(summary, output);
         result = output;
         preview.hidden = false;
@@ -466,7 +319,7 @@
     });
 
     download.addEventListener('click', function () {
-      if (!result || task || clearing) return;
+      if (!result || task) return;
       var link = make('a');
       var url = root.URL.createObjectURL(result.blob);
       link.href = url;

@@ -18,7 +18,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     infographic.css: Infographic canvas styling, portal zoom and tile glows, chevron breadcrumbs, fixed tools and tour pills, and print handout separators
     presenter.css: Presenter window bar, current and next slide snapshots, elapsed clock, and speaker notes
     laser.css: Shared laser overlay, hover ring, dot, and trace styling
-    export-dialog.css: Responsive reader export dialog, folder pickers, page picker, preview, and saved-data section
+    export-dialog.css: Responsive reader export dialog, folder pickers, page picker, and preview
     math.css: Display math layout and inline TeX error styles
     blocks.css: Inline tags with class-shape markers and unclassified outlines, callouts, and the no-script tinted card look of details
     tooltip.css: Tooltip box with a glossary tag line, hold-to-expand card with progress ring, and continuous dotted term underlines (fainter for auto-linked terms, red for untagged tips, none on tags)
@@ -67,14 +67,14 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     dropzone.css: Dashed file drop area, status line with Reset, and the dropped file's view
     glossary.css: Glossary page tag filter chips, letter jumps, letter groups, definitions with tags, variant definitions, and used-on links
   js/: Per-module classic scripts on a shared OffPrint namespace
-    reader-state.js: Versioned browser-local export views, data revision checks, import persistence, and in-memory Interactive session replay
-    page-snapshot.js: Page capture with linear deck and depth-first infographic handouts, isolated replay, figure steps and details, reveal-step tracks, tooltip materialization, and fallback reporting
-    export-package.js: Folder and manifest resolution, Interactive page, deck, and infographic canvas inputs, consented datasets and local scripts, shared assets, Reader fallbacks, link rewriting, and build diagnostics
+    reader-state.js: Versioned browser-local reading views, data revision checks, import persistence, and in-memory Interactive session replay
+    page-snapshot.js: Authored-state page capture with linear deck and depth-first infographic handouts, isolated replay, figure steps and details, reveal-step tracks, tooltip materialization, and fallback reporting
+    export-package.js: Folder and manifest resolution, Interactive page, deck, and infographic canvas inputs, authored datasets and local author scripts, shared assets, Reader fallbacks, link rewriting, and build diagnostics
     export-library.js: Generated library styles and KaTeX fonts loaded on demand for standalone exports
     export-runtime.js: Generated trusted classic scripts loaded on demand for Interactive exports
     export-resources.js: Offline resolution and content-based sharing of stylesheets, fonts, and images
     export-reader.js: Interactive page and stage startup and replay, isolated author pages, shell shortcuts and stage fullscreen, shell-saved figure PNGs, mixed-site navigation, Reader figure steps, reading controls, and tooltips
-    export-dialog.js: Reader and Interactive mode selection, folder and page pickers, preview and consent for imports and author scripts, cancellation, download, and saved-data clearing
+    export-dialog.js: Reader and Interactive mode selection, folder and page pickers, preview, cancellation, and download
     core.js: OffPrint namespace, shared reading-control and theme icons, the shared clone sanitizer, self-contained focus-block, heading-jump, and disclosure-slide helpers also run by the export shell, module and shortcut registries, data-op-* and clipboard helpers, shared control hints in the tooltip card, data-op-max-width limits, the shared sequence registry, controller, events, group binding, and step pill, reveal-step followers, heading slugs, glossary term keys, tag shapes and the tag class registry, manifest normalization including the glossary page entry, depth-first infographic canvas order and titles, the known token list with the authored inline-style check, pinned block theme lookup, and the shared figure, sub-figure, table, and equation numbering scan
     roles.js: Manifest role colours as CSS variables, role tips, and data-op-legend rendering with tooltips
     nav.js: Sidebar tree and disclosures for multi-destination pages, heading anchors, subsection progress rail, resizing, prev/next links, and a subscribable drawer

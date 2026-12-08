@@ -678,28 +678,25 @@
     signal?.throwIfAborted();
     var state = OP._readerState;
     if (!state) throw new Error('The open page has no initialized reader state.');
-    var live = !page || sameURL(page.url, OP._page);
-    if (live && OP._search?.load) await waitFor(signal, function (finish) {
+    if (page) {
+      // Exports start from the authored page, without the exporting reader's choices or imports.
+      if (typeof page.html !== 'string') throw new Error('Page replay needs the selected page HTML.');
+      return replayPage(page, { status: 'missing' }, signal);
+    }
+    if (OP._search?.load) await waitFor(signal, function (finish) {
       OP._search.load(function () { finish(); });
     });
-    var saved = live ? state.capture() : await state.read(page.url);
-    signal?.throwIfAborted();
-    if (!live && typeof page.html !== 'string') throw new Error('Page replay needs the selected page HTML.');
-    var snapshot;
-    if (!live || saved.preview) {
-      if (typeof page?.html !== 'string') throw new Error('Restoring the committed view needs the selected page HTML.');
-      snapshot = await replayPage(page, saved, signal);
-    } else {
-      var issues = [];
-      scriptIssues(document, OP._boot.entryURL, document.querySelector('script[data-op-site]')?.src, issues);
-      OP.diagnostics?.list().forEach(function (item) {
-        if (item.code === 'page-title-mismatch' || item.code === 'feature-disabled') {
-          issue(issues, item.code, item.target?.nodeType ? item.target : null, item.message);
-        }
-      });
-      snapshot = freeze(root, 'live', issues, importSummary(saved));
-    }
-    if (options?.interactive && snapshot.view !== 'stale' && saved.record) {
+    var saved = state.capture();
+    if (saved.preview) throw new Error('Restoring the committed view needs the selected page HTML.');
+    var issues = [];
+    scriptIssues(document, OP._boot.entryURL, document.querySelector('script[data-op-site]')?.src, issues);
+    OP.diagnostics?.list().forEach(function (item) {
+      if (item.code === 'page-title-mismatch' || item.code === 'feature-disabled') {
+        issue(issues, item.code, item.target?.nodeType ? item.target : null, item.message);
+      }
+    });
+    var snapshot = freeze(root, 'live', issues, importSummary(saved));
+    if (options?.interactive && saved.record) {
       snapshot.committed = saved.record;
       snapshot.importPayloads = saved.payloads;
     }

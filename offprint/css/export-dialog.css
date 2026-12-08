@@ -83,8 +83,7 @@
   margin-block: 0 0.75rem;
 }
 
-.op-export-source,
-.op-export-confirm {
+.op-export-source {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -100,10 +99,6 @@
 }
 
 .op-export-folder:empty { display: none; }
-
-.op-export-saved > p { margin-block: 0.25rem 0.5rem; }
-.op-export-confirm { margin-block: 0; }
-.op-export-confirm > p { flex-basis: 100%; }
 
 .op-export-dialog fieldset,
 .op-export-dialog section {

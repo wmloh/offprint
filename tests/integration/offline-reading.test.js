@@ -125,6 +125,17 @@ test('floating controls show shared tooltip cards with current labels and effect
   await new Promise(resolve => setTimeout(resolve, 150));
   const progressCard = p.body.children.find(child => String(child.className).split(' ').includes('op-tooltip') && !child.hidden);
   assert.equal(progressCard?.textContent, 'Read 100%');
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  progress.dispatchEvent(new Event('mouseleave'));
+  await wait(130);
+  assert.equal(progressCard.hidden, false, 'the card stays displayed while it animates closed');
+  assert.ok(progressCard.classList.contains('is-closing'));
+  progress.dispatchEvent(new Event('focus'));
+  assert.ok(progressCard.classList.contains('is-visible') && !progressCard.classList.contains('is-closing'),
+    'reopening mid-close cancels the close');
+  progress.dispatchEvent(new Event('blur'));
+  await wait(160);
+  assert.equal(progressCard.hidden, true);
 
   const fallback = page({ config: { profile: 'none', features: { controls: true, theme: true } } });
   await fallback.start();

@@ -21,7 +21,7 @@ offprint/: Copyable offline library folder for interactive, exportable guides, r
     export-dialog.css: Responsive reader export dialog, folder pickers, page picker, and preview
     math.css: Display math layout and inline TeX error styles
     blocks.css: Inline tags with class-shape markers and unclassified outlines, callouts, and the no-script tinted card look of details
-    tooltip.css: Tooltip box with a glossary tag line, hold-to-expand card with progress ring, and continuous dotted term underlines (fainter for auto-linked terms, red for untagged tips, none on tags)
+    tooltip.css: Tooltip box that grows from and shrinks back into its anchor, with a glossary tag line, hold-to-expand card with progress ring, and continuous dotted term underlines (fainter for auto-linked terms, red for untagged tips, none on tags)
     code.css: Code block bar, copy button, token colours, highlighted lines, circled annotation markers, and diff rows
     editable-text.css: Inline and multiline text fields with a syntax colour layer
     dropdowns.css: Theme-aware popovers, expanded menu branches, and opening and closing transitions

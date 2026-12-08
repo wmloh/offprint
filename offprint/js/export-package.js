@@ -7,8 +7,11 @@
     "base-uri 'none'; form-action 'none'";
   var declarations = 'script:not([src]):is([type="application/json"],[type="text/csv"],[type="text/json"],' +
     '[type="text/yaml"],[type="application/yaml"],[type="text/x-yaml"],[type="application/x-yaml"])';
-  var popMotion = 'opacity:0;transform:translateY(-3px);transition:opacity .12s,transform .12s}' +
-    '.op-export-pop[data-op-side=above]{transform:translateY(3px)}.op-export-pop.is-visible{opacity:1;transform:none}';
+  var popMotion = 'opacity:0;transform:translateY(-4px) scale(.96);transform-origin:50% 0;' +
+    'transition:opacity .12s ease-in,transform .12s ease-in}' +
+    '.op-export-pop[data-op-side=above]{transform:translateY(4px) scale(.96);transform-origin:50% 100%}' +
+    '.op-export-pop.is-visible{opacity:1;transform:none;' +
+    'transition:opacity .16s ease-out,transform .2s cubic-bezier(.2,.9,.3,1.15)}';
   var deckOverlay = '(min-width:760px)';
   // Leave space for the shell's three 30px controls, two page links, and pill spacing.
   var deckCSS = '@media screen and ' + deckOverlay +

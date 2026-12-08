@@ -12,6 +12,7 @@
   var HOLD = 600;
   var HOLD_SLOP = 10;
   var GROW = 220;
+  var CLOSE = 140;
   var GAP = 8;
   var MARGIN = 8;
   var FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
@@ -406,8 +407,10 @@
     if (active === item) return;
     if (item.disposed || (item.enabled && !item.enabled()) ||
         OffPrint._presentation?.anchorVisible(item.el) === false) return;
-    if (active) hide(true);
+    // Switching straight to another tip swaps at once instead of overlapping two cards.
+    if (active) hide(true, true);
     active = item;
+    settle(item.card);
     if (item.card.content) fill(item.card);
     OffPrint._pinTheme(item.card.box, item.el);
     item.card.box.hidden = false;
@@ -415,20 +418,40 @@
     item.card.box.classList.add('is-visible');
   }
 
-  function collapse(record) {
-    record.box.classList.remove('is-visible', 'is-expanded', 'is-holding');
+  // Finishes or cancels a running close, leaving the box collapsed but still displayed.
+  function settle(record) {
+    if (!record.closing) return;
+    clearTimeout(record.closing);
+    record.closing = 0;
+    record.box.classList.remove('is-closing', 'is-expanded');
     if (record.moreEl) record.moreEl.hidden = true;
-    record.box.hidden = true;
   }
 
-  function hide(now) {
+  // The box keeps its size while it fades out, and is hidden once the closing transition has run.
+  function collapse(record, instant) {
+    record.box.classList.remove('is-visible', 'is-holding');
+    settle(record);
+    if (instant) {
+      record.box.classList.remove('is-expanded');
+      if (record.moreEl) record.moreEl.hidden = true;
+      record.box.hidden = true;
+      return;
+    }
+    record.box.classList.add('is-closing');
+    record.closing = setTimeout(function () {
+      settle(record);
+      record.box.hidden = true;
+    }, CLOSE);
+  }
+
+  function hide(now, instant) {
     clearTimeout(showTimer);
     if (!active) return;
     var item = active;
     var done = function () {
       if (active !== item) return;
       if (holding && holding.item === item) cancelHold();
-      collapse(item.card);
+      collapse(item.card, instant);
       active = null;
     };
     if (now) done();
@@ -558,7 +581,7 @@
       if (item.disposed) return;
       item.disposed = true;
       attached.get(el).delete(record);
-      if (active === item) hide(true);
+      if (active === item) hide(true, true);
       if (holding && holding.item === item) cancelHold();
       listeners.forEach(function (entry) { el.removeEventListener(entry[0], entry[1]); });
       if (options.describe !== false) {
@@ -596,7 +619,7 @@
         copy.querySelector('.op-tooltip-ring')?.remove();
         copy.removeAttribute('style');
         copy.removeAttribute('data-op-side');
-        copy.classList.remove('is-clipped', 'is-expanded');
+        copy.classList.remove('is-clipped', 'is-expanded', 'is-visible', 'is-closing', 'is-holding');
         copy.hidden = false;
         return copy;
       }).filter(Boolean);

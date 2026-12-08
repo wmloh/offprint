@@ -36,8 +36,9 @@
       --wash:color-mix(in srgb,var(--accent) 12%,transparent)}
     :root[data-op-theme=light]{color-scheme:light}:root[data-op-theme=dark]{color-scheme:dark}
     body{margin:0;font:1rem system-ui;background:Canvas;color:CanvasText}
-    #export-page{box-sizing:border-box;margin-left:var(--nav-slot);height:100dvh;padding-top:var(--bar);
-      transition:margin-left .25s ease}
+    #export-page{box-sizing:border-box;margin-left:var(--nav-slot);height:100dvh;transition:margin-left .25s ease}
+    /* Reading frames run under the floating pill like the live page; only decks clear it for their own toolbar. */
+    [data-export-deck] #export-page{padding-top:var(--bar)}
     @media screen and ${deckOverlay}{:root:fullscreen[data-export-deck] #export-page{padding-top:0}}
     [data-export-infographic] #export-page{margin-left:0;padding-top:0}
     @media (max-width:480px){[data-export-infographic] #export-controls{align-items:start;flex-direction:column}}

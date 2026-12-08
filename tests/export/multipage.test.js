@@ -541,7 +541,8 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
   {
     const shell = mixedReportHTML.split('<script id="export-bundle"')[0];
     const bundle = mixedBundle;
-    assert.match(shell, /#export-page\{[^}]*padding-top:var\(--bar\)/);
+    assert.doesNotMatch(shell, /(^|\})\s*#export-page\{[^}]*padding-top/);
+    assert.match(shell, /\[data-export-deck\] #export-page\{padding-top:var\(--bar\)\}/);
     assert.match(shell, /@media screen and \(min-width:760px\)\{:root:fullscreen\[data-export-deck\] #export-page\{padding-top:0\}\}/);
     const frame = runtime._exportReader.assemble(bundle.pages[1].interactive.markup, bundle.assets);
     const sheets = Array.from(frame.matchAll(/href="(data:text\/css;[^"]+)"/g), ([, url]) => decodeSheet(url));

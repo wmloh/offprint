@@ -219,15 +219,22 @@
 .op-quiz-dot.is-current button { width: 34px; box-shadow: 0 0 0 2px var(--op-bg), 0 0 0 3px var(--op-blue); }
 
 .op-quiz-clock {
-  display: inline-flex;
-  gap: 0.35em;
-  align-items: center;
+  display: inline-block;
+  white-space: nowrap;
   padding: 0.1em 0.6em;
   border-radius: 999px;
   background: var(--op-bg-hover);
   color: var(--op-text-muted);
   font-family: var(--op-font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* Inline layout so the icon can sit on the digits' baseline. The clock face is centred 7/16em above the icon's
+   bottom edge (the top bar is ignored); raising that edge by half the cap height minus 7/16em puts the face's centre
+   at the digits' centre in any font. */
+.op-quiz-clock svg {
+  margin-right: 0.35em;
+  vertical-align: calc(0.5cap - 0.4375em);
 }
 
 .op-quiz-clock.is-running svg {

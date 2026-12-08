@@ -467,6 +467,11 @@
     dialog.addEventListener('click', function (event) {
       if (event.target === dialog) close();
     });
+    // overscroll-behavior only contains scrollable lists; block the page behind the bar, footer, backdrop, or a short list.
+    dialog.addEventListener('wheel', function (event) {
+      if (event.ctrlKey || (list.contains(event.target) && list.scrollHeight > list.clientHeight)) return;
+      event.preventDefault();
+    }, { passive: false });
     dialog.addEventListener('close', function () {
       if (!dialog.open && state.opener && state.opener.focus && document.contains(state.opener)) {
         state.opener.focus({ preventScroll: true });

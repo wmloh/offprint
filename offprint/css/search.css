@@ -17,6 +17,7 @@
   font-family: var(--op-font);
   font-size: 15px;
   overflow: hidden;
+  overscroll-behavior: contain;
   opacity: 0;
   transition: opacity 0.16s ease, display 0.16s allow-discrete, overlay 0.16s allow-discrete;
 }
@@ -82,6 +83,7 @@
   margin: 0;
   padding: var(--op-space-1);
   overflow-y: auto;
+  overscroll-behavior: contain;
   list-style: none;
   scrollbar-width: thin;
 }

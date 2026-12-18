@@ -230,7 +230,7 @@
     list.forEach(function (item) {
       if (item.kind === 'draw') item.el.setAttribute('pathLength', '1');
     });
-    var hold = options.hold == null ? 700 : options.hold;
+    var hold = options.hold == null ? 1400 : options.hold;
     var stepDriven = figure.matches('.op-figure-steps > figure');
     var t = 0;
     var playing = false;
@@ -474,6 +474,7 @@
     }
     binding.follow(applyStep);
     var held = false;
+    var hovered = false;
     var pill = sequence.pill(entry, {
       label: 'Animation steps', controls: figure.id, playAt: 1, omit: ['reset'],
       canPlay: function () { return tl.total > EPS; },
@@ -483,9 +484,11 @@
     controls.appendChild(pill.element);
     controls.appendChild(scrub);
 
-    // A mouse or pen crossing a stopped figure plays it; Pause holds it until the pointer leaves.
+    // A mouse or pen crossing a stopped figure plays it once per page load; Pause holds it until the pointer leaves.
     figure.addEventListener('pointerenter', function (event) {
-      if (hoverPlays({ playing: playing, held: held, pointer: event.pointerType, stepDriven: stepDriven })) {
+      if (hoverPlays({ playing: playing, held: held, hovered: hovered, pointer: event.pointerType,
+        stepDriven: stepDriven })) {
+        hovered = true;
         entry.run('play', 'hover');
       }
     });
@@ -533,7 +536,7 @@
 
   // Touch is left out: a tap on Play would otherwise start the figure on entry and pause it on click.
   function hoverPlays(s) {
-    return !s.playing && !s.held && !s.stepDriven && (s.pointer === 'mouse' || s.pointer === 'pen');
+    return !s.playing && !s.held && !s.hovered && !s.stepDriven && (s.pointer === 'mouse' || s.pointer === 'pen');
   }
 
   function stepTime(ends, step) {

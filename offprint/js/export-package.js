@@ -39,6 +39,7 @@
       --wash:color-mix(in srgb,var(--accent) 12%,transparent)}
     :root[data-op-theme=light]{color-scheme:light}:root[data-op-theme=dark]{color-scheme:dark}
     body{margin:0;font:1rem system-ui;background:Canvas;color:CanvasText}
+    @media screen{:root{overflow:clip}}
     #export-page{box-sizing:border-box;margin-left:var(--nav-slot);height:100dvh;transition:margin-left .25s ease}
     /* Reading frames run under the floating pill like the live page; only decks clear it for their own toolbar. */
     [data-export-deck] #export-page{padding-top:var(--bar)}
@@ -75,6 +76,7 @@
     #export-resize:focus-visible::after{opacity:1}
     #export-edge{position:fixed;z-index:2;inset:var(--bar) auto 0 0;width:8px}
     #export-controls{z-index:5;left:calc(var(--nav-slot) + var(--op-space-3))}
+    #export-pill,#export-pager{background:var(--op-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
     #export-controls :focus-visible{outline:2px solid var(--op-focus);outline-offset:2px}
     #export-fullscreen[aria-disabled=true]{opacity:.5;cursor:default}
     #export-fullscreen-status{position:absolute;top:calc(100% + 8px);left:0;width:max-content}
@@ -477,6 +479,7 @@
     meta(doc, 'http-equiv', 'Content-Security-Policy').content = csp;
     meta(doc, 'name', 'viewport').content = 'width=device-width,initial-scale=1';
     for (var [name, value] of snapshot.htmlAttributes) doc.documentElement.setAttribute(name, value);
+    doc.documentElement.setAttribute('data-op-page-scrollbar', '');
     doc.body.replaceWith(doc.importNode(snapshot.body, true));
     var description = 'op-export-unavailable';
     while (doc.getElementById(description)) description += '-';

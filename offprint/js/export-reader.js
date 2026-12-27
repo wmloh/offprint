@@ -402,6 +402,7 @@
     navButton.setAttribute('aria-controls', sidebar.id);
     var [focusButton, focusName] = button('focus', 'Turn on focus mode', 'F', icons.focus, toggleFocus);
     focusButton.setAttribute('aria-pressed', 'false');
+    focusButton.hidden = true;
     var [themeButton, themeName] = button('theme', 'Switch theme', 'T', icons.dark, toggleTheme);
     var [fullscreen, fullscreenName] = button('fullscreen', 'Fullscreen', null, icons.fullscreen, toggleFullscreen);
     fullscreen.id = 'export-fullscreen';
@@ -878,9 +879,6 @@
         outline?.remove();
         outlineCaret?.remove();
         outline = outlineCaret = activePageLink = null;
-        focusButton.hidden = true;
-        setDeck(false);
-        updateProgress(0);
         toc.querySelectorAll('.op-nav-link').forEach(function (link) {
           if (link.hash === '#' + page) {
             activePageLink = link;
@@ -901,6 +899,7 @@
         pager.hidden = adjacent.every(function (record) { return !record; });
       },
       mount: function (doc, page, slides) {
+        setDeck(false);
         view = doc.defaultView;
         navigationKeys = slides && view.OffPrint?._presentation?.navigationKeys();
         doc.documentElement.classList.toggle('op-focus-mode', focused);
@@ -951,6 +950,7 @@
         refreshLayout();
       },
       mountRemote: function (data, page, send, slides) {
+        setDeck(false);
         remote = { send: send };
         navigationKeys = slides && data.navigationKeys;
         theme ??= data.theme === 'dark' ||
@@ -958,7 +958,7 @@
         applyTheme();
         send({ type: 'focus', value: focused });
         sections = mountSections(slides || data.headings, page, !!slides);
-        focusButton.hidden = deck || !sections.length;
+        focusButton.hidden = !sections.length;
         rail.hidden = !railList.children.length;
         syncRail();
       },

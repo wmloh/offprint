@@ -340,6 +340,7 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
   const shell = html.split('<script id="export-bundle"')[0];
   assert.match(shell, /id="export-controls" class="op-controls-bar"/);
   assert.match(shell, /id="export-pill" class="op-controls"[^>]*aria-label="Page controls"/);
+  assert.match(shell, /#export-pill,#export-pager\{background:var\(--op-bg\);[^}]*backdrop-filter:none\}/);
   assert.deepEqual(JSON.parse(serializedBundle).icons, { ...runtime._icons });
   assert.match(shell, /id="export-resize"[^>]*role="separator"/);
   assert.match(shell, /<details class="op-nav-page-group" open=""><summary class="op-nav-row">/);
@@ -367,6 +368,7 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
   ]);
   for (const [index, page] of bundle.pages.entries()) {
     const frame = runtime._exportReader.assemble(page.markup, bundle.assets);
+    assert.match(frame, /<html\b[^>]*data-op-page-scrollbar=""/);
     const [sharedImage, localImage, font] = binaryAssets;
     const image = index === 0 ? sharedImage : localImage;
     const sheets = [...frame.matchAll(/href="(data:text\/css[^"]+)"( media="print")?/g)];
@@ -378,6 +380,7 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
     assert.match(decodeSheet(sheets[3][1]), /\.op-page \.op-pager-link/);
     const focusStyles = decodeSheet(sheets[4][1]);
     assert.match(focusStyles, /transition: filter 0\.35s ease, opacity 0\.35s ease/);
+    assert.match(focusStyles, /html\[data-op-page-scrollbar\]\s*{\s*scrollbar-gutter:\s*stable/);
     assert.match(focusStyles, /filter: blur\(3px\);\s*opacity: 0\.45/);
     assert.match(decodeSheet(sheets[5][1]), /^\.op-export-pop/);
     const rel = index === 0 ? 'next' : 'prev';
@@ -465,6 +468,7 @@ test('a cancelled two-page export rebuilds a shared bundle and reconstructs each
   assert.doesNotMatch(interactiveHTML, /sourceScript|sourceHandler/);
   assert.doesNotThrow(() => new vm.Script('(' + /<script>\((function reader.*?)<\/script>/s.exec(interactiveHTML)[1]));
   const liveHTML = runtime._exportReader.assemble(packed.pages[0].interactive.markup, packed.assets);
+  assert.match(liveHTML, /<html\b[^>]*data-op-page-scrollbar=""/);
   assert.match(liveHTML, /class="op-pager-link op-pager-next" rel="next" href="#page-2" data-export-destination=""/);
   assert.match(liveHTML, /<a href="#page-2\/arch" data-export-destination="">Figure 3<\/a>/);
   assert.match(liveHTML, /data-op-chart="scatter" data-op-source="runs"><script type="application\/json">\{"x":"Run"/);

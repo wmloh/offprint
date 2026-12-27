@@ -43,11 +43,14 @@ test('the trusted Interactive loader initializes the feature closure from embedd
     site: manifest, profile: null, features: plan.features, styles: plan.styles, identities: [],
     modules: Array.from(plan.scripts, (path, index) => [path, index]), data: [['runs', data]] };
   const exported = page({ config, site, interactive: true });
+  exported.html.setAttribute('data-op-page-scrollbar', '');
   const runtime = await exported.hydrate(payload, shared, new AbortController().signal);
   assert.equal(runtime._page, original);
   assert.equal(runtime.data.source('runs').snapshot().value[0].id, 'authored');
   assert.equal(runtime._boot.enabled('tabs'), true);
   assert.equal(runtime._boot.enabled('sections'), false);
+  assert.equal(runtime._boot.enabled('controls'), false);
+  assert.equal(exported.html.hasAttribute('data-op-page-scrollbar'), true);
   assert.equal(runtime._readerState.isolated(), true);
   // Interactive frames replay their inputs but keep the live page's motion; only Reader captures freeze it.
   assert.equal(runtime._boot.replaying, true);

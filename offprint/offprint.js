@@ -848,7 +848,7 @@
     if (!await load(core, false) || !boot.initialize) {
       assetFailure('core', core);
       doc.documentElement.removeAttribute(sidebarReservation);
-      doc.documentElement.removeAttribute(pageScrollbar);
+      if (!replaying) doc.documentElement.removeAttribute(pageScrollbar);
       setupClosed = true;
       finish();
       return;
@@ -905,7 +905,7 @@
     boot.setupComplete = true;
     boot.initialize();
     doc.documentElement.removeAttribute(sidebarReservation);
-    if (!boot.enabled('controls')) doc.documentElement.removeAttribute(pageScrollbar);
+    if (!replaying && !boot.enabled('controls')) doc.documentElement.removeAttribute(pageScrollbar);
     after.forEach(function (item) {
       try { item.fn(); } catch (error) { boot.moduleFailed(item.name, error); }
     });
@@ -921,7 +921,7 @@
   function begin() {
     start().catch(function (error) {
       doc.documentElement.removeAttribute(sidebarReservation);
-      doc.documentElement.removeAttribute(pageScrollbar);
+      if (!replaying) doc.documentElement.removeAttribute(pageScrollbar);
       boot.moduleFailed('core', error);
       setupClosed = true;
       finish();

@@ -380,6 +380,10 @@ test('Reader controls draw section lines, switch to a slide outline, and own dec
   shade.click();
   assert.equal(closed(), true);
   assert.equal(doc.documentElement.getAttribute('data-op-theme'), 'dark');
+  const previousProgress = progress.getAttribute('aria-valuenow');
+  chrome.page('page-2', [null, null]);
+  assert.equal(focus.hidden, false);
+  assert.equal(progress.getAttribute('aria-valuenow'), previousProgress);
   const secondDoc = mount('page-2');
   assert.equal(second.getAttribute('aria-current'), 'page');
   assert.equal(first.getAttribute('aria-current'), null);
@@ -522,6 +526,9 @@ test('Reader controls draw section lines, switch to a slide outline, and own dec
   fullscreen.click();
   await new Promise(setImmediate);
   chrome.page('page-1', [null, null]);
+  assert.equal(p.html.hasAttribute('data-export-deck'), true);
+  assert.equal(fullscreen.hidden, false);
+  mount('page-1');
   assert.equal(p.html.hasAttribute('data-export-deck'), false);
   assert.equal(fullscreen.hidden, true);
   assert.equal(p.document.fullscreenElement, null);
@@ -545,7 +552,7 @@ test('Reader controls draw section lines, switch to a slide outline, and own dec
   assert.equal(host.inert, false);
   compact.matches = false;
   compact.dispatchEvent(new Event('change'));
-  chrome.page('page-2', [null, null]);
+  mount('page-2');
   assert.equal(p.html.hasAttribute('data-export-infographic'), false);
   assert.match(nav.getAttribute('aria-label'), /shown/);
 });

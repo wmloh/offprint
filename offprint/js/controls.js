@@ -213,7 +213,7 @@
     }
 
     function update() {
-      if (state.navMode !== 'auto' || drawerMode && drawerMode.matches) return;
+      if (html.hasAttribute('data-op-viewer-active') || state.navMode !== 'auto' || drawerMode && drawerMode.matches) return;
       var width = state.peeking ? sidebar.getBoundingClientRect().width : 0;
       var stayOpen = state.peeking && (html.classList.contains('op-nav-resizing') || navHasFocus(true));
       peek(nearNavEdge(x, width, state.peeking) || stayOpen);
@@ -247,7 +247,7 @@
     });
     OffPrint.shortcuts.register({
       id: 'controls.close-peek', key: 'Escape', label: 'Close auto-hide navigation',
-      scope: function () { return state.peeking && sidebar; },
+      scope: function () { return state.peeking && !html.hasAttribute('data-op-viewer-active') && sidebar; },
       run: function () {
         if (navHasFocus(false)) button.focus({ preventScroll: true });
         x = Infinity;
@@ -312,6 +312,7 @@
   function render() {
     var main = document.querySelector('.op-page') || document.querySelector('main') || document.body;
     var sidebar = document.querySelector('.op-sidebar');
+    var viewer = boot.viewerToken && OffPrint._viewer;
     var infographic = !!OffPrint._infographic?.stage;
     var deck = !infographic && OffPrint._presentation?.stage ? OffPrint._presentation : null;
     var headings = infographic ? [] : deck ? deck.slides : OffPrint._all('h2, h3', main).filter(function (h) {
@@ -339,7 +340,7 @@
     }
 
     function syncNav() {
-      if (!navButton || deck?.presenting) return;
+      if (!sidebar || !navButton || deck?.presenting) return;
       var d = drawer();
       var mode = d ? 'drawer' : state.navMode;
       var open = d ? d.isOpen() : navShown();
@@ -369,6 +370,7 @@
       navHint = controlHint(navButton, 'controls.nav');
       navButton.setAttribute('aria-controls', sidebar.id);
       actions.nav = function () {
+        if (OffPrint._viewer?.toggleFromHost?.()) return;
         var d = drawer();
         if (d) d._toggleFromControl(navButton);
         else setNavMode(NAV_MODES[state.navMode]);
@@ -377,6 +379,17 @@
       if (OffPrint._navigation && OffPrint._navigation.drawer) OffPrint._navigation.drawer.subscribe(syncNav);
       if (drawerMode) drawerMode.addEventListener('change', syncNav);
       watchAutoNav(sidebar, navButton, drawerMode, syncNav);
+    } else if (viewer) {
+      navButton = pill.appendChild(iconButton('nav'));
+      navHint = controlHint(navButton, 'controls.nav');
+      actions.nav = viewer.toggleNavigation;
+      navButton.addEventListener('click', actions.nav);
+      viewer.onNavigation(function (nav) {
+        navButton.innerHTML = ICONS[nav.mode === 'hidden' ? 'navHidden' : nav.mode === 'auto' ? 'navAuto' : 'nav'];
+        navButton.setAttribute('aria-expanded', String(nav.open));
+        navHint(nav.mode === 'drawer' ? (nav.open ? 'Close navigation' : 'Open navigation') : NAV_LABELS[nav.mode]);
+        html.classList.toggle('op-nav-hidden', !nav.open);
+      });
     }
 
     if (!infographic) {

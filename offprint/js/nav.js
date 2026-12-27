@@ -109,7 +109,7 @@
     });
   }
 
-  function disclosure(caret, list, open) {
+  function disclosure(caret, list, open, changed) {
     function render(animate) {
       caret.setAttribute('aria-expanded', String(open));
       slide(list, open, animate);
@@ -117,6 +117,7 @@
 
     function toggle() {
       open = !open;
+      if (changed) changed(open);
       render(true);
     }
 
@@ -135,21 +136,30 @@
     return caret;
   }
 
-  function renderPages(pages, ctx) {
+  function pageDisclosure(caret, entry, ctx, open) {
+    var key = entry.key;
+    return disclosure(caret, entry.box, ctx.groupsOpen[key] ?? open, function (value) {
+      ctx.groupsOpen[key] = value;
+    });
+  }
+
+  function renderPages(pages, ctx, prefix) {
     var list = make('ul', 'op-nav-list');
     var found = false;
-    pages.forEach(function (page) {
+    pages.forEach(function (page, index) {
       var li = make('li', 'op-nav-item');
       var row = make('div', 'op-nav-row');
       var isCurrent = page === ctx.current;
       var outline = isCurrent && ctx.outline;
-      var sub = page.pages.length ? renderPages(page.pages, ctx) : null;
-      var entry = { page: page, li: li, row: row, box: null };
+      var key = prefix + index;
+      var sub = page.pages.length ? renderPages(page.pages, ctx, key + '.') : null;
+      var entry = { page: page, li: li, row: row, box: null, key: key, outline: outline };
       var label;
 
       if (page.href) {
         label = make('a', 'op-nav-link', page.title);
         label.href = page.href;
+        ctx.entries.set(pageKey(page.href), entry);
         if (isCurrent) label.setAttribute('aria-current', 'page');
         else ctx.others.push(entry);
       } else {
@@ -162,7 +172,7 @@
         if (outline) entry.box.appendChild(outline);
         if (sub) entry.box.appendChild(sub.list);
         var caret = pageCaret(page.title, entry.box, ctx);
-        var toggle = disclosure(caret, entry.box, !page.collapsed || isCurrent || sub?.found);
+        var toggle = pageDisclosure(caret, entry, ctx, !page.collapsed || isCurrent || sub?.found);
         if (!page.href) {
           li.classList.add('op-nav-page-group');
           label.addEventListener('click', toggle);
@@ -183,36 +193,69 @@
 
   // Another page's indexed headings become a collapsed outline under its entry.
   function attachOutline(entry, sections, ctx) {
+    if (entry.outline) return;
     var items = outlineSections(sections).map(function (section) {
       return { id: section.id, text: section.title };
     });
     if (!items.length) return;
-    var outline = renderOutline(items, entry.page.href);
+    var outline = entry.outline = renderOutline(items, entry.page.href);
     if (entry.box) {
       entry.box.insertBefore(outline, entry.box.firstChild);
       return;
     }
     entry.box = make('div', 'op-nav-group');
-    entry.box.hidden = true;
     entry.box.appendChild(outline);
     var caret = pageCaret(entry.page.title, entry.box, ctx);
     entry.row.replaceChild(caret, entry.row.querySelector('.op-nav-caret-space'));
     entry.li.appendChild(entry.box);
-    disclosure(caret, entry.box, false);
+    pageDisclosure(caret, entry, ctx, false);
   }
 
-  function outlineOthers(ctx) {
+  function outlineOthers(ctx, sidebar, restore) {
     var search = OffPrint._search;
     if (!ctx.others.length || !search || typeof search.pages !== 'function') return;
     search.pages(function (indexed) {
       if (!indexed) return;
+      var keepPosition = restore && sidebar.scrollTop === restore.top;
       var byKey = {};
       indexed.forEach(function (page) { byKey[pageKey(page.href)] = page; });
       ctx.others.forEach(function (entry) {
         var page = byKey[pageKey(entry.page.href)];
         if (page) attachOutline(entry, page.outline, ctx);
       });
+      if (keepPosition) restore.apply();
     });
+  }
+
+  function rememberSidebar(site, sidebar, ctx, arrival) {
+    if (OffPrint._boot?.replaying) return;
+    sidebar.addEventListener('click', function (event) {
+      if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      var link = event.target.closest('a[href]');
+      if (!link || link.target && link.target !== '_self' || link.hasAttribute('download')) return;
+      var target = pageKey(link.href);
+      var row = ctx.entries.get(target)?.row;
+      if (target === pageKey(OffPrint._page) || !row) return;
+      var offset = row.getBoundingClientRect().top - sidebar.getBoundingClientRect().top;
+      try {
+        root.sessionStorage.setItem('offprint-sidebar:' + site.base, JSON.stringify({
+          href: link.href, at: Date.now(), top: sidebar.scrollTop, offset: offset, groups: ctx.groupsOpen
+        }));
+      } catch (error) { /* Navigation still works when storage is unavailable. */ }
+    });
+    if (!arrival) return;
+    var row = ctx.entries.get(pageKey(OffPrint._page))?.row;
+    var restore = {
+      apply: function () {
+        if (row?.getClientRects().length) {
+          sidebar.scrollTop += row.getBoundingClientRect().top - sidebar.getBoundingClientRect().top - arrival.offset;
+        } else {
+          sidebar.scrollTop = arrival.top;
+        }
+        restore.top = sidebar.scrollTop;
+      }
+    };
+    return restore;
   }
 
   function renderPager(main, order, index, floatingOnly) {
@@ -294,7 +337,7 @@
     else if (r.bottom > b.bottom - pad) box.scrollTop += r.bottom - b.bottom + pad;
   }
 
-  function spy(headings, links, sidebar, main, deck, infographic) {
+  function spy(headings, links, sidebar, main, deck, infographic, restoring) {
     if (!headings.length) return;
     var active = null;
 
@@ -308,7 +351,8 @@
       if (link) {
         link.classList.add('is-active');
         link.setAttribute('aria-current', 'location');
-        if (link.getClientRects().length) reveal(link, sidebar);
+        if (!restoring && link.getClientRects().length) reveal(link, sidebar);
+        restoring = false;
       }
     }
 
@@ -400,7 +444,7 @@
         control.setAttribute('aria-expanded', String(open));
         control.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
       });
-      if (deck?.presenting) sidebar.inert = !open;
+      if (deck?.presenting && !html.hasAttribute('data-op-viewer-active')) sidebar.inert = !open;
       if (moveFocus && changed) {
         if (open) sidebar.focus({ preventScroll: true });
         else opener.focus();
@@ -423,9 +467,10 @@
     }
 
     function syncDrawer() {
-      var on = !!deck?.presenting || !!narrow?.matches;
+      var stageDrawer = !!deck?.presenting && !html.hasAttribute('data-op-viewer-active');
+      var on = stageDrawer || !!narrow?.matches;
       html.classList.toggle('op-has-drawer', on);
-      if (deck) sidebar.inert = !!deck.presenting;
+      if (deck) sidebar.inert = stageDrawer;
       close(false, 'init');
     }
 
@@ -438,7 +483,7 @@
       run: function () { close(true, 'user'); }
     });
     sidebar.addEventListener('click', function (event) {
-      if (isOpen() && event.target.closest('a[href]')) close(false, 'user');
+      if (!event.defaultPrevented && isOpen() && event.target.closest('a[href]')) close(false, 'user');
     });
     narrow?.addEventListener('change', function () {
       if (!deck?.presenting) syncDrawer();
@@ -452,7 +497,11 @@
       close: function () { return close(true, 'api'); },
       snapshot: snapshot,
       subscribe: changes && changes.subscribe,
-      _toggleFromControl: function (from) { return toggle(from, 'user'); }
+      _toggleFromControl: function (from) {
+        if (OffPrint._viewer?.toggleNavigation) return OffPrint._viewer.toggleNavigation();
+        return toggle(from, 'user');
+      },
+      _refresh: syncDrawer
     };
   }
 
@@ -607,6 +656,18 @@
     var outline = sections.length > 1 ? renderOutline(sections, '', links) : null;
     var railHeadings = deck || infographic ? sections : anchorHeadings.filter(function (h) { return h.level < 3; });
 
+    if (OffPrint._boot?.viewerToken) {
+      OffPrint._navigation.pageLinks = renderPager(main, site.order, index, !!infographic);
+      OffPrint._viewer?.mountPage(sections);
+      if (deck && OffPrint._viewer) {
+        var stageButton = deck.tools.appendChild(make('button', 'op-presentation-nav', 'Navigation'));
+        stageButton.type = 'button';
+        stageButton.addEventListener('click', OffPrint._viewer.toggleNavigation);
+      }
+      if (railHeadings.length && !infographic) spy(railHeadings, links, null, main, deck, null);
+      return;
+    }
+
     if (!hasTree && !outline && !sidebar) {
       if (railHeadings.length) spy(railHeadings, links, null, main, deck, infographic);
       return;
@@ -622,6 +683,8 @@
     host.classList.add('op-nav');
     host.textContent = '';
 
+    var restore;
+    var ctx;
     if (hasTree) {
       if (site.title) {
         var first = site.order[0];
@@ -629,11 +692,18 @@
         if (first) title.href = first.href;
         host.appendChild(title);
       }
-      var ctx = { current: site.order[index] || null, outline: outline, groups: 0, others: [] };
-      var pages = renderPages(site.pages, ctx);
+      var arrival = OffPrint._boot?.sidebarArrival;
+      var groupsOpen = Object.create(null);
+      Object.entries(arrival?.groups || {}).forEach(function (pair) {
+        if (typeof pair[1] === 'boolean') groupsOpen[pair[0]] = pair[1];
+      });
+      ctx = { current: site.order[index] || null, outline: outline, groups: 0, others: [],
+        entries: new Map(), groupsOpen: groupsOpen };
+      var pages = renderPages(site.pages, ctx, '');
       host.appendChild(pages.list);
+      restore = rememberSidebar(site, sidebar, ctx, arrival);
       // Waits for search.js, which may load after nav.js, to register its index API.
-      setTimeout(function () { outlineOthers(ctx); }, 0);
+      setTimeout(function () { outlineOthers(ctx, sidebar, restore); }, 0);
       if (pages.found) outline = null;
     }
     if (outline) {
@@ -642,8 +712,19 @@
     }
 
     OffPrint._navigation.drawer = drawer(sidebar, deck);
-    spy(railHeadings, links, sidebar, main, deck, infographic);
+    restore?.apply();
+    spy(railHeadings, links, sidebar, main, deck, infographic, !!restore);
     OffPrint._navigation.pageLinks = renderPager(main, site.order, index, !!infographic);
     resizer(sidebar);
+    if (ctx) OffPrint._viewer?.mountHost(sidebar, function (href, sections) {
+      var entry = ctx.entries.get(pageKey(href));
+      var scrollTop = sidebar.scrollTop;
+      ctx.entries.forEach(function (item) {
+        if (item === entry) item.row.lastChild.setAttribute('aria-current', 'page');
+        else item.row.lastChild.removeAttribute('aria-current');
+      });
+      if (entry && sections) attachOutline(entry, sections, ctx);
+      sidebar.scrollTop = scrollTop;
+    });
   });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -66,6 +66,16 @@ body:is(:has(> .op-sidebar), :where(html[data-op-sidebar-expected] body)) {
 }
 
 @media (width > 860px) and (any-hover: hover) {
+  html[data-op-sidebar-expected="returning"]:not(.op-nav-hidden) body:not(:has(> .op-sidebar))::before {
+    content: "";
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--op-sidebar-width);
+    background: var(--op-bg-sidebar);
+    border-right: 1px solid var(--op-border);
+    pointer-events: none;
+  }
+
   body > .op-sidebar {
     grid-area: 1 / 1;
   }
@@ -482,6 +492,10 @@ body:is(:has(> .op-sidebar), :where(html[data-op-sidebar-expected] body)) {
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
   transition: scrollbar-color 0.2s ease;
+}
+
+.op-sidebar {
+  scrollbar-gutter: stable;
 }
 
 :is(.op-sidebar, .op-page pre, .op-page table):is(:hover, :focus-visible) {

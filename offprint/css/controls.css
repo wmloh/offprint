@@ -174,9 +174,15 @@ html.op-has-controls .op-nav-toggle {
 }
 
 /* Page scrollbar: transparent until the pointer is near the right edge (op-scrollbar-near from controls.js). */
-html.op-scrollbar-auto {
+html:is([data-op-page-scrollbar], .op-scrollbar-auto) {
   scrollbar-color: transparent transparent;
   transition: scrollbar-color 0.2s ease;
+}
+
+@media screen {
+  html[data-op-page-scrollbar] {
+    scrollbar-gutter: stable;
+  }
 }
 
 html.op-scrollbar-auto.op-scrollbar-near {

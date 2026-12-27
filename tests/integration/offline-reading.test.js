@@ -37,6 +37,137 @@ test('site pages reserve and mount navigation and fill title and eyebrow from th
   assert.equal(disabled.html.hasAttribute(reservation), false);
 });
 
+test('sidebar navigation keeps the clicked row and disclosure choices across local files', async () => {
+  const site = { pages: [
+    'index.html',
+    { title: 'Chapters', collapsed: true, pages: ['pages/chapter.html'] },
+    { title: 'Appendices', pages: ['appendix.html'] }
+  ] };
+  const saved = new Map();
+  const globals = { sessionStorage: {
+    getItem: key => saved.get(key) ?? null,
+    setItem: (key, value) => saved.set(key, value),
+    removeItem: key => saved.delete(key)
+  } };
+  function open(nested, chapterTop) {
+    const p = page({ nested, site, globals, staticCSS: true });
+    const sidebar = p.body.appendChild(element('nav'));
+    sidebar.scrollTop = 0;
+    sidebar.className = 'op-sidebar';
+    const query = p.document.querySelector;
+    p.document.querySelector = selector => selector === '.op-sidebar' ? sidebar : query(selector);
+    const create = p.document.createElement;
+    p.document.createElement = tag => {
+      const node = create(tag);
+      if (tag === 'div') node.getBoundingClientRect = () => ({
+        top: node.children[1]?.href?.endsWith('pages/chapter.html') ? chapterTop - sidebar.scrollTop : 0
+      });
+      return node;
+    };
+    return { ...p, sidebar };
+  }
+  function groups(sidebar) {
+    const [, chapters, appendices] = sidebar.firstChild.firstChild.children;
+    return [chapters, appendices].map(item => [item.firstChild.firstChild, item.lastChild]);
+  }
+  const source = open(false, 600);
+  await source.start();
+  const [[chapters, chapterBox], [appendices]] = groups(source.sidebar);
+  chapters.dispatchEvent(new Event('click'));
+  appendices.dispatchEvent(new Event('click'));
+  const chapterLink = chapterBox.firstChild.firstChild.firstChild.lastChild;
+  source.sidebar.closest = () => chapterLink;
+  source.sidebar.scrollTop = 440;
+  source.sidebar.dispatchEvent(Object.assign(new Event('click'), { ctrlKey: true }));
+  assert.equal(saved.size, 0);
+  source.sidebar.dispatchEvent(new Event('click'));
+
+  const destination = open(true, 660);
+  assert.equal(destination.html.getAttribute('data-op-sidebar-expected'), 'returning');
+  assert.equal(destination.html.hasAttribute('data-op-page-scrollbar'), true);
+  await destination.start();
+  assert.equal(destination.sidebar.scrollTop, 500);
+  assert.deepEqual(groups(destination.sidebar).map(([caret]) => caret.getAttribute('aria-expanded')), ['true', 'false']);
+  assert.equal(saved.size, 0);
+  assert.equal(open(false, 600).html.getAttribute('data-op-sidebar-expected'), '');
+});
+
+test('the live viewer swaps only ready pages and keeps the sidebar and browser routes', async () => {
+  const location = new URL('index.html', repo);
+  const routes = [];
+  const listeners = new Map();
+  const p = page({
+    site: { pages: ['index.html', 'next.html', 'last.html'] },
+    globals: {
+      location: Object.assign(location, { assign: href => assert.fail('Unexpected navigation to ' + href) }),
+      history: { pushState: (_, __, hash) => { routes.push(hash); location.hash = hash; } },
+      addEventListener: (type, callback) => listeners.set(type, callback)
+    }
+  });
+  const query = p.document.querySelector;
+  p.document.querySelector = selector => selector === '.op-sidebar'
+    ? p.body.children.find(node => node.className === 'op-sidebar') || null : query(selector);
+  const add = p.document.addEventListener;
+  let hostClick;
+  p.document.addEventListener = (type, callback, capture) => {
+    if (type === 'click' && capture === true) hostClick = callback;
+    add(type, callback, capture);
+  };
+  const create = p.document.createElement;
+  p.document.createElement = tag => {
+    const node = create(tag);
+    if (tag === 'iframe') node.contentWindow = { postMessage() {} };
+    return node;
+  };
+  await p.start();
+  const sidebar = p.document.querySelector('.op-sidebar');
+  const links = sidebar.firstChild.firstChild.children.map(item => item.firstChild.lastChild);
+  sidebar.scrollTop = 270;
+  const frame = () => p.body.children.find(node => node.tagName === 'IFRAME' && !node.hasAttribute('data-op-current'));
+  const click = (link, options = {}) => {
+    link.closest = () => link;
+    const event = { target: link, button: 0, defaultPrevented: false, ...options,
+      preventDefault() { this.defaultPrevented = true; } };
+    hostClick(event);
+    return event.defaultPrevented;
+  };
+  const ready = (node, source = node.contentWindow) => listeners.get('message')({
+    source, origin: 'null', data: {
+      channel: 'offprint-viewer', token: new URL(node.src).searchParams.get('offprint-viewer'),
+      action: 'ready', value: { title: 'Page ready', sections: [] }
+    }
+  });
+
+  assert.equal(click(links[1], { ctrlKey: true }), false);
+  assert.equal(frame(), undefined);
+  assert.equal(click(links[1]), true);
+  const first = frame();
+  first.dispatchEvent(new Event('load'));
+  ready(first, {});
+  assert.equal(first.hasAttribute('data-op-current'), false);
+  ready(first);
+  assert.equal(first.hasAttribute('data-op-current'), true);
+  assert.equal(links[1].getAttribute('aria-current'), 'page');
+  assert.equal(click(links[2]), true);
+  const second = frame();
+  ready(second);
+  assert.equal(first.parentNode, p.body);
+  assert.equal(second.hasAttribute('data-op-current'), false);
+  second.dispatchEvent(new Event('load'));
+  assert.equal(first.parentNode, null);
+  assert.equal(second.hasAttribute('data-op-current'), true);
+  assert.equal(p.document.querySelector('.op-sidebar'), sidebar);
+  assert.equal(sidebar.scrollTop, 270);
+
+  location.hash = routes[0];
+  listeners.get('popstate')();
+  assert.equal(new URL(frame().src).pathname, new URL(links[1].href).pathname);
+  location.hash = '';
+  listeners.get('popstate')();
+  assert.equal(p.html.hasAttribute('data-op-viewer-active'), false);
+  assert.equal(p.body.children.some(node => node.tagName === 'IFRAME'), false);
+});
+
 test('floating page links match the bottom pager and respect page boundaries and opt-out', async () => {
   const home = { path: 'index.html', title: 'Home' };
   const current = { path: 'pages/chapter.html', title: 'Chapter' };

@@ -8,6 +8,17 @@
   var exportContext = doc.documentElement.hasAttribute('data-op-export-replay') && root.OffPrintExportContext;
   var replaying = !!exportContext;
   var pageURL = exportContext && exportContext.pageURL || root.location.href;
+  var viewerToken;
+  if (!replaying && root.parent && root.parent !== root) {
+    var framedURL = new URL(pageURL);
+    var token = framedURL.searchParams.get('offprint-viewer');
+    if (/^[a-z0-9-]{1,64}$/.test(token || '')) {
+      viewerToken = token;
+      framedURL.searchParams.delete('offprint-viewer');
+      pageURL = framedURL.href;
+      doc.documentElement.setAttribute('data-op-viewer-page', '');
+    }
+  }
   var library = new URL('.', exportContext?.entryURL || entry.src);
   var siteScript = doc.querySelector('script[data-op-site]');
   var siteURL = exportContext && exportContext.siteURL || siteScript && siteScript.src || pageURL;
@@ -478,10 +489,30 @@
   }
 
   var sidebarReservation = 'data-op-sidebar-expected';
+  var pageScrollbar = 'data-op-page-scrollbar';
+
+  function takeSidebarArrival() {
+    try {
+      var key = 'offprint-sidebar:' + siteURL;
+      var saved = root.sessionStorage.getItem(key);
+      if (!saved) return;
+      root.sessionStorage.removeItem(key);
+      var arrival = JSON.parse(saved);
+      var age = Date.now() - arrival?.at;
+      if (arrival?.href === pageURL && age >= 0 && age <= 60000 && Number.isFinite(arrival.top) &&
+          Number.isFinite(arrival.offset)) return arrival;
+    } catch (error) { /* Storage can be unavailable for local pages. */ }
+  }
+
+  function preparePageScrollbar(config) {
+    if (!replaying) doc.documentElement.toggleAttribute(pageScrollbar,
+      config.mode === 'reading' && config.enabled.has('controls'));
+  }
 
   function reserveSidebar(config) {
-    if (!replaying && Array.isArray(config.site.pages) && config.site.pages.length && config.enabled.has('navigation')) {
-      doc.documentElement.setAttribute(sidebarReservation, '');
+    if (!replaying && !viewerToken && Array.isArray(config.site.pages) && config.site.pages.length && config.enabled.has('navigation')) {
+      boot.sidebarArrival = takeSidebarArrival();
+      doc.documentElement.setAttribute(sidebarReservation, boot.sidebarArrival && config.mode === 'reading' ? 'returning' : '');
     }
   }
 
@@ -762,6 +793,7 @@
   var boot = OP._boot = {
     entryURL: exportContext?.entryURL || entry.src,
     replaying: replaying,
+    viewerToken: viewerToken,
     // Only the Reader capture freezes the page; Interactive export frames keep the live page's motion.
     capturing: replaying && !exportContext.interactive,
     presentationRoute: exportContext?.presentationRoute,
@@ -809,17 +841,22 @@
   async function start() {
     var config = configuration(exportContext?.source || doc);
     boot.pageMode = config.mode;
+    preparePageScrollbar(config);
     earlyTheme(config);
     seedAssets();
     var core = new URL('js/core.js', library).href;
     if (!await load(core, false) || !boot.initialize) {
       assetFailure('core', core);
       doc.documentElement.removeAttribute(sidebarReservation);
+      doc.documentElement.removeAttribute(pageScrollbar);
       setupClosed = true;
       finish();
       return;
     }
     Object.defineProperty(OP, '_site', { value: siteConfig(config), writable: false });
+    if (!replaying && (viewerToken || config.enabled.has('navigation') && OP._site.order.length)) {
+      await load(new URL('js/viewer.js', library).href, false);
+    }
     OP._pageChrome(doc, OP._site, pageURL);
     if (!replaying) OP._checkStyles(doc);
     boot.configOptions = [config.site, config.page].map(function (layer) { return freeze(merge(layer.options)); });
@@ -868,6 +905,7 @@
     boot.setupComplete = true;
     boot.initialize();
     doc.documentElement.removeAttribute(sidebarReservation);
+    if (!boot.enabled('controls')) doc.documentElement.removeAttribute(pageScrollbar);
     after.forEach(function (item) {
       try { item.fn(); } catch (error) { boot.moduleFailed(item.name, error); }
     });
@@ -878,10 +916,12 @@
 
   var initialConfig = configuration();
   earlyTheme(initialConfig);
+  preparePageScrollbar(initialConfig);
   reserveSidebar(initialConfig);
   function begin() {
     start().catch(function (error) {
       doc.documentElement.removeAttribute(sidebarReservation);
+      doc.documentElement.removeAttribute(pageScrollbar);
       boot.moduleFailed('core', error);
       setupClosed = true;
       finish();

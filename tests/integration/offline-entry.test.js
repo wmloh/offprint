@@ -96,7 +96,7 @@ test('nested none profile clears inherited choices and loads playback after its 
   assert.equal(p.OP._site.order[0].href, p.OP._page);
   assert.ok(Object.isFrozen(p.OP._site.order[0]));
   assert.equal(p.html.getAttribute('data-op-theme'), null);
-  assert.deepEqual(p.loads, ['offprint/js/core.js', 'offprint/js/reader-state.js', 'offprint/css/tokens.css', 'offprint/css/base.css',
+  assert.deepEqual(p.loads, ['offprint/js/core.js', 'offprint/js/viewer.js', 'offprint/js/reader-state.js', 'offprint/css/tokens.css', 'offprint/css/base.css',
     'offprint/css/text.css', 'offprint/css/sections.css', 'offprint/css/buttons.css', 'offprint/css/choices.css', 'offprint/js/choices.js', 'offprint/css/chart.css', 'offprint/js/chart.js', 'offprint/css/chart-playback.css', 'offprint/js/chart-playback.js',
     'offprint/css/detail.css', 'offprint/js/detail.js', 'offprint/css/steps.css', 'offprint/js/steps.js',
     'offprint/css/nav.css', 'offprint/js/nav.js']);

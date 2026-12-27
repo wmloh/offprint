@@ -512,7 +512,9 @@
     var exit = state.dialog.getAnimations && state.dialog.getAnimations().find(function (animation) {
       return animation.transitionProperty === 'opacity';
     });
-    function navigate() { root.location.href = item.href; }
+    function navigate() {
+      if (!OffPrint._viewer?.navigate?.(item.href)) root.location.href = item.href;
+    }
     if (exit) exit.finished.then(navigate, navigate);
     else navigate();
   }
